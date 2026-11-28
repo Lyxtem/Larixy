@@ -22,6 +22,7 @@ import {buildMessageNotificationBody} from '@app/features/notification/utils/Mes
 import {getNotificationIconURL} from '@app/features/notification/utils/NotificationIconURL';
 import {clearChannelNotifications, trackNotification} from '@app/features/notification/utils/NotificationTracker';
 import * as NotificationUtils from '@app/features/notification/utils/NotificationUtils';
+import {isNativePushSupported} from '@app/features/platform/push/NativePushService';
 import * as PushSubscriptionService from '@app/features/platform/push/PushSubscriptionService';
 import {IS_DEV} from '@app/features/platform/types/Env';
 import {Logger} from '@app/features/platform/utils/AppLogger';
@@ -420,6 +421,12 @@ class NotificationState {
 	}
 
 	async refreshPermission(): Promise<void> {
+		// On the native shell there is no browser permission to reconcile
+		// with: the switch state is owned by the native push flow and the
+		// persisted flag must survive restarts. The WebView's web
+		// Notification API never reports 'granted' there, so falling
+		// through would force the flag back off on every launch.
+		if (isNativePushSupported()) return;
 		try {
 			const granted = await NotificationUtils.isGranted();
 			if (!granted) {
