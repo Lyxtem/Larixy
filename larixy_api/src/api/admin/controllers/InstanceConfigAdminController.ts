@@ -655,7 +655,7 @@ function toIntegrationsPatch(
 		? omitUndefinedFields({
 				enabled: readOptionalField(integrations.dodo, 'enabled'),
 				test_mode: readOptionalField(integrations.dodo, 'test_mode'),
-				api_key: <redacted>, 'api_key'),
+				api_key: readOptionalField(integrations.dodo, 'api_key'),
 				webhook_secret: readOptionalField(integrations.dodo, 'webhook_secret'),
 				product_id: readOptionalField(integrations.dodo, 'product_id'),
 			})

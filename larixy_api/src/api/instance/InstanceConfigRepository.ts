@@ -400,7 +400,7 @@ interface InstanceGifEffectiveConfig {
 	available: boolean;
 }
 
-export interface InstanceDodoEffectiveConfig {
+interface InstanceDodoEffectiveConfig {
 	enabled: boolean;
 	test_mode: boolean;
 	api_key: string | null;

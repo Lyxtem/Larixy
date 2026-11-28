@@ -15,7 +15,13 @@ import {DodoNotAvailableError} from '@larixy/errors/src/domains/payment/DodoNotA
 import {DodoNoSubscriptionError} from '@larixy/errors/src/domains/payment/DodoNoSubscriptionError';
 import {DodoWebhookSignatureInvalidError} from '@larixy/errors/src/domains/payment/DodoWebhookSignatureInvalidError';
 import {DodoWebhookSignatureMissingError} from '@larixy/errors/src/domains/payment/DodoWebhookSignatureMissingError';
-import {DodoClient} from './DodoClient';
+import {
+	DodoClient,
+	type DodoCheckoutCustomer,
+	type DodoCheckoutSessionResponse,
+	type DodoCustomerPortalSessionResponse,
+	type DodoSubscriptionResponse,
+} from './DodoClient';
 import {DodoPremiumService} from './DodoPremiumService';
 import type {DodoRepository} from './DodoRepository';
 import {verifyDodoWebhookSignature} from './DodoWebhookSignature';
@@ -90,7 +96,7 @@ export class DodoService {
 	async createCheckoutSession(user: User): Promise<string> {
 		const config = await this.requireAvailableConfig();
 		const link = await this.dodoRepository.findLinkByUser(user.id);
-		const customer = link?.dodo_customer_id
+		const customer: DodoCheckoutCustomer | null = link?.dodo_customer_id
 			? {customer_id: link.dodo_customer_id}
 			: user.email
 				? {email: user.email, name: user.globalName ?? user.username}
@@ -99,7 +105,7 @@ export class DodoService {
 			throw new DodoError('User has no email address to start a Dodo checkout');
 		}
 		const client = new DodoClient(config.apiKey, config.testMode);
-		const session = await client.createCheckoutSession({
+		const session: DodoCheckoutSessionResponse = await client.createCheckoutSession({
 			productId: config.productId,
 			customer,
 			metadata: {[DODO_USER_ID_METADATA_KEY]: user.id.toString()},
@@ -115,7 +121,7 @@ export class DodoService {
 			throw new DodoNoSubscriptionError();
 		}
 		const client = new DodoClient(config.apiKey, config.testMode);
-		const updated = await client.updateSubscription(link.dodo_subscription_id, {
+		const updated: DodoSubscriptionResponse = await client.updateSubscription(link.dodo_subscription_id, {
 			cancel_at_next_billing_date: true,
 		});
 		const nextBillingDate = readDate(updated.next_billing_date);
@@ -136,7 +142,7 @@ export class DodoService {
 			throw new DodoNoSubscriptionError();
 		}
 		const client = new DodoClient(config.apiKey, config.testMode);
-		const session = await client.createCustomerPortalSession(
+		const session: DodoCustomerPortalSessionResponse = await client.createCustomerPortalSession(
 			link.dodo_customer_id,
 			`${Config.endpoints.webApp}/premium-callback?status=closed-billing-portal`,
 		);

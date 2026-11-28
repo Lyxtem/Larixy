@@ -413,8 +413,8 @@ export const ERROR_I18N_MESSAGES = {
 	'discovery.not_discoverable': "This community isn't listed in Explore.",
 	'dodo.error':
 		'{supportEmail, select, null {Payment processing encountered an error. Please try again or contact the administrators of this instance.} other {Payment processing encountered an error. Please try again or contact support.}}',
-	'dodo.not_available': "Payments with Dodo aren't available on this instance.",
 	'dodo.no_subscription_found': 'No subscription found.',
+	'dodo.not_available': "Payments with Dodo aren't available on this instance.",
 	'dodo.webhook_signature_invalid': 'Dodo webhook signature is invalid.',
 	'dodo.webhook_signature_missing': 'Dodo webhook signature is missing.',
 	'donation.amount_invalid': 'Donation amount is invalid.',

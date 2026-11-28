@@ -24,7 +24,7 @@ const DODO_WEBHOOK_TOLERANCE_SECONDS = 5 * 60;
 
 const WEBHOOK_SECRET_PREFIX = 'whsec_';
 
-export function decodeDodoWebhookSecret(secret: string): Buffer {
+function decodeDodoWebhookSecret(secret: string): Buffer {
 	const trimmed = secret.trim();
 	const encoded = trimmed.startsWith(WEBHOOK_SECRET_PREFIX)
 		? trimmed.slice(WEBHOOK_SECRET_PREFIX.length)
