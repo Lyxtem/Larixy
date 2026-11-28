@@ -8,6 +8,7 @@ import {
 	meiliTermFilter,
 } from '@app/api/search/meilisearch/MeilisearchFilterUtils';
 import type {MeilisearchIndexDefinition} from '@app/api/search/meilisearch/MeilisearchIndexDefinitions';
+import {SEARCH_QUERY_TIMEOUT_MS} from '@larixy/constants/src/Timeouts';
 import type {SearchOptions, SearchResult} from '@larixy/schema/src/contracts/search/SearchAdapterTypes';
 
 const MAX_SEARCH_LIMIT = 1000;
@@ -206,6 +207,7 @@ export class MeilisearchIndexAdapter<
 				...(this.matchingStrategy ? {matchingStrategy: this.matchingStrategy} : {}),
 				...(facets && facets.length > 0 ? {facets} : {}),
 			},
+			SEARCH_QUERY_TIMEOUT_MS,
 		);
 		return {
 			hits: result.hits,

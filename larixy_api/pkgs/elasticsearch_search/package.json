@@ -11,6 +11,7 @@
 	},
 	"dependencies": {
 		"@elastic/elasticsearch": "catalog:",
+		"@larixy/constants": "workspace:*",
 		"@larixy/schema": "workspace:*"
 	},
 	"devDependencies": {
