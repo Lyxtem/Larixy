@@ -15,6 +15,7 @@ import {registerChannelControllers} from '@app/api/channel/controllers/index';
 import type {APIConfig} from '@app/api/config/APIConfig';
 import {ConnectionController} from '@app/api/connection/ConnectionController';
 import {OAuthConnectionController} from '@app/api/connection/OAuthConnectionController';
+import {DodoController} from '@app/api/dodo/DodoController';
 import {DonationController} from '@app/api/donation/DonationController';
 import {DownloadController} from '@app/api/download/DownloadController';
 import {ExperimentController} from '@app/api/experiment/ExperimentController';
@@ -97,5 +98,6 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 		BillingDocumentController(routes);
 	}
 	StripeController(routes);
+	DodoController(routes);
 	AttachmentMediaController(routes);
 }

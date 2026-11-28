@@ -255,6 +255,16 @@ import {
 	type PremiumGiftCampaignEntryRow,
 } from '@app/api/database/types/PremiumGiftCampaignTypes';
 import {
+	DODO_SUBSCRIPTION_BY_CUSTOMER_COLUMNS,
+	DODO_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
+	DODO_SUBSCRIPTION_COLUMNS,
+	DODO_WEBHOOK_EVENT_COLUMNS,
+	type DodoSubscriptionByCustomerRow,
+	type DodoSubscriptionBySubscriptionRow,
+	type DodoSubscriptionRow,
+	type DodoWebhookEventRow,
+} from '@app/api/database/types/DodoTypes';
+import {
 	DSA_REPORT_EMAIL_VERIFICATION_COLUMNS,
 	DSA_REPORT_TICKET_COLUMNS,
 	type DSAReportEmailVerificationRow,
@@ -887,6 +897,34 @@ export const PremiumGiftCampaignEntriesByCode = defineTable<PremiumGiftCampaignE
 	name: 'premium_gift_campaign_entries_by_code',
 	columns: PREMIUM_GIFT_CAMPAIGN_ENTRY_BY_CODE_COLUMNS,
 	primaryKey: ['code'],
+});
+
+export const DodoSubscriptions = defineTable<DodoSubscriptionRow, 'user_id'>({
+	name: 'dodo_subscriptions',
+	columns: DODO_SUBSCRIPTION_COLUMNS,
+	primaryKey: ['user_id'],
+});
+
+export const DodoSubscriptionsByCustomer = defineTable<DodoSubscriptionByCustomerRow, 'dodo_customer_id'>({
+	name: 'dodo_subscriptions_by_customer',
+	columns: DODO_SUBSCRIPTION_BY_CUSTOMER_COLUMNS,
+	primaryKey: ['dodo_customer_id'],
+});
+
+export const DodoSubscriptionsBySubscription = defineTable<
+	DodoSubscriptionBySubscriptionRow,
+	'dodo_subscription_id'
+>({
+	name: 'dodo_subscriptions_by_subscription',
+	columns: DODO_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
+	primaryKey: ['dodo_subscription_id'],
+});
+
+export const DodoWebhookEvents = defineTable<DodoWebhookEventRow, 'event_id'>({
+	name: 'dodo_webhook_events',
+	columns: DODO_WEBHOOK_EVENT_COLUMNS,
+	primaryKey: ['event_id'],
+	defaultTtlSeconds: 2_592_000,
 });
 export const StorePurchases = defineTable<StorePurchaseRow, 'store_key'>({
 	name: 'store_purchases',

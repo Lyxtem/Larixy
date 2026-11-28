@@ -20,6 +20,8 @@ import {ThreadService} from '@app/api/channel/services/thread/ThreadService';
 import {ConnectionRequestService} from '@app/api/connection/ConnectionRequestService';
 import {ConnectionService} from '@app/api/connection/ConnectionService';
 import {OAuthConnectionService} from '@app/api/connection/OAuthConnectionService';
+import {DodoRepository} from '@app/api/dodo/DodoRepository';
+import {DodoService} from '@app/api/dodo/DodoService';
 import {DonationService} from '@app/api/donation/DonationService';
 import {DonationCheckoutService} from '@app/api/donation/services/DonationCheckoutService';
 import {DonationMagicLinkService} from '@app/api/donation/services/DonationMagicLinkService';
@@ -254,6 +256,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedStripeService: StripeService | undefined;
 	private cachedStoreEntitlementService: StoreEntitlementService | undefined;
 	private cachedDonationService: DonationService | undefined;
+	private cachedDodoService: DodoService | undefined;
 	private cachedOperatorPassCheckoutService: OperatorPassCheckoutService | undefined;
 	private cachedUserService: UserService | undefined;
 	private cachedUserAccountRequestService: UserAccountRequestService | undefined;
@@ -891,6 +894,16 @@ class RequestServices implements RequestScopedServices {
 			),
 		);
 		return this.cachedDonationService;
+	}
+
+	get dodoService(): DodoService {
+		this.cachedDodoService ??= new DodoService(
+			getUserRepository(),
+			this.gatewayService,
+			getInstanceConfigRepository(),
+			new DodoRepository(),
+		);
+		return this.cachedDodoService;
 	}
 
 	get operatorPassEntitlementService(): OperatorPassEntitlementService | undefined {
