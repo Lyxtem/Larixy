@@ -98,7 +98,15 @@ export const Notifications: FC<NotificationsProps> = observer(
 			if (isNativePush) {
 				if (value) {
 					void (async () => {
-						await PushSubscriptionService.registerPushSubscription();
+						const deviceId = await PushSubscriptionService.registerPushSubscription();
+						if (deviceId) NotificationCommands.permissionGranted();
+						else NotificationCommands.permissionDenied(i18n, true);
+						await refresh();
+					})();
+				} else {
+					void (async () => {
+						await PushSubscriptionService.unregisterAllPushSubscriptions();
+						NotificationCommands.permissionDenied(i18n, true);
 						await refresh();
 					})();
 				}
@@ -134,7 +142,9 @@ export const Notifications: FC<NotificationsProps> = observer(
 		const handleRegisterPushSubscription = () => {
 			if (isNativePush) {
 				void (async () => {
-					await PushSubscriptionService.registerPushSubscription();
+					const deviceId = await PushSubscriptionService.registerPushSubscription();
+					if (deviceId) NotificationCommands.permissionGranted();
+					else NotificationCommands.permissionDenied(i18n, true);
 					await refresh();
 				})();
 				return;
