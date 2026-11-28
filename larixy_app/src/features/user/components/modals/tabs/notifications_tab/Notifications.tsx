@@ -7,6 +7,7 @@ import {
 } from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {usePushSubscriptions} from '@app/features/notification/hooks/usePushSubscriptions';
 import * as NotificationUtils from '@app/features/notification/utils/NotificationUtils';
+import {isNativePushSupported} from '@app/features/platform/push/NativePushService';
 import * as PushSubscriptionService from '@app/features/platform/push/PushSubscriptionService';
 import {isInsecureBrowserContext} from '@app/features/platform/utils/SecureContext';
 import * as NotificationCommands from '@app/features/ui/commands/NotificationCommands';
@@ -91,8 +92,18 @@ export const Notifications: FC<NotificationsProps> = observer(
 		const {i18n} = useLingui();
 		const isPwa = isInstalledPwa();
 		const isPwaMobile = isPwaOnMobileOrTablet();
-		const {subscriptions, loading, refresh} = usePushSubscriptions(isPwaMobile);
+		const isNativePush = isNativePushSupported();
+		const {subscriptions, loading, refresh} = usePushSubscriptions(isPwaMobile || isNativePush);
 		const handleToggleNotifications = (value: boolean) => {
+			if (isNativePush) {
+				if (value) {
+					void (async () => {
+						await PushSubscriptionService.registerPushSubscription();
+						await refresh();
+					})();
+				}
+				return;
+			}
 			if (!value) {
 				NotificationCommands.permissionDenied(i18n, true);
 				return;
@@ -121,6 +132,13 @@ export const Notifications: FC<NotificationsProps> = observer(
 			} catch {}
 		};
 		const handleRegisterPushSubscription = () => {
+			if (isNativePush) {
+				void (async () => {
+					await PushSubscriptionService.registerPushSubscription();
+					await refresh();
+				})();
+				return;
+			}
 			if (typeof Notification === 'undefined') return;
 			const permissionPromise: Promise<NotificationPermission> =
 				Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
@@ -191,7 +209,7 @@ export const Notifications: FC<NotificationsProps> = observer(
 					onAfkTimeoutChange={handleAfkTimeoutChange}
 					data-flx="user.notifications-tab.notifications.push-settings"
 				/>
-				{isPwaMobile && (
+				{(isPwaMobile || isNativePush) && (
 					<div className={styles.pushSection} data-flx="user.notifications-tab.notifications.push-section">
 						<div data-flx="user.notifications-tab.notifications.div">
 							<h3 className={styles.pushHeading} data-flx="user.notifications-tab.notifications.push-heading">
