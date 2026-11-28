@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {OpenAPI} from '@app/api/middleware/OpenAPIMiddleware';
+import {DefaultUserOnly, LoginRequired} from '@app/api/middleware/AuthMiddleware';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
-import {DefaultUserOnly, LoginRequired} from '@app/api/middleware/RouteAccessMiddleware';
+import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {UrlResponse, WebhookReceivedResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
