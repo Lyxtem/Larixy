@@ -377,17 +377,35 @@ interface InstanceStreamerIntegrationConfig {
 	kick_client_secret: string | null;
 }
 
+interface InstanceDodoIntegrationConfig {
+	enabled: boolean | null;
+	test_mode: boolean | null;
+	api_key: string | null;
+	webhook_secret: string | null;
+	product_id: string | null;
+}
+
 interface InstanceIntegrationsConfig {
 	gif: InstanceGifIntegrationConfig;
 	youtube: InstanceYoutubeIntegrationConfig;
 	streamer: InstanceStreamerIntegrationConfig;
 	email: InstanceEmailIntegrationConfig;
 	bluesky: InstanceBlueskyIntegrationConfig;
+	dodo: InstanceDodoIntegrationConfig;
 }
 
 interface InstanceGifEffectiveConfig {
 	klipy_api_key: string | null;
 	active_api_key: string | null;
+	available: boolean;
+}
+
+export interface InstanceDodoEffectiveConfig {
+	enabled: boolean;
+	test_mode: boolean;
+	api_key: string | null;
+	webhook_secret: string | null;
+	product_id: string | null;
 	available: boolean;
 }
 
@@ -436,6 +454,14 @@ interface InstanceIntegrationsAdminConfig {
 		tos_uri: string | null;
 		policy_uri: string | null;
 		key_count: number;
+	};
+	dodo: {
+		enabled: boolean;
+		test_mode: boolean;
+		api_key_set: boolean;
+		webhook_secret_set: boolean;
+		product_id: string | null;
+		effective_available: boolean;
 	};
 }
 
@@ -487,6 +513,7 @@ export interface InstanceIntegrationsConfigPatch {
 	bluesky?: Partial<Omit<InstanceBlueskyIntegrationConfig, 'keys'>> & {
 		keys?: Array<Partial<InstanceBlueskyKeyIntegrationConfig>>;
 	};
+	dodo?: Partial<InstanceDodoIntegrationConfig>;
 }
 
 interface InstanceMediaConfigPatch {
@@ -1273,6 +1300,15 @@ const StoredInstanceIntegrationsSchema = z.object({
 			tos_uri: StoredIntegrationStringSchema,
 			policy_uri: StoredIntegrationStringSchema,
 			keys: StoredBlueskyKeysSchema,
+		})
+		.prefault({}),
+	dodo: z
+		.object({
+			enabled: StoredNullableBooleanSchema,
+			test_mode: StoredNullableBooleanSchema,
+			api_key: StoredIntegrationStringSchema,
+			webhook_secret: StoredIntegrationStringSchema,
+			product_id: StoredIntegrationStringSchema,
 		})
 		.prefault({}),
 }) satisfies z.ZodType<InstanceIntegrationsConfig>;
@@ -2917,6 +2953,10 @@ export class InstanceConfigRepository {
 				...(config.bluesky ?? {}),
 				keys: config.bluesky?.keys ?? current.bluesky.keys,
 			},
+			dodo: {
+				...current.dodo,
+				...(config.dodo ?? {}),
+			},
 		});
 		return {value: JSON.stringify(next), result: next};
 	}
@@ -2983,6 +3023,20 @@ export class InstanceConfigRepository {
 			klipy_api_key: klipyApiKey,
 			active_api_key: klipyApiKey,
 			available: Boolean(klipyApiKey),
+		};
+	}
+
+	async getEffectiveDodoConfig(): Promise<InstanceDodoEffectiveConfig> {
+		const integrations = await this.getInstanceIntegrationsConfig();
+		const dodo = integrations.dodo;
+		const enabled = dodo.enabled ?? false;
+		return {
+			enabled,
+			test_mode: dodo.test_mode ?? true,
+			api_key: dodo.api_key,
+			webhook_secret: dodo.webhook_secret,
+			product_id: dodo.product_id,
+			available: Boolean(enabled && dodo.api_key && dodo.webhook_secret && dodo.product_id),
 		};
 	}
 
@@ -3172,6 +3226,18 @@ export class InstanceConfigRepository {
 				tos_uri: bluesky.tos_uri || null,
 				policy_uri: bluesky.policy_uri || null,
 				key_count: bluesky.keys.length,
+			},
+			dodo: {
+				enabled: integrations.dodo.enabled ?? false,
+				test_mode: integrations.dodo.test_mode ?? true,
+				api_key_set: secretIsSet(integrations.dodo.api_key),
+				webhook_secret_set: secretIsSet(integrations.dodo.webhook_secret),
+				product_id: integrations.dodo.product_id,
+				effective_available:
+					(integrations.dodo.enabled ?? false) &&
+					secretIsSet(integrations.dodo.api_key) &&
+					secretIsSet(integrations.dodo.webhook_secret) &&
+					secretIsSet(integrations.dodo.product_id),
 			},
 		};
 	}

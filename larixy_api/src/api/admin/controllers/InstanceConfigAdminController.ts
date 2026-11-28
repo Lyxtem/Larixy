@@ -651,6 +651,15 @@ function toIntegrationsPatch(
 				keys: readOptionalField(integrations.bluesky, 'keys'),
 			}
 		: undefined;
+	patch.dodo = integrations.dodo
+		? omitUndefinedFields({
+				enabled: readOptionalField(integrations.dodo, 'enabled'),
+				test_mode: readOptionalField(integrations.dodo, 'test_mode'),
+				api_key: <redacted>, 'api_key'),
+				webhook_secret: readOptionalField(integrations.dodo, 'webhook_secret'),
+				product_id: readOptionalField(integrations.dodo, 'product_id'),
+			})
+		: undefined;
 	return patch;
 }
 

@@ -96,4 +96,20 @@ export const IntegrationRateLimitConfigs = {
 		bucket: 'stripe:webhook',
 		config: {limit: 300, windowMs: ms('1 minute'), exemptFromGlobal: true},
 	} as RouteRateLimitConfig,
+	DODO_CHECKOUT: {
+		bucket: 'dodo:checkout',
+		config: {limit: 3, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
+	DODO_CANCEL: {
+		bucket: 'dodo:subscription:cancel',
+		config: {limit: 5, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
+	DODO_PORTAL: {
+		bucket: 'dodo:customer_portal',
+		config: {limit: 5, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
+	DODO_WEBHOOK: {
+		bucket: 'dodo:webhook',
+		config: {limit: 300, windowMs: ms('1 minute'), exemptFromGlobal: true},
+	} as RouteRateLimitConfig,
 } as const;

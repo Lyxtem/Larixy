@@ -895,6 +895,14 @@ const InstanceIntegrationsResponse = z.object({
 		policy_uri: z.string().nullable(),
 		key_count: z.number().int().min(0),
 	}),
+	dodo: z.object({
+		enabled: z.boolean(),
+		test_mode: z.boolean(),
+		api_key_set: z.boolean(),
+		webhook_secret_set: z.boolean(),
+		product_id: z.string().nullable(),
+		effective_available: z.boolean(),
+	}),
 	connection_providers: z
 		.array(ConnectionProviderConfigResponse)
 		.describe('Profile connection providers. Always empty outside self-hosted instances'),
@@ -1097,6 +1105,15 @@ export const InstanceConfigUpdateRequest = z.object({
 						.optional(),
 				})
 				.register(schemaMetadata, {preserveNullFields: true})
+				.nullish(),
+			dodo: z
+				.object({
+					enabled: z.boolean().nullish(),
+					test_mode: z.boolean().nullish(),
+					api_key: z.string().trim().max(4096).nullish(),
+					webhook_secret: z.string().trim().max(4096).nullish(),
+					product_id: z.string().trim().max(256).nullish(),
+				})
 				.nullish(),
 			connection_providers: z
 				.array(ConnectionProviderUpdate)
