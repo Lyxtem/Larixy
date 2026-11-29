@@ -411,6 +411,13 @@ export const ERROR_I18N_MESSAGES = {
 	'discovery.disabled': "Explore isn't available on this instance.",
 	'discovery.insufficient_members': "This community doesn't have enough members to be listed in Explore.",
 	'discovery.not_discoverable': "This community isn't listed in Explore.",
+	'partner_program.disabled': "The Partner program isn't available on this instance.",
+	'partner_program.already_applied': 'This community already has a pending Partner application.',
+	'partner_program.application_not_found': "The Partner application wasn't found.",
+	'partner_program.application_already_reviewed': 'This Partner application has already been reviewed.',
+	'partner_program.not_eligible': "This community doesn't meet the Partner program requirements yet.",
+	'partner_program.already_partner': 'This community is already a Partner.',
+	'partner_program.not_owner': 'Only the server owner can apply for the Partner program.',
 	'dodo.error':
 		'{supportEmail, select, null {Payment processing encountered an error. Please try again or contact the administrators of this instance.} other {Payment processing encountered an error. Please try again or contact support.}}',
 	'dodo.no_subscription_found': 'No subscription found.',

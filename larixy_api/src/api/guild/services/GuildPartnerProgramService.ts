@@ -39,7 +39,7 @@ import {snowflakeToDate} from '@larixy/snowflake/src/Snowflake';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 
-export interface PartnerChecklistItem {
+interface PartnerChecklistItem {
 	key: PartnerChecklistKey;
 	status: PartnerChecklistStatusType;
 	current: number | boolean | null;
