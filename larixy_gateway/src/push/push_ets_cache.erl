@@ -12,6 +12,10 @@
     put_blocked_ids_fetched/3,
     reserve_blocked_ids/1,
     delete_blocked_ids/1,
+    get_user_status/1,
+    put_user_status_fetched/3,
+    reserve_user_statuses/1,
+    delete_user_status/1,
     release/1,
     rebalance/0,
     cache_stats/0,
@@ -22,6 +26,7 @@
 
 -define(USER_GUILD_SETTINGS, push_user_guild_settings).
 -define(BLOCKED_IDS, push_blocked_ids).
+-define(USER_STATUSES, push_user_statuses).
 
 -define(MAX_TABLE_ENTRIES, 500000).
 -define(EVICT_BATCH, 4096).
@@ -30,6 +35,9 @@
 -define(DEFAULT_BLOCKED_IDS_TTL, 300).
 -define(MIN_BLOCKED_IDS_TTL, 30).
 -define(MAX_BLOCKED_IDS_TTL, 3600).
+-define(DEFAULT_USER_STATUS_TTL, 300).
+-define(MIN_USER_STATUS_TTL, 30).
+-define(MAX_USER_STATUS_TTL, 3600).
 
 -define(ETS_OPTS, [
     named_table, public, set, {read_concurrency, true}, {write_concurrency, true}
@@ -41,6 +49,7 @@
 init() ->
     ensure_table(?USER_GUILD_SETTINGS),
     ensure_table(?BLOCKED_IDS),
+    ensure_table(?USER_STATUSES),
     ok.
 
 -spec get_user_guild_settings(integer(), integer()) -> map() | undefined.
@@ -103,6 +112,52 @@ delete_blocked_ids(UserId) ->
         error:badarg -> ok
     end.
 
+-spec get_user_status(integer()) -> binary() | undefined.
+get_user_status(UserId) ->
+    try ets:lookup(?USER_STATUSES, UserId) of
+        [{UserId, Status}] when is_binary(Status) ->
+            Status;
+        [{UserId, Status, infinity}] when is_binary(Status) ->
+            Status;
+        [{UserId, Status, ExpiresAt}] when is_binary(Status), is_integer(ExpiresAt) ->
+            live_fetched_user_status(Status, ExpiresAt);
+        _ ->
+            undefined
+    catch
+        error:badarg -> undefined
+    end.
+
+-spec live_fetched_user_status(binary(), integer()) -> binary() | undefined.
+live_fetched_user_status(Status, ExpiresAt) ->
+    case erlang:system_time(second) < ExpiresAt of
+        true -> Status;
+        false -> undefined
+    end.
+
+-spec put_user_status_fetched(integer(), binary(), fill()) -> ok.
+put_user_status_fetched(UserId, Status, {?USER_STATUSES, _, _} = Fill) ->
+    ExpiresAt = erlang:system_time(second) + user_status_ttl_seconds(),
+    fill(Fill, {UserId, Status, ExpiresAt}).
+
+-spec reserve_user_statuses([integer()]) -> fill().
+reserve_user_statuses(UserIds) ->
+    reserve(?USER_STATUSES, UserIds).
+
+-spec delete_user_status(integer()) -> ok.
+delete_user_status(UserId) ->
+    try ets:delete(?USER_STATUSES, UserId) of
+        true -> ok
+    catch
+        error:badarg -> ok
+    end.
+
+-spec user_status_ttl_seconds() -> pos_integer().
+user_status_ttl_seconds() ->
+    Value = push_utils:app_pos_integer(
+        push_user_status_cache_ttl_seconds, ?DEFAULT_USER_STATUS_TTL
+    ),
+    min(max(Value, ?MIN_USER_STATUS_TTL), ?MAX_USER_STATUS_TTL).
+
 -spec blocked_ids_ttl_seconds() -> pos_integer().
 blocked_ids_ttl_seconds() ->
     Value = push_utils:app_pos_integer(
@@ -141,6 +196,9 @@ reserve_key(Table, Key, Token, ReservedAt) ->
 stale_rows(?BLOCKED_IDS, Key) ->
     Now = erlang:system_time(second),
     [{{Key, '_', '$1'}, [{is_integer, '$1'}, {'=<', '$1', Now}], [true]}];
+stale_rows(?USER_STATUSES, Key) ->
+    Now = erlang:system_time(second),
+    [{{Key, '_', '$1'}, [{is_integer, '$1'}, {'=<', '$1', Now}], [true]}];
 stale_rows(_Table, _Key) ->
     [].
 
@@ -165,22 +223,28 @@ rebalance() ->
     init(),
     _ = rebalance_table(?USER_GUILD_SETTINGS, fun user_id_from_user_guild_key/1),
     _ = rebalance_table(?BLOCKED_IDS, fun user_id_from_key/1),
+    _ = rebalance_table(?USER_STATUSES, fun user_id_from_key/1),
     ok.
 
 -spec cache_stats() -> map().
 cache_stats() ->
     #{
         user_guild_settings_size => table_size(?USER_GUILD_SETTINGS),
-        blocked_ids_size => table_size(?BLOCKED_IDS)
+        blocked_ids_size => table_size(?BLOCKED_IDS),
+        user_statuses_size => table_size(?USER_STATUSES)
     }.
 
 -spec evict_tables(map()) -> ok.
 evict_tables(MaxEntries) ->
     Now = erlang:system_time(second),
     select_delete(?BLOCKED_IDS, expired_rows(Now)),
-    lists:foreach(fun expire_reservations/1, [?USER_GUILD_SETTINGS, ?BLOCKED_IDS]),
+    select_delete(?USER_STATUSES, expired_rows(Now)),
+    lists:foreach(
+        fun expire_reservations/1, [?USER_GUILD_SETTINGS, ?BLOCKED_IDS, ?USER_STATUSES]
+    ),
     evict_table(?USER_GUILD_SETTINGS, maps:get(user_guild_settings, MaxEntries, undefined)),
     evict_table(?BLOCKED_IDS, maps:get(blocked_ids, MaxEntries, undefined)),
+    evict_table(?USER_STATUSES, maps:get(user_statuses, MaxEntries, undefined)),
     ok.
 
 -spec expired_rows(integer()) -> ets:match_spec().

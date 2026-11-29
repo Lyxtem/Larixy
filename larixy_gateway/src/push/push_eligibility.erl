@@ -4,6 +4,7 @@
 -typing([eqwalizer]).
 
 -export([is_user_blocked/2]).
+-export([is_user_dnd/1]).
 -export([check_user_guild_settings/8]).
 -export([prefetch_user_guild_settings/3]).
 -export([should_allow_notification/6]).
@@ -88,6 +89,10 @@ is_user_blocked(UserId, AuthorId) ->
         undefined -> false;
         BlockedIds -> lists:member(AuthorId, BlockedIds)
     end.
+
+-spec is_user_dnd(integer()) -> boolean().
+is_user_dnd(UserId) ->
+    push_ets_cache:get_user_status(UserId) =:= <<"dnd">>.
 
 -spec check_user_guild_settings(
     integer(), integer(), integer(), map(), integer(), map(), map(), map() | undefined

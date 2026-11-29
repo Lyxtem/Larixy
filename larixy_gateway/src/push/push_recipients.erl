@@ -9,6 +9,10 @@
 -define(CNT_FETCH_FAILURES, push_blocked_ids_fetch_failures).
 -define(CNT_SUPPRESSED, push_blocked_ids_suppressed).
 -define(CNT_BUDGET_EXHAUSTED, push_blocked_ids_budget_exhausted).
+-define(CNT_DND_FETCH_ATTEMPTS, push_dnd_fetch_attempts).
+-define(CNT_DND_FETCH_FAILURES, push_dnd_fetch_failures).
+-define(CNT_DND_SUPPRESSED, push_dnd_suppressed).
+-define(CNT_DND_BUDGET_EXHAUSTED, push_dnd_budget_exhausted).
 -define(MAX_FETCH_RPCS, 8).
 -define(DEFAULT_FETCH_USERS, 2000).
 -define(MAX_FETCH_USERS, 5000).
@@ -39,7 +43,9 @@ filter_eligible(
     SuppliedMetadata
 ) ->
     LargeGuildMetadata = resolve_large_guild_metadata(GuildId, SuppliedMetadata),
-    Candidates = drop_blocked_recipients(UserIds, AuthorId, #{}),
+    Candidates = drop_dnd_recipients(
+        drop_blocked_recipients(UserIds, AuthorId, #{}), #{}
+    ),
     push_eligibility:prefetch_user_guild_settings(Candidates, AuthorId, GuildId),
     EligibleUsers = lists:filter(
         fun(UserId) ->
@@ -60,7 +66,8 @@ filter_eligible(
     Unblocked = drop_blocked_recipients(
         EligibleUsers, AuthorId, fetch_missing_blocked_ids(EligibleUsers)
     ),
-    age_gate(MessageData, Unblocked).
+    Undisturbed = drop_dnd_recipients(Unblocked, fetch_missing_user_statuses(Unblocked)),
+    age_gate(MessageData, Undisturbed).
 
 -spec age_gate(map(), [integer()]) -> [integer()].
 age_gate(MessageData, UserIds) ->
@@ -251,6 +258,138 @@ blocked_ids_from_response(Values) when is_list(Values) ->
 blocked_ids_from_response(_Values) ->
     [].
 
+-spec drop_dnd_recipients([integer()], #{integer() => binary()}) -> [integer()].
+drop_dnd_recipients(UserIds, Fetched) ->
+    Kept = lists:filter(
+        fun(UserId) -> not is_dnd_recipient(UserId, Fetched) end,
+        UserIds
+    ),
+    count_dnd_suppressed(length(UserIds) - length(Kept)),
+    Kept.
+
+-spec is_dnd_recipient(integer(), #{integer() => binary()}) -> boolean().
+is_dnd_recipient(UserId, Fetched) ->
+    maps:get(UserId, Fetched, undefined) =:= <<"dnd">> orelse
+        push_eligibility:is_user_dnd(UserId).
+
+-spec count_dnd_suppressed(non_neg_integer()) -> ok.
+count_dnd_suppressed(0) ->
+    ok;
+count_dnd_suppressed(Suppressed) ->
+    push_worker_pool:bump_counter(?CNT_DND_SUPPRESSED, Suppressed).
+
+-spec fetch_missing_user_statuses([integer()]) -> #{integer() => binary()}.
+fetch_missing_user_statuses(UserIds) ->
+    case missing_user_statuses(UserIds) of
+        [] -> #{};
+        Missing -> fetch_user_statuses_within_budget(Missing)
+    end.
+
+-spec missing_user_statuses([integer()]) -> [integer()].
+missing_user_statuses(UserIds) ->
+    lists:usort(lists:filter(fun is_user_status_cache_miss/1, UserIds)).
+
+-spec is_user_status_cache_miss(integer()) -> boolean().
+is_user_status_cache_miss(UserId) ->
+    push_ets_cache:get_user_status(UserId) =:= undefined.
+
+-spec fetch_user_statuses_within_budget([integer()]) -> #{integer() => binary()}.
+fetch_user_statuses_within_budget(Missing) ->
+    {Budget, ChunkSize} = dnd_fetch_budget(),
+    Budgeted = lists:sublist(Missing, Budget),
+    count_dnd_budget_exhausted(length(Missing) - length(Budgeted)),
+    Fill = push_ets_cache:reserve_user_statuses(Budgeted),
+    try
+        fetch_user_statuses_chunks(chunk_user_ids(Budgeted, ChunkSize, []), Fill, #{})
+    catch
+        Class:Reason -> user_status_fetch_crashed(Class, Reason)
+    after
+        push_ets_cache:release(Fill)
+    end.
+
+-spec user_status_fetch_crashed(throw | error | exit, term()) -> #{}.
+user_status_fetch_crashed(Class, Reason) ->
+    push_worker_pool:bump_counter(?CNT_DND_FETCH_FAILURES, 1),
+    logger:debug("Push: user status fetch crashed", #{class => Class, reason => Reason}),
+    #{}.
+
+-spec dnd_fetch_budget() -> {pos_integer(), pos_integer()}.
+dnd_fetch_budget() ->
+    ChunkSize = dnd_fetch_chunk(),
+    MaxUsers = dnd_fetch_max_users(),
+    {min(MaxUsers, ChunkSize * ?MAX_FETCH_RPCS), ChunkSize}.
+
+-spec count_dnd_budget_exhausted(non_neg_integer()) -> ok.
+count_dnd_budget_exhausted(0) ->
+    ok;
+count_dnd_budget_exhausted(Skipped) ->
+    push_worker_pool:bump_counter(?CNT_DND_BUDGET_EXHAUSTED, Skipped).
+
+-spec fetch_user_statuses_chunks(
+    [[integer()]], push_ets_cache:fill(), #{integer() => binary()}
+) -> #{integer() => binary()}.
+fetch_user_statuses_chunks([], _Fill, Fetched) ->
+    Fetched;
+fetch_user_statuses_chunks([Chunk | Rest], Fill, Fetched) ->
+    case fetch_user_statuses_chunk(Chunk, Fill) of
+        {ok, ChunkFetched} ->
+            fetch_user_statuses_chunks(Rest, Fill, maps:merge(Fetched, ChunkFetched));
+        error ->
+            Fetched
+    end.
+
+-spec fetch_user_statuses_chunk([integer()], push_ets_cache:fill()) ->
+    {ok, #{integer() => binary()}} | error.
+fetch_user_statuses_chunk([], _Fill) ->
+    {ok, #{}};
+fetch_user_statuses_chunk(UserIds, Fill) ->
+    push_worker_pool:bump_counter(?CNT_DND_FETCH_ATTEMPTS, 1),
+    Request = #{
+        <<"type">> => <<"get_user_statuses">>,
+        <<"user_ids">> => [integer_to_binary(UserId) || UserId <- UserIds]
+    },
+    case rpc_client:call(Request) of
+        {ok, Data} ->
+            {ok, cache_user_statuses_response(UserIds, Data, Fill)};
+        {error, Reason} ->
+            fetch_user_statuses_failed(Reason, length(UserIds))
+    end.
+
+-spec fetch_user_statuses_failed(term(), non_neg_integer()) -> error.
+fetch_user_statuses_failed(Reason, UserCount) ->
+    push_worker_pool:bump_counter(?CNT_DND_FETCH_FAILURES, 1),
+    logger:debug("Push: user status fetch failed", #{
+        reason => Reason, user_count => UserCount
+    }),
+    error.
+
+-spec cache_user_statuses_response([integer()], map(), push_ets_cache:fill()) ->
+    #{integer() => binary()}.
+cache_user_statuses_response(UserIds, Data, Fill) ->
+    maps:from_list([{UserId, cache_user_status_entry(UserId, Data, Fill)} || UserId <- UserIds]).
+
+-spec cache_user_status_entry(integer(), map(), push_ets_cache:fill()) -> binary().
+cache_user_status_entry(UserId, Data, Fill) ->
+    Status = user_status_from_response(maps:get(integer_to_binary(UserId), Data, undefined)),
+    ok = push_ets_cache:put_user_status_fetched(UserId, Status, Fill),
+    Status.
+
+-spec user_status_from_response(term()) -> binary().
+user_status_from_response(Status) when is_binary(Status) ->
+    Status;
+user_status_from_response(_Status) ->
+    <<"online">>.
+
+-spec dnd_fetch_max_users() -> pos_integer().
+dnd_fetch_max_users() ->
+    Value = push_utils:app_pos_integer(push_dnd_fetch_max_users, ?DEFAULT_FETCH_USERS),
+    min(Value, ?MAX_FETCH_USERS).
+
+-spec dnd_fetch_chunk() -> pos_integer().
+dnd_fetch_chunk() ->
+    Value = push_utils:app_pos_integer(push_dnd_fetch_chunk, ?DEFAULT_FETCH_CHUNK),
+    min(max(Value, ?MIN_FETCH_CHUNK), ?MAX_FETCH_CHUNK).
+
 -spec blocked_ids_fetch_max_users() -> pos_integer().
 blocked_ids_fetch_max_users() ->
     Value = push_utils:app_pos_integer(push_blocked_ids_fetch_max_users, ?DEFAULT_FETCH_USERS),
@@ -267,5 +406,9 @@ counters() ->
         blocked_ids_fetch_attempts => push_worker_pool:read_counter(?CNT_FETCH_ATTEMPTS),
         blocked_ids_fetch_failures => push_worker_pool:read_counter(?CNT_FETCH_FAILURES),
         blocked_ids_suppressed => push_worker_pool:read_counter(?CNT_SUPPRESSED),
-        blocked_ids_budget_exhausted => push_worker_pool:read_counter(?CNT_BUDGET_EXHAUSTED)
+        blocked_ids_budget_exhausted => push_worker_pool:read_counter(?CNT_BUDGET_EXHAUSTED),
+        dnd_fetch_attempts => push_worker_pool:read_counter(?CNT_DND_FETCH_ATTEMPTS),
+        dnd_fetch_failures => push_worker_pool:read_counter(?CNT_DND_FETCH_FAILURES),
+        dnd_suppressed => push_worker_pool:read_counter(?CNT_DND_SUPPRESSED),
+        dnd_budget_exhausted => push_worker_pool:read_counter(?CNT_DND_BUDGET_EXHAUSTED)
     }.

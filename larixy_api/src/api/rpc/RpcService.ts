@@ -407,6 +407,13 @@ export class RpcService {
 						userIds: request.user_ids.map(createUserID),
 					}),
 				};
+			case 'get_user_statuses':
+				return {
+					type: 'get_user_statuses',
+					data: await this.getUserStatuses({
+						userIds: request.user_ids.map(createUserID),
+					}),
+				};
 			case 'get_users_adult_content_allowed':
 				return {
 					type: 'get_users_adult_content_allowed',
@@ -1979,6 +1986,29 @@ export class RpcService {
 				throw settledBlockedIds.reason;
 			}
 			result[userIds[index]!.toString()] = settledBlockedIds.value.map((blockedUserId) => blockedUserId.toString());
+		}
+		return result;
+	}
+
+	private async getUserStatuses(params: {userIds: Array<UserID>}): Promise<Record<string, string>> {
+		const {userIds} = params;
+		const settled = await allSettledWithConcurrency(userIds, RPC_RESPONSE_MAP_CONCURRENCY, (userId) =>
+			this.userRepository.findSettings(userId),
+		);
+		const result: Record<string, string> = {};
+		for (const [index, settledSettings] of settled.entries()) {
+			if (settledSettings.status === 'rejected') {
+				throw settledSettings.reason;
+			}
+			const settings = settledSettings.value;
+			if (!settings) {
+				result[userIds[index]!.toString()] = 'online';
+				continue;
+			}
+			result[userIds[index]!.toString()] =
+				settings.statusResetsAt && settings.statusResetsTo && settings.statusResetsAt.getTime() <= Date.now()
+					? settings.statusResetsTo
+					: settings.status;
 		}
 		return result;
 	}
