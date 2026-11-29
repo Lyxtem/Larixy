@@ -74,7 +74,12 @@ export class MessagesResource {
 		const form = new FormData();
 		form.set('payload_json', JSON.stringify(body));
 		files.forEach((file, index) => {
-			const blob = file.data instanceof Blob ? file.data : new Blob([file.data as BlobPart], {type: file.contentType});
+			const blob =
+				file.data instanceof Blob
+					? file.data
+					: new Blob([file.data.buffer.slice(file.data.byteOffset, file.data.byteOffset + file.data.byteLength) as ArrayBuffer], {
+							type: file.contentType,
+						});
 			form.set(`files[${index}]`, blob, file.name);
 		});
 		return this.transport.request('POST', `/channels/${channelId}/messages`, {formData: form});

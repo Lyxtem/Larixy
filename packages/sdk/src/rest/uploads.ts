@@ -100,7 +100,7 @@ export class AttachmentUploader {
 		const res = await this.transport.fetchRaw(url, {
 			method: 'PUT',
 			headers: {'content-type': contentType},
-			body: bytes as BodyInit,
+			body: bytes as Uint8Array<ArrayBuffer>,
 		});
 		if (!res.ok) {
 			throw new Error(`Attachment upload failed: HTTP ${res.status}`);

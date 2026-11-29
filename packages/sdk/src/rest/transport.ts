@@ -135,7 +135,7 @@ export class RestTransport {
 		if (options.reason) {
 			headers['x-audit-log-reason'] = encodeURIComponent(options.reason);
 		}
-		let body: BodyInit | undefined;
+		let body: RequestInit['body'];
 		if (options.formData) {
 			body = options.formData;
 		} else if (options.json !== undefined) {
