@@ -43,7 +43,7 @@ Under construction, in phases:
 3. **Gateway** — connection state machine, heartbeat/resume/reconnect,
    typed dispatcher, optional cache. (done)
 4. **Bot surface** — entities with convenience methods, embed builder,
-   permissions bit field, OAuth2 invite helper.
+   permissions bit field, OAuth2 invite helper. (done)
 5. **Validation** — the official community bot rewritten on the SDK.
 6. **Docs** — a "your first bot" guide and the SDK reference.
 
