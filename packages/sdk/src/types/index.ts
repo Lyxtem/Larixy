@@ -3,10 +3,9 @@
 /**
  * Shared types for the Larixy API and gateway.
  *
- * The full REST surface is generated in phase 1 from `@larixy/schema` and
- * the served OpenAPI document, and the gateway payloads are handwritten
- * from the gateway docs; this module starts with the one type everything
- * else builds on.
+ * The REST surface (api.generated, operations.generated) is generated
+ * by tools/sdk-codegen from the pinned OpenAPI snapshot; the gateway
+ * types (gateway.ts) are handwritten from the gateway documentation.
  */
 
 declare const snowflakeBrand: unique symbol;
@@ -17,3 +16,7 @@ declare const snowflakeBrand: unique symbol;
  * them from being mixed up with arbitrary strings by accident.
  */
 export type Snowflake = string & {readonly [snowflakeBrand]: true};
+
+export * from './api.generated';
+export * from './gateway';
+export * as Operations from './operations.generated';
