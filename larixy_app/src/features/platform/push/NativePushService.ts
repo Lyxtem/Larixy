@@ -55,6 +55,37 @@ const writeLastNativePushToken = (token: string | null): void => {
 	}
 };
 
+// The exact failure of the most recent native registration attempt. Until now
+// every failure path only wrote to the app logger and resolved null, so a
+// silent plugin (no token, no error event) was indistinguishable from a
+// permission denial on the device itself. The notification settings screen
+// reads this so the failure can be seen and screenshotted on the phone.
+let lastNativePushRegistrationError: string | null = null;
+const lastNativePushRegistrationErrorListeners = new Set<() => void>();
+
+const describeNativePushError = (error: unknown): string => {
+	if (error instanceof Error) return error.message;
+	if (typeof error === 'string') return error;
+	return String(error);
+};
+
+const setLastNativePushRegistrationError = (error: string | null): void => {
+	if (lastNativePushRegistrationError === error) return;
+	lastNativePushRegistrationError = error;
+	for (const listener of lastNativePushRegistrationErrorListeners) listener();
+};
+
+export function getLastNativePushRegistrationError(): string | null {
+	return lastNativePushRegistrationError;
+}
+
+export function subscribeToLastNativePushRegistrationError(listener: () => void): () => void {
+	lastNativePushRegistrationErrorListeners.add(listener);
+	return () => {
+		lastNativePushRegistrationErrorListeners.delete(listener);
+	};
+}
+
 const getCapacitorBridge = (): CapacitorBridge | null => {
 	if (typeof window === 'undefined') return null;
 	const bridge = (window as unknown as {Capacitor?: CapacitorBridge}).Capacitor;
@@ -103,6 +134,7 @@ async function registerDeviceToken(token: string): Promise<string | null> {
 		},
 	});
 	writeLastNativePushToken(token);
+	setLastNativePushRegistrationError(null);
 	logger.debug('Registered native push device', {deviceId: response.body.device_id});
 	return response.body.device_id;
 }
@@ -123,12 +155,14 @@ async function ensureListeners(plugin: PushNotificationsPlugin): Promise<void> {
 			(deviceId) => settleTokenWaiters(deviceId),
 			(error) => {
 				logger.error('Failed to register the native push token with the backend', {error});
+				setLastNativePushRegistrationError(describeNativePushError(error));
 				settleTokenWaiters(null);
 			},
 		);
 	});
 	await plugin.addListener('registrationError', (event) => {
 		logger.error('Native push registration failed', {error: event.error});
+		setLastNativePushRegistrationError(describeNativePushError(event.error));
 		settleTokenWaiters(null);
 	});
 	await plugin.addListener('pushNotificationReceived', (event) => {
@@ -144,8 +178,12 @@ export async function registerNativePushSubscription(): Promise<string | null> {
 	if (nativeRegisterPromise) return nativeRegisterPromise;
 	const promise = (async () => {
 		try {
+			setLastNativePushRegistrationError(null);
 			const plugin = getPushNotificationsPlugin();
-			if (!plugin) return null;
+			if (!plugin) {
+				setLastNativePushRegistrationError('PushNotifications plugin is not available in this shell');
+				return null;
+			}
 			let permission = await plugin.checkPermissions();
 			if (permission.receive === 'prompt' || permission.receive === 'prompt-with-rationale') {
 				permission = await plugin.requestPermissions();
@@ -154,12 +192,27 @@ export async function registerNativePushSubscription(): Promise<string | null> {
 				logger.debug('Native push permission is not granted; skipping registration', {
 					status: permission.receive,
 				});
+				setLastNativePushRegistrationError(
+					`Native push permission is not granted (status: ${permission.receive})`,
+				);
 				return null;
 			}
 			await ensureListeners(plugin);
 			const deviceIdPromise = new Promise<string | null>((resolve) => {
-				tokenWaiters.push(resolve);
-				setTimeout(() => resolve(null), REGISTRATION_TIMEOUT_MS);
+				let settled = false;
+				tokenWaiters.push((deviceId) => {
+					if (settled) return;
+					settled = true;
+					resolve(deviceId);
+				});
+				setTimeout(() => {
+					if (settled) return;
+					settled = true;
+					setLastNativePushRegistrationError(
+						`Registration timed out after ${REGISTRATION_TIMEOUT_MS} ms: the push plugin returned neither a token nor an error`,
+					);
+					resolve(null);
+				}, REGISTRATION_TIMEOUT_MS);
 			});
 			await plugin.register();
 			// The registration event settles the waiters; if the plugin stays
@@ -168,6 +221,7 @@ export async function registerNativePushSubscription(): Promise<string | null> {
 			return await deviceIdPromise;
 		} catch (error) {
 			logger.error('Failed to register native push subscription', {error});
+			setLastNativePushRegistrationError(describeNativePushError(error));
 			return null;
 		} finally {
 			nativeRegisterPromise = null;
