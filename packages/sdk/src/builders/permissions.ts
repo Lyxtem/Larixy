@@ -95,6 +95,7 @@ export class PermissionsBitField {
 	}
 
 	/** True when every given flag is present. Administrators pass unless checkAdmin is false. */
+	has(flag: PermissionResolvable, checkAdmin?: boolean): boolean;
 	has(...flags: PermissionResolvable[]): boolean;
 	has(flags: PermissionResolvable[], checkAdmin?: boolean): boolean;
 	has(...args: [PermissionResolvable, boolean?] | [PermissionResolvable[], boolean?] | PermissionResolvable[]): boolean {
@@ -112,6 +113,7 @@ export class PermissionsBitField {
 	}
 
 	/** The given flags this bitfield lacks (empty when it has them all). */
+	missing(flag: PermissionResolvable, checkAdmin?: boolean): PermissionFlag[];
 	missing(...flags: PermissionResolvable[]): PermissionFlag[];
 	missing(flags: PermissionResolvable[], checkAdmin?: boolean): PermissionFlag[];
 	missing(...args: unknown[]): PermissionFlag[] {

@@ -42,7 +42,7 @@ export class Role extends BaseEntity<GuildRoleResponse> {
 		return `<@&${this.id}>`;
 	}
 
-	toString(): string {
+	override toString(): string {
 		return this.mention;
 	}
 }

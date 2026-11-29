@@ -33,7 +33,7 @@ export class Channel extends BaseEntity<ChannelResponse> {
 		return `<#${this.id}>`;
 	}
 
-	toString(): string {
+	override toString(): string {
 		return this.mention;
 	}
 

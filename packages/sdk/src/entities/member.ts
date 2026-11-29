@@ -50,7 +50,7 @@ export class GuildMember extends BaseEntity<GuildMemberResponse> {
 		return `<@${this.userId}>`;
 	}
 
-	toString(): string {
+	override toString(): string {
 		return this.mention;
 	}
 

@@ -85,7 +85,7 @@ export class Guild extends BaseEntity<GuildResponse> {
 		this.client.cache.guilds.delete(this.id);
 	}
 
-	toString(): string {
+	override toString(): string {
 		return this.name;
 	}
 }

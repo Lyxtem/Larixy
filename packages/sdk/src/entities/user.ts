@@ -27,7 +27,7 @@ export class User extends BaseEntity<UserRaw> {
 		return `<@${this.id}>`;
 	}
 
-	toString(): string {
+	override toString(): string {
 		return this.mention;
 	}
 

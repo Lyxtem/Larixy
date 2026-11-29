@@ -4,6 +4,7 @@ import {describe, expect, it, vi} from 'vitest';
 import {EmbedBuilder, inviteUrl, PermissionFlags, PermissionsBitField} from './builders/index';
 import {Client} from './client';
 import type {WebSocketLike} from './gateway/socket';
+import type {Snowflake} from './types/index';
 
 type Listener = (event: never) => void;
 
@@ -40,10 +41,10 @@ class FakeSocket implements WebSocketLike {
 	}
 }
 
-const GUILD_ID = '1572714850054832128';
-const CHANNEL_ID = '1573072001109590016';
-const USER_ID = '1574838168002232320';
-const ROLE_ID = '1575916858895237121';
+const GUILD_ID = '1572714850054832128' as Snowflake;
+const CHANNEL_ID = '1573072001109590016' as Snowflake;
+const USER_ID = '1574838168002232320' as Snowflake;
+const ROLE_ID = '1575916858895237121' as Snowflake;
 
 const READY = {
 	op: 0,
@@ -236,7 +237,7 @@ describe('EmbedBuilder and inviteUrl', () => {
 	});
 
 	it('builds the OAuth2 invite URL with the decimal permission mask', () => {
-		const url = inviteUrl({clientId: '1574794172777365504', permissions: ['VIEW_CHANNEL', 'SEND_MESSAGES']});
+		const url = inviteUrl({clientId: '1574794172777365504' as Snowflake, permissions: ['VIEW_CHANNEL', 'SEND_MESSAGES']});
 		expect(url).toContain('https://larixy.xyz/oauth2/authorize');
 		expect(url).toContain('client_id=1574794172777365504');
 		expect(url).toContain('scope=bot');
