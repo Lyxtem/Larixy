@@ -34,6 +34,7 @@ import type {
 	PartnerProgramOverviewResponse,
 	PartnerSocialLinkSchema,
 } from '@larixy/schema/src/domains/guild/GuildPartnerProgramSchemas';
+import type {MessageDescriptor} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {CheckCircleIcon, InfoIcon, QuestionIcon, XCircleIcon} from '@phosphor-icons/react';
@@ -290,18 +291,27 @@ const GuildPartnerTab: React.FC<{guildId: string}> = observer(({guildId}) => {
 			setIsWithdrawing(false);
 		}
 	}, [guildId, commitRemoteValues, i18n]);
+	// Until the message catalogs are extracted, an untranslated message falls
+	// back to its raw source string with the {required} placeholder still in
+	// it, so substitute it manually in that case. Once a compiled catalog
+	// entry exists, i18n._ already interpolates and the replace is a no-op.
+	const withRequired = (descriptor: MessageDescriptor, required: number): string =>
+		i18n._(descriptor, {required}).replace('{required}', String(required));
 	const checklistLabels: Record<string, string> = useMemo(
 		() => ({
-			[PartnerChecklistKeys.MEMBERS]: i18n._(CHECK_MEMBERS_DESCRIPTOR, {
-				required: overview?.requirements.min_member_count ?? 0,
-			}),
-			[PartnerChecklistKeys.SERVER_AGE]: i18n._(CHECK_AGE_DESCRIPTOR, {
-				required: (overview?.requirements.min_age_weeks ?? 0) * 7,
-			}),
-			[PartnerChecklistKeys.REGULAR_ACTIVITY]: i18n._(CHECK_ACTIVITY_DESCRIPTOR, {required: 3}),
-			[PartnerChecklistKeys.RETENTION]: i18n._(CHECK_RETENTION_DESCRIPTOR, {
-				required: overview?.requirements.min_retention_percent ?? 0,
-			}),
+			[PartnerChecklistKeys.MEMBERS]: withRequired(
+				CHECK_MEMBERS_DESCRIPTOR,
+				overview?.requirements.min_member_count ?? 0,
+			),
+			[PartnerChecklistKeys.SERVER_AGE]: withRequired(
+				CHECK_AGE_DESCRIPTOR,
+				(overview?.requirements.min_age_weeks ?? 0) * 7,
+			),
+			[PartnerChecklistKeys.REGULAR_ACTIVITY]: withRequired(CHECK_ACTIVITY_DESCRIPTOR, 3),
+			[PartnerChecklistKeys.RETENTION]: withRequired(
+				CHECK_RETENTION_DESCRIPTOR,
+				overview?.requirements.min_retention_percent ?? 0,
+			),
 			[PartnerChecklistKeys.RULES_CHANNEL]: i18n._(CHECK_RULES_DESCRIPTOR),
 			[PartnerChecklistKeys.MODERATION_2FA]: i18n._(CHECK_2FA_DESCRIPTOR),
 			[PartnerChecklistKeys.OWNER_STANDING]: i18n._(CHECK_OWNER_DESCRIPTOR),
