@@ -20,8 +20,10 @@ import {GatewayRequestService} from '@app/api/gateway/GatewayRequestService';
 import {createNatsGifProvider} from '@app/api/gif/NatsGifProvider';
 import {GuildAuditLogService} from '@app/api/guild/GuildAuditLogService';
 import {GuildDiscoveryRepository} from '@app/api/guild/repositories/GuildDiscoveryRepository';
+import {GuildPartnerApplicationRepository} from '@app/api/guild/repositories/GuildPartnerApplicationRepository';
 import {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {GuildDiscoveryService} from '@app/api/guild/services/GuildDiscoveryService';
+import {GuildPartnerProgramService} from '@app/api/guild/services/GuildPartnerProgramService';
 import {AssetDeletionQueue} from '@app/api/infrastructure/AssetDeletionQueue';
 import {AvatarService} from '@app/api/infrastructure/AvatarService';
 import {CachePurgeQueue, type IPurgeQueue, NoopPurgeQueue} from '@app/api/infrastructure/CachePurgeQueue';
@@ -135,6 +137,7 @@ export const getVoiceRepository = singleton(() => new VoiceRepository());
 export const getApplicationRepository = singleton(() => new ApplicationRepository());
 export const getOAuth2TokenRepository = singleton(() => new OAuth2TokenRepository());
 export const getGuildDiscoveryRepository = singleton(() => new GuildDiscoveryRepository());
+export const getGuildPartnerApplicationRepository = singleton(() => new GuildPartnerApplicationRepository());
 export const getEmailChangeRepository = singleton(() => new EmailChangeRepository());
 export const getPasswordChangeRepository = singleton(() => new PasswordChangeRepository());
 const getUserContactChangeLogRepository = singleton(() => new UserContactChangeLogRepository());
@@ -464,6 +467,15 @@ export const getGuildDiscoveryService = singleton(
 			getGatewayService(),
 			getGuildSearchService(),
 			getChannelRepository().channelData,
+		),
+);
+export const getGuildPartnerProgramService = singleton(
+	() =>
+		new GuildPartnerProgramService(
+			getGuildPartnerApplicationRepository(),
+			getGuildRepository(),
+			getUserRepository(),
+			getGatewayService(),
 		),
 );
 export const getReadStateRequestService = singleton(() => new ReadStateRequestService(getReadStateService()));

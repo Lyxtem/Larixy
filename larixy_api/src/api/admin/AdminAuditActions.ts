@@ -54,6 +54,8 @@ export const AdminAuditReadActions = {
 	LIST_GUILD_STICKERS: 'list_guild_stickers',
 	LIST_GUILD_THREADS: 'list_guild_threads',
 	LIST_NETWORK_BLOCK_CANDIDATES: 'list_network_block_candidates',
+	LIST_PARTNER_PROGRAM_APPLICATIONS: 'list_partner_program_applications',
+	LIST_PARTNER_PROGRAM_PARTNERS: 'list_partner_program_partners',
 	LIST_PAYMENT_DISPUTE_REVIEWS: 'list_payment_dispute_reviews',
 	LIST_PENDING_REGISTRATIONS: 'list_pending_registrations',
 	LIST_REPORT_NOTES: 'list_report_notes',

@@ -27,6 +27,7 @@ import type {FavoriteMemeService} from '@app/api/favorite_meme/FavoriteMemeServi
 import type {GatewayRequestService} from '@app/api/gateway/GatewayRequestService';
 import type {NatsGifProvider} from '@app/api/gif/NatsGifProvider';
 import type {GuildDiscoveryService} from '@app/api/guild/services/GuildDiscoveryService';
+import type {GuildPartnerProgramService} from '@app/api/guild/services/GuildPartnerProgramService';
 import type {GuildService} from '@app/api/guild/services/GuildService';
 import type {GuildVisitService} from '@app/api/guild/visits/GuildVisitService';
 import type {EntityAssetService} from '@app/api/infrastructure/EntityAssetService';
@@ -144,6 +145,7 @@ export interface HonoEnv {
 		gatewayService: IGatewayService;
 		gatewayRequestService: GatewayRequestService;
 		discoveryService: GuildDiscoveryService;
+		partnerProgramService: GuildPartnerProgramService;
 		guildService: GuildService;
 		guildVisitService: GuildVisitService;
 		streamerConfigService: StreamerConfigService;

@@ -89,6 +89,7 @@ import {
 	getGuildAuditLogService,
 	getGuildDiscoveryRepository,
 	getGuildDiscoveryService,
+	getGuildPartnerProgramService,
 	getGuildRepository,
 	getInstanceConfigRepository,
 	getInviteRepository,
@@ -461,6 +462,10 @@ class RequestServices implements RequestScopedServices {
 
 	get discoveryService() {
 		return getGuildDiscoveryService();
+	}
+
+	get partnerProgramService() {
+		return getGuildPartnerProgramService();
 	}
 
 	get instanceConfigRepository() {
