@@ -514,46 +514,56 @@ const GuildModerationTab: React.FC<{guildId: string}> = observer(({guildId}) => 
 							data-flx="guild.guild-tabs.guild-moderation-tab.controller--member-dms"
 						/>
 					</div>
-					{isGuildOwner && (
-						<div className={styles.section} data-flx="guild.guild-tabs.guild-moderation-tab.section--4">
-							<h3 className={styles.sectionTitle} data-flx="guild.guild-tabs.guild-moderation-tab.section-title--4">
-								<Trans>2FA requirement</Trans>
-							</h3>
-							<p
-								className={styles.sectionDescription}
-								data-flx="guild.guild-tabs.guild-moderation-tab.section-description--4"
-							>
-								<Trans>
-									Require two-factor authentication for moderators before they can ban, kick, time out, or remove
-									messages.
-								</Trans>
-							</p>
-							<Controller
-								name="mfa_level"
-								control={form.control}
-								render={({field}) => {
-									const tooltipText = getMfaTooltipText();
-									const switchElement = (
-										<Switch
-											value={field.value === GuildMFALevel.ELEVATED}
-											onChange={(value: boolean) => field.onChange(value ? GuildMFALevel.ELEVATED : GuildMFALevel.NONE)}
-											disabled={isMfaDisabled}
-											label={i18n._(REQUIRE_2FA_FOR_MODERATION_SWITCH_LABEL_DESCRIPTOR)}
-											data-flx="guild.guild-tabs.guild-moderation-tab.switch.change--3"
-										/>
-									);
-									return tooltipText ? (
-										<Tooltip text={tooltipText} data-flx="guild.guild-tabs.guild-moderation-tab.tooltip">
-											{switchElement}
-										</Tooltip>
-									) : (
-										switchElement
-									);
-								}}
-								data-flx="guild.guild-tabs.guild-moderation-tab.controller--6"
-							/>
-						</div>
-					)}
+					<div className={styles.section} data-flx="guild.guild-tabs.guild-moderation-tab.section--4">
+						<h3 className={styles.sectionTitle} data-flx="guild.guild-tabs.guild-moderation-tab.section-title--4">
+							<Trans>2FA requirement</Trans>
+						</h3>
+						<p
+							className={styles.sectionDescription}
+							data-flx="guild.guild-tabs.guild-moderation-tab.section-description--4"
+						>
+							<Trans>
+								Require two-factor authentication for moderators before they can ban, kick, time out, or remove
+								messages.
+							</Trans>
+						</p>
+						<Controller
+							name="mfa_level"
+							control={form.control}
+							render={({field}) => {
+								const tooltipText = getMfaTooltipText();
+								const switchElement = (
+									<Switch
+										value={field.value === GuildMFALevel.ELEVATED}
+										onChange={(value: boolean) => field.onChange(value ? GuildMFALevel.ELEVATED : GuildMFALevel.NONE)}
+										disabled={isMfaDisabled}
+										label={i18n._(REQUIRE_2FA_FOR_MODERATION_SWITCH_LABEL_DESCRIPTOR)}
+										data-flx="guild.guild-tabs.guild-moderation-tab.switch.change--3"
+									/>
+								);
+								return (
+									<>
+										{tooltipText ? (
+											<Tooltip text={tooltipText} data-flx="guild.guild-tabs.guild-moderation-tab.tooltip">
+												{switchElement}
+											</Tooltip>
+										) : (
+											switchElement
+										)}
+										{tooltipText && (
+											<p
+												className={styles.sectionDescription}
+												data-flx="guild.guild-tabs.guild-moderation-tab.mfa-requirement-note"
+											>
+												{tooltipText}
+											</p>
+										)}
+									</>
+								);
+							}}
+							data-flx="guild.guild-tabs.guild-moderation-tab.controller--6"
+						/>
+					</div>
 				</div>
 			</Form>
 		</div>
