@@ -341,8 +341,12 @@ export class GuildPartnerProgramService {
 		const newFeatures = new Set(guild.features);
 		if (enabled) {
 			newFeatures.add(GuildFeatures.PARTNERED);
+			newFeatures.add(GuildFeatures.VANITY_URL);
+			newFeatures.add(GuildFeatures.DISCOVERABLE);
 		} else {
 			newFeatures.delete(GuildFeatures.PARTNERED);
+			newFeatures.delete(GuildFeatures.VANITY_URL);
+			newFeatures.delete(GuildFeatures.DISCOVERABLE);
 		}
 		const updatedGuild = await this.guildRepository.upsertPartial(guildId, {features: newFeatures}, guild.toRow());
 		await this.gatewayService.dispatchGuild({
