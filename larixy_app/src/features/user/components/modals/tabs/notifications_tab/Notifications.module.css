@@ -67,6 +67,13 @@
 	color: var(--text-secondary);
 }
 
+.pushError {
+	margin: 0;
+	font-size: 0.8rem;
+	color: var(--text-primary);
+	word-break: break-word;
+}
+
 .pushList {
 	list-style: none;
 	padding: 0;

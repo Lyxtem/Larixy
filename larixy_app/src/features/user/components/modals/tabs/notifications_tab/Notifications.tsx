@@ -7,7 +7,11 @@ import {
 } from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {usePushSubscriptions} from '@app/features/notification/hooks/usePushSubscriptions';
 import * as NotificationUtils from '@app/features/notification/utils/NotificationUtils';
-import {isNativePushSupported} from '@app/features/platform/push/NativePushService';
+import {
+	getLastNativePushRegistrationError,
+	isNativePushSupported,
+	subscribeToLastNativePushRegistrationError,
+} from '@app/features/platform/push/NativePushService';
 import * as PushSubscriptionService from '@app/features/platform/push/PushSubscriptionService';
 import {isInsecureBrowserContext} from '@app/features/platform/utils/SecureContext';
 import * as NotificationCommands from '@app/features/ui/commands/NotificationCommands';
@@ -27,6 +31,7 @@ import {useLingui} from '@lingui/react/macro';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type {FC} from 'react';
+import {useEffect, useState} from 'react';
 
 const LOADING_PUSH_SUBSCRIPTIONS_DESCRIPTOR = msg({
 	message: 'Loading push subscriptions…',
@@ -81,6 +86,10 @@ const FORGET_SUBSCRIPTIONS_DESCRIPTOR = msg({
 	message: 'Forget subscriptions',
 	comment: 'Short label in the notifications. Keep it concise.',
 });
+const LAST_PUSH_REGISTRATION_ERROR_DESCRIPTOR = msg({
+	message: 'Last push registration error',
+	comment: 'Label in the notifications, shown before the exact error of the most recent native push registration attempt.',
+});
 
 interface NotificationsProps {
 	browserNotificationsEnabled: boolean;
@@ -94,6 +103,16 @@ export const Notifications: FC<NotificationsProps> = observer(
 		const isPwaMobile = isPwaOnMobileOrTablet();
 		const isNativePush = isNativePushSupported();
 		const {subscriptions, loading, refresh} = usePushSubscriptions(isPwaMobile || isNativePush);
+		const [lastNativePushError, setLastNativePushError] = useState<string | null>(() =>
+			isNativePush ? getLastNativePushRegistrationError() : null,
+		);
+		useEffect(() => {
+			if (!isNativePush) return;
+			setLastNativePushError(getLastNativePushRegistrationError());
+			return subscribeToLastNativePushRegistrationError(() => {
+				setLastNativePushError(getLastNativePushRegistrationError());
+			});
+		}, [isNativePush]);
 		const handleToggleNotifications = (value: boolean) => {
 			if (isNativePush) {
 				if (value) {
@@ -255,6 +274,14 @@ export const Notifications: FC<NotificationsProps> = observer(
 						<p className={styles.pushStatus} data-flx="user.notifications-tab.notifications.push-status">
 							{pushStatusMessage}
 						</p>
+						{isNativePush && lastNativePushError && (
+							<p
+								className={styles.pushError}
+								data-flx="user.notifications-tab.notifications.push-registration-error"
+							>
+								{i18n._(LAST_PUSH_REGISTRATION_ERROR_DESCRIPTOR)}: {lastNativePushError}
+							</p>
+						)}
 						{subscriptions.length > 0 && (
 							<ul className={styles.pushList} data-flx="user.notifications-tab.notifications.push-list">
 								{subscriptions.map((subscription) => (
