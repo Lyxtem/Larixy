@@ -11,6 +11,7 @@ packages:
   - larixy_desktop
   - larixy_admin
   - larixy_docs
+  - larixy_bot
 
 allowBuilds:
   '@bufbuild/buf': true
