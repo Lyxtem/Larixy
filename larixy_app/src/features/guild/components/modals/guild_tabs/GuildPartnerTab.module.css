@@ -1,0 +1,231 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.container {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.header {
+	display: flex;
+	flex-direction: column;
+}
+
+.title {
+	margin-bottom: 0.5rem;
+	font-weight: 600;
+	font-size: 1.25rem;
+	line-height: 1.75rem;
+}
+
+.subtitle {
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--text-primary-muted);
+}
+
+.spinnerContainer {
+	display: flex;
+	justify-content: center;
+	padding: 2rem 0;
+}
+
+.statsGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+	gap: 0.75rem;
+}
+
+.statCard {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	border-radius: 0.375rem;
+	border: 0.0625rem solid var(--background-header-secondary);
+	background-color: var(--background-secondary);
+	padding: 1rem;
+}
+
+.statValue {
+	font-weight: 600;
+	font-size: 1.5rem;
+	line-height: 2rem;
+}
+
+.statLabel {
+	font-size: 0.75rem;
+	line-height: 1rem;
+	color: var(--text-primary-muted);
+}
+
+.checklist {
+	display: flex;
+	flex-direction: column;
+	gap: 0.625rem;
+}
+
+.checkRow {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+}
+
+.checkMet {
+	flex: none;
+	color: var(--status-online);
+}
+
+.checkUnmet {
+	flex: none;
+	color: var(--status-danger);
+}
+
+.checkUnknown {
+	flex: none;
+	color: var(--text-primary-muted);
+}
+
+.checkLabel {
+	flex: 1;
+}
+
+.checkValue {
+	color: var(--text-primary-muted);
+	font-size: 0.8125rem;
+}
+
+.statusCard {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	border-radius: 0.375rem;
+	border: 0.0625rem solid var(--background-header-secondary);
+	background-color: var(--background-secondary);
+	padding: 1rem;
+}
+
+.statusRow {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+}
+
+.statusLabel {
+	color: var(--text-primary-muted);
+}
+
+.statusBadge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	border-radius: 624.9375rem;
+	padding: 0.125rem 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1rem;
+}
+
+.statusPending {
+	background-color: color-mix(in srgb, var(--status-warning) 15%, transparent);
+	color: var(--status-warning);
+}
+
+.statusApproved {
+	background-color: color-mix(in srgb, var(--status-online) 15%, transparent);
+	color: var(--status-online);
+}
+
+.statusRejected {
+	background-color: color-mix(in srgb, var(--status-danger) 15%, transparent);
+	color: var(--status-danger);
+}
+
+.reviewReason {
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--text-primary-muted);
+}
+
+.formCard {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	border-radius: 0.375rem;
+	border: 0.0625rem solid var(--background-header-secondary);
+	background-color: var(--background-secondary);
+	padding: 1rem;
+}
+
+.fieldLabel {
+	margin-bottom: 0.5rem;
+	display: block;
+	font-weight: 600;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+}
+
+.helpText {
+	margin-top: 0.25rem;
+	font-size: 0.75rem;
+	line-height: 1rem;
+	color: var(--text-primary-muted);
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+}
+
+.actions > * {
+	flex: none;
+}
+
+.info {
+	border-radius: 0.375rem;
+	border: 0.0625rem solid color-mix(in srgb, var(--alert-note-color) 50%, transparent);
+	background-color: color-mix(in srgb, var(--alert-note-color) 10%, transparent);
+	padding: 1rem;
+}
+
+.infoContent {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+}
+
+.infoIcon {
+	display: flex;
+	color: var(--alert-note-color);
+}
+
+.infoText {
+	flex: 1;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--text-primary-muted);
+}
+
+.socialList {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.socialRow {
+	display: flex;
+	align-items: stretch;
+	gap: 0.5rem;
+}
+
+.socialRow > :first-child {
+	flex: 0 0 30%;
+}
+
+.socialRow > :nth-child(2) {
+	flex: 1;
+}

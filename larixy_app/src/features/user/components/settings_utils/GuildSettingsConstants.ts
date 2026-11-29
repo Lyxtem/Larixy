@@ -14,6 +14,7 @@ import {
 	CompassIcon,
 	GearIcon,
 	HammerIcon,
+	HandshakeIcon,
 	type Icon,
 	type IconWeight,
 	LinkIcon,
@@ -92,6 +93,12 @@ const STREAMER_DESCRIPTOR = msg({
 	comment:
 		'Community settings tab for streamer mode: live alerts and linked streaming channels. Same message as the streamer section heading so both share one translation.',
 });
+const PARTNER_DESCRIPTOR = msg({
+	message: 'Partner',
+	context: 'community-settings-tab',
+	comment:
+		'Community settings tab for the Partner program: server analytics, the eligibility checklist and the application form.',
+});
 
 export type GuildSettingsTabType =
 	| 'overview'
@@ -106,7 +113,8 @@ export type GuildSettingsTabType =
 	| 'members'
 	| 'invites'
 	| 'bans'
-	| 'streamer';
+	| 'streamer'
+	| 'partner';
 export type GuildSettingsTabCategories =
 	| 'guild_settings'
 	| 'expressions'
@@ -198,6 +206,13 @@ const GUILD_SETTINGS_TABS_DESCRIPTORS: Array<GuildSettingsTabDescriptor> = [
 		iconWeight: 'bold',
 		permission: Permissions.MANAGE_GUILD,
 		requireFeature: GuildFeatures.VANITY_URL,
+	},
+	{
+		type: 'partner',
+		category: 'community',
+		label: PARTNER_DESCRIPTOR,
+		icon: HandshakeIcon,
+		permission: Permissions.MANAGE_GUILD,
 	},
 	{
 		type: 'webhooks',

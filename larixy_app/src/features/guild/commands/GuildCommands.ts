@@ -19,6 +19,11 @@ import type {
 	DiscoveryApplicationResponse,
 	DiscoveryStatusResponse,
 } from '@larixy/schema/src/domains/guild/GuildDiscoverySchemas';
+import type {
+	PartnerProgramApplicationRequest,
+	PartnerProgramApplicationResponse,
+	PartnerProgramOverviewResponse,
+} from '@larixy/schema/src/domains/guild/GuildPartnerProgramSchemas';
 import type {GuildVanityURLUpdateResponse} from '@larixy/schema/src/domains/guild/GuildRequestSchemas';
 import type {Guild, GuildVanityURLResponse} from '@larixy/schema/src/domains/guild/GuildResponseSchemas';
 import type {GuildRole} from '@larixy/schema/src/domains/guild/GuildRoleSchemas';
@@ -551,6 +556,43 @@ export async function withdrawDiscoveryApplication(guildId: string): Promise<voi
 		logger.debug(`Withdrew discovery application for guild ${guildId}`);
 	} catch (error) {
 		logger.error(`Failed to withdraw discovery application for guild ${guildId}:`, error);
+		throw error;
+	}
+}
+
+export async function getPartnerProgramOverview(guildId: string): Promise<PartnerProgramOverviewResponse> {
+	try {
+		const response = await http.get<PartnerProgramOverviewResponse>(Endpoints.GUILD_PARTNER_PROGRAM(guildId));
+		logger.debug(`Fetched partner program overview for guild ${guildId}`);
+		return response.body;
+	} catch (error) {
+		logger.error(`Failed to fetch partner program overview for guild ${guildId}:`, error);
+		throw error;
+	}
+}
+
+export async function applyForPartnerProgram(
+	guildId: string,
+	params: PartnerProgramApplicationRequest,
+): Promise<PartnerProgramApplicationResponse> {
+	try {
+		const response = await http.post<PartnerProgramApplicationResponse>(Endpoints.GUILD_PARTNER_PROGRAM_APPLY(guildId), {
+			body: params,
+		});
+		logger.debug(`Applied for partner program for guild ${guildId}`);
+		return response.body;
+	} catch (error) {
+		logger.error(`Failed to apply for partner program for guild ${guildId}:`, error);
+		throw error;
+	}
+}
+
+export async function withdrawPartnerProgram(guildId: string): Promise<void> {
+	try {
+		await http.delete(Endpoints.GUILD_PARTNER_PROGRAM(guildId));
+		logger.debug(`Withdrew partner program application for guild ${guildId}`);
+	} catch (error) {
+		logger.error(`Failed to withdraw partner program application for guild ${guildId}:`, error);
 		throw error;
 	}
 }
