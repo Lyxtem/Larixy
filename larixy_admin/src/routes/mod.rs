@@ -17,6 +17,7 @@ mod limit_config_actions;
 mod message_actions;
 pub mod messages;
 pub mod operator_pass;
+pub mod partners;
 pub mod payment_disputes;
 pub mod registrations;
 pub mod reports;
@@ -71,6 +72,7 @@ pub fn build_router(config: AdminConfig) -> anyhow::Result<Router> {
         .merge(operator_pass::router().route_layer(from_fn_with_state(state.clone(), hosted_only)))
         .merge(payment_disputes::router())
         .merge(discovery::router())
+        .merge(partners::router())
         .merge(enforcement::router())
         .merge(registrations::router())
         .merge(jobs::router())

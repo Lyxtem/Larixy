@@ -3617,6 +3617,341 @@
 				}
 			}
 		},
+		"/admin/partner-program/applications": {
+			"get": {
+				"operationId": "list_admin_partner_program_applications",
+				"summary": "List Partner program applications",
+				"tags": [
+					"Admin"
+				],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PartnerAdminApplicationListResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ThrottledError"
+								}
+							}
+						},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {
+									"type": "integer"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				},
+				"description": "Returns every pending discovery application, enriched with guild metadata. No pagination. Requires DISCOVERY_REVIEW permission.",
+				"security": [
+					{
+						"adminApiKey": []
+					}
+				]
+			}
+		},
+		"/admin/partner-program/applications/{guild_id}": {
+			"patch": {
+				"operationId": "update_admin_partner_program_application",
+				"summary": "Review Partner program application",
+				"tags": [
+					"Admin"
+				],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PartnerProgramApplicationResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ThrottledError"
+								}
+							}
+						},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {
+									"type": "integer"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				},
+				"description": "Approve or reject a pending discovery application. Requires DISCOVERY_REVIEW permission.",
+				"security": [
+					{
+						"adminApiKey": []
+					}
+				],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"description": "The ID of the guild",
+							"allOf": [
+								{
+									"$ref": "#/components/schemas/SnowflakeType"
+								}
+							]
+						},
+						"description": "The ID of the guild"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/PartnerAdminApplicationUpdateRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/partner-program/partners": {
+			"get": {
+				"operationId": "list_admin_partner_program_partners",
+				"summary": "List Partner program partners",
+				"tags": [
+					"Admin"
+				],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PartnerAdminApplicationListResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ThrottledError"
+								}
+							}
+						},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {
+									"type": "integer"
+								}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {
+									"type": "integer"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				},
+				"description": "Returns every pending discovery application, enriched with guild metadata. No pagination. Requires DISCOVERY_REVIEW permission.",
+				"security": [
+					{
+						"adminApiKey": []
+					}
+				]
+			}
+		},
 		"/admin/enforcement-decisions": {
 			"get": {
 				"operationId": "list_admin_enforcement_decisions",
@@ -23533,6 +23868,318 @@
 				"description": "Rejection reason"
 			},
 			"DiscoveryReviewReason": {"type": "string", "maxLength": 500, "description": "Review reason"},
+			"PartnerAdminApplicationListResponse": {
+				"type": "array",
+				"items": {
+					"$ref": "#/components/schemas/PartnerAdminApplicationResponse"
+				}
+			},
+			"PartnerAdminApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {
+						"description": "Guild ID",
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/SnowflakeStringType"
+							}
+						]
+					},
+					"status": {
+						"type": "string",
+						"description": "Application status"
+					},
+					"community_type": {
+						"type": "number",
+						"description": "Type of community"
+					},
+					"about": {
+						"type": "string",
+						"description": "What the community is about"
+					},
+					"website": {
+						"description": "Website of the community or project",
+						"nullable": true,
+						"type": "string"
+					},
+					"social_links": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/PartnerSocialLinkSchema"
+						},
+						"description": "Links to profiles on other platforms"
+					},
+					"why_partner": {
+						"type": "string",
+						"description": "Why the community wants to become a Partner"
+					},
+					"metrics_snapshot": {
+						"description": "Server metrics captured when the application was submitted",
+						"nullable": true,
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/PartnerMetricsSnapshotSchema"
+							}
+						]
+					},
+					"applied_at": {
+						"type": "string",
+						"description": "Application timestamp"
+					},
+					"reviewed_at": {
+						"description": "Review timestamp",
+						"nullable": true,
+						"type": "string"
+					},
+					"review_reason": {
+						"description": "Review reason (approval/rejection)",
+						"nullable": true,
+						"type": "string"
+					},
+					"guild_name": {
+						"type": "string",
+						"description": "Guild name"
+					},
+					"guild_icon": {
+						"description": "Guild icon hash",
+						"nullable": true,
+						"type": "string"
+					},
+					"guild_owner_id": {
+						"description": "Guild owner user ID",
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/SnowflakeStringType"
+							}
+						]
+					},
+					"guild_owner_username": {
+						"description": "Guild owner username",
+						"nullable": true,
+						"type": "string"
+					},
+					"guild_owner_global_name": {
+						"description": "Guild owner display name",
+						"nullable": true,
+						"type": "string"
+					},
+					"guild_owner_discriminator": {
+						"description": "Guild owner discriminator",
+						"nullable": true,
+						"type": "string"
+					},
+					"guild_member_count": {
+						"type": "number",
+						"description": "Approximate member count"
+					}
+				},
+				"required": [
+					"guild_id",
+					"status",
+					"community_type",
+					"about",
+					"social_links",
+					"why_partner",
+					"applied_at",
+					"guild_name",
+					"guild_icon",
+					"guild_owner_id",
+					"guild_owner_username",
+					"guild_owner_global_name",
+					"guild_owner_discriminator",
+					"guild_member_count"
+				],
+				"additionalProperties": false
+			},
+			"PartnerAdminApplicationUpdateRequest": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"reason": {
+								"allOf": [
+									{
+										"$ref": "#/components/schemas/PartnerReviewReason"
+									}
+								]
+							},
+							"status": {
+								"type": "string",
+								"enum": [
+									"approved"
+								],
+								"description": "Approve the pending application"
+							}
+						},
+						"required": [
+							"status"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"reason": {
+								"allOf": [
+									{
+										"$ref": "#/components/schemas/PartnerRejectionReason"
+									}
+								]
+							},
+							"status": {
+								"type": "string",
+								"enum": [
+									"rejected"
+								],
+								"description": "Reject the pending application"
+							}
+						},
+						"required": [
+							"reason",
+							"status"
+						]
+					}
+				]
+			},
+			"PartnerMetricsSnapshotSchema": {
+				"type": "object",
+				"properties": {
+					"member_count": {
+						"type": "number",
+						"description": "Member count when the snapshot was taken"
+					},
+					"guild_age_days": {
+						"type": "number",
+						"description": "Server age in days when the snapshot was taken"
+					},
+					"weekly_joins": {
+						"type": "array",
+						"items": {
+							"type": "number"
+						},
+						"description": "New members per week, most recent week first"
+					},
+					"retention_percent": {
+						"description": "Week 1 retention percentage, or null when there is not enough data",
+						"nullable": true,
+						"type": "number"
+					},
+					"retention_cohort_size": {
+						"type": "number",
+						"description": "Number of members in the retention cohort"
+					}
+				},
+				"required": [
+					"member_count",
+					"guild_age_days",
+					"weekly_joins",
+					"retention_percent",
+					"retention_cohort_size"
+				],
+				"additionalProperties": false
+			},
+			"PartnerProgramApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {
+						"description": "Guild ID",
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/SnowflakeStringType"
+							}
+						]
+					},
+					"status": {
+						"type": "string",
+						"description": "Application status"
+					},
+					"community_type": {
+						"type": "number",
+						"description": "Type of community"
+					},
+					"about": {
+						"type": "string",
+						"description": "What the community is about"
+					},
+					"website": {
+						"description": "Website of the community or project",
+						"nullable": true,
+						"type": "string"
+					},
+					"social_links": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/PartnerSocialLinkSchema"
+						},
+						"description": "Links to profiles on other platforms"
+					},
+					"why_partner": {
+						"type": "string",
+						"description": "Why the community wants to become a Partner"
+					},
+					"metrics_snapshot": {
+						"description": "Server metrics captured when the application was submitted",
+						"nullable": true,
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/PartnerMetricsSnapshotSchema"
+							}
+						]
+					},
+					"applied_at": {
+						"type": "string",
+						"description": "Application timestamp"
+					},
+					"reviewed_at": {
+						"description": "Review timestamp",
+						"nullable": true,
+						"type": "string"
+					},
+					"review_reason": {
+						"description": "Review reason (approval/rejection)",
+						"nullable": true,
+						"type": "string"
+					}
+				},
+				"required": [
+					"guild_id",
+					"status",
+					"community_type",
+					"about",
+					"social_links",
+					"why_partner",
+					"applied_at"
+				],
+				"additionalProperties": false
+			},
+			"PartnerRejectionReason": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 500,
+				"description": "Rejection reason"
+			},
+			"PartnerReviewReason": {
+				"type": "string",
+				"maxLength": 500,
+				"description": "Review reason"
+			},
+			"PartnerSocialLinkSchema": {
+				"type": "object",
+				"properties": {
+					"platform": {
+						"type": "string",
+						"description": "Platform name (e.g. YouTube, Twitch, Kick, X, GitHub)"
+					},
+					"url": {
+						"type": "string",
+						"description": "Link to the profile or channel on that platform"
+					}
+				},
+				"required": [
+					"platform",
+					"url"
+				],
+				"additionalProperties": false
+			},
 			"DiscoveryCategoryResponse": {
 				"type": "object",
 				"properties": {
