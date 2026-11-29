@@ -171,7 +171,7 @@ export function PartnerProgramAdminController(app: HonoApp) {
 			operationId: 'update_admin_partner_program_application',
 			summary: 'Review Partner program application',
 			description:
-				'Approve or reject a pending Partner program application. Approving grants the PARTNERED guild feature and the Partner badge to the guild owner. Requires DISCOVERY_REVIEW permission.',
+				'Approve or reject a pending Partner program application. Approving grants the PARTNERED, VANITY_URL and DISCOVERABLE guild features and the Partner badge to the guild owner. Requires DISCOVERY_REVIEW permission.',
 			responseSchema: PartnerProgramApplicationResponse,
 			statusCode: 200,
 			security: 'adminApiKey',
