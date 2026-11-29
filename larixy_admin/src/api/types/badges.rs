@@ -85,6 +85,7 @@ impl BuiltInBadgeImage {
             "partner" => "Socio de Wave (Partner)",
             "bug_hunter" => "Cazador de errores (Bug Hunter)",
             "operator_pass" => "Pase de Operador (Operator Pass)",
+            "visionary" => "Visionary",
             "premium" => "Premium",
             "guild_verified" => "Servidor Verificado",
             "guild_partnered" => "Servidor Asociado",

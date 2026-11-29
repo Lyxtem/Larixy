@@ -20940,7 +20940,7 @@
 			},
 			"BuiltInBadgeKindSchema": {
 				"type": "string",
-				"enum": ["staff", "partner", "bug_hunter", "operator_pass", "premium", "guild_verified", "guild_partnered", "guild_discoverable"],
+				"enum": ["staff", "partner", "bug_hunter", "operator_pass", "visionary", "premium", "guild_verified", "guild_partnered", "guild_discoverable"],
 				"description": "A built-in badge whose image can be replaced: the staff or premium profile badge, or a community badge starting with guild_"
 			},
 			"ReplaceBuiltInBadgeImageRequest": {
