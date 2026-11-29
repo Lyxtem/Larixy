@@ -130,6 +130,10 @@ export const RpcRequest = z.discriminatedUnion('type', [
 		user_ids: z.array(SnowflakeType).max(RPC_USER_BATCH_MAX).describe('IDs of users to fetch blocked lists for'),
 	}),
 	z.object({
+		type: z.literal('get_user_statuses').describe('Request type for fetching user statuses'),
+		user_ids: z.array(SnowflakeType).max(RPC_USER_BATCH_MAX).describe('IDs of users to fetch statuses for'),
+	}),
+	z.object({
 		type: z
 			.literal('get_users_adult_content_allowed')
 			.describe('Request type for checking which users may see 18+ content'),
@@ -464,6 +468,10 @@ export const RpcResponse = z.discriminatedUnion('type', [
 	z.object({
 		type: z.literal('get_user_blocked_ids').describe('Response type for blocked user IDs'),
 		data: z.record(SnowflakeStringType, z.array(SnowflakeStringType)).describe('Blocked user IDs keyed by user ID'),
+	}),
+	z.object({
+		type: z.literal('get_user_statuses').describe('Response type for user statuses'),
+		data: z.record(SnowflakeStringType, z.string()).describe('User status keyed by user ID'),
 	}),
 	z.object({
 		type: z.literal('get_users_adult_content_allowed').describe('Response type for the 18+ content check'),
