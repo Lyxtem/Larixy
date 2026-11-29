@@ -17,6 +17,7 @@ import type {RateLimitSection} from '@app/api/rate_limit_configs/RateLimitHelper
 import {mergeRateLimitSections} from '@app/api/rate_limit_configs/RateLimitHelpers';
 import {StoreBillingRateLimitConfigs} from '@app/api/rate_limit_configs/StoreBillingRateLimitConfig';
 import {StreamerRateLimitConfigs} from '@app/api/rate_limit_configs/StreamerRateLimitConfig';
+import {TemplateRateLimitConfigs} from '@app/api/rate_limit_configs/TemplateRateLimitConfig';
 import {UserRateLimitConfigs} from '@app/api/rate_limit_configs/UserRateLimitConfig';
 import {WebhookRateLimitConfigs} from '@app/api/rate_limit_configs/WebhookRateLimitConfig';
 
@@ -32,6 +33,7 @@ const rateLimitSections = [
 	GuildRateLimitConfigs,
 	GuildVisitRateLimitConfigs,
 	StreamerRateLimitConfigs,
+	TemplateRateLimitConfigs,
 	InviteRateLimitConfigs,
 	WebhookRateLimitConfigs,
 	IntegrationRateLimitConfigs,

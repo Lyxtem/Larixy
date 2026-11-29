@@ -140,6 +140,7 @@ import {StreamerConfigService} from '@app/api/streamer/StreamerConfigService';
 import {StreamerGuildCreationService} from '@app/api/streamer/StreamerGuildCreationService';
 import {StreamerLinkService} from '@app/api/streamer/StreamerLinkService';
 import {StripeService} from '@app/api/stripe/StripeService';
+import {DiscordTemplateLookupService} from '@app/api/template/DiscordTemplateLookupService';
 import type {HonoEnv} from '@app/api/types/HonoEnv';
 import {EmailChangeService} from '@app/api/user/services/EmailChangeService';
 import {MfaBackupCodesChallengeService} from '@app/api/user/services/MfaBackupCodesChallengeService';
@@ -220,6 +221,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedGuildVisitService: GuildVisitService | undefined;
 	private cachedStreamerConfigService: StreamerConfigService | undefined;
 	private cachedStreamerLinkService: StreamerLinkService | undefined;
+	private cachedDiscordTemplateLookupService: DiscordTemplateLookupService | undefined;
 	private cachedStreamerGuildCreationService: StreamerGuildCreationService | undefined;
 	private cachedGateway: IGatewayService | undefined;
 	private cachedMedia: IMediaService | undefined;
@@ -390,6 +392,11 @@ class RequestServices implements RequestScopedServices {
 	get streamerLinkService(): StreamerLinkService {
 		this.cachedStreamerLinkService ??= new StreamerLinkService(getInstanceConfigRepository());
 		return this.cachedStreamerLinkService;
+	}
+
+	get discordTemplateLookupService(): DiscordTemplateLookupService {
+		this.cachedDiscordTemplateLookupService ??= new DiscordTemplateLookupService();
+		return this.cachedDiscordTemplateLookupService;
 	}
 
 	get streamerGuildCreationService(): StreamerGuildCreationService {
