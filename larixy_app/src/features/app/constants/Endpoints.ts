@@ -295,6 +295,8 @@ export const Endpoints = {
 	DISCOVERY_CHANNEL_PREVIEW: (guildId: string, channelId: string) =>
 		`/discovery/guilds/${guildId}/channels/${channelId}`,
 	GUILD_DISCOVERY: (guildId: string) => `/guilds/${guildId}/discovery`,
+	GUILD_PARTNER_PROGRAM: (guildId: string) => `/guilds/${guildId}/partner-program`,
+	GUILD_PARTNER_PROGRAM_APPLY: (guildId: string) => `/guilds/${guildId}/partner-program/apply`,
 	CONNECTIONS: '/users/@me/connections',
 	CONNECTIONS_VERIFY_AND_CREATE: '/users/@me/connections/verify',
 	BLUESKY_AUTHORIZE: '/users/@me/connections/bluesky/authorize',
