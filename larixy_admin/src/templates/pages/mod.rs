@@ -30,6 +30,7 @@ pub mod limit_config;
 pub mod login;
 pub mod messages_page;
 pub mod operator_pass_wall;
+pub mod partners;
 pub mod payment_disputes;
 pub mod pending_registrations;
 pub mod profile_substring_bans;

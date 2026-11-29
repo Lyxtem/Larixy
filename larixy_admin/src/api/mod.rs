@@ -22,6 +22,7 @@ pub mod jobs;
 pub mod limit_config;
 pub mod messages;
 pub mod operator_pass;
+pub mod partners;
 pub mod payment_disputes;
 pub mod reports;
 pub mod search;
