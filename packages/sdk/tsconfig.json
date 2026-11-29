@@ -1,1 +1,4 @@
-{"compilerOptions":{"types":[]},"extends":"../../tsconfigs/package.json","include":["src/**/*"]}
+{
+	"extends": "../../tsconfigs/package.json",
+	"include": ["src/**/*"]
+}

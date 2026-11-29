@@ -2259,6 +2259,9 @@ importers:
 
   packages/sdk:
     devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
       typescript:
         specifier: catalog:ts7
         version: 7.0.2

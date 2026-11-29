@@ -1,1 +1,59 @@
-{"description":"Official TypeScript SDK for the Larixy API and gateway.","devDependencies":{"typescript":"catalog:ts7","vitest":"catalog:"},"engines":{"node":">=20"},"exports":{".":"./src/index.ts","./builders":"./src/builders/index.ts","./gateway":"./src/gateway/index.ts","./rest":"./src/rest/index.ts","./types":"./src/types/index.ts"},"license":"Apache-2.0","name":"@larixy/sdk","private":true,"publishConfig":{"access":"public","exports":{".":{"import":"./dist/esm/index.js","require":"./dist/cjs/index.js","types":"./dist/esm/index.d.ts"},"./builders":{"import":"./dist/esm/builders/index.js","require":"./dist/cjs/builders/index.js","types":"./dist/esm/builders/index.d.ts"},"./gateway":{"import":"./dist/esm/gateway/index.js","require":"./dist/cjs/gateway/index.js","types":"./dist/esm/gateway/index.d.ts"},"./rest":{"import":"./dist/esm/rest/index.js","require":"./dist/cjs/rest/index.js","types":"./dist/esm/rest/index.d.ts"},"./types":{"import":"./dist/esm/types/index.js","require":"./dist/cjs/types/index.js","types":"./dist/esm/types/index.d.ts"}}},"scripts":{"build":"tsc -p tsconfig.build.json && tsc -p tsconfig.build.cjs.json && node scripts/write-dist-markers.mjs","test":"vitest run","test:watch":"vitest","typecheck":"tsc --noEmit"},"type":"module","version":"0.1.0"}
+{
+	"description": "Official TypeScript SDK for the Larixy API and gateway.",
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"typescript": "catalog:ts7",
+		"vitest": "catalog:"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"exports": {
+		".": "./src/index.ts",
+		"./builders": "./src/builders/index.ts",
+		"./gateway": "./src/gateway/index.ts",
+		"./rest": "./src/rest/index.ts",
+		"./types": "./src/types/index.ts"
+	},
+	"license": "Apache-2.0",
+	"name": "@larixy/sdk",
+	"private": true,
+	"publishConfig": {
+		"access": "public",
+		"exports": {
+			".": {
+				"import": "./dist/esm/index.js",
+				"require": "./dist/cjs/index.js",
+				"types": "./dist/esm/index.d.ts"
+			},
+			"./builders": {
+				"import": "./dist/esm/builders/index.js",
+				"require": "./dist/cjs/builders/index.js",
+				"types": "./dist/esm/builders/index.d.ts"
+			},
+			"./gateway": {
+				"import": "./dist/esm/gateway/index.js",
+				"require": "./dist/cjs/gateway/index.js",
+				"types": "./dist/esm/gateway/index.d.ts"
+			},
+			"./rest": {
+				"import": "./dist/esm/rest/index.js",
+				"require": "./dist/cjs/rest/index.js",
+				"types": "./dist/esm/rest/index.d.ts"
+			},
+			"./types": {
+				"import": "./dist/esm/types/index.js",
+				"require": "./dist/cjs/types/index.js",
+				"types": "./dist/esm/types/index.d.ts"
+			}
+		}
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json && tsc -p tsconfig.build.cjs.json && node scripts/write-dist-markers.mjs",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit"
+	},
+	"type": "module",
+	"version": "0.1.0"
+}
