@@ -65,6 +65,7 @@ import type {StreamerConfigService} from '@app/api/streamer/StreamerConfigServic
 import type {StreamerGuildCreationService} from '@app/api/streamer/StreamerGuildCreationService';
 import type {StreamerLinkService} from '@app/api/streamer/StreamerLinkService';
 import type {StripeService} from '@app/api/stripe/StripeService';
+import type {DiscordTemplateLookupService} from '@app/api/template/DiscordTemplateLookupService';
 import type {ThemeService} from '@app/api/theme/ThemeService';
 import type {EntranceSoundPlayService} from '@app/api/user/entrance_sound/EntranceSoundPlayService';
 import type {EntranceSoundService} from '@app/api/user/entrance_sound/EntranceSoundService';
@@ -151,6 +152,7 @@ export interface HonoEnv {
 		streamerConfigService: StreamerConfigService;
 		streamerLinkService: StreamerLinkService;
 		streamerGuildCreationService: StreamerGuildCreationService;
+		discordTemplateLookupService: DiscordTemplateLookupService;
 		inviteService: InviteService;
 		inviteRequestService: InviteRequestService;
 		liveKitWebhookService?: LiveKitWebhookService;
