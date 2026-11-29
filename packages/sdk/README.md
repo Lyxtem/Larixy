@@ -15,6 +15,20 @@ Runtime: Node.js >= 20. Versioning is SemVer, independent of the
 instance version; compatibility is declared against the API and
 gateway versions, not against instance release dates.
 
+The gateway client uses the runtime's global WebSocket when there is
+one (Node >= 21, browsers, Bun, Deno). On Node 20, pass any compliant
+implementation — the `ws` package is the usual choice:
+
+```ts
+import WebSocket from 'ws';
+import {GatewayClient} from '@larixy/sdk/gateway';
+
+const gateway = new GatewayClient({
+	token,
+	webSocket: (url) => new WebSocket(url),
+});
+```
+
 ## Status
 
 Under construction, in phases:
@@ -27,7 +41,7 @@ Under construction, in phases:
 2. **REST** — fetch transport, per-bucket rate-limit queue, typed
    errors, per-resource methods, attachment uploads. (done)
 3. **Gateway** — connection state machine, heartbeat/resume/reconnect,
-   typed dispatcher, optional cache.
+   typed dispatcher, optional cache. (done)
 4. **Bot surface** — entities with convenience methods, embed builder,
    permissions bit field, OAuth2 invite helper.
 5. **Validation** — the official community bot rewritten on the SDK.
