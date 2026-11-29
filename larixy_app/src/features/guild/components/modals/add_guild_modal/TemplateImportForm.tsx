@@ -45,7 +45,10 @@ import {SteppedCarousel} from '@app/features/ui/stepped_carousel/SteppedCarousel
 import {getElectronAPI} from '@app/features/ui/utils/NativeUtils';
 import {ChannelTypes} from '@larixy/constants/src/ChannelConstants';
 import {THE_OTHER_PLATFORM} from '@larixy/constants/src/ExternalPlatformConstants';
-import {OtherPlatformTemplateFetchFailure} from '@larixy/desktop_ipc/src/OtherPlatformTemplateContract';
+import {
+	OtherPlatformTemplateFetchFailure,
+	type OtherPlatformTemplateFetchResult,
+} from '@larixy/desktop_ipc/src/OtherPlatformTemplateContract';
 import type {TemplateSerializedGuild} from '@larixy/schema/src/domains/guild/GuildTemplateSchemas';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
@@ -198,15 +201,15 @@ export const TemplateImportForm = observer(() => {
 				return;
 			}
 			const templateApi = getElectronAPI()?.otherPlatformTemplate;
-			if (typeof templateApi?.fetch !== 'function') {
-				fallBackToPaste(code, false);
-				return;
-			}
+			const lookupTemplate: (templateCode: string) => Promise<OtherPlatformTemplateFetchResult> =
+				typeof templateApi?.fetch === 'function'
+					? (templateCode) => templateApi.fetch(templateCode)
+					: GuildCommands.lookupDiscordTemplate;
 			if (lookupInFlightRef.current) return;
 			lookupInFlightRef.current = true;
-			let result: Awaited<ReturnType<typeof templateApi.fetch>>;
+			let result: OtherPlatformTemplateFetchResult;
 			try {
-				result = await templateApi.fetch(code);
+				result = await lookupTemplate(code);
 			} catch (error) {
 				logger.warn('Direct template lookup failed, falling back to paste', error);
 				fallBackToPaste(code, true);

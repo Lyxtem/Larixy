@@ -33,7 +33,12 @@ import type {
 	StreamerLinkValidateResponse,
 	StreamerPlatform,
 } from '@larixy/schema/src/domains/guild/GuildStreamerSchemas';
+import type {DiscordTemplateLookupResponse} from '@larixy/schema/src/domains/guild/GuildTemplateLookupSchemas';
 import type {TemplateSerializedGuild} from '@larixy/schema/src/domains/guild/GuildTemplateSchemas';
+import {
+	OtherPlatformTemplateFetchFailure,
+	type OtherPlatformTemplateFetchResult,
+} from '@larixy/desktop_ipc/src/OtherPlatformTemplateContract';
 import type {Invite} from '@larixy/schema/src/domains/invite/InviteSchemas';
 import type {UserPartial} from '@larixy/schema/src/domains/user/UserResponseSchemas';
 
@@ -199,6 +204,35 @@ export async function validateStreamerLink(url: string): Promise<StreamerLinkVal
 		throw new Error(`Streamer link validation failed with status ${response.status}`);
 	}
 	return response.body;
+}
+
+const DISCORD_TEMPLATE_LOOKUP_PATH = '/templates/discord/lookup';
+
+/**
+ * Resolves a template of the other platform through the Larixy API, which
+ * fetches it server-side. Used on web and mobile, where the browser cannot
+ * call that API directly; the desktop app uses its Electron bridge instead.
+ * Answers with the same result contract as the bridge.
+ */
+export async function lookupDiscordTemplate(code: string): Promise<OtherPlatformTemplateFetchResult> {
+	try {
+		const response = await http.post<DiscordTemplateLookupResponse>(DISCORD_TEMPLATE_LOOKUP_PATH, {
+			body: {code},
+			mode: 'silent',
+		});
+		if (!response.ok) {
+			return {
+				ok: false,
+				failure:
+					response.status === 429
+						? OtherPlatformTemplateFetchFailure.RATE_LIMITED
+						: OtherPlatformTemplateFetchFailure.NETWORK,
+			};
+		}
+		return response.body;
+	} catch {
+		return {ok: false, failure: OtherPlatformTemplateFetchFailure.NETWORK};
+	}
 }
 
 export async function getStreamerConfig(guildId: string): Promise<GuildStreamerConfigResponse> {
