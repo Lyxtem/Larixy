@@ -357,6 +357,13 @@ export interface APIConfig {
 		enabled: boolean;
 		minMemberCount: number;
 	};
+	partnerProgram: {
+		enabled: boolean;
+		minMemberCount: number;
+		minAgeWeeks: number;
+		minRetentionPercent: number;
+		reapplyCooldownDays: number;
+	};
 	operatorPass: OperatorPassConfig;
 	paymentDisputes: {
 		closureEffectiveAt: Date | null;

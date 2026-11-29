@@ -12,6 +12,7 @@ import {InviteRateLimitConfigs} from '@app/api/rate_limit_configs/InviteRateLimi
 import {MiscRateLimitConfigs} from '@app/api/rate_limit_configs/MiscRateLimitConfig';
 import {OAuthRateLimitConfigs} from '@app/api/rate_limit_configs/OAuthRateLimitConfig';
 import {OperatorPassRateLimitConfigs} from '@app/api/rate_limit_configs/OperatorPassRateLimitConfig';
+import {PartnerProgramRateLimitConfigs} from '@app/api/rate_limit_configs/PartnerProgramRateLimitConfig';
 import type {RateLimitSection} from '@app/api/rate_limit_configs/RateLimitHelpers';
 import {mergeRateLimitSections} from '@app/api/rate_limit_configs/RateLimitHelpers';
 import {StoreBillingRateLimitConfigs} from '@app/api/rate_limit_configs/StoreBillingRateLimitConfig';
@@ -25,6 +26,7 @@ const rateLimitSections = [
 	UserRateLimitConfigs,
 	ChannelRateLimitConfigs,
 	DiscoveryRateLimitConfigs,
+	PartnerProgramRateLimitConfigs,
 	DonationRateLimitConfigs,
 	OperatorPassRateLimitConfigs,
 	GuildRateLimitConfigs,

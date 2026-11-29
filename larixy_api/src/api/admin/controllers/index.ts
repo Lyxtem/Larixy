@@ -12,6 +12,7 @@ import {BillingDocumentAdminController} from '@app/api/admin/controllers/Billing
 import {BulkAdminController} from '@app/api/admin/controllers/BulkAdminController';
 import {CodesAdminController} from '@app/api/admin/controllers/CodesAdminController';
 import {DiscoveryAdminController} from '@app/api/admin/controllers/DiscoveryAdminController';
+import {PartnerProgramAdminController} from '@app/api/admin/controllers/PartnerProgramAdminController';
 import {EnforcementAdminController} from '@app/api/admin/controllers/EnforcementAdminController';
 import {GatewayAdminController} from '@app/api/admin/controllers/GatewayAdminController';
 import {GuildAdminController} from '@app/api/admin/controllers/GuildAdminController';
@@ -59,6 +60,7 @@ export function registerAdminControllers(app: HonoApp) {
 	SearchAdminController(app);
 	SsoIdentityAdminController(app);
 	DiscoveryAdminController(app);
+	PartnerProgramAdminController(app);
 	SystemDmAdminController(app);
 	JobsAdminController(app);
 }

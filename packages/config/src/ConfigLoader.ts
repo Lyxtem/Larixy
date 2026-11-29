@@ -324,6 +324,13 @@ function defaultConfig(): MasterConfig {
 			enabled: true,
 			min_member_count: 1,
 		},
+		partner_program: {
+			enabled: true,
+			min_member_count: 100,
+			min_age_weeks: 4,
+			min_retention_percent: 20,
+			reapply_cooldown_days: 30,
+		},
 		attachment_decay_enabled: true,
 		deletion_grace_period_hours: 336,
 		report_retention: {

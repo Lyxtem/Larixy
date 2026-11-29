@@ -153,6 +153,12 @@ import {
 	type GuildDiscoveryRow,
 } from '@app/api/database/types/GuildDiscoveryTypes';
 import {
+	GUILD_PARTNER_APPLICATION_BY_STATUS_COLUMNS,
+	GUILD_PARTNER_APPLICATION_COLUMNS,
+	type GuildPartnerApplicationByStatusRow,
+	type GuildPartnerApplicationRow,
+} from '@app/api/database/types/GuildPartnerApplicationTypes';
+import {
 	GUILD_AUDIT_LOG_COLUMNS,
 	GUILD_BAN_BY_EMAIL_COLUMNS,
 	GUILD_BAN_BY_USER_ID_COLUMNS,
@@ -516,6 +522,21 @@ export const GuildDiscoveryByStatus = defineTable<
 >({
 	name: 'guild_discovery_by_status',
 	columns: GUILD_DISCOVERY_BY_STATUS_COLUMNS,
+	primaryKey: ['status', 'applied_at', 'guild_id'],
+	partitionKey: ['status'],
+});
+export const GuildPartnerApplications = defineTable<GuildPartnerApplicationRow, 'guild_id'>({
+	name: 'guild_partner_applications',
+	columns: GUILD_PARTNER_APPLICATION_COLUMNS,
+	primaryKey: ['guild_id'],
+});
+export const GuildPartnerApplicationsByStatus = defineTable<
+	GuildPartnerApplicationByStatusRow,
+	'status' | 'applied_at' | 'guild_id',
+	'status'
+>({
+	name: 'guild_partner_applications_by_status',
+	columns: GUILD_PARTNER_APPLICATION_BY_STATUS_COLUMNS,
 	primaryKey: ['status', 'applied_at', 'guild_id'],
 	partitionKey: ['status'],
 });

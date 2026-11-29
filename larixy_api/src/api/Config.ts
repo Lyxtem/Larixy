@@ -648,6 +648,13 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 			enabled: master.discovery.enabled,
 			minMemberCount: master.discovery.min_member_count,
 		},
+		partnerProgram: {
+			enabled: master.partner_program?.enabled ?? true,
+			minMemberCount: master.partner_program?.min_member_count ?? 100,
+			minAgeWeeks: master.partner_program?.min_age_weeks ?? 4,
+			minRetentionPercent: master.partner_program?.min_retention_percent ?? 20,
+			reapplyCooldownDays: master.partner_program?.reapply_cooldown_days ?? 30,
+		},
 		operatorPass: buildOperatorPassConfig(master),
 		paymentDisputes: {
 			closureEffectiveAt: parseOptionalIsoInstant(

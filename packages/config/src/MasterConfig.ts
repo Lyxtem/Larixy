@@ -390,6 +390,13 @@ export interface MasterConfig {
 		enabled: boolean;
 		min_member_count: number;
 	};
+	partner_program: {
+		enabled: boolean;
+		min_member_count: number;
+		min_age_weeks: number;
+		min_retention_percent: number;
+		reapply_cooldown_days: number;
+	};
 	attachment_decay_enabled: boolean;
 	deletion_grace_period_hours: number;
 	inactivity_deletion_threshold_days?: number;
