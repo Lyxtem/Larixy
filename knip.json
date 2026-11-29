@@ -1,8 +1,22 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
-	"include": ["files", "exports", "types", "dependencies", "unlisted", "binaries", "catalog"],
+	"include": [
+		"files",
+		"exports",
+		"types",
+		"dependencies",
+		"unlisted",
+		"binaries",
+		"catalog"
+	],
 	"ignoreExportsUsedInFile": true,
-	"ignoreDependencies": ["@bufbuild/protoc-gen-es", "@tailwindcss/cli", "@types/events", "events", "tailwindcss"],
+	"ignoreDependencies": [
+		"@bufbuild/protoc-gen-es",
+		"@tailwindcss/cli",
+		"@types/events",
+		"events",
+		"tailwindcss"
+	],
 	"ignoreFiles": [
 		"larixy_admin/src/styles/app.css",
 		"larixy_admin/static/htmx.min.js",
@@ -14,14 +28,25 @@
 		"tools/sdk-codegen/generate.mjs"
 	],
 	"ignoreIssues": {
-		"larixy_api/src/api/infrastructure/activity/Contract.generated.ts": ["exports", "types"],
-		"larixy_app/src/features/app/domain_migration/DomainMigrationAppStorage.ts": ["exports"],
-		"larixy_app/src/features/voice/utils/CodecCapabilityDetector.ts": ["exports"],
-		"larixy_app/src/index.tsx": ["unlisted"]
+		"larixy_api/src/api/infrastructure/activity/Contract.generated.ts": [
+			"exports",
+			"types"
+		],
+		"larixy_app/src/features/app/domain_migration/DomainMigrationAppStorage.ts": [
+			"exports"
+		],
+		"larixy_app/src/features/voice/utils/CodecCapabilityDetector.ts": [
+			"exports"
+		],
+		"larixy_app/src/index.tsx": [
+			"unlisted"
+		]
 	},
 	"workspaces": {
 		".": {
-			"ignoreDependencies": ["vite"]
+			"ignoreDependencies": [
+				"vite"
+			]
 		},
 		"larixy_api": {
 			"ignoreDependencies": [
@@ -51,6 +76,14 @@
 				"src/app/desktop/DesktopDeferredUI.ts"
 			]
 		},
+		"larixy_bot": {
+			"entry": [
+				"src/main.ts"
+			],
+			"project": [
+				"src/**/*.ts"
+			]
+		},
 		"larixy_desktop": {
 			"ignoreExportsUsedInFile": false,
 			"entry": [
@@ -65,21 +98,44 @@
 				"native/*/loader-diagnostics.cjs",
 				"scripts/generate-windows-badges.mjs"
 			],
-			"project": ["src/**/*.{ts,tsx,mjs,js}", "scripts/**/*.mjs", "native/**/*.{js,mjs,cjs,d.ts}"],
-			"ignoreBinaries": ["gdbus", "reg.exe", "update-desktop-database", "xdg-mime", "xdg-open"]
+			"project": [
+				"src/**/*.{ts,tsx,mjs,js}",
+				"scripts/**/*.mjs",
+				"native/**/*.{js,mjs,cjs,d.ts}"
+			],
+			"ignoreBinaries": [
+				"gdbus",
+				"reg.exe",
+				"update-desktop-database",
+				"xdg-mime",
+				"xdg-open"
+			]
 		},
 		"larixy_docs": {
-			"entry": ["scripts/*.ts", "src/**/*.astro"],
-			"project": ["src/**/*.{ts,astro,mdx}", "scripts/**/*.ts"]
+			"entry": [
+				"scripts/*.ts",
+				"src/**/*.astro"
+			],
+			"project": [
+				"src/**/*.{ts,astro,mdx}",
+				"scripts/**/*.ts"
+			]
 		},
 		"packages/openapi": {
-			"project": ["src/**/*.ts"]
+			"project": [
+				"src/**/*.ts"
+			]
 		},
 		"packages/schema": {
-			"project": ["src/**/*.ts", "!src/gen/**"]
+			"project": [
+				"src/**/*.ts",
+				"!src/gen/**"
+			]
 		},
 		"packages/voice_engine_v2": {
-			"entry": ["src/**/*.bench.ts"]
+			"entry": [
+				"src/**/*.bench.ts"
+			]
 		},
 		"packages/constants": {
 			"ignoreExportsUsedInFile": false
