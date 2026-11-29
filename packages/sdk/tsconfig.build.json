@@ -1,0 +1,1 @@
+{"compilerOptions":{"declaration":true,"declarationMap":true,"module":"ESNext","moduleResolution":"Bundler","noEmit":false,"outDir":"dist/esm","rootDir":"src","sourceMap":true,"target":"ES2022"},"exclude":["src/**/*.test.ts"],"extends":"./tsconfig.json"}

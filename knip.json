@@ -85,6 +85,9 @@
 		},
 		"packages/config": {
 			"ignoreExportsUsedInFile": false
+		},
+		"packages/sdk": {
+			"entry": ["scripts/write-dist-markers.mjs"]
 		}
 	}
 }

@@ -1,0 +1,45 @@
+# @larixy/sdk
+
+The official TypeScript SDK for the Larixy API and gateway — one package
+for building bots and integrations, with submodules by import path:
+
+| Import               | Contents                                        |
+| -------------------- | ----------------------------------------------- |
+| `@larixy/sdk`        | The high-level client                            |
+| `@larixy/sdk/rest`   | The rate-limit-aware REST client                 |
+| `@larixy/sdk/gateway`| The gateway client (events, resume, heartbeat)   |
+| `@larixy/sdk/types`  | API and gateway types                            |
+| `@larixy/sdk/builders` | Payload builders and permission helpers        |
+
+Runtime: Node.js >= 20. Versioning is SemVer, independent of the
+instance version; compatibility is declared against the API and
+gateway versions, not against instance release dates.
+
+## Status
+
+Under construction, in phases:
+
+0. **Scaffold** — this package in the workspace, dual ESM/CJS build,
+   lint/knip/typecheck wired. (current)
+1. **Types** — REST types generated from `@larixy/schema` and the
+   served OpenAPI document; gateway types handwritten from the
+   gateway docs, with a catalog conformance test.
+2. **REST** — fetch transport, per-bucket rate-limit queue, typed
+   errors, per-resource methods, attachment uploads.
+3. **Gateway** — connection state machine, heartbeat/resume/reconnect,
+   typed dispatcher, optional cache.
+4. **Bot surface** — entities with convenience methods, embed builder,
+   permissions bit field, OAuth2 invite helper.
+5. **Validation** — the official community bot rewritten on the SDK.
+6. **Docs** — a "your first bot" guide and the SDK reference.
+
+## License
+
+Apache-2.0 — a deliberate exception to the repository's AGPL-3.0: an
+SDK under the AGPL would force every bot built on it to open its own
+source, which would defeat the purpose of an SDK. The exception covers
+this package only; everything else in the repository stays AGPL-3.0.
+See [LICENSE](./LICENSE).
+
+The package is marked `private` until its first validated release;
+publishing starts on GitHub Packages.

@@ -1,0 +1,1 @@
+{"compilerOptions":{"declaration":true,"declarationMap":true,"module":"CommonJS","moduleResolution":"Node10","noEmit":false,"outDir":"dist/cjs","rootDir":"src","sourceMap":true,"target":"ES2022"},"exclude":["src/**/*.test.ts"],"extends":"./tsconfig.json"}
