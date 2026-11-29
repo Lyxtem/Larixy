@@ -10,7 +10,8 @@
 		"larixy_app_proxy/src/routes/instance_brand_preboot.js",
 		"larixy_app_proxy/src/routes/saturation_preboot.js",
 		"larixy_app/src/features/voice/utils/camera-effects/models/selfie_segmentation_256x256.d.onnx.ts",
-		"larixy_app/src/media/images/*.d.svg.ts"
+		"larixy_app/src/media/images/*.d.svg.ts",
+		"tools/sdk-codegen/generate.mjs"
 	],
 	"ignoreIssues": {
 		"larixy_api/src/api/infrastructure/activity/Contract.generated.ts": ["exports", "types"],
@@ -85,9 +86,6 @@
 		},
 		"packages/config": {
 			"ignoreExportsUsedInFile": false
-		},
-		"packages/sdk": {
-			"entry": ["scripts/write-dist-markers.mjs"]
 		}
 	}
 }
