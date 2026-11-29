@@ -20,12 +20,12 @@ gateway versions, not against instance release dates.
 Under construction, in phases:
 
 0. **Scaffold** — this package in the workspace, dual ESM/CJS build,
-   lint/knip/typecheck wired. (current)
-1. **Types** — REST types generated from `@larixy/schema` and the
-   served OpenAPI document; gateway types handwritten from the
-   gateway docs, with a catalog conformance test.
+   lint/knip/typecheck wired. (done)
+1. **Types** — REST types generated from the served OpenAPI document;
+   gateway types handwritten from the gateway docs, with a catalog
+   conformance test. (done)
 2. **REST** — fetch transport, per-bucket rate-limit queue, typed
-   errors, per-resource methods, attachment uploads.
+   errors, per-resource methods, attachment uploads. (done)
 3. **Gateway** — connection state machine, heartbeat/resume/reconnect,
    typed dispatcher, optional cache.
 4. **Bot surface** — entities with convenience methods, embed builder,
