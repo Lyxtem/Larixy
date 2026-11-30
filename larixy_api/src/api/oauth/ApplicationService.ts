@@ -2,6 +2,7 @@
 
 import type {ApiContext} from '@app/api/ApiContext';
 import type {ApplicationID, UserID} from '@app/api/BrandedTypes';
+import {Config} from '@app/api/Config';
 import {applicationIdToUserId} from '@app/api/BrandedTypes';
 import type {ApplicationRow} from '@app/api/database/types/OAuth2Types';
 import {EMPTY_USER_ROW, type UserRow} from '@app/api/database/types/UserTypes';
@@ -211,6 +212,10 @@ export class ApplicationService {
 		redirectUris?: Array<string>;
 		botPublic?: boolean;
 		botRequireCodeGrant?: boolean;
+		description?: string | null;
+		tags?: Array<string>;
+		termsUrl?: string | null;
+		privacyUrl?: string | null;
 	}): Promise<Application> {
 		const application = await this.verifyOwnership(args.userId, args.applicationId);
 		contentModerationService.scanText(args.name ?? null, {
@@ -220,9 +225,29 @@ export class ApplicationService {
 			messageId: null,
 			surface: 'app_asset',
 		});
+		if (args.description !== undefined) {
+			contentModerationService.scanText(args.description, {
+				userId: args.userId,
+				guildId: null,
+				channelId: null,
+				messageId: null,
+				surface: 'app_asset',
+			});
+		}
 		if (args.redirectUris) {
 			for (const uri of args.redirectUris) {
 				contentModerationService.scanUrl(uri, {
+					userId: args.userId,
+					guildId: null,
+					channelId: null,
+					messageId: null,
+					surface: 'oauth_redirect',
+				});
+			}
+		}
+		for (const url of [args.termsUrl, args.privacyUrl]) {
+			if (url) {
+				contentModerationService.scanUrl(url, {
 					userId: args.userId,
 					guildId: null,
 					channelId: null,
@@ -238,8 +263,94 @@ export class ApplicationService {
 			oauth2_redirect_uris: args.redirectUris ? new Set(args.redirectUris) : application.oauth2RedirectUris,
 			bot_is_public: args.botPublic ?? application.botIsPublic,
 			bot_require_code_grant: args.botRequireCodeGrant ?? application.botRequireCodeGrant,
+			description: args.description !== undefined ? args.description : application.description,
+			tags: args.tags !== undefined ? args.tags : application.tags,
+			terms_url: args.termsUrl !== undefined ? args.termsUrl : application.termsUrl,
+			privacy_url: args.privacyUrl !== undefined ? args.privacyUrl : application.privacyUrl,
 		};
 		return this.deps.applicationRepository.upsertApplication(updatedRow, currentRow);
+	}
+
+	async updateInstallSettings(args: {
+		userId: UserID;
+		applicationId: ApplicationID;
+		contexts: Array<string>;
+		scopes: Array<string>;
+		permissions: string | null;
+	}): Promise<Application> {
+		const application = await this.verifyOwnership(args.userId, args.applicationId);
+		const currentRow = application.toRow();
+		const updatedRow: ApplicationRow = {
+			...currentRow,
+			install_contexts: [...new Set(args.contexts)],
+			install_scopes: [...new Set(args.scopes)],
+			install_permissions: args.permissions,
+		};
+		return this.deps.applicationRepository.upsertApplication(updatedRow, currentRow);
+	}
+
+	async updateApplicationIcon(args: {
+		userId: UserID;
+		applicationId: ApplicationID;
+		icon: string | null;
+	}): Promise<Application> {
+		const application = await this.verifyOwnership(args.userId, args.applicationId);
+		const prepared = await this.deps.entityAssetService.prepareAssetUpload({
+			assetType: 'icon',
+			entityType: 'user',
+			entityId: application.applicationId,
+			previousHash: application.iconHash,
+			base64Image: args.icon,
+			errorPath: 'icon',
+		});
+		const currentRow = application.toRow();
+		const updatedRow: ApplicationRow = {
+			...currentRow,
+			icon_hash: prepared.newHash,
+		};
+		const updated = await this.deps.applicationRepository.upsertApplication(updatedRow, currentRow);
+		await this.deps.entityAssetService.commitAssetChanges([prepared]);
+		return updated;
+	}
+
+	async buildAuthorizationUrl(args: {
+		userId: UserID;
+		applicationId: ApplicationID;
+		scope?: string;
+		permissions?: string;
+		redirectUri?: string;
+		guildId?: bigint;
+		disableGuildSelect?: boolean;
+	}): Promise<string> {
+		const application = await this.verifyOwnership(args.userId, args.applicationId);
+		if (args.redirectUri !== undefined && !application.oauth2RedirectUris.has(args.redirectUri)) {
+			throw InputValidationError.create('redirect_uri', 'Redirect URI is not registered for this application');
+		}
+		const scopes =
+			args.scope ??
+			(application.installScopes.length > 0
+				? application.installScopes.join(' ')
+				: application.botUserId !== null
+					? 'bot'
+					: 'identify');
+		const permissions = args.permissions ?? application.installPermissions ?? undefined;
+		const url = new URL('/oauth2/authorize', new URL(Config.endpoints.webApp).origin);
+		url.searchParams.set('client_id', application.applicationId.toString());
+		url.searchParams.set('response_type', 'code');
+		url.searchParams.set('scope', scopes);
+		if (permissions !== undefined) {
+			url.searchParams.set('permissions', permissions);
+		}
+		if (args.redirectUri !== undefined) {
+			url.searchParams.set('redirect_uri', args.redirectUri);
+		}
+		if (args.guildId !== undefined) {
+			url.searchParams.set('guild_id', args.guildId.toString());
+		}
+		if (args.disableGuildSelect) {
+			url.searchParams.set('disable_guild_select', 'true');
+		}
+		return url.toString();
 	}
 
 	async deleteApplication(userId: UserID, applicationId: ApplicationID): Promise<void> {
