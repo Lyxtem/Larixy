@@ -64,10 +64,10 @@ import processGooglePlayNotification from '@app/api/worker/tasks/ProcessGooglePl
 import processInactivityDeletions from '@app/api/worker/tasks/ProcessInactivityDeletions';
 import processPendingBulkMessageDeletions from '@app/api/worker/tasks/ProcessPendingBulkMessageDeletions';
 import processPremiumGiftCampaignSweep from '@app/api/worker/tasks/ProcessPremiumGiftCampaignSweep';
+import snapshotApplicationGuildCounts from '@app/api/worker/tasks/SnapshotApplicationGuildCounts';
 import processPremiumGiftCampaignUser from '@app/api/worker/tasks/ProcessPremiumGiftCampaignUser';
 import processPremiumStateReconciliationQueue from '@app/api/worker/tasks/ProcessPremiumStateReconciliationQueue';
 import processStorePurchaseRefreshQueue from '@app/api/worker/tasks/ProcessStorePurchaseRefreshQueue';
-import processStreamerEventSubscriptionSync from '@app/api/worker/tasks/ProcessStreamerEventSubscriptionSync';
 import processStreamerLivePollSweep from '@app/api/worker/tasks/ProcessStreamerLivePollSweep';
 import processStripeWebhook from '@app/api/worker/tasks/ProcessStripeWebhook';
 import prunePostgresKvTtl from '@app/api/worker/tasks/PrunePostgresKvTtl';
@@ -168,9 +168,9 @@ export const workerTasks: Record<WorkerTaskName, WorkerTaskHandler> = {
 	processPendingBulkMessageDeletions,
 	processPremiumGiftCampaignSweep,
 	processPremiumGiftCampaignUser,
+	snapshotApplicationGuildCounts,
 	processPremiumStateReconciliationQueue,
 	processStreamerLivePollSweep,
-	processStreamerEventSubscriptionSync,
 	reconcileAttachmentDecay,
 	reconcileUserPayments,
 	processAppStoreNotification,

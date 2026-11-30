@@ -17,6 +17,15 @@ export class Application {
 	readonly botTokenCreatedAt: Date | null;
 	readonly clientSecretCreatedAt: Date | null;
 	readonly version: number;
+	readonly description: string | null;
+	readonly iconHash: string | null;
+	readonly tags: Array<string>;
+	readonly termsUrl: string | null;
+	readonly privacyUrl: string | null;
+	readonly installContexts: Array<string>;
+	readonly installScopes: Array<string>;
+	readonly installPermissions: string | null;
+	readonly teamId: bigint | null;
 
 	constructor(row: ApplicationRow) {
 		this.applicationId = row.application_id;
@@ -32,6 +41,15 @@ export class Application {
 		this.botTokenCreatedAt = row.bot_token_created_at;
 		this.clientSecretCreatedAt = row.client_secret_created_at;
 		this.version = row.version ?? 1;
+		this.description = row.description ?? null;
+		this.iconHash = row.icon_hash ?? null;
+		this.tags = row.tags ?? [];
+		this.termsUrl = row.terms_url ?? null;
+		this.privacyUrl = row.privacy_url ?? null;
+		this.installContexts = row.install_contexts ?? ['guild'];
+		this.installScopes = row.install_scopes ?? [];
+		this.installPermissions = row.install_permissions ?? null;
+		this.teamId = row.team_id ?? null;
 	}
 
 	toRow(): ApplicationRow {
@@ -49,6 +67,15 @@ export class Application {
 			bot_token_created_at: this.botTokenCreatedAt,
 			client_secret_created_at: this.clientSecretCreatedAt,
 			version: this.version,
+			description: this.description,
+			icon_hash: this.iconHash,
+			tags: this.tags,
+			terms_url: this.termsUrl,
+			privacy_url: this.privacyUrl,
+			install_contexts: this.installContexts,
+			install_scopes: this.installScopes,
+			install_permissions: this.installPermissions,
+			team_id: this.teamId,
 		};
 	}
 }

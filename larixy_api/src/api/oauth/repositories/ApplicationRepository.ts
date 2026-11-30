@@ -5,11 +5,15 @@ import {Config} from '@app/api/Config';
 import {SYSTEM_USER_ID} from '@app/api/constants/Core';
 import {BatchBuilder, fetchMany, fetchManyInChunks, fetchOne} from '@app/api/database/CassandraQueryExecution';
 import {buildPatchFromData, executeVersionedUpdate} from '@app/api/database/CassandraVersionedUpdate';
-import type {ApplicationByOwnerRow, ApplicationRow} from '@app/api/database/types/OAuth2Types';
+import type {
+	ApplicationByOwnerRow,
+	ApplicationByTeamRow,
+	ApplicationRow,
+} from '@app/api/database/types/OAuth2Types';
 import {APPLICATION_COLUMNS} from '@app/api/database/types/OAuth2Types';
 import {getInstanceProductName} from '@app/api/instance/ProductName';
 import {Application} from '@app/api/models/Application';
-import {Applications, ApplicationsByOwner} from '@app/api/Tables';
+import {Applications, ApplicationsByOwner, ApplicationsByTeam} from '@app/api/Tables';
 import {hashStoredSecret} from '@app/api/utils/StoredSecret';
 import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {ADMIN_OAUTH2_APPLICATION_ID} from '@larixy/constants/src/Core';
@@ -24,6 +28,10 @@ const SELECT_APPLICATION_IDS_BY_OWNER_CQL = ApplicationsByOwner.selectCql({
 });
 const FETCH_APPLICATIONS_BY_IDS_CQL = Applications.selectCql({
 	where: Applications.where.in('application_id', 'application_ids'),
+});
+const SELECT_APPLICATION_IDS_BY_TEAM_CQL = ApplicationsByTeam.selectCql({
+	columns: ['application_id'],
+	where: ApplicationsByTeam.where.eq('team_id'),
 });
 
 let cachedAdminSecretHash: string | null = null;
@@ -130,8 +138,34 @@ export class ApplicationRepository {
 				}),
 			);
 		}
+		if (data.team_id != null) {
+			batch.addPrepared(
+				ApplicationsByTeam.upsertAll({
+					team_id: data.team_id,
+					application_id: data.application_id,
+				}),
+			);
+		}
+		if (oldData && oldData.team_id != null && oldData.team_id !== data.team_id) {
+			batch.addPrepared(
+				ApplicationsByTeam.deleteByPk({
+					team_id: oldData.team_id,
+					application_id: data.application_id,
+				}),
+			);
+		}
 		await batch.execute();
 		return new Application({...data, version: result.finalVersion});
+	}
+
+	async listApplicationsByTeam(teamId: bigint): Promise<Array<Application>> {
+		const ids = await fetchMany<ApplicationByTeamRow>(SELECT_APPLICATION_IDS_BY_TEAM_CQL, {
+			team_id: teamId,
+		});
+		if (ids.length === 0) {
+			return [];
+		}
+		return this.listApplicationsByIds(ids.map((r) => r.application_id));
 	}
 
 	async deleteApplication(applicationId: ApplicationID): Promise<void> {
@@ -154,6 +188,14 @@ export class ApplicationRepository {
 				application_id: applicationId,
 			}),
 		);
+		if (application.teamId !== null) {
+			batch.addPrepared(
+				ApplicationsByTeam.deleteByPk({
+					team_id: application.teamId,
+					application_id: applicationId,
+				}),
+			);
+		}
 		await batch.execute();
 	}
 }

@@ -49,6 +49,8 @@ import type {AuthSession} from '@app/api/models/AuthSession';
 import type {User} from '@app/api/models/User';
 import type {ApplicationService} from '@app/api/oauth/ApplicationService';
 import type {BotAuthService} from '@app/api/oauth/BotAuthService';
+import type {ApplicationAnalyticsService} from '@app/api/oauth/ApplicationAnalyticsService';
+import type {DeveloperTeamsRequestService} from '@app/api/oauth/DeveloperTeamsRequestService';
 import type {OAuth2ApplicationsRequestService} from '@app/api/oauth/OAuth2ApplicationsRequestService';
 import type {OAuth2RequestService} from '@app/api/oauth/OAuth2RequestService';
 import type {OAuth2Service} from '@app/api/oauth/OAuth2Service';
@@ -64,7 +66,6 @@ import type {StoreEntitlementService} from '@app/api/store_billing/StoreEntitlem
 import type {StreamerConfigService} from '@app/api/streamer/StreamerConfigService';
 import type {StreamerGuildCreationService} from '@app/api/streamer/StreamerGuildCreationService';
 import type {StreamerLinkService} from '@app/api/streamer/StreamerLinkService';
-import type {StreamerWebhookService} from '@app/api/streamer/events/StreamerWebhookService';
 import type {StripeService} from '@app/api/stripe/StripeService';
 import type {DiscordTemplateLookupService} from '@app/api/template/DiscordTemplateLookupService';
 import type {ThemeService} from '@app/api/theme/ThemeService';
@@ -152,7 +153,6 @@ export interface HonoEnv {
 		guildVisitService: GuildVisitService;
 		streamerConfigService: StreamerConfigService;
 		streamerLinkService: StreamerLinkService;
-		streamerWebhookService: StreamerWebhookService;
 		streamerGuildCreationService: StreamerGuildCreationService;
 		discordTemplateLookupService: DiscordTemplateLookupService;
 		inviteService: InviteService;
@@ -192,6 +192,8 @@ export interface HonoEnv {
 		oauth2Service: OAuth2Service;
 		oauth2RequestService: OAuth2RequestService;
 		oauth2ApplicationsRequestService: OAuth2ApplicationsRequestService;
+		developerTeamsRequestService: DeveloperTeamsRequestService;
+		applicationAnalyticsService: ApplicationAnalyticsService;
 		oauth2TokenRepository: OAuth2TokenRepository;
 		botAuthService: BotAuthService;
 		sudoModeValid: boolean;
