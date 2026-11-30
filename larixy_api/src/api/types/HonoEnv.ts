@@ -50,6 +50,7 @@ import type {User} from '@app/api/models/User';
 import type {ApplicationService} from '@app/api/oauth/ApplicationService';
 import type {BotAuthService} from '@app/api/oauth/BotAuthService';
 import type {ApplicationAnalyticsService} from '@app/api/oauth/ApplicationAnalyticsService';
+import type {ApplicationDirectoryService} from '@app/api/oauth/ApplicationDirectoryService';
 import type {ApplicationVerificationService} from '@app/api/oauth/ApplicationVerificationService';
 import type {DeveloperTeamsRequestService} from '@app/api/oauth/DeveloperTeamsRequestService';
 import type {OAuth2ApplicationsRequestService} from '@app/api/oauth/OAuth2ApplicationsRequestService';
@@ -198,6 +199,7 @@ export interface HonoEnv {
 		developerTeamsRequestService: DeveloperTeamsRequestService;
 		applicationAnalyticsService: ApplicationAnalyticsService;
 		applicationVerificationService: ApplicationVerificationService;
+		applicationDirectoryService: ApplicationDirectoryService;
 		oauth2TokenRepository: OAuth2TokenRepository;
 		botAuthService: BotAuthService;
 		sudoModeValid: boolean;

@@ -220,6 +220,12 @@ import {
 	type ApplicationGuildCountSnapshotRow,
 } from '@app/api/database/types/ApplicationAnalyticsTypes';
 import {
+	APPLICATION_DIRECTORY_LISTING_BY_STATUS_COLUMNS,
+	APPLICATION_DIRECTORY_LISTING_COLUMNS,
+	type ApplicationDirectoryListingByStatusRow,
+	type ApplicationDirectoryListingRow,
+} from '@app/api/database/types/ApplicationDirectoryTypes';
+import {
 	DEVELOPER_TEAM_COLUMNS,
 	DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
 	DEVELOPER_TEAM_MEMBER_COLUMNS,
@@ -1397,6 +1403,21 @@ export const ApplicationGuildCountSnapshots = defineTable<
 	columns: APPLICATION_GUILD_COUNT_SNAPSHOT_COLUMNS,
 	primaryKey: ['application_id', 'snapshot_day'],
 	partitionKey: ['application_id'],
+});
+export const ApplicationDirectoryListings = defineTable<ApplicationDirectoryListingRow, 'application_id'>({
+	name: 'application_directory_listings',
+	columns: APPLICATION_DIRECTORY_LISTING_COLUMNS,
+	primaryKey: ['application_id'],
+});
+export const ApplicationDirectoryListingsByStatus = defineTable<
+	ApplicationDirectoryListingByStatusRow,
+	'status' | 'submitted_at' | 'application_id',
+	'status'
+>({
+	name: 'application_directory_listings_by_status',
+	columns: APPLICATION_DIRECTORY_LISTING_BY_STATUS_COLUMNS,
+	primaryKey: ['status', 'submitted_at', 'application_id'],
+	partitionKey: ['status'],
 });
 export const DeveloperTeams = defineTable<DeveloperTeamRow, 'team_id'>({
 	name: 'developer_teams',

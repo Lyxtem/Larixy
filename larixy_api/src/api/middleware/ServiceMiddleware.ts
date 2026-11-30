@@ -65,6 +65,7 @@ import {
 	getAdminArchiveService,
 	getAdminRepository,
 	getApplicationAnalyticsRepository,
+	getApplicationDirectoryRepository,
 	getApplicationRepository,
 	getDeveloperTeamRepository,
 	getAssetDeletionQueue,
@@ -127,6 +128,7 @@ import {
 } from '@app/api/middleware/ServiceSingletons';
 import {ApplicationService} from '@app/api/oauth/ApplicationService';
 import {ApplicationAnalyticsService} from '@app/api/oauth/ApplicationAnalyticsService';
+import {ApplicationDirectoryService} from '@app/api/oauth/ApplicationDirectoryService';
 import {ApplicationVerificationService} from '@app/api/oauth/ApplicationVerificationService';
 import {DeveloperTeamService} from '@app/api/oauth/DeveloperTeamService';
 import {DeveloperTeamsRequestService} from '@app/api/oauth/DeveloperTeamsRequestService';
@@ -265,6 +267,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedDeveloperTeamsRequestService: DeveloperTeamsRequestService | undefined;
 	private cachedApplicationAnalyticsService: ApplicationAnalyticsService | undefined;
 	private cachedApplicationVerificationService: ApplicationVerificationService | undefined;
+	private cachedApplicationDirectoryService: ApplicationDirectoryService | undefined;
 	private cachedReportRequestService: ReportRequestService | undefined;
 	private cachedRpcService: RpcService | undefined;
 	private cachedSearchService: SearchService | undefined;
@@ -846,6 +849,16 @@ class RequestServices implements RequestScopedServices {
 			userRepository: getUserRepository(),
 		});
 		return this.cachedApplicationVerificationService;
+	}
+
+	get applicationDirectoryService(): ApplicationDirectoryService {
+		this.cachedApplicationDirectoryService ??= new ApplicationDirectoryService({
+			applicationService: this.applicationService,
+			applicationRepository: getApplicationRepository(),
+			directoryRepository: getApplicationDirectoryRepository(),
+			analyticsService: this.applicationAnalyticsService,
+		});
+		return this.cachedApplicationDirectoryService;
 	}
 
 	get developerTeamsRequestService(): DeveloperTeamsRequestService {
