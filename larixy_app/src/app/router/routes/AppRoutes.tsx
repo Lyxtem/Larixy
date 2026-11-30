@@ -112,6 +112,11 @@ const StatusChangeBottomSheet = createNamedLoadableComponent<AppRouteComponentPr
 	load: async () =>
 		(await import('@app/features/user/components/modals/StatusChangeBottomSheet')).StatusChangeBottomSheet,
 });
+const DeveloperPortalPage = createNamedLoadableComponent<AppRouteComponentProps>({
+	displayName: 'DeveloperPortalPage',
+	load: async () =>
+		(await import('@app/features/developers/components/DeveloperPortalPage')).DeveloperPortalPage,
+});
 
 function useMobileLayoutOnlyRoute(): boolean {
 	const isMobileLayout = MobileLayout.enabled;
@@ -312,6 +317,20 @@ const userProfileRoute = createRoute({
 		return null;
 	},
 });
+const developersRoute = createRoute({
+	getParentRoute: () => appLayoutRoute,
+	id: 'developers',
+	path: Routes.DEVELOPERS,
+	preload: DeveloperPortalPage.preload,
+	component: () => <DeveloperPortalPage data-flx="app.router.app-routes.developer-portal-page" />,
+});
+const developerApplicationRoute = createRoute({
+	getParentRoute: () => appLayoutRoute,
+	id: 'developerApplication',
+	path: Routes.DEVELOPER_APPLICATION,
+	preload: DeveloperPortalPage.preload,
+	component: () => <DeveloperPortalPage data-flx="app.router.app-routes.developer-portal-page--detail" />,
+});
 const favoritesRoute = createRoute({
 	getParentRoute: () => guildsLayoutRoute,
 	id: 'favorites',
@@ -431,6 +450,8 @@ export const appRouteTree = appLayoutRoute.addChildren([
 	notificationsRoute,
 	youRoute,
 	userProfileRoute,
+	developersRoute,
+	developerApplicationRoute,
 	guildsLayoutRoute.addChildren([
 		bookmarksRoute,
 		mentionsRoute,

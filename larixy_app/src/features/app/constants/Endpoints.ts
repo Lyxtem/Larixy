@@ -63,6 +63,23 @@ export const Endpoints = {
 	OAUTH_APPLICATION_CLIENT_SECRET_RESET: (applicationId: string) =>
 		`/oauth2/applications/${applicationId}/client-secret/reset`,
 	OAUTH_APPLICATION_BOT_PROFILE: (applicationId: string) => `/oauth2/applications/${applicationId}/bot`,
+	OAUTH_APPLICATION_INSTALLATION: (applicationId: string) => `/oauth2/applications/${applicationId}/installation`,
+	OAUTH_APPLICATION_ICON: (applicationId: string) => `/oauth2/applications/${applicationId}/icon`,
+	OAUTH_APPLICATION_AUTHORIZATION_URL: (applicationId: string) =>
+		`/oauth2/applications/${applicationId}/authorization-url`,
+	OAUTH_APPLICATION_ANALYTICS: (applicationId: string) => `/oauth2/applications/${applicationId}/analytics`,
+	OAUTH_APPLICATION_VERIFICATION: (applicationId: string) => `/oauth2/applications/${applicationId}/verification`,
+	OAUTH_APPLICATION_DIRECTORY: (applicationId: string) => `/oauth2/applications/${applicationId}/directory`,
+	OAUTH_APPLICATION_DIRECTORY_SUBMIT: (applicationId: string) =>
+		`/oauth2/applications/${applicationId}/directory/submit`,
+	OAUTH_APPLICATION_DIRECTORY_UNLIST: (applicationId: string) =>
+		`/oauth2/applications/${applicationId}/directory/unlist`,
+	OAUTH_APPLICATION_OWNER: (applicationId: string) => `/oauth2/applications/${applicationId}/owner`,
+	OAUTH_TEAMS: '/oauth2/teams',
+	OAUTH_TEAM: (teamId: string) => `/oauth2/teams/${teamId}`,
+	OAUTH_TEAM_MEMBERS: (teamId: string) => `/oauth2/teams/${teamId}/members`,
+	OAUTH_TEAM_MEMBER: (teamId: string, userId: string) => `/oauth2/teams/${teamId}/members/${userId}`,
+	APPLICATIONS_DIRECTORY: '/applications/directory',
 	OAUTH_PUBLIC_APPLICATION: (applicationId: string) => `/oauth2/applications/${applicationId}/public`,
 	OAUTH_AUTHORIZATIONS: '/oauth2/@me/authorizations',
 	OAUTH_AUTHORIZATIONS_REVOKE: '/oauth2/@me/authorizations/revoke',
