@@ -4,7 +4,7 @@ import {DefaultUserOnly, LoginRequired} from '@app/api/middleware/AuthMiddleware
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
-import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
+import type {HonoApp} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {TeamIdParam, TeamMemberParam} from '@larixy/schema/src/domains/common/CommonParamSchemas';
 import {
@@ -15,7 +15,6 @@ import {
 	TeamResponse,
 	TeamUpdateRequest,
 } from '@larixy/schema/src/domains/developer/DeveloperTeamSchemas';
-import type {Context} from 'hono';
 
 export function DeveloperTeamsController(app: HonoApp) {
 	app.post(
@@ -34,7 +33,7 @@ export function DeveloperTeamsController(app: HonoApp) {
 			description:
 				'Creates a developer team owned by the authenticated user. Teams can own applications and share access to them with role-based permissions.',
 		}),
-		async (ctx: Context<HonoEnv>) => {
+		async (ctx) => {
 			const userId = ctx.get('user').id;
 			const body = ctx.req.valid('json');
 			const response = await ctx.get('developerTeamsRequestService').createTeam(userId, body.name);
@@ -55,7 +54,7 @@ export function DeveloperTeamsController(app: HonoApp) {
 			tags: ['OAuth2'],
 			description: 'Lists the developer teams the authenticated user belongs to, with their role in each.',
 		}),
-		async (ctx: Context<HonoEnv>) => {
+		async (ctx) => {
 			const userId = ctx.get('user').id;
 			const response = await ctx.get('developerTeamsRequestService').listTeams(userId);
 			return ctx.json(response);
@@ -76,7 +75,7 @@ export function DeveloperTeamsController(app: HonoApp) {
 			tags: ['OAuth2'],
 			description: 'Retrieves a developer team and its members. Only team members can read a team.',
 		}),
-		async (ctx: Context<HonoEnv>) => {
+		async (ctx) => {
 			const userId = ctx.get('user').id;
 			const response = await ctx.get('developerTeamsRequestService').getTeam(userId, ctx.req.valid('param').id);
 			return ctx.json(response);
@@ -98,7 +97,7 @@ export function DeveloperTeamsController(app: HonoApp) {
 			tags: ['OAuth2'],
 			description: 'Renames a developer team. Requires the admin or owner role in the team.',
 		}),
-		async (ctx: Context<HonoEnv>) => {
+		async (ctx) => {
 			const userId = ctx.get('user').id;
 			const body = ctx.req.valid('json');
 			const response = await ctx
@@ -123,7 +122,7 @@ export function DeveloperTeamsController(app: HonoApp) {
 			description:
 				'Deletes a developer team. Only the team owner can delete it. Applications owned by the team move to the personal account of the team owner.',
 		}),
-		async (ctx: Context<HonoEnv>) => {
+		async (ctx) => {
 			const userId = ctx.get('user').id;
 			await ctx.get('developerTeamsRequestService').deleteTeam(userId, ctx.req.valid('param').id);
 			return ctx.body(null, 204);
@@ -145,7 +144,7 @@ export function DeveloperTeamsController(app: HonoApp) {
 			tags: ['OAuth2'],
 			description: 'Adds a user to a developer team with a role. Requires the admin or owner role in the team.',
 		}),
-		async (ctx: Context<HonoEnv>) => {
+		async (ctx) => {
 			const userId = ctx.get('user').id;
 			const body = ctx.req.valid('json');
 			const response = await ctx
@@ -171,7 +170,7 @@ export function DeveloperTeamsController(app: HonoApp) {
 			description:
 				'Changes the role of a team member. Only the team owner can grant or revoke the admin role; the owner role can never be reassigned.',
 		}),
-		async (ctx: Context<HonoEnv>) => {
+		async (ctx) => {
 			const userId = ctx.get('user').id;
 			const body = ctx.req.valid('json');
 			const params = ctx.req.valid('param');
@@ -197,7 +196,7 @@ export function DeveloperTeamsController(app: HonoApp) {
 			description:
 				'Removes a member from a developer team. Members can remove themselves; removing others requires the admin or owner role. The team owner cannot be removed.',
 		}),
-		async (ctx: Context<HonoEnv>) => {
+		async (ctx) => {
 			const userId = ctx.get('user').id;
 			const params = ctx.req.valid('param');
 			const response = await ctx

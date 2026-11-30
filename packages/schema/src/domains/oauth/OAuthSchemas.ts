@@ -177,6 +177,8 @@ export type ApplicationInstallSettings = z.infer<typeof ApplicationInstallSettin
 
 export const ApplicationInstallSettingsRequest = ApplicationInstallSettings;
 
+export type ApplicationInstallSettingsRequest = z.infer<typeof ApplicationInstallSettingsRequest>;
+
 export const ApplicationResponse = z.object({
 	id: SnowflakeStringType.describe('The unique identifier of the application'),
 	name: z.string().describe('The name of the application'),

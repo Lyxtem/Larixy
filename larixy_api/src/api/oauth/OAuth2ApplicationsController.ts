@@ -234,7 +234,7 @@ export function OAuth2ApplicationsController(app: HonoApp) {
 	);
 	app.post(
 		'/oauth2/applications/:id/icon',
-		RequestBodyLimit(jsonAssetBodyLimit({icon: 1})),
+		RequestBodyLimit(jsonAssetBodyLimit({guild_icon: 1})),
 		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENT_UPDATE),
 		LoginRequired,
 		DefaultUserOnly,
