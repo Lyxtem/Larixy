@@ -216,6 +216,10 @@ import {
 	type MessageRow,
 } from '@app/api/database/types/MessageTypes';
 import {
+	APPLICATION_GUILD_COUNT_SNAPSHOT_COLUMNS,
+	type ApplicationGuildCountSnapshotRow,
+} from '@app/api/database/types/ApplicationAnalyticsTypes';
+import {
 	DEVELOPER_TEAM_COLUMNS,
 	DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
 	DEVELOPER_TEAM_MEMBER_COLUMNS,
@@ -1383,6 +1387,16 @@ export const ApplicationsByTeam = defineTable<ApplicationByTeamRow, 'team_id' | 
 	name: 'applications_by_team',
 	columns: APPLICATION_BY_TEAM_COLUMNS,
 	primaryKey: ['team_id', 'application_id'],
+});
+export const ApplicationGuildCountSnapshots = defineTable<
+	ApplicationGuildCountSnapshotRow,
+	'application_id' | 'snapshot_day',
+	'application_id'
+>({
+	name: 'application_guild_count_snapshots',
+	columns: APPLICATION_GUILD_COUNT_SNAPSHOT_COLUMNS,
+	primaryKey: ['application_id', 'snapshot_day'],
+	partitionKey: ['application_id'],
 });
 export const DeveloperTeams = defineTable<DeveloperTeamRow, 'team_id'>({
 	name: 'developer_teams',

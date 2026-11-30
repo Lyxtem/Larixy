@@ -11,8 +11,9 @@ import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {SudoVerificationSchema} from '@larixy/schema/src/domains/auth/AuthSchemas';
 import {ApplicationIdParam} from '@larixy/schema/src/domains/common/CommonParamSchemas';
-import {createTeamID} from '@app/api/BrandedTypes';
+import {createApplicationID, createTeamID} from '@app/api/BrandedTypes';
 import {
+	ApplicationAnalyticsResponse,
 	ApplicationAuthorizationUrlRequest,
 	ApplicationAuthorizationUrlResponse,
 	ApplicationCreateRequest,
@@ -178,6 +179,30 @@ export function OAuth2ApplicationsController(app: HonoApp) {
 				applicationId: ctx.req.valid('param').id,
 			});
 			return ctx.body(null, 204);
+		},
+	);
+	app.get(
+		'/oauth2/applications/:id/analytics',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENTS_LIST),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'get_application_analytics',
+			summary: 'Get application analytics',
+			responseSchema: ApplicationAnalyticsResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Returns the current guild and user counts for the application, the guild count change over the last 7 days, and the daily series of the last 30 days from the daily snapshots.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationAnalyticsService')
+				.getAnalytics(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
 		},
 	);
 	app.patch(
