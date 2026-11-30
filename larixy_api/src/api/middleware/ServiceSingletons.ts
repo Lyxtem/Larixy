@@ -70,6 +70,7 @@ import {BotAuthService} from '@app/api/oauth/BotAuthService';
 import {BotMfaMirrorService} from '@app/api/oauth/BotMfaMirrorService';
 import {ApplicationRepository} from '@app/api/oauth/repositories/ApplicationRepository';
 import {DeveloperTeamRepository} from '@app/api/oauth/repositories/DeveloperTeamRepository';
+import {ApplicationAnalyticsRepository} from '@app/api/oauth/repositories/ApplicationAnalyticsRepository';
 import {OAuth2TokenRepository} from '@app/api/oauth/repositories/OAuth2TokenRepository';
 import {OperatorPassEntitlementService} from '@app/api/operator_pass/OperatorPassEntitlementService';
 import {OperatorPassRepository} from '@app/api/operator_pass/OperatorPassRepository';
@@ -137,6 +138,7 @@ export const getAdminArchiveRepository = singleton(() => new AdminArchiveReposit
 export const getVoiceRepository = singleton(() => new VoiceRepository());
 export const getApplicationRepository = singleton(() => new ApplicationRepository());
 export const getDeveloperTeamRepository = singleton(() => new DeveloperTeamRepository());
+export const getApplicationAnalyticsRepository = singleton(() => new ApplicationAnalyticsRepository());
 export const getOAuth2TokenRepository = singleton(() => new OAuth2TokenRepository());
 export const getGuildDiscoveryRepository = singleton(() => new GuildDiscoveryRepository());
 const getGuildPartnerApplicationRepository = singleton(() => new GuildPartnerApplicationRepository());

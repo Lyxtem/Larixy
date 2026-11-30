@@ -504,6 +504,32 @@ export const ApplicationAuthorizationUrlResponse = z.object({
 
 export type ApplicationAuthorizationUrlResponse = z.infer<typeof ApplicationAuthorizationUrlResponse>;
 
+export const ApplicationAnalyticsPoint = z
+	.object({
+		date: z.string().describe('The day of the snapshot, as an ISO date (YYYY-MM-DD)'),
+		guild_count: z.number().int().describe('The number of guilds the bot was a member of on that day'),
+		user_count: z.number().int().describe('The summed member count of those guilds on that day'),
+	})
+	.describe('One day of application analytics');
+
+export type ApplicationAnalyticsPoint = z.infer<typeof ApplicationAnalyticsPoint>;
+
+export const ApplicationAnalyticsResponse = z.object({
+	guild_count: z.number().int().describe('The current number of guilds the bot is a member of'),
+	user_count: z
+		.number()
+		.int()
+		.describe('The summed member count of the guilds the bot is in; users in several guilds count several times'),
+	new_guilds_last_7_days: z
+		.number()
+		.int()
+		.nullable()
+		.describe('The change in guild count over the last 7 days, or null when no snapshot from 7 days ago exists yet'),
+	series_30d: z.array(ApplicationAnalyticsPoint).describe('The daily guild and user counts of the last 30 days'),
+});
+
+export type ApplicationAnalyticsResponse = z.infer<typeof ApplicationAnalyticsResponse>;
+
 export const BotProfileUpdateRequest = z.object({
 	username: UsernameType.optional().describe('The username of the bot'),
 	discriminator: DiscriminatorType.optional().describe('The discriminator of the bot'),

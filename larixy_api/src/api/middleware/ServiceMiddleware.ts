@@ -64,6 +64,7 @@ import {
 	getAdminApiKeyService,
 	getAdminArchiveService,
 	getAdminRepository,
+	getApplicationAnalyticsRepository,
 	getApplicationRepository,
 	getDeveloperTeamRepository,
 	getAssetDeletionQueue,
@@ -125,6 +126,7 @@ import {
 	getWebhookRepository,
 } from '@app/api/middleware/ServiceSingletons';
 import {ApplicationService} from '@app/api/oauth/ApplicationService';
+import {ApplicationAnalyticsService} from '@app/api/oauth/ApplicationAnalyticsService';
 import {DeveloperTeamService} from '@app/api/oauth/DeveloperTeamService';
 import {DeveloperTeamsRequestService} from '@app/api/oauth/DeveloperTeamsRequestService';
 import {OAuth2ApplicationsRequestService} from '@app/api/oauth/OAuth2ApplicationsRequestService';
@@ -260,6 +262,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedOAuth2RequestService: OAuth2RequestService | undefined;
 	private cachedOAuth2ApplicationsRequestService: OAuth2ApplicationsRequestService | undefined;
 	private cachedDeveloperTeamsRequestService: DeveloperTeamsRequestService | undefined;
+	private cachedApplicationAnalyticsService: ApplicationAnalyticsService | undefined;
 	private cachedReportRequestService: ReportRequestService | undefined;
 	private cachedRpcService: RpcService | undefined;
 	private cachedSearchService: SearchService | undefined;
@@ -821,6 +824,15 @@ class RequestServices implements RequestScopedServices {
 			getDeveloperTeamRepository(),
 		);
 		return this.cachedOAuth2ApplicationsRequestService;
+	}
+
+	get applicationAnalyticsService(): ApplicationAnalyticsService {
+		this.cachedApplicationAnalyticsService ??= new ApplicationAnalyticsService(this.context, {
+			applicationService: this.applicationService,
+			analyticsRepository: getApplicationAnalyticsRepository(),
+			guildRepository: getGuildRepository(),
+		});
+		return this.cachedApplicationAnalyticsService;
 	}
 
 	get developerTeamsRequestService(): DeveloperTeamsRequestService {

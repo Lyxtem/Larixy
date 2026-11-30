@@ -94,6 +94,7 @@ const LANE_CONFIG = {
 			'processCachePurgeQueue',
 			'processExpiredPremiumSweep',
 			'processPremiumGiftCampaignSweep',
+			'snapshotApplicationGuildCounts',
 			'processInactivityDeletions',
 			'processPendingBulkMessageDeletions',
 			'processPremiumStateReconciliationQueue',
