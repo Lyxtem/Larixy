@@ -20,6 +20,11 @@ import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 const PLAYBACK_RATE_STORAGE_KEY = 'larixy:media:playbackRates';
 const logger = new Logger('useMediaPlayer');
 
+const NO_SOURCE_WATCHDOG_DELAY_MS = 2_000;
+// HTMLMediaElement.NETWORK_NO_SOURCE: the element has no usable source at all,
+// which is the state an empty viewer source leaves the element in.
+const NETWORK_NO_SOURCE = 3;
+
 type PlaybackHoldReason = 'user' | 'hidden-document' | 'seek';
 
 type MediaPlaybackKind = 'video' | 'audio' | 'voice-message';
@@ -314,33 +319,55 @@ export function useMediaPlayer(options: UseMediaPlayerOptions = {}): UseMediaPla
 		const media = mediaRef.current;
 		if (!media || !autoPlay) return;
 		let attempted = false;
+		let loadStartSeen = false;
 		const attemptAutoplay = () => {
 			if (attempted) return;
 			attempted = true;
 			const started = media.play();
 			if (started == null) return;
 			started.catch((error) => {
+				if (isAbortError(error)) {
+					logger.debug('Autoplay was interrupted before it could start; leaving the video paused:', error);
+					return;
+				}
+				// Surface every refusal, not only NotAllowedError: with an empty
+				// source the promise rejects with NotSupportedError, and swallowing
+				// it here is what left the media viewer black and silent — no error
+				// line, no network request and no tap-to-retry path.
+				const playError = normalizeError(error);
 				if (isAutoplayBlockedError(error)) {
 					logger.debug('Autoplay was refused by the browser; leaving the video paused:', error);
-					const playError = normalizeError(error);
-					setState((prev) => (prev.playError === playError ? prev : {...prev, playError}));
-					return;
+				} else {
+					logger.error('Autoplay failed:', playError);
 				}
-				if (isAbortError(error)) {
-					logger.debug('Autoplay was refused by the browser; leaving the video paused:', error);
-					return;
-				}
-				logger.error('Autoplay failed:', normalizeError(error));
+				setState((prev) => (prev.playError === playError ? prev : {...prev, playError}));
 			});
 		};
 		const attemptAutoplayOnSource = () => {
+			loadStartSeen = true;
 			if (sourceResumeRef.current !== null) return;
 			attempted = false;
 			attemptAutoplay();
 		};
 		attemptAutoplay();
 		media.addEventListener('loadstart', attemptAutoplayOnSource);
+		// An element whose source never starts loading (empty src, or no source at
+		// all) fires no loadstart, no error event and no play() rejection, so the
+		// failure is invisible everywhere. Log it once, with the element state, so
+		// a stuck player can be told apart from a refused autoplay.
+		const noSourceWatchdog = setTimeout(() => {
+			if (loadStartSeen) return;
+			const srcAttribute = media.getAttribute('src');
+			if (srcAttribute && media.networkState !== NETWORK_NO_SOURCE) return;
+			logger.warn('Media element still has no source after the autoplay window; playback cannot start', {
+				networkState: media.networkState,
+				readyState: media.readyState,
+				hasSrcAttribute: srcAttribute !== null && srcAttribute.length > 0,
+				currentSrcLength: media.currentSrc.length,
+			});
+		}, NO_SOURCE_WATCHDOG_DELAY_MS);
 		return () => {
+			clearTimeout(noSourceWatchdog);
 			media.removeEventListener('loadstart', attemptAutoplayOnSource);
 		};
 	}, [autoPlay, sourceResumeRef]);

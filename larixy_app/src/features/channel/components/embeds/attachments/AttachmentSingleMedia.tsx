@@ -137,6 +137,7 @@ export const AttachmentSingleMedia: FC<AttachmentSingleMediaProps> = observer(
 							maxHeight={videoLayoutConstraints.maxHeight}
 							title={attachment.title || attachment.filename}
 							alt={attachment.description ?? undefined}
+							duration={attachment.duration}
 							mediaAttachments={mediaAttachments}
 							isPreview={isPreview}
 						/>
