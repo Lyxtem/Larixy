@@ -39,6 +39,7 @@ import {InternalRpcController} from '@app/api/rpc/InternalRpcController';
 import {SearchController} from '@app/api/search/controllers/SearchController';
 import {StoreBillingController} from '@app/api/store_billing/StoreBillingController';
 import {StreamerController} from '@app/api/streamer/StreamerController';
+import {StreamerWebhookController} from '@app/api/streamer/StreamerWebhookController';
 import {StripeController} from '@app/api/stripe/StripeController';
 import {DiscordTemplateController} from '@app/api/template/DiscordTemplateController';
 import {TestHarnessController} from '@app/api/test/TestHarnessController';
@@ -78,6 +79,7 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	ReportController(routes);
 	GuildController(routes);
 	StreamerController(routes);
+	StreamerWebhookController(routes);
 	DiscordTemplateController(routes);
 	SearchController(routes);
 	GifController(routes);

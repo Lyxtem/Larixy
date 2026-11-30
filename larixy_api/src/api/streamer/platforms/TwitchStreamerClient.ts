@@ -28,6 +28,17 @@ interface TwitchStream {
 	started_at: string;
 }
 
+export type TwitchEventSubSubscriptionType = 'stream.online' | 'stream.offline';
+
+export interface TwitchEventSubSubscription {
+	id: string;
+	type: string;
+	version: string;
+	status: string;
+	condition: {broadcaster_user_id?: string};
+	transport: {method: string; callback: string};
+}
+
 let cachedAppToken: {value: string; clientId: string; expiresAtMs: number} | null = null;
 
 export class TwitchStreamerClient implements StreamerPlatformClient {
@@ -70,25 +81,61 @@ export class TwitchStreamerClient implements StreamerPlatformClient {
 		return user;
 	}
 
+	/**
+	 * Lists this app's EventSub subscriptions (first page; the streamer
+	 * experiment watches a handful of channels, far below the page size).
+	 */
+	async listEventSubSubscriptions(): Promise<Array<TwitchEventSubSubscription>> {
+		return this.helixGet<Array<TwitchEventSubSubscription>>('/eventsub/subscriptions?first=100');
+	}
+
+	async createEventSubSubscription(params: {
+		type: TwitchEventSubSubscriptionType;
+		broadcasterUserId: string;
+		callback: string;
+		secret: string;
+	}): Promise<void> {
+		await this.helixRequest('POST', '/eventsub/subscriptions', {
+			type: params.type,
+			version: '1',
+			condition: {broadcaster_user_id: params.broadcasterUserId},
+			transport: {method: 'webhook', callback: params.callback, secret: params.secret},
+		});
+	}
+
+	async deleteEventSubSubscription(id: string): Promise<void> {
+		await this.helixRequest('DELETE', `/eventsub/subscriptions?id=${encodeURIComponent(id)}`);
+	}
+
 	private async helixGet<T>(path: string): Promise<T> {
+		const body = await this.helixRequest<{data?: T}>('GET', path);
+		if (!body.data) throw new StreamerPlatformError('unavailable', 'Twitch answered without data');
+		return body.data;
+	}
+
+	private async helixRequest<T>(method: string, path: string, payload?: unknown): Promise<T> {
 		const {token, clientId} = await this.getAppToken();
 		const response = await streamerPlatformFetch(`${TWITCH_API_BASE}${path}`, {
+			method,
 			headers: {
 				'Client-Id': clientId,
 				Authorization: `Bearer ${token}`,
 				'User-Agent': STREAMER_BROWSER_USER_AGENT,
+				...(payload !== undefined ? {'Content-Type': 'application/json'} : {}),
 			},
+			...(payload !== undefined ? {body: JSON.stringify(payload)} : {}),
 		});
 		if (response.status === 401) {
 			cachedAppToken = null;
 			throw new StreamerPlatformError('unavailable', 'Twitch rejected the app token');
 		}
+		if (response.status === 204) {
+			return undefined as T;
+		}
 		if (!response.ok) {
 			throw new StreamerPlatformError('unavailable', `Twitch answered ${response.status}`);
 		}
-		const body = (await response.json()) as {data?: T};
-		if (!body.data) throw new StreamerPlatformError('unavailable', 'Twitch answered without data');
-		return body.data;
+		return (await response.json()) as T;
 	}
 
 	private async getAppToken(): Promise<{token: string; clientId: string}> {

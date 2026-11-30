@@ -99,6 +99,7 @@ const LANE_CONFIG = {
 			'processPremiumStateReconciliationQueue',
 			'processStorePurchaseRefreshQueue',
 			'processStreamerLivePollSweep',
+			'processStreamerEventSubscriptionSync',
 			'pollGooglePlayVoidedPurchases',
 			'pollAppStoreNotificationHistory',
 			'prunePostgresKvTtl',

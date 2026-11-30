@@ -373,6 +373,7 @@ interface InstanceBlueskyIntegrationConfig {
 interface InstanceStreamerIntegrationConfig {
 	twitch_client_id: string | null;
 	twitch_client_secret: string | null;
+	twitch_eventsub_secret: string | null;
 	kick_client_id: string | null;
 	kick_client_secret: string | null;
 }
@@ -421,6 +422,7 @@ interface InstanceIntegrationsAdminConfig {
 	streamer: {
 		twitch_client_id: string | null;
 		twitch_client_secret_set: boolean;
+		twitch_eventsub_secret_set: boolean;
 		kick_client_id: string | null;
 		kick_client_secret_set: boolean;
 	};
@@ -1269,6 +1271,7 @@ const StoredInstanceIntegrationsSchema = z.object({
 		.object({
 			twitch_client_id: StoredIntegrationStringSchema,
 			twitch_client_secret: StoredIntegrationStringSchema,
+			twitch_eventsub_secret: StoredIntegrationStringSchema,
 			kick_client_id: StoredIntegrationStringSchema,
 			kick_client_secret: StoredIntegrationStringSchema,
 		})
@@ -3193,6 +3196,7 @@ export class InstanceConfigRepository {
 			streamer: {
 				twitch_client_id: integrations.streamer.twitch_client_id,
 				twitch_client_secret_set: secretIsSet(integrations.streamer.twitch_client_secret),
+				twitch_eventsub_secret_set: secretIsSet(integrations.streamer.twitch_eventsub_secret),
 				kick_client_id: integrations.streamer.kick_client_id,
 				kick_client_secret_set: secretIsSet(integrations.streamer.kick_client_secret),
 			},

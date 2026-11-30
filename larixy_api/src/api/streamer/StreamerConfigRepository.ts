@@ -48,11 +48,27 @@ export class StreamerConfigRepository {
 		platform: string,
 		platformChannelId: string,
 	): Promise<GuildStreamerLiveStateRow | null> {
-		return fetchOne<GuildStreamerLiveStateRow>(GET_LIVE_STATE_CQL, {
+		const row = await fetchOne<GuildStreamerLiveStateRow>(GET_LIVE_STATE_CQL, {
 			guild_id: guildId,
 			platform: platform,
 			platform_channel_id: platformChannelId,
 		});
+		if (row === null) return null;
+		// Rows written before the v2 session columns existed (session_title,
+		// alert_closed_at, …) come back without those keys, and the full-row
+		// upsert in upsertLiveState rejects a row with any column missing.
+		// Backfill the defaults so a legacy row can be observed and rewritten.
+		return {
+			...row,
+			state: row.state ?? 'offline',
+			session_started_at: row.session_started_at ?? null,
+			session_title: row.session_title ?? null,
+			last_seen_live_at: row.last_seen_live_at ?? null,
+			last_seen_offline_at: row.last_seen_offline_at ?? null,
+			alert_message_id: row.alert_message_id ?? null,
+			alerted: row.alerted ?? false,
+			alert_closed_at: row.alert_closed_at ?? null,
+		};
 	}
 
 	async upsertLiveState(row: GuildStreamerLiveStateRow): Promise<void> {
