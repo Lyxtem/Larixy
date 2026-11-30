@@ -11,7 +11,7 @@ import {
 	type ReadyPayload,
 	type RequestGuildMembersPayload,
 } from '../types/gateway';
-import {VERSION} from '../version';
+import {GATEWAY_VERSION, VERSION} from '../version';
 import {TypedEmitter} from './emitter';
 import {GatewayCloseError, GatewayError} from './errors';
 import {defaultWebSocketFactory, messageDataToText, WEBSOCKET_OPEN, type WebSocketFactory, type WebSocketLike} from './socket';
@@ -80,6 +80,24 @@ const SESSION_DEAD_CLOSE_CODES = new Set<number>([GatewayCloseCodes.INVALID_SEQ,
  * There are no intents: filtering is `ignoredEvents` plus the lazy
  * request opcodes.
  */
+/**
+ * The gateway refuses connections without an API version (close
+ * 4012, "Invalid API version"): the URL must carry ?v=<version> and
+ * the encoding, exactly like the official clients send
+ * (?v=1&encoding=json). The URL handed out by GET /gateway/bot has
+ * neither, so both are appended here unless already present.
+ */
+export function withGatewayQuery(url: string): string {
+	const parsed = new URL(url);
+	if (!parsed.searchParams.has('v')) {
+		parsed.searchParams.set('v', String(GATEWAY_VERSION));
+	}
+	if (!parsed.searchParams.has('encoding')) {
+		parsed.searchParams.set('encoding', 'json');
+	}
+	return parsed.toString();
+}
+
 export class GatewayClient extends TypedEmitter<GatewayClientEventMap> {
 	readonly options: Required<Pick<GatewayClientOptions, 'token'>> & GatewayClientOptions;
 	state: GatewayClientState = 'idle';
@@ -169,7 +187,7 @@ export class GatewayClient extends TypedEmitter<GatewayClientEventMap> {
 		}
 		let socket: WebSocketLike;
 		try {
-			socket = (this.options.webSocket ?? defaultWebSocketFactory)(url);
+			socket = (this.options.webSocket ?? defaultWebSocketFactory)(withGatewayQuery(url));
 		} catch (error) {
 			this.handleFatal(error instanceof Error ? error : new GatewayError(String(error)));
 			return;

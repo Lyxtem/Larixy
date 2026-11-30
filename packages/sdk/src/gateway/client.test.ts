@@ -174,4 +174,27 @@ describe('GatewayClient', () => {
 		expect(client.state).toBe('closed');
 		expect(disconnected).toHaveBeenCalledWith({code: 4004, reason: 'Authentication failed', fatal: true});
 	});
+
+	it('appends the API version and encoding to the gateway URL', async () => {
+		const urls: string[] = [];
+		const localSockets: FakeSocket[] = [];
+		const local = new GatewayClient({
+			token: 'test-token',
+			url: 'wss://gateway.test',
+			webSocket: (url) => {
+				urls.push(url);
+				const socket = new FakeSocket();
+				localSockets.push(socket);
+				return socket;
+			},
+			reconnect: {baseDelayMs: 5, maxDelayMs: 10},
+		});
+		const connected = local.connect();
+		await sleep(0);
+		expect(urls).toEqual(['wss://gateway.test/?v=1&encoding=json']);
+		localSockets[0].serverSend(HELLO);
+		localSockets[0].serverSend(READY);
+		await connected;
+		local.disconnect();
+	});
 });
