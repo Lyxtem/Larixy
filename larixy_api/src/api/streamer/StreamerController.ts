@@ -64,6 +64,29 @@ export function StreamerController(app: HonoApp) {
 				}),
 			),
 	);
+	app.post(
+		'/guilds/:guild_id/streamer',
+		RateLimitMiddleware(RateLimitConfigs.GUILD_STREAMER_CONFIG_UPDATE),
+		LoginRequired,
+		Validator('param', GuildIdParam),
+		OpenAPI({
+			operationId: 'create_guild_streamer_config',
+			summary: 'Activate streamer mode for a guild',
+			description:
+				'Creates the streamer config of an existing guild, activating streamer mode without creating a new server. Answers with the existing config when the guild already has one. Requires manage guild permission. Part of the closed streamer mode experiment.',
+			responseSchema: GuildStreamerConfigResponse,
+			statusCode: 200,
+			security: ['botToken', 'bearerToken', 'sessionToken'],
+			tags: ['Guilds'],
+		}),
+		async (ctx) =>
+			ctx.json(
+				await ctx.get('streamerConfigService').createConfig({
+					userId: ctx.get('user').id,
+					guildId: createGuildID(ctx.req.valid('param').guild_id),
+				}),
+			),
+	);
 	app.patch(
 		'/guilds/:guild_id/streamer',
 		RateLimitMiddleware(RateLimitConfigs.GUILD_STREAMER_CONFIG_UPDATE),
