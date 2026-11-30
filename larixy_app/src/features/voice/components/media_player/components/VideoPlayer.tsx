@@ -65,6 +65,10 @@ const PLAY_VIDEO_DESCRIPTOR = msg({
 	message: 'Play video',
 	comment: 'Play-button label on the inline video player thumbnail before playback starts.',
 });
+const PLAYBACK_ERROR_DESCRIPTOR = msg({
+	message: 'Playback error',
+	comment: 'Label shown before the media error name when video playback fails in the player.',
+});
 const VIDEO_PLAYER_KEYSHORTCUTS = [
 	'Space',
 	'K',
@@ -202,7 +206,11 @@ export const VideoPlayer = observer(function VideoPlayer({
 	const restoreFocusAfterFullscreenRef = useRef<HTMLElement | null>(null);
 	const [isSeekHoldActive, setIsSeekHoldActive] = useState(false);
 	const hasAppliedInitialTimeRef = useRef(false);
-	const [wantsMetadata, setWantsMetadata] = useState(false);
+	// When the player is asked to autoplay (the media viewer), attach the source for
+	// metadata from the start: duration and the first frame can load even if the browser
+	// refuses the programmatic play() call, instead of waiting for hover or focus, which
+	// touch devices never produce before the first tap.
+	const [wantsMetadata, setWantsMetadata] = useState(autoPlay);
 	const [fullscreenPortalRoot, setFullscreenPortalRoot] = useState<HTMLElement | null>(null);
 	const doubleClickPlaybackWasPausedRef = useRef<boolean | null>(null);
 	const [loadedPosterSrc, setLoadedPosterSrc] = useState<string | null>(() => {
@@ -361,6 +369,9 @@ export const VideoPlayer = observer(function VideoPlayer({
 		[autoPlay, hasPlayed, wantsMetadata, state.error, state.isEnded, state.isPaused, state.isPlaying],
 	);
 	const playbackSrc = useApiAttachmentPlaybackSrc(renderModel.shouldAttachSource ? src : undefined);
+	const playbackError = state.playError ?? state.error;
+	const playbackErrorLabel =
+		playbackError === null ? null : playbackError.name !== 'Error' ? playbackError.name : playbackError.message;
 	useEffect(() => {
 		const snapshot = transitionVideoPlayerRenderSnapshot(renderSnapshotRef.current, {
 			type: 'video.observePlayback',
@@ -525,6 +536,16 @@ export const VideoPlayer = observer(function VideoPlayer({
 	const handleVideoClick = useCallback(
 		(e: React.MouseEvent<HTMLVideoElement>) => {
 			containerRef.current?.focus({preventScroll: true});
+			if (state.playError !== null && (mediaRef.current?.paused ?? true)) {
+				// The initial play() was refused (e.g. iOS blocks programmatic autoplay
+				// without a user gesture): this tap is a valid gesture, so retry playback
+				// instead of only toggling the controls.
+				void play();
+				if (isMobile) {
+					showControls();
+				}
+				return;
+			}
 			if (isMobile) {
 				showControls();
 				return;
@@ -537,7 +558,7 @@ export const VideoPlayer = observer(function VideoPlayer({
 			doubleClickPlaybackWasPausedRef.current = mediaRef.current?.paused ?? state.isPaused;
 			toggle();
 		},
-		[isMobile, mediaRef, showControls, state.isPaused, toggle],
+		[isMobile, mediaRef, play, showControls, state.isPaused, state.playError, toggle],
 	);
 	const restoreDoubleClickPlaybackState = useCallback(() => {
 		const wasPaused = doubleClickPlaybackWasPausedRef.current;
@@ -617,6 +638,15 @@ export const VideoPlayer = observer(function VideoPlayer({
 					>
 						<track kind="captions" data-flx="voice.media-player.video-player.track" />
 					</video>
+					{playbackErrorLabel !== null && (
+						<div
+							className={styles.playbackError}
+							role="alert"
+							data-flx="voice.media-player.video-player.playback-error"
+						>
+							{i18n._(PLAYBACK_ERROR_DESCRIPTOR)}: {playbackErrorLabel}
+						</div>
+					)}
 					{renderModel.shouldShowPosterOverlay && (
 						<FocusRing offset={-2} data-flx="voice.media-player.video-player.focus-ring--2">
 							<button

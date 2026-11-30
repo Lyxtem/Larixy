@@ -36,6 +36,7 @@ interface MediaPlayerState {
 	duration: number;
 	playbackRate: number;
 	error: Error | null;
+	playError: Error | null;
 	failureCode: MediaFailureCode | null;
 }
 
@@ -130,6 +131,7 @@ export function useMediaPlayer(options: UseMediaPlayerOptions = {}): UseMediaPla
 		duration: 0,
 		playbackRate: persistPlaybackRate ? getStoredPlaybackRate(mediaKind) : 1,
 		error: null,
+		playError: null,
 		failureCode: null,
 	}));
 	const holdReasonRef = useRef<PlaybackHoldReason | null>(null);
@@ -153,6 +155,7 @@ export function useMediaPlayer(options: UseMediaPlayerOptions = {}): UseMediaPla
 				isPlaying: true,
 				isPaused: false,
 				isEnded: false,
+				playError: null,
 			}));
 			callbacksRef.current.onPlay?.();
 		};
@@ -247,6 +250,7 @@ export function useMediaPlayer(options: UseMediaPlayerOptions = {}): UseMediaPla
 				currentTime: 0,
 				duration: 0,
 				error: null,
+				playError: null,
 				failureCode: null,
 			}));
 		};
@@ -316,7 +320,13 @@ export function useMediaPlayer(options: UseMediaPlayerOptions = {}): UseMediaPla
 			const started = media.play();
 			if (started == null) return;
 			started.catch((error) => {
-				if (isAutoplayBlockedError(error) || isAbortError(error)) {
+				if (isAutoplayBlockedError(error)) {
+					logger.debug('Autoplay was refused by the browser; leaving the video paused:', error);
+					const playError = normalizeError(error);
+					setState((prev) => (prev.playError === playError ? prev : {...prev, playError}));
+					return;
+				}
+				if (isAbortError(error)) {
 					logger.debug('Autoplay was refused by the browser; leaving the video paused:', error);
 					return;
 				}
@@ -349,19 +359,22 @@ export function useMediaPlayer(options: UseMediaPlayerOptions = {}): UseMediaPla
 		}
 		try {
 			await media.play();
-			setState((prev) => (prev.error === null ? prev : {...prev, error: null}));
+			setState((prev) =>
+				prev.error === null && prev.playError === null ? prev : {...prev, error: null, playError: null},
+			);
 		} catch (error) {
 			if (isAbortError(error)) {
 				logger.debug('Play interrupted before it could start:', error);
 				return;
 			}
+			const normalizedError = normalizeError(error);
 			if (isAutoplayBlockedError(error)) {
 				logger.debug('Play was refused by the browser:', error);
+				setState((prev) => (prev.playError === normalizedError ? prev : {...prev, playError: normalizedError}));
 				return;
 			}
-			const normalizedError = normalizeError(error);
 			logger.error('Play failed:', normalizedError);
-			setState((prev) => ({...prev, error: normalizedError}));
+			setState((prev) => ({...prev, error: normalizedError, playError: normalizedError}));
 		}
 	}, [playOnSwapRef]);
 	const pause = useCallback(
