@@ -118,6 +118,20 @@ export class CommunityBot {
 			}),
 		);
 		this.client.on(
+			'disconnected',
+			guard('DISCONNECTED', (info: {code: number; reason: string; fatal: boolean}) => {
+				console.log(
+					`Gateway desconectado (código ${info.code}${info.fatal ? ', fatal' : ''}): ${info.reason || 'sin motivo'}`,
+				);
+			}),
+		);
+		this.client.on(
+			'reconnecting',
+			guard('RECONNECTING', (info: {attempt: number; delayMs: number}) => {
+				console.log(`Reconectando al gateway en ${info.delayMs} ms (intento ${info.attempt})…`);
+			}),
+		);
+		this.client.on(
 			'resumed',
 			guard('RESUMED', () => {
 				console.log('Sesión reanudada correctamente.');
