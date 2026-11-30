@@ -164,36 +164,6 @@ export const DeveloperListScreen: React.FC<DeveloperListScreenProps> = observer(
 					</div>
 				</div>
 
-				<div className={styles.promiseCard}>
-					<div className={styles.cardTitle}>
-						<LightningIcon size={17} />
-						{i18n._(OUR_PROMISE_DESCRIPTOR)}
-					</div>
-					<div className={styles.promiseGrid}>
-						<div className={styles.promiseItem}>
-							<ShieldCheckIcon size={20} style={{flexShrink: 0, marginTop: 2}} />
-							<span>
-								<strong>{i18n._(PROMISE_NO_REVIEW_TITLE_DESCRIPTOR)}</strong>
-								{i18n._(PROMISE_NO_REVIEW_BODY_DESCRIPTOR)}
-							</span>
-						</div>
-						<div className={styles.promiseItem}>
-							<GaugeIcon size={20} style={{flexShrink: 0, marginTop: 2}} />
-							<span>
-								<strong>{i18n._(PROMISE_LIMITS_TITLE_DESCRIPTOR)}</strong>
-								{i18n._(PROMISE_LIMITS_BODY_DESCRIPTOR)}
-							</span>
-						</div>
-						<div className={styles.promiseItem}>
-							<UsersIcon size={20} style={{flexShrink: 0, marginTop: 2}} />
-							<span>
-								<strong>{i18n._(PROMISE_TEAMS_TITLE_DESCRIPTOR)}</strong>
-								{i18n._(PROMISE_TEAMS_BODY_DESCRIPTOR)}
-							</span>
-						</div>
-					</div>
-				</div>
-
 				<div className={styles.sectionTitle}>
 					{i18n._(TITLE_DESCRIPTOR)} ({applications.length})
 				</div>
@@ -253,6 +223,36 @@ export const DeveloperListScreen: React.FC<DeveloperListScreenProps> = observer(
 						})}
 					</div>
 				)}
+
+				<div className={styles.promiseCard}>
+					<div className={styles.cardTitle}>
+						<LightningIcon size={17} />
+						{i18n._(OUR_PROMISE_DESCRIPTOR)}
+					</div>
+					<div className={styles.promiseGrid}>
+						<div className={styles.promiseItem}>
+							<ShieldCheckIcon size={20} style={{flexShrink: 0, marginTop: 2}} />
+							<span>
+								<strong>{i18n._(PROMISE_NO_REVIEW_TITLE_DESCRIPTOR)}</strong>
+								{i18n._(PROMISE_NO_REVIEW_BODY_DESCRIPTOR)}
+							</span>
+						</div>
+						<div className={styles.promiseItem}>
+							<GaugeIcon size={20} style={{flexShrink: 0, marginTop: 2}} />
+							<span>
+								<strong>{i18n._(PROMISE_LIMITS_TITLE_DESCRIPTOR)}</strong>
+								{i18n._(PROMISE_LIMITS_BODY_DESCRIPTOR)}
+							</span>
+						</div>
+						<div className={styles.promiseItem}>
+							<UsersIcon size={20} style={{flexShrink: 0, marginTop: 2}} />
+							<span>
+								<strong>{i18n._(PROMISE_TEAMS_TITLE_DESCRIPTOR)}</strong>
+								{i18n._(PROMISE_TEAMS_BODY_DESCRIPTOR)}
+							</span>
+						</div>
+					</div>
+				</div>
 
 				<div className={styles.sectionTitle}>
 					{i18n._(TEAMS_TITLE_DESCRIPTOR)} ({teams.length})
