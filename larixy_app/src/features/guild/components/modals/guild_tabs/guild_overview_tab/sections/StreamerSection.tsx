@@ -87,6 +87,15 @@ const LINK_ADD_FAILED_DESCRIPTOR = msg({
 	message: "Couldn't add that link. Check the URL and try again.",
 	comment: 'Error toast when a streaming channel link could not be validated or added.',
 });
+const NOT_ACTIVE_DESCRIPTOR = msg({
+	message:
+		'Streamer mode is not active on this server yet. Turn it on to link your channels and get automatic live alerts.',
+	comment: 'Explanation in the streamer settings section when streamer mode is not active on the server yet.',
+});
+const ACTIVATE_DESCRIPTOR = msg({
+	message: 'Turn on streamer mode',
+	comment: 'Button that activates streamer mode on an existing server in the streamer settings section.',
+});
 
 export const StreamerSection = observer(function StreamerSection({
 	guildId,
@@ -113,7 +122,8 @@ export const StreamerSection = observer(function StreamerSection({
 				}
 			} catch {
 				// Guilds outside the experiment (or without a streamer config)
-				// answer as if the config did not exist: the section stays hidden.
+				// answer as if the config did not exist: managers are offered
+				// activation below, everyone else sees nothing.
 				if (!cancelled) setLoaded(true);
 			}
 		})();
@@ -131,7 +141,7 @@ export const StreamerSection = observer(function StreamerSection({
 		],
 		[textChannels, i18n.locale],
 	);
-	if (!loaded || !config) return null;
+	if (!loaded) return null;
 	const applyUpdate = async (run: () => Promise<GuildStreamerConfigResponse>): Promise<void> => {
 		if (busy) return;
 		setBusy(true);
@@ -179,6 +189,40 @@ export const StreamerSection = observer(function StreamerSection({
 			setBusy(false);
 		}
 	};
+	const handleActivate = async (): Promise<void> => {
+		if (busy) return;
+		setBusy(true);
+		try {
+			setConfig(await GuildCommands.createStreamerConfig(guildId));
+		} catch (error) {
+			logger.error('Failed to activate streamer mode', error);
+			ToastCommands.error(i18n._(UPDATE_FAILED_DESCRIPTOR));
+		} finally {
+			setBusy(false);
+		}
+	};
+	if (!config) {
+		if (!canManageGuild) return null;
+		return (
+			<SettingsSection
+				title={i18n._(STREAMER_TITLE_DESCRIPTOR)}
+				data-flx="guild.guild-tabs.guild-overview-tab.streamer-section.settings-section"
+			>
+				<p data-flx="guild.guild-tabs.guild-overview-tab.streamer-section.not-active">
+					{i18n._(NOT_ACTIVE_DESCRIPTOR)}
+				</p>
+				<Button
+					variant="primary"
+					onClick={() => void handleActivate()}
+					submitting={busy}
+					disabled={busy}
+					data-flx="guild.guild-tabs.guild-overview-tab.streamer-section.button.activate"
+				>
+					{i18n._(ACTIVATE_DESCRIPTOR)}
+				</Button>
+			</SettingsSection>
+		);
+	}
 	return (
 		<SettingsSection
 			title={i18n._(STREAMER_TITLE_DESCRIPTOR)}

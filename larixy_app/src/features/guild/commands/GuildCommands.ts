@@ -245,6 +245,13 @@ export async function getStreamerConfig(guildId: string): Promise<GuildStreamerC
 	return response.body;
 }
 
+export async function createStreamerConfig(guildId: string): Promise<GuildStreamerConfigResponse> {
+	const response = await http.post<GuildStreamerConfigResponse>(`${Endpoints.GUILD(guildId)}/streamer`, {
+		body: {},
+	});
+	return response.body;
+}
+
 export async function updateStreamerConfig(
 	guildId: string,
 	params: GuildStreamerConfigUpdatePayload,
