@@ -361,9 +361,9 @@ export const TeamScreen: React.FC<TeamScreenProps> = observer(({teamId, onOpenAp
 								onClick={() => onOpenApplication(application.id)}
 							>
 								<AppAvatar application={application} large />
-								<span style={{minWidth: 0}}>
+								<span className={styles.appCardMain}>
 									<span className={styles.appCardName}>{application.name}</span>
-									<span className={styles.appCardMeta}>{application.id}</span>
+									<span className={styles.appCardId}>ID: {application.id}</span>
 								</span>
 							</button>
 						))}

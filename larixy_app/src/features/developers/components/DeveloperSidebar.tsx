@@ -129,6 +129,18 @@ export const DeveloperSidebar: React.FC<DeveloperSidebarProps> = ({
 	onSelectModule,
 }) => {
 	const {i18n} = useLingui();
+	const selectedTeam =
+		selectedApplication?.team_id != null
+			? (teams.find((team) => team.id === selectedApplication.team_id) ?? null)
+			: null;
+	const appSubParts: Array<string> = [];
+	if (selectedTeam) {
+		appSubParts.push(selectedTeam.name);
+	}
+	if (selectedApplication?.bot) {
+		appSubParts.push(`@${selectedApplication.bot.username}#${selectedApplication.bot.discriminator}`);
+	}
+	const appSub = appSubParts.join(' · ');
 	return (
 		<div>
 			<div className={styles.brand}>
@@ -152,7 +164,13 @@ export const DeveloperSidebar: React.FC<DeveloperSidebarProps> = ({
 						</button>
 					</div>
 					<div className={styles.sideSection}>
-						<div className={styles.sideLabel}>{selectedApplication.name}</div>
+						<div className={styles.sideAppHeader}>
+							<AppAvatar application={selectedApplication} medium />
+							<span className={styles.sideAppText}>
+								<span className={styles.sideAppTitle}>{selectedApplication.name}</span>
+								{appSub ? <span className={styles.sideAppSub}>{appSub}</span> : null}
+							</span>
+						</div>
 						{DEVELOPER_MODULES.map((module) => (
 							<button
 								key={module.id}

@@ -23,7 +23,7 @@ const SIGNED_IN_APP_PATHS = [
 	Routes.LEGACY_PLUTONIUM,
 	Routes.USER_PROFILE,
 	Routes.DEVELOPERS,
-	'/developers/*',
+	'/developers/applications/*',
 ];
 const signedInAppRoutes = SIGNED_IN_APP_PATHS.map((path, index) =>
 	createRoute({id: `signedInApp${index}`, path, onEnter: requireAuthentication}),

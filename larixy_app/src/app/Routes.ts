@@ -41,8 +41,8 @@ export const Routes = {
 	MENTIONS: '/mentions',
 	NOTIFICATIONS: '/notifications',
 	YOU: '/you',
-	DEVELOPERS: '/developers',
-	DEVELOPER_APPLICATION: '/developers/:appId',
+	DEVELOPERS: '/developers/applications',
+	DEVELOPER_APPLICATION: '/developers/applications/:appId',
 	REPORT: '/report',
 	PREMIUM_CALLBACK: '/premium-callback',
 	CONNECTION_CALLBACK: '/connection-callback',
@@ -82,7 +82,7 @@ export const Routes = {
 	themeRegister: (themeId: string) => `/theme/${themeId}`,
 	themeLogin: (themeId: string) => `/theme/${themeId}/login`,
 	userProfile: (userId: string) => `/users/${userId}`,
-	developerApplication: (applicationId: string) => `/developers/${applicationId}`,
+	developerApplication: (applicationId: string) => `/developers/applications/${applicationId}`,
 	isSpecialPage: (pathname: string) =>
 		pathname === Routes.BOOKMARKS ||
 		pathname === Routes.MENTIONS ||
