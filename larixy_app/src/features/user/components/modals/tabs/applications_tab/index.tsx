@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {Routes} from '@app/app/Routes';
 import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
 import {SettingsTabContainer, SettingsTabContent} from '@app/features/app/components/dialogs/shared/SettingsTabLayout';
 import {StatusSlate} from '@app/features/app/components/dialogs/shared/StatusSlate';
 import {LARIXY_DOCS_DOMAIN, LARIXY_DOCS_URL} from '@app/features/app/config/I18nDisplayConstants';
 import type {DeveloperApplication} from '@app/features/devtools/models/DeveloperApplication';
 import {TRY_AGAIN_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
 import {Button} from '@app/features/ui/button/Button';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
@@ -24,7 +26,7 @@ import {canPerform} from '@app/features/user/utils/AccountGates';
 import {TierGatedActions} from '@larixy/constants/src/AccountTierConstants';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
-import {BookOpenIcon, WarningCircleIcon} from '@phosphor-icons/react';
+import {BookOpenIcon, CodeIcon, WarningCircleIcon} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useCallback, useEffect, useLayoutEffect} from 'react';
@@ -32,6 +34,10 @@ import {useCallback, useEffect, useLayoutEffect} from 'react';
 const READ_DOCUMENTATION_DESCRIPTOR = msg({
 	message: 'Read the documentation ({domain})',
 	comment: 'Developer applications link label. domain is the documentation domain.',
+});
+const OPEN_DEVELOPER_PORTAL_DESCRIPTOR = msg({
+	message: 'Open the Developer Portal',
+	comment: 'Link label that opens the full developer portal from the applications settings tab.',
 });
 const ApplicationsTab: React.FC = observer(() => {
 	const {i18n} = useLingui();
@@ -65,6 +71,10 @@ const ApplicationsTab: React.FC = observer(() => {
 			)),
 		);
 	}, [store]);
+	const openDeveloperPortal = useCallback(() => {
+		ModalCommands.popAll();
+		RouterUtils.transitionTo(Routes.DEVELOPERS);
+	}, []);
 	const handleBackToList = useCallback(() => {
 		if (checkUnsavedChanges()) return;
 		void store.navigateToList();
@@ -168,6 +178,20 @@ const ApplicationsTab: React.FC = observer(() => {
 							/>
 							{i18n._(READ_DOCUMENTATION_DESCRIPTOR, {domain: LARIXY_DOCS_DOMAIN})}
 						</a>
+						<button
+							type="button"
+							className={styles.documentationLink}
+							onClick={openDeveloperPortal}
+							data-flx="user.applications-tab.button.open-developer-portal"
+						>
+							<CodeIcon
+								weight="fill"
+								size={18}
+								className={styles.documentationIcon}
+								data-flx="user.applications-tab.developer-portal-icon"
+							/>
+							{i18n._(OPEN_DEVELOPER_PORTAL_DESCRIPTOR)}
+						</button>
 					</div>
 					<ApplicationsList
 						applications={store.applications}
