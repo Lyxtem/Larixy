@@ -257,6 +257,10 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Bots and SDK',
+					items: ['bots/your-first-bot', 'bots/sdk'],
+				},
+				{
 					label: 'Downloads',
 					items: ['downloads/overview', 'downloads/desktop'],
 				},

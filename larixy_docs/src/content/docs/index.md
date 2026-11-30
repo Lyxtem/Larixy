@@ -13,6 +13,7 @@ Welcome to the Larixy Developer Documentation. You can build bots, applications,
 | --- | --- |
 | [HTTP API](/http-api/) | Read and change users, guilds, channels and messages |
 | [Gateway](/gateway/overview/) | Receive [events](/gateway/events/) over a WebSocket connection |
+| [Bots and SDK](/bots/your-first-bot/) | Create a bot and build it with the official TypeScript SDK |
 | [Voice](/voice/) | Join voice calls and stream audio/video |
 | [Media Proxy](/media-proxy/overview/) | Load media and upload files |
 | [Downloads](/downloads/overview/) | Download desktop builds |
