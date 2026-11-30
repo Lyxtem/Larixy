@@ -34,6 +34,16 @@ export interface ApplicationByOwnerRow {
 	application_id: ApplicationID;
 }
 
+export interface ApplicationByTeamRow {
+	team_id: bigint;
+	application_id: ApplicationID;
+}
+
+export const APPLICATION_BY_TEAM_COLUMNS = [
+	'team_id',
+	'application_id',
+] as const satisfies ReadonlyArray<keyof ApplicationByTeamRow>;
+
 export interface OAuth2AuthorizationCodeRow {
 	code: string;
 	application_id: ApplicationID;

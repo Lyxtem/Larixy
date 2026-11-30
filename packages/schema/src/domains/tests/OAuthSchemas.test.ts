@@ -25,6 +25,8 @@ const buildApplicationResponse = (redirectURIs: Array<string>) => ({
 	terms_of_service_url: null,
 	privacy_policy_url: null,
 	install: {contexts: ['guild'], scopes: [], permissions: null},
+	team_id: null,
+	my_role: 'owner',
 	redirect_uris: redirectURIs,
 	bot_public: true,
 	bot_require_code_grant: false,
