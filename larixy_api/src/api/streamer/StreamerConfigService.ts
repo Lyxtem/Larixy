@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {createChannelID, type ChannelID, type GuildID, type UserID} from '@app/api/BrandedTypes';
+import {createChannelID, createUserID, type ChannelID, type GuildID, type UserID} from '@app/api/BrandedTypes';
 import type {ChannelDataRepository} from '@app/api/channel/repositories/ChannelDataRepository';
 import type {GuildStreamerConfigRow, StreamerLinkUdt} from '@app/api/database/types/StreamerTypes';
 import type {GuildDataHelpers} from '@app/api/guild/services/data/GuildDataHelpers';
 import type {InstanceConfigRepository} from '@app/api/instance/InstanceConfigRepository';
+import {Logger} from '@app/api/Logger';
 import {StreamerConfigRepository} from '@app/api/streamer/StreamerConfigRepository';
 import {Permissions} from '@larixy/constants/src/ChannelConstants';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
@@ -53,6 +54,30 @@ export class StreamerConfigService {
 
 	async getConfig(params: {userId: UserID; guildId: GuildID}): Promise<GuildStreamerConfigResponse> {
 		const row = await this.getAuthorizedConfig(params);
+		return toStreamerConfigResponse(row);
+	}
+
+	async createConfig(params: {userId: UserID; guildId: GuildID}): Promise<GuildStreamerConfigResponse> {
+		await this.assertExperimentGuildActive(params.guildId);
+		const {checkPermission, guildData} = await this.guildDataHelpers.getGuildAuthenticated(params);
+		await checkPermission(Permissions.MANAGE_GUILD);
+		const existing = await this.repository.getConfig(params.guildId);
+		if (existing) return toStreamerConfigResponse(existing);
+		const now = new Date();
+		const row: GuildStreamerConfigRow = {
+			guild_id: params.guildId,
+			owner_user_id: createUserID(BigInt(guildData.owner_id)),
+			enabled: true,
+			status: 'active',
+			alerts_channel_id: null,
+			alerts_role_id: null,
+			mention_role: true,
+			links: [],
+			created_at: now,
+			updated_at: now,
+		};
+		await this.repository.upsertConfig(row);
+		await this.addGuildToAllowlist(params.guildId);
 		return toStreamerConfigResponse(row);
 	}
 
@@ -121,6 +146,22 @@ export class StreamerConfigService {
 		const row = await this.repository.getConfig(params.guildId);
 		if (!row) throw new UnknownGuildError();
 		return row;
+	}
+
+	private async addGuildToAllowlist(guildId: GuildID): Promise<void> {
+		const config = await this.instanceConfigRepository.getStreamerModeConfig();
+		const guildIdString = guildId.toString();
+		if (config.included_guild_ids.includes(guildIdString)) return;
+		if (config.included_guild_ids.length >= 1000) {
+			Logger.warn(
+				{guildId: guildIdString},
+				'[StreamerConfigService] Streamer guild allowlist is full; guild not added',
+			);
+			return;
+		}
+		await this.instanceConfigRepository.updateStreamerModeConfig({
+			included_guild_ids: [...config.included_guild_ids, guildIdString],
+		});
 	}
 
 	private async assertExperimentGuildActive(guildId: GuildID): Promise<void> {
