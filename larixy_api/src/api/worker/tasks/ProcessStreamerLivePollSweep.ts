@@ -21,6 +21,7 @@ import {
 	type StreamerLiveStatus,
 	type StreamerPlatformClient,
 } from '@app/api/streamer/platforms/StreamerPlatformClient';
+import {TikTokStreamerClient} from '@app/api/streamer/platforms/TikTokStreamerClient';
 import {TwitchStreamerClient} from '@app/api/streamer/platforms/TwitchStreamerClient';
 import {YoutubeStreamerClient} from '@app/api/streamer/platforms/YoutubeStreamerClient';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
@@ -77,6 +78,8 @@ function createPlatformClient(
 			return new KickStreamerClient(() => credentials('kick'));
 		case 'youtube':
 			return new YoutubeStreamerClient();
+		case 'tiktok':
+			return new TikTokStreamerClient();
 	}
 }
 

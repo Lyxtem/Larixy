@@ -44,6 +44,10 @@ const KICK_LINK_LABEL_DESCRIPTOR = msg({
 	message: 'Kick channel link',
 	comment: 'Label of the Kick link input in the streamer step of the create-community flow.',
 });
+const TIKTOK_LINK_LABEL_DESCRIPTOR = msg({
+	message: 'TikTok channel link',
+	comment: 'Label of the TikTok link input in the streamer step of the create-community flow.',
+});
 
 type LinkCheckState = 'idle' | 'checking' | 'valid' | 'invalid';
 
@@ -63,6 +67,7 @@ const PLATFORM_FIELDS: Array<{
 	{platform: 'youtube', labelDescriptor: YOUTUBE_LINK_LABEL_DESCRIPTOR, placeholder: 'https://www.youtube.com/@yourchannel'},
 	{platform: 'twitch', labelDescriptor: TWITCH_LINK_LABEL_DESCRIPTOR, placeholder: 'https://www.twitch.tv/yourchannel'},
 	{platform: 'kick', labelDescriptor: KICK_LINK_LABEL_DESCRIPTOR, placeholder: 'https://kick.com/yourchannel'},
+	{platform: 'tiktok', labelDescriptor: TIKTOK_LINK_LABEL_DESCRIPTOR, placeholder: 'https://www.tiktok.com/@yourchannel'},
 ];
 
 export function StreamerCreateFields({
@@ -77,6 +82,7 @@ export function StreamerCreateFields({
 		youtube: {...EMPTY_LINK_STATE},
 		twitch: {...EMPTY_LINK_STATE},
 		kick: {...EMPTY_LINK_STATE},
+		tiktok: {...EMPTY_LINK_STATE},
 	});
 	const reportedKeyRef = useRef('');
 	useEffect(() => {
