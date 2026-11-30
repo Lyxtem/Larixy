@@ -65,6 +65,7 @@ import {
 	getAdminArchiveService,
 	getAdminRepository,
 	getApplicationRepository,
+	getDeveloperTeamRepository,
 	getAssetDeletionQueue,
 	getAttachmentUploadTraceRepository,
 	getAvatarService,
@@ -124,6 +125,8 @@ import {
 	getWebhookRepository,
 } from '@app/api/middleware/ServiceSingletons';
 import {ApplicationService} from '@app/api/oauth/ApplicationService';
+import {DeveloperTeamService} from '@app/api/oauth/DeveloperTeamService';
+import {DeveloperTeamsRequestService} from '@app/api/oauth/DeveloperTeamsRequestService';
 import {OAuth2ApplicationsRequestService} from '@app/api/oauth/OAuth2ApplicationsRequestService';
 import {OAuth2RequestService} from '@app/api/oauth/OAuth2RequestService';
 import {OAuth2Service} from '@app/api/oauth/OAuth2Service';
@@ -139,8 +142,6 @@ import {createStoreEntitlementService} from '@app/api/store_billing/StoreEntitle
 import {StreamerConfigService} from '@app/api/streamer/StreamerConfigService';
 import {StreamerGuildCreationService} from '@app/api/streamer/StreamerGuildCreationService';
 import {StreamerLinkService} from '@app/api/streamer/StreamerLinkService';
-import {StreamerWebhookService} from '@app/api/streamer/events/StreamerWebhookService';
-import {StreamerConfigRepository} from '@app/api/streamer/StreamerConfigRepository';
 import {StripeService} from '@app/api/stripe/StripeService';
 import {DiscordTemplateLookupService} from '@app/api/template/DiscordTemplateLookupService';
 import type {HonoEnv} from '@app/api/types/HonoEnv';
@@ -223,7 +224,6 @@ class RequestServices implements RequestScopedServices {
 	private cachedGuildVisitService: GuildVisitService | undefined;
 	private cachedStreamerConfigService: StreamerConfigService | undefined;
 	private cachedStreamerLinkService: StreamerLinkService | undefined;
-	private cachedStreamerWebhookService: StreamerWebhookService | undefined;
 	private cachedDiscordTemplateLookupService: DiscordTemplateLookupService | undefined;
 	private cachedStreamerGuildCreationService: StreamerGuildCreationService | undefined;
 	private cachedGateway: IGatewayService | undefined;
@@ -256,6 +256,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedOAuth2Service: OAuth2Service | undefined;
 	private cachedOAuth2RequestService: OAuth2RequestService | undefined;
 	private cachedOAuth2ApplicationsRequestService: OAuth2ApplicationsRequestService | undefined;
+	private cachedDeveloperTeamsRequestService: DeveloperTeamsRequestService | undefined;
 	private cachedReportRequestService: ReportRequestService | undefined;
 	private cachedRpcService: RpcService | undefined;
 	private cachedSearchService: SearchService | undefined;
@@ -395,18 +396,6 @@ class RequestServices implements RequestScopedServices {
 	get streamerLinkService(): StreamerLinkService {
 		this.cachedStreamerLinkService ??= new StreamerLinkService(getInstanceConfigRepository());
 		return this.cachedStreamerLinkService;
-	}
-
-	get streamerWebhookService(): StreamerWebhookService {
-		this.cachedStreamerWebhookService ??= new StreamerWebhookService({
-			configRepository: new StreamerConfigRepository(),
-			instanceConfigRepository: getInstanceConfigRepository(),
-			channelRepository: this.channelRepository,
-			guildRepository: getGuildRepository(),
-			channelService: this.channelService,
-			userRepository: getUserRepository(),
-		});
-		return this.cachedStreamerWebhookService;
 	}
 
 	get discordTemplateLookupService(): DiscordTemplateLookupService {
@@ -590,6 +579,7 @@ class RequestServices implements RequestScopedServices {
 	get applicationService(): ApplicationService {
 		this.cachedApplicationService ??= new ApplicationService(this.context, {
 			applicationRepository: getApplicationRepository(),
+			developerTeamRepository: getDeveloperTeamRepository(),
 			userCacheService: getUserCacheService(),
 			entityAssetService: getEntityAssetService(),
 			discriminatorService: getDiscriminatorService(),
@@ -813,8 +803,17 @@ class RequestServices implements RequestScopedServices {
 			this.context,
 			this.applicationService,
 			getApplicationRepository(),
+			getDeveloperTeamRepository(),
 		);
 		return this.cachedOAuth2ApplicationsRequestService;
+	}
+
+	get developerTeamsRequestService(): DeveloperTeamsRequestService {
+		this.cachedDeveloperTeamsRequestService ??= new DeveloperTeamsRequestService(
+			this.context,
+			new DeveloperTeamService(this.context, getDeveloperTeamRepository(), getApplicationRepository()),
+		);
+		return this.cachedDeveloperTeamsRequestService;
 	}
 
 	get reportRequestService(): ReportRequestService {

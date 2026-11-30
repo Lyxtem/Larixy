@@ -28,6 +28,7 @@ export type StickerID = Brand<bigint, 'StickerID'>;
 export type ReportID = Brand<bigint, 'ReportID'>;
 export type MemeID = Brand<bigint, 'MemeID'>;
 export type ApplicationID = Brand<bigint, 'ApplicationID'>;
+export type TeamID = Brand<bigint, 'TeamID'>;
 export type EntranceSoundID = Brand<bigint, 'EntranceSoundID'>;
 export type InviteCode = Brand<string, 'InviteCode'>;
 export type VanityURLCode = Brand<string, 'VanityURLCode'>;
@@ -86,6 +87,10 @@ export function createMemeID<T extends bigint>(id: T extends BrandedValue ? neve
 
 export function createApplicationID<T extends bigint>(id: T extends BrandedValue ? never : T): ApplicationID {
 	return brand<T, 'ApplicationID'>(id);
+}
+
+export function createTeamID<T extends bigint>(id: T extends BrandedValue ? never : T): TeamID {
+	return brand<T, 'TeamID'>(id);
 }
 
 export function createEntranceSoundID<T extends bigint>(id: T extends BrandedValue ? never : T): EntranceSoundID {

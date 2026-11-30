@@ -11,8 +11,13 @@ import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {SudoVerificationSchema} from '@larixy/schema/src/domains/auth/AuthSchemas';
 import {ApplicationIdParam} from '@larixy/schema/src/domains/common/CommonParamSchemas';
+import {createTeamID} from '@app/api/BrandedTypes';
 import {
+	ApplicationAuthorizationUrlRequest,
+	ApplicationAuthorizationUrlResponse,
 	ApplicationCreateRequest,
+	ApplicationIconUpdateRequest,
+	ApplicationInstallSettingsRequest,
 	ApplicationListResponse,
 	ApplicationResponse,
 	ApplicationUpdateRequest,
@@ -20,6 +25,7 @@ import {
 	BotProfileUpdateRequest,
 	OAuth2ApplicationsMeResponse,
 } from '@larixy/schema/src/domains/oauth/OAuthSchemas';
+import {ApplicationTransferRequest} from '@larixy/schema/src/domains/developer/DeveloperTeamSchemas';
 import type {Context} from 'hono';
 
 export function OAuth2ApplicationsController(app: HonoApp) {
@@ -172,6 +178,111 @@ export function OAuth2ApplicationsController(app: HonoApp) {
 				applicationId: ctx.req.valid('param').id,
 			});
 			return ctx.body(null, 204);
+		},
+	);
+	app.patch(
+		'/oauth2/applications/:id/owner',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENT_UPDATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationTransferRequest),
+		OpenAPI({
+			operationId: 'transfer_application_owner',
+			summary: 'Transfer an application to a team or back to a personal account',
+			responseSchema: ApplicationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Moves an application between a personal account and a developer team. Requires the manage level on the application and the admin role in the destination team. Setting team_id to null moves the application to the personal account of the caller.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.transferApplication(userId, ctx.req.valid('param').id, body.team_id ? createTeamID(body.team_id) : null);
+			return ctx.json(response);
+		},
+	);
+	app.put(
+		'/oauth2/applications/:id/installation',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENT_UPDATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationInstallSettingsRequest),
+		OpenAPI({
+			operationId: 'update_application_installation',
+			summary: 'Update application installation settings',
+			responseSchema: ApplicationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Replaces the default installation settings of an application: the installation contexts, the default OAuth2 scopes, and the default bot permissions used to build install links.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.updateInstallSettings(userId, ctx.req.valid('param').id, body);
+			return ctx.json(response);
+		},
+	);
+	app.post(
+		'/oauth2/applications/:id/icon',
+		RequestBodyLimit(jsonAssetBodyLimit({icon: 1})),
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENT_UPDATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationIconUpdateRequest),
+		OpenAPI({
+			operationId: 'update_application_icon',
+			summary: 'Update application icon',
+			responseSchema: ApplicationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Sets or removes the icon of the application itself, independent from the bot user avatar.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.updateApplicationIcon(userId, ctx.req.valid('param').id, body);
+			return ctx.json(response);
+		},
+	);
+	app.post(
+		'/oauth2/applications/:id/authorization-url',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENTS_LIST),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationAuthorizationUrlRequest),
+		OpenAPI({
+			operationId: 'generate_application_authorization_url',
+			summary: 'Generate an OAuth2 authorization URL',
+			responseSchema: ApplicationAuthorizationUrlResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Builds an OAuth2 authorization URL for the application. Any omitted parameter falls back to the persisted installation settings. A provided redirect URI must be one of the registered redirect URIs.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.buildAuthorizationUrl(userId, ctx.req.valid('param').id, body);
+			return ctx.json(response);
 		},
 	);
 	app.patch(

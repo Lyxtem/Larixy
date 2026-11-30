@@ -46,6 +46,18 @@ export const ApplicationIdParam = z.object({
 
 export type ApplicationIdParam = z.infer<typeof ApplicationIdParam>;
 
+export const TeamIdParam = z.object({
+	id: SnowflakeType.describe('The ID of the team'),
+});
+
+export type TeamIdParam = z.infer<typeof TeamIdParam>;
+
+export const TeamMemberParam = TeamIdParam.extend({
+	user_id: SnowflakeType.describe('The ID of the team member'),
+});
+
+export type TeamMemberParam = z.infer<typeof TeamMemberParam>;
+
 export const GuildIdUserIdParam = GuildIdParam.extend(UserIdParam.shape);
 
 export type GuildIdUserIdParam = z.infer<typeof GuildIdUserIdParam>;

@@ -2,7 +2,9 @@
 
 import {ApplicationFlags, BotFlags, BotFlagsDescriptions} from '@larixy/constants/src/BotConstants';
 import {MAX_APPLICATION_REDIRECT_URIS} from '@larixy/constants/src/LimitConstants';
+import {OAuth2Scopes} from '@larixy/constants/src/OAuth2Constants';
 import {PublicUserFlags, PublicUserFlagsDescriptions} from '@larixy/constants/src/UserConstants';
+import {TeamRoleSchema} from '@larixy/schema/src/domains/developer/DeveloperTeamSchemas';
 import {UserPartialResponse} from '@larixy/schema/src/domains/user/UserResponseSchemas';
 import {createBase64ImageType} from '@larixy/schema/src/primitives/FileValidators';
 import {
@@ -142,9 +144,50 @@ const ApplicationBotResponse = z
 
 export type ApplicationBotResponse = z.infer<typeof ApplicationBotResponse>;
 
+const OAUTH2_SCOPE_SET: ReadonlySet<string> = new Set<string>(OAuth2Scopes);
+
+const OAuth2ScopeList = z
+	.array(createStringType(1))
+	.max(50)
+	.refine((scopes) => scopes.every((scope) => OAUTH2_SCOPE_SET.has(scope)), 'Unknown OAuth2 scope');
+
+const PermissionsDecimalString = createStringType(1).refine((value) => {
+	try {
+		return BigInt(value) >= 0n;
+	} catch {
+		return false;
+	}
+}, 'Permissions must be a non-negative decimal integer string');
+
+export const ApplicationInstallSettings = z
+	.object({
+		contexts: z
+			.array(z.enum(['guild', 'user']))
+			.min(1)
+			.max(2)
+			.describe('The default installation contexts for the application'),
+		scopes: OAuth2ScopeList.describe('The default OAuth2 scopes requested when installing the application'),
+		permissions: PermissionsDecimalString.nullable().describe(
+			'The default bot permissions requested when installing the application, as a decimal string',
+		),
+	})
+	.describe('The persisted default installation settings for an application');
+
+export type ApplicationInstallSettings = z.infer<typeof ApplicationInstallSettings>;
+
+export const ApplicationInstallSettingsRequest = ApplicationInstallSettings;
+
 export const ApplicationResponse = z.object({
 	id: SnowflakeStringType.describe('The unique identifier of the application'),
 	name: z.string().describe('The name of the application'),
+	description: z.string().nullable().describe('The description of the application'),
+	icon: z.string().nullable().describe('The icon hash of the application'),
+	tags: z.array(z.string()).describe('The tags of the application'),
+	terms_of_service_url: z.string().nullable().describe('The terms of service URL of the application'),
+	privacy_policy_url: z.string().nullable().describe('The privacy policy URL of the application'),
+	install: ApplicationInstallSettings.describe('The default installation settings of the application'),
+	team_id: SnowflakeStringType.nullable().describe('The team that owns the application, if any'),
+	my_role: TeamRoleSchema.nullable().describe('The role of the requesting user for this application'),
 	redirect_uris: z
 		.array(z.string())
 		.max(MAX_APPLICATION_REDIRECT_URIS)
@@ -397,6 +440,14 @@ export const ApplicationCreateRequest = z.object({
 
 export type ApplicationCreateRequest = z.infer<typeof ApplicationCreateRequest>;
 
+const HttpsUrlString = createStringType(1).refine((value) => {
+	try {
+		return new URL(value).protocol === 'https:';
+	} catch {
+		return false;
+	}
+}, 'URL must be a valid HTTPS URL');
+
 export const ApplicationUpdateRequest = ApplicationCreateRequest.omit({redirect_uris: true})
 	.partial()
 	.extend({
@@ -404,9 +455,52 @@ export const ApplicationUpdateRequest = ApplicationCreateRequest.omit({redirect_
 			.nullable()
 			.transform((value) => (value === undefined ? undefined : (value ?? [])))
 			.describe('The redirect URIs for OAuth2 flows'),
+		description: createStringType(0, 1000)
+			.nullable()
+			.optional()
+			.describe('The description of the application'),
+		tags: z
+			.array(createStringType(1, 32))
+			.max(5)
+			.optional()
+			.describe('The tags of the application, at most 5'),
+		terms_of_service_url: HttpsUrlString.nullable()
+			.optional()
+			.describe('The terms of service URL of the application'),
+		privacy_policy_url: HttpsUrlString.nullable()
+			.optional()
+			.describe('The privacy policy URL of the application'),
 	});
 
 export type ApplicationUpdateRequest = z.infer<typeof ApplicationUpdateRequest>;
+
+export const ApplicationIconUpdateRequest = z.object({
+	icon: createBase64ImageType().nullish().describe('The application icon image as base64, or null to remove it'),
+});
+
+export type ApplicationIconUpdateRequest = z.infer<typeof ApplicationIconUpdateRequest>;
+
+export const ApplicationAuthorizationUrlRequest = z.object({
+	scope: createStringType(1)
+		.optional()
+		.describe('The space-separated OAuth2 scopes to request; defaults to the installation scopes'),
+	permissions: PermissionsDecimalString.optional().describe(
+		'The bot permissions to request, as a decimal string; defaults to the installation permissions',
+	),
+	redirect_uri: RedirectURIString.optional().describe(
+		'The redirect URI to use; must be one of the registered redirect URIs',
+	),
+	guild_id: SnowflakeType.optional().describe('The guild ID to pre-select for bot authorization'),
+	disable_guild_select: z.boolean().optional().describe('Whether to disable guild selection'),
+});
+
+export type ApplicationAuthorizationUrlRequest = z.infer<typeof ApplicationAuthorizationUrlRequest>;
+
+export const ApplicationAuthorizationUrlResponse = z.object({
+	url: z.string().describe('The generated OAuth2 authorization URL'),
+});
+
+export type ApplicationAuthorizationUrlResponse = z.infer<typeof ApplicationAuthorizationUrlResponse>;
 
 export const BotProfileUpdateRequest = z.object({
 	username: UsernameType.optional().describe('The username of the bot'),
