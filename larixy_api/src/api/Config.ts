@@ -655,6 +655,11 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 			minRetentionPercent: master.partner_program?.min_retention_percent ?? 20,
 			reapplyCooldownDays: master.partner_program?.reapply_cooldown_days ?? 30,
 		},
+		developerProgram: {
+			enabled: master.developer_program?.enabled ?? true,
+			verificationGuildThreshold: master.developer_program?.verification_guild_threshold ?? 100,
+			directoryEnabled: master.developer_program?.directory_enabled ?? true,
+		},
 		operatorPass: buildOperatorPassConfig(master),
 		paymentDisputes: {
 			closureEffectiveAt: parseOptionalIsoInstant(

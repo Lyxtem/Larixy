@@ -12,6 +12,7 @@ import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {SudoVerificationSchema} from '@larixy/schema/src/domains/auth/AuthSchemas';
+import {PublicDirectoryListResponse} from '@larixy/schema/src/domains/developer/ApplicationDirectorySchemas';
 import {
 	ApplicationAuthorizationIdParam,
 	ApplicationIdParam,
@@ -241,6 +242,24 @@ export function OAuth2Controller(app: HonoApp) {
 		}),
 		async (ctx) => {
 			const response = await ctx.get('oauth2RequestService').getMe(ctx.req.header('authorization') ?? undefined);
+			return ctx.json(response);
+		},
+	);
+	app.get(
+		'/applications/directory',
+		RateLimitMiddleware(RateLimitConfigs.DIRECTORY_PUBLIC_LIST),
+		OpenAPI({
+			operationId: 'list_public_directory',
+			summary: 'List the public bot directory',
+			responseSchema: PublicDirectoryListResponse,
+			statusCode: 200,
+			security: [],
+			tags: ['OAuth2'],
+			description:
+				'Lists the applications with an approved directory listing, without authentication. Returns an empty list when the directory is disabled in the developer program configuration.',
+		}),
+		async (ctx) => {
+			const response = await ctx.get('applicationDirectoryService').listPublic();
 			return ctx.json(response);
 		},
 	);

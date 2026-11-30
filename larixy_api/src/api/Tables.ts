@@ -216,8 +216,28 @@ import {
 	type MessageRow,
 } from '@app/api/database/types/MessageTypes';
 import {
+	APPLICATION_GUILD_COUNT_SNAPSHOT_COLUMNS,
+	type ApplicationGuildCountSnapshotRow,
+} from '@app/api/database/types/ApplicationAnalyticsTypes';
+import {
+	APPLICATION_DIRECTORY_LISTING_BY_STATUS_COLUMNS,
+	APPLICATION_DIRECTORY_LISTING_COLUMNS,
+	type ApplicationDirectoryListingByStatusRow,
+	type ApplicationDirectoryListingRow,
+} from '@app/api/database/types/ApplicationDirectoryTypes';
+import {
+	DEVELOPER_TEAM_COLUMNS,
+	DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
+	DEVELOPER_TEAM_MEMBER_COLUMNS,
+	type DeveloperTeamMemberByUserRow,
+	type DeveloperTeamMemberRow,
+	type DeveloperTeamRow,
+} from '@app/api/database/types/DeveloperTeamTypes';
+import {
+	APPLICATION_BY_TEAM_COLUMNS,
 	APPLICATION_COLUMNS,
 	type ApplicationByOwnerRow,
+	type ApplicationByTeamRow,
 	type ApplicationRow,
 	OAUTH2_ACCESS_TOKEN_COLUMNS,
 	OAUTH2_AUTHORIZATION_CODE_COLUMNS,
@@ -1368,6 +1388,57 @@ export const ApplicationsByOwner = defineTable<ApplicationByOwnerRow, 'owner_use
 	name: 'applications_by_owner',
 	columns: APPLICATIONS_BY_OWNER_COLUMNS,
 	primaryKey: ['owner_user_id', 'application_id'],
+});
+export const ApplicationsByTeam = defineTable<ApplicationByTeamRow, 'team_id' | 'application_id'>({
+	name: 'applications_by_team',
+	columns: APPLICATION_BY_TEAM_COLUMNS,
+	primaryKey: ['team_id', 'application_id'],
+});
+export const ApplicationGuildCountSnapshots = defineTable<
+	ApplicationGuildCountSnapshotRow,
+	'application_id' | 'snapshot_day',
+	'application_id'
+>({
+	name: 'application_guild_count_snapshots',
+	columns: APPLICATION_GUILD_COUNT_SNAPSHOT_COLUMNS,
+	primaryKey: ['application_id', 'snapshot_day'],
+	partitionKey: ['application_id'],
+});
+export const ApplicationDirectoryListings = defineTable<ApplicationDirectoryListingRow, 'application_id'>({
+	name: 'application_directory_listings',
+	columns: APPLICATION_DIRECTORY_LISTING_COLUMNS,
+	primaryKey: ['application_id'],
+});
+export const ApplicationDirectoryListingsByStatus = defineTable<
+	ApplicationDirectoryListingByStatusRow,
+	'status' | 'submitted_at' | 'application_id',
+	'status'
+>({
+	name: 'application_directory_listings_by_status',
+	columns: APPLICATION_DIRECTORY_LISTING_BY_STATUS_COLUMNS,
+	primaryKey: ['status', 'submitted_at', 'application_id'],
+	partitionKey: ['status'],
+});
+export const DeveloperTeams = defineTable<DeveloperTeamRow, 'team_id'>({
+	name: 'developer_teams',
+	columns: DEVELOPER_TEAM_COLUMNS,
+	primaryKey: ['team_id'],
+});
+export const DeveloperTeamMembers = defineTable<DeveloperTeamMemberRow, 'team_id' | 'user_id', 'team_id'>({
+	name: 'developer_team_members',
+	columns: DEVELOPER_TEAM_MEMBER_COLUMNS,
+	primaryKey: ['team_id', 'user_id'],
+	partitionKey: ['team_id'],
+});
+export const DeveloperTeamMembersByUser = defineTable<
+	DeveloperTeamMemberByUserRow,
+	'user_id' | 'team_id',
+	'user_id'
+>({
+	name: 'developer_team_members_by_user',
+	columns: DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
+	primaryKey: ['user_id', 'team_id'],
+	partitionKey: ['user_id'],
 });
 const OAUTH2_ACCESS_TOKENS_BY_USER_COLUMNS = ['user_id', 'token_'] as const satisfies ReadonlyArray<
 	keyof OAuth2AccessTokenByUserRow

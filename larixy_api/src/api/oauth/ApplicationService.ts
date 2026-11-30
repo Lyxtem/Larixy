@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {ApiContext} from '@app/api/ApiContext';
-import type {ApplicationID, UserID} from '@app/api/BrandedTypes';
+import type {ApplicationID, TeamID, UserID} from '@app/api/BrandedTypes';
+import {createTeamID} from '@app/api/BrandedTypes';
+import {Config} from '@app/api/Config';
 import {applicationIdToUserId} from '@app/api/BrandedTypes';
 import type {ApplicationRow} from '@app/api/database/types/OAuth2Types';
 import {EMPTY_USER_ROW, type UserRow} from '@app/api/database/types/UserTypes';
@@ -16,6 +18,7 @@ import type {Application} from '@app/api/models/Application';
 import type {User} from '@app/api/models/User';
 import type {BotAuthService} from '@app/api/oauth/BotAuthService';
 import type {ApplicationRepository} from '@app/api/oauth/repositories/ApplicationRepository';
+import type {DeveloperTeamRepository} from '@app/api/oauth/repositories/DeveloperTeamRepository';
 import {assertAccountNotLimited} from '@app/api/user/AccountLimit';
 import {assertTierAllows, NO_TIER_CONTEXT} from '@app/api/user/AccountTier';
 import {enforceLarixyTagChangeRateLimit} from '@app/api/user/LarixyTagChangeRateLimit';
@@ -27,6 +30,7 @@ import {generateRandomUsername} from '@app/api/utils/UsernameGenerator';
 import {deriveUsernameFromDisplayName} from '@app/api/utils/UsernameSuggestionUtils';
 import {TierGatedActions} from '@larixy/constants/src/AccountTierConstants';
 import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
+import {TeamRoleLevels, TeamRoles} from '@larixy/constants/src/DeveloperConstants';
 import {
 	DELETED_USER_GLOBAL_NAME,
 	DELETED_USER_USERNAME,
@@ -38,6 +42,7 @@ import {ContentBlockedError} from '@larixy/errors/src/domains/content/ContentBlo
 import {AccessDeniedError} from '@larixy/errors/src/domains/core/AccessDeniedError';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
 import {InternalServerError} from '@larixy/errors/src/domains/core/InternalServerError';
+import {TeamNotFoundError} from '@larixy/errors/src/domains/developer/TeamNotFoundError';
 import {BotUserNotFoundError} from '@larixy/errors/src/domains/oauth/BotUserNotFoundError';
 import {UnknownApplicationError} from '@larixy/errors/src/domains/oauth/UnknownApplicationError';
 import type {BotProfileUpdateRequest} from '@larixy/schema/src/domains/oauth/OAuthSchemas';
@@ -45,11 +50,21 @@ import type {BotProfileUpdateRequest} from '@larixy/schema/src/domains/oauth/OAu
 interface ApplicationServiceDeps {
 	discriminatorService: DiscriminatorService;
 	applicationRepository: ApplicationRepository;
+	developerTeamRepository: DeveloperTeamRepository;
 	botAuthService: BotAuthService;
 	entityAssetService: EntityAssetService;
 	userCacheService: UserCacheService;
 	guildRepository: GuildRepository;
 }
+
+type ApplicationAccessLevel = 'read' | 'write' | 'manage' | 'owner';
+
+const APPLICATION_ACCESS_LEVELS: Record<ApplicationAccessLevel, number> = {
+	read: 1,
+	write: 2,
+	manage: 3,
+	owner: 4,
+};
 
 const BOT_IMAGE_FIELDS = [
 	{field: 'avatar', hash: 'avatar_hash', previousHash: 'avatarHash'},
@@ -194,14 +209,65 @@ export class ApplicationService {
 	}
 
 	async verifyOwnership(userId: UserID, applicationId: ApplicationID): Promise<Application> {
+		return this.verifyAccess(userId, applicationId, 'owner');
+	}
+
+	/**
+	 * Central access check for every application operation. Personal
+	 * applications are only accessible to their owner. Team applications are
+	 * accessible to team members according to their role: read_only can read,
+	 * developer can also write, admin can also manage (delete, rotate
+	 * credentials, transfer), and the team owner can do everything.
+	 */
+	async verifyAccess(
+		userId: UserID,
+		applicationId: ApplicationID,
+		level: ApplicationAccessLevel,
+	): Promise<Application> {
 		const application = await this.deps.applicationRepository.getApplication(applicationId);
 		if (!application) {
 			throw new UnknownApplicationError();
 		}
-		if (application.ownerUserId !== userId) {
+		if (application.teamId === null) {
+			if (application.ownerUserId !== userId) {
+				throw new AccessDeniedError();
+			}
+			return application;
+		}
+		const role = await this.deps.developerTeamRepository.getMemberRole(createTeamID(application.teamId), userId);
+		if (role === null || TeamRoleLevels[role] < APPLICATION_ACCESS_LEVELS[level]) {
 			throw new AccessDeniedError();
 		}
 		return application;
+	}
+
+	async transferApplication(args: {
+		userId: UserID;
+		applicationId: ApplicationID;
+		teamId: TeamID | null;
+	}): Promise<Application> {
+		const application = await this.verifyAccess(args.userId, args.applicationId, 'manage');
+		const targetTeamId = args.teamId;
+		if (application.teamId === (targetTeamId as bigint | null)) {
+			return application;
+		}
+		if (targetTeamId !== null) {
+			const targetTeam = await this.deps.developerTeamRepository.getTeam(targetTeamId);
+			if (!targetTeam) {
+				throw new TeamNotFoundError();
+			}
+			const targetRole = await this.deps.developerTeamRepository.getMemberRole(targetTeamId, args.userId);
+			if (targetRole === null || TeamRoleLevels[targetRole] < TeamRoleLevels[TeamRoles.ADMIN]) {
+				throw new AccessDeniedError();
+			}
+		}
+		const currentRow = application.toRow();
+		const updatedRow: ApplicationRow = {
+			...currentRow,
+			team_id: targetTeamId,
+			owner_user_id: targetTeamId === null ? args.userId : application.ownerUserId,
+		};
+		return this.deps.applicationRepository.upsertApplication(updatedRow, currentRow);
 	}
 
 	async updateApplication(args: {
@@ -211,8 +277,12 @@ export class ApplicationService {
 		redirectUris?: Array<string>;
 		botPublic?: boolean;
 		botRequireCodeGrant?: boolean;
+		description?: string | null;
+		tags?: Array<string>;
+		termsUrl?: string | null;
+		privacyUrl?: string | null;
 	}): Promise<Application> {
-		const application = await this.verifyOwnership(args.userId, args.applicationId);
+		const application = await this.verifyAccess(args.userId, args.applicationId, 'write');
 		contentModerationService.scanText(args.name ?? null, {
 			userId: args.userId,
 			guildId: null,
@@ -220,9 +290,29 @@ export class ApplicationService {
 			messageId: null,
 			surface: 'app_asset',
 		});
+		if (args.description !== undefined) {
+			contentModerationService.scanText(args.description, {
+				userId: args.userId,
+				guildId: null,
+				channelId: null,
+				messageId: null,
+				surface: 'app_asset',
+			});
+		}
 		if (args.redirectUris) {
 			for (const uri of args.redirectUris) {
 				contentModerationService.scanUrl(uri, {
+					userId: args.userId,
+					guildId: null,
+					channelId: null,
+					messageId: null,
+					surface: 'oauth_redirect',
+				});
+			}
+		}
+		for (const url of [args.termsUrl, args.privacyUrl]) {
+			if (url) {
+				contentModerationService.scanUrl(url, {
 					userId: args.userId,
 					guildId: null,
 					channelId: null,
@@ -238,12 +328,98 @@ export class ApplicationService {
 			oauth2_redirect_uris: args.redirectUris ? new Set(args.redirectUris) : application.oauth2RedirectUris,
 			bot_is_public: args.botPublic ?? application.botIsPublic,
 			bot_require_code_grant: args.botRequireCodeGrant ?? application.botRequireCodeGrant,
+			description: args.description !== undefined ? args.description : application.description,
+			tags: args.tags !== undefined ? args.tags : application.tags,
+			terms_url: args.termsUrl !== undefined ? args.termsUrl : application.termsUrl,
+			privacy_url: args.privacyUrl !== undefined ? args.privacyUrl : application.privacyUrl,
 		};
 		return this.deps.applicationRepository.upsertApplication(updatedRow, currentRow);
 	}
 
+	async updateInstallSettings(args: {
+		userId: UserID;
+		applicationId: ApplicationID;
+		contexts: Array<string>;
+		scopes: Array<string>;
+		permissions: string | null;
+	}): Promise<Application> {
+		const application = await this.verifyAccess(args.userId, args.applicationId, 'write');
+		const currentRow = application.toRow();
+		const updatedRow: ApplicationRow = {
+			...currentRow,
+			install_contexts: [...new Set(args.contexts)],
+			install_scopes: [...new Set(args.scopes)],
+			install_permissions: args.permissions,
+		};
+		return this.deps.applicationRepository.upsertApplication(updatedRow, currentRow);
+	}
+
+	async updateApplicationIcon(args: {
+		userId: UserID;
+		applicationId: ApplicationID;
+		icon: string | null;
+	}): Promise<Application> {
+		const application = await this.verifyAccess(args.userId, args.applicationId, 'write');
+		const prepared = await this.deps.entityAssetService.prepareAssetUpload({
+			assetType: 'icon',
+			entityType: 'user',
+			entityId: application.applicationId,
+			previousHash: application.iconHash,
+			base64Image: args.icon,
+			errorPath: 'icon',
+		});
+		const currentRow = application.toRow();
+		const updatedRow: ApplicationRow = {
+			...currentRow,
+			icon_hash: prepared.newHash,
+		};
+		const updated = await this.deps.applicationRepository.upsertApplication(updatedRow, currentRow);
+		await this.deps.entityAssetService.commitAssetChanges([prepared]);
+		return updated;
+	}
+
+	async buildAuthorizationUrl(args: {
+		userId: UserID;
+		applicationId: ApplicationID;
+		scope?: string;
+		permissions?: string;
+		redirectUri?: string;
+		guildId?: bigint;
+		disableGuildSelect?: boolean;
+	}): Promise<string> {
+		const application = await this.verifyAccess(args.userId, args.applicationId, 'read');
+		if (args.redirectUri !== undefined && !application.oauth2RedirectUris.has(args.redirectUri)) {
+			throw InputValidationError.create('redirect_uri', 'Redirect URI is not registered for this application');
+		}
+		const scopes =
+			args.scope ??
+			(application.installScopes.length > 0
+				? application.installScopes.join(' ')
+				: application.botUserId !== null
+					? 'bot'
+					: 'identify');
+		const permissions = args.permissions ?? application.installPermissions ?? undefined;
+		const url = new URL('/oauth2/authorize', new URL(Config.endpoints.webApp).origin);
+		url.searchParams.set('client_id', application.applicationId.toString());
+		url.searchParams.set('response_type', 'code');
+		url.searchParams.set('scope', scopes);
+		if (permissions !== undefined) {
+			url.searchParams.set('permissions', permissions);
+		}
+		if (args.redirectUri !== undefined) {
+			url.searchParams.set('redirect_uri', args.redirectUri);
+		}
+		if (args.guildId !== undefined) {
+			url.searchParams.set('guild_id', args.guildId.toString());
+		}
+		if (args.disableGuildSelect) {
+			url.searchParams.set('disable_guild_select', 'true');
+		}
+		return url.toString();
+	}
+
 	async deleteApplication(userId: UserID, applicationId: ApplicationID): Promise<void> {
-		const application = await this.verifyOwnership(userId, applicationId);
+		const application = await this.verifyAccess(userId, applicationId, 'manage');
 		if (application.botUserId !== null) {
 			const botUserId = application.botUserId!;
 			const guildIds = await this.apiContext.services.users.getUserGuildIds(botUserId);
@@ -326,7 +502,7 @@ export class ApplicationService {
 		token: string;
 		preview: string;
 	}> {
-		const application = await this.verifyOwnership(userId, applicationId);
+		const application = await this.verifyAccess(userId, applicationId, 'manage');
 		if (application.botUserId === null) {
 			throw new BotUserNotFoundError();
 		}
@@ -356,7 +532,7 @@ export class ApplicationService {
 	): Promise<{
 		clientSecret: string;
 	}> {
-		const application = await this.verifyOwnership(userId, applicationId);
+		const application = await this.verifyAccess(userId, applicationId, 'manage');
 		const clientSecret = randomBase64Url(32);
 		const clientSecretHash = hashStoredSecret(clientSecret);
 		const clientSecretCreatedAt = new Date();
@@ -379,7 +555,7 @@ export class ApplicationService {
 		user: User;
 		application: Application;
 	}> {
-		const application = await this.verifyOwnership(userId, applicationId);
+		const application = await this.verifyAccess(userId, applicationId, 'write');
 		const botUserId = application.botUserId;
 		if (botUserId === null) {
 			throw new BotUserNotFoundError();

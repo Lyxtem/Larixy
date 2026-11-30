@@ -11,8 +11,15 @@ import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {SudoVerificationSchema} from '@larixy/schema/src/domains/auth/AuthSchemas';
 import {ApplicationIdParam} from '@larixy/schema/src/domains/common/CommonParamSchemas';
+import {createApplicationID, createTeamID} from '@app/api/BrandedTypes';
 import {
+	ApplicationAnalyticsResponse,
+	ApplicationVerificationResponse,
+	ApplicationAuthorizationUrlRequest,
+	ApplicationAuthorizationUrlResponse,
 	ApplicationCreateRequest,
+	ApplicationIconUpdateRequest,
+	ApplicationInstallSettingsRequest,
 	ApplicationListResponse,
 	ApplicationResponse,
 	ApplicationUpdateRequest,
@@ -20,6 +27,8 @@ import {
 	BotProfileUpdateRequest,
 	OAuth2ApplicationsMeResponse,
 } from '@larixy/schema/src/domains/oauth/OAuthSchemas';
+import {DirectoryListingResponse} from '@larixy/schema/src/domains/developer/ApplicationDirectorySchemas';
+import {ApplicationTransferRequest} from '@larixy/schema/src/domains/developer/DeveloperTeamSchemas';
 import type {Context} from 'hono';
 
 export function OAuth2ApplicationsController(app: HonoApp) {
@@ -172,6 +181,230 @@ export function OAuth2ApplicationsController(app: HonoApp) {
 				applicationId: ctx.req.valid('param').id,
 			});
 			return ctx.body(null, 204);
+		},
+	);
+	app.get(
+		'/oauth2/applications/:id/analytics',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENTS_LIST),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'get_application_analytics',
+			summary: 'Get application analytics',
+			responseSchema: ApplicationAnalyticsResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Returns the current guild and user counts for the application, the guild count change over the last 7 days, and the daily series of the last 30 days from the daily snapshots.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationAnalyticsService')
+				.getAnalytics(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.get(
+		'/oauth2/applications/:id/verification',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENTS_LIST),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'get_application_verification',
+			summary: 'Get application verification state',
+			responseSchema: ApplicationVerificationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Returns the verification-by-activity state of the application. Reading the state evaluates it: an application whose bot is in at least the configured number of guilds becomes verified and its owner receives the developer flag. Verification is never revoked automatically.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationVerificationService')
+				.getVerification(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.get(
+		'/oauth2/applications/:id/directory',
+		RateLimitMiddleware(RateLimitConfigs.DIRECTORY_LISTING_STATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'get_application_directory_listing',
+			summary: 'Get application directory listing state',
+			responseSchema: DirectoryListingResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Returns the directory listing state of the application and its completeness checklist. Applications that were never submitted report the draft state.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationDirectoryService')
+				.getListingState(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.post(
+		'/oauth2/applications/:id/directory/submit',
+		RateLimitMiddleware(RateLimitConfigs.DIRECTORY_LISTING_ACTION),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'submit_application_directory_listing',
+			summary: 'Submit application directory listing for review',
+			responseSchema: DirectoryListingResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Submits the directory listing for manual review. The application profile must be complete (description, at least one tag, terms and privacy URLs) and the bot must be public.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationDirectoryService')
+				.submitListing(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.post(
+		'/oauth2/applications/:id/directory/unlist',
+		RateLimitMiddleware(RateLimitConfigs.DIRECTORY_LISTING_ACTION),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'unlist_application_directory_listing',
+			summary: 'Withdraw application directory listing',
+			responseSchema: DirectoryListingResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description: 'Withdraws the directory listing of the application at any state.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationDirectoryService')
+				.unlist(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.patch(
+		'/oauth2/applications/:id/owner',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENT_UPDATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationTransferRequest),
+		OpenAPI({
+			operationId: 'transfer_application_owner',
+			summary: 'Transfer an application to a team or back to a personal account',
+			responseSchema: ApplicationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Moves an application between a personal account and a developer team. Requires the manage level on the application and the admin role in the destination team. Setting team_id to null moves the application to the personal account of the caller.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.transferApplication(userId, ctx.req.valid('param').id, body.team_id ? createTeamID(body.team_id) : null);
+			return ctx.json(response);
+		},
+	);
+	app.put(
+		'/oauth2/applications/:id/installation',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENT_UPDATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationInstallSettingsRequest),
+		OpenAPI({
+			operationId: 'update_application_installation',
+			summary: 'Update application installation settings',
+			responseSchema: ApplicationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Replaces the default installation settings of an application: the installation contexts, the default OAuth2 scopes, and the default bot permissions used to build install links.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.updateInstallSettings(userId, ctx.req.valid('param').id, body);
+			return ctx.json(response);
+		},
+	);
+	app.post(
+		'/oauth2/applications/:id/icon',
+		RequestBodyLimit(jsonAssetBodyLimit({guild_icon: 1})),
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENT_UPDATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationIconUpdateRequest),
+		OpenAPI({
+			operationId: 'update_application_icon',
+			summary: 'Update application icon',
+			responseSchema: ApplicationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Sets or removes the icon of the application itself, independent from the bot user avatar.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.updateApplicationIcon(userId, ctx.req.valid('param').id, body);
+			return ctx.json(response);
+		},
+	);
+	app.post(
+		'/oauth2/applications/:id/authorization-url',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENTS_LIST),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationAuthorizationUrlRequest),
+		OpenAPI({
+			operationId: 'generate_application_authorization_url',
+			summary: 'Generate an OAuth2 authorization URL',
+			responseSchema: ApplicationAuthorizationUrlResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Builds an OAuth2 authorization URL for the application. Any omitted parameter falls back to the persisted installation settings. A provided redirect URI must be one of the registered redirect URIs.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.buildAuthorizationUrl(userId, ctx.req.valid('param').id, body);
+			return ctx.json(response);
 		},
 	);
 	app.patch(

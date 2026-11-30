@@ -366,11 +366,11 @@ export class OAuth2RequestService {
 				application: {
 					id: application.applicationId.toString(),
 					name: application.name,
-					icon: null,
-					description: null,
+					icon: application.iconHash,
+					description: application.description,
 					bot_public: application.botIsPublic,
 					bot_require_code_grant: application.botRequireCodeGrant,
-					flags: 0,
+					flags: application.flags,
 				},
 				scopes,
 				expires: expiresAt.toISOString(),
@@ -407,8 +407,8 @@ export class OAuth2RequestService {
 		return {
 			id: application.applicationId.toString(),
 			name: application.name,
-			icon: bot?.avatar ?? null,
-			description: null,
+			icon: application.iconHash ?? bot?.avatar ?? null,
+			description: application.description,
 			redirect_uris: Array.from(application.oauth2RedirectUris),
 			scopes,
 			bot_public: application.botIsPublic || isOwner,
@@ -442,8 +442,8 @@ export class OAuth2RequestService {
 		const response: ApplicationsMeResponse = {
 			id: application.applicationId.toString(),
 			name: application.name,
-			icon: botUser?.avatarHash ?? null,
-			description: botUser?.bio ?? null,
+			icon: application.iconHash ?? botUser?.avatarHash ?? null,
+			description: application.description ?? botUser?.bio ?? null,
 			bot_public: application.botIsPublic,
 			bot_require_code_grant: application.botRequireCodeGrant,
 			verify_key: COMPAT_VERIFY_KEY_PLACEHOLDER,
@@ -508,7 +508,7 @@ export class OAuth2RequestService {
 					id: string;
 					name: string;
 					icon: string | null;
-					description: null;
+					description: string | null;
 					bot_public: boolean;
 				};
 			}
@@ -536,8 +536,8 @@ export class OAuth2RequestService {
 							application: {
 								id: application.applicationId.toString(),
 								name: application.name,
-								icon: botUser ? mapUserToPartialResponse(botUser).avatar : null,
-								description: null,
+								icon: application.iconHash ?? (botUser ? mapUserToPartialResponse(botUser).avatar : null),
+								description: application.description,
 								bot_public: application.botIsPublic,
 							},
 						});

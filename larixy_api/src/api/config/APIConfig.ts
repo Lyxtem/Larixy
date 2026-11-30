@@ -364,6 +364,11 @@ export interface APIConfig {
 		minRetentionPercent: number;
 		reapplyCooldownDays: number;
 	};
+	developerProgram: {
+		enabled: boolean;
+		verificationGuildThreshold: number;
+		directoryEnabled: boolean;
+	};
 	operatorPass: OperatorPassConfig;
 	paymentDisputes: {
 		closureEffectiveAt: Date | null;

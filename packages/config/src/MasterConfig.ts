@@ -397,6 +397,11 @@ export interface MasterConfig {
 		min_retention_percent: number;
 		reapply_cooldown_days: number;
 	};
+	developer_program: {
+		enabled: boolean;
+		verification_guild_threshold: number;
+		directory_enabled: boolean;
+	};
 	attachment_decay_enabled: boolean;
 	deletion_grace_period_hours: number;
 	inactivity_deletion_threshold_days?: number;

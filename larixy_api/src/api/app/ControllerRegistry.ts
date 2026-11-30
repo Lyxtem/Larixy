@@ -27,6 +27,7 @@ import {GifController} from '@app/api/gif/GifController';
 import {GuildController} from '@app/api/guild/controllers/index';
 import {InstanceController} from '@app/api/instance/InstanceController';
 import {InviteController} from '@app/api/invite/InviteController';
+import {DeveloperTeamsController} from '@app/api/oauth/DeveloperTeamsController';
 import {OAuth2ApplicationsController} from '@app/api/oauth/OAuth2ApplicationsController';
 import {OAuth2Controller} from '@app/api/oauth/OAuth2Controller';
 import {OpenAPIController} from '@app/api/openapi/OpenAPIController';
@@ -39,7 +40,6 @@ import {InternalRpcController} from '@app/api/rpc/InternalRpcController';
 import {SearchController} from '@app/api/search/controllers/SearchController';
 import {StoreBillingController} from '@app/api/store_billing/StoreBillingController';
 import {StreamerController} from '@app/api/streamer/StreamerController';
-import {StreamerWebhookController} from '@app/api/streamer/StreamerWebhookController';
 import {StripeController} from '@app/api/stripe/StripeController';
 import {DiscordTemplateController} from '@app/api/template/DiscordTemplateController';
 import {TestHarnessController} from '@app/api/test/TestHarnessController';
@@ -79,7 +79,6 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	ReportController(routes);
 	GuildController(routes);
 	StreamerController(routes);
-	StreamerWebhookController(routes);
 	DiscordTemplateController(routes);
 	SearchController(routes);
 	GifController(routes);
@@ -95,6 +94,7 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	WebhookController(routes);
 	OAuth2Controller(routes);
 	OAuth2ApplicationsController(routes);
+	DeveloperTeamsController(routes);
 	PremiumController(routes);
 	if (!config.instance.selfHosted) {
 		DonationController(routes);

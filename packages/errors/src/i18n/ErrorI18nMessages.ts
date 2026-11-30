@@ -418,6 +418,15 @@ export const ERROR_I18N_MESSAGES = {
 	'partner_program.not_eligible': "This community doesn't meet the Partner program requirements yet.",
 	'partner_program.already_partner': 'This community is already a Partner.',
 	'partner_program.not_owner': 'Only the server owner can apply for the Partner program.',
+	'team.not_found': "The team wasn't found.",
+	'team.member_not_found': "The team member wasn't found.",
+	'team.limit_reached': "You can't belong to more than {limit, plural, one {# team} other {# teams}}.",
+	'team.member_limit_reached': "A team can't have more than {limit, plural, one {# member} other {# members}}.",
+	'team.already_member': 'This user is already a member of the team.',
+	'directory.listing_not_found': 'This application does not have a directory listing.',
+	'directory.listing_incomplete':
+		'The application profile is incomplete. A description, at least one tag, terms and privacy URLs, and a public bot are required to submit a directory listing.',
+	'directory.listing_already_pending': 'This application already has a directory listing waiting for review.',
 	'dodo.error':
 		'{supportEmail, select, null {Payment processing encountered an error. Please try again or contact the administrators of this instance.} other {Payment processing encountered an error. Please try again or contact support.}}',
 	'dodo.no_subscription_found': 'No subscription found.',
