@@ -42,12 +42,10 @@ export interface GuildStreamerLiveStateRow {
 	platform_channel_id: string;
 	state: string;
 	session_started_at: Date | null;
-	session_title: string | null;
 	last_seen_live_at: Date | null;
 	last_seen_offline_at: Date | null;
 	alert_message_id: MessageID | null;
 	alerted: boolean;
-	alert_closed_at: Date | null;
 }
 
 export const GUILD_STREAMER_LIVE_STATE_COLUMNS = [
@@ -56,10 +54,8 @@ export const GUILD_STREAMER_LIVE_STATE_COLUMNS = [
 	'platform_channel_id',
 	'state',
 	'session_started_at',
-	'session_title',
 	'last_seen_live_at',
 	'last_seen_offline_at',
 	'alert_message_id',
 	'alerted',
-	'alert_closed_at',
 ] as const satisfies ReadonlyArray<keyof GuildStreamerLiveStateRow>;

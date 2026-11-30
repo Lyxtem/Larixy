@@ -28,14 +28,6 @@ interface KickChannel {
 	stream?: KickStream | null;
 }
 
-export interface KickEventSubscription {
-	id: string;
-	event: string;
-	version: number;
-	broadcaster_user_id: number;
-	method: string;
-}
-
 let cachedAppToken: {value: string; clientId: string; expiresAtMs: number} | null = null;
 
 export class KickStreamerClient implements StreamerPlatformClient {
@@ -61,74 +53,6 @@ export class KickStreamerClient implements StreamerPlatformClient {
 	async getLiveStatus(platformChannelId: string): Promise<StreamerLiveStatus> {
 		const channel = await this.getChannel(`broadcaster_user_id=${encodeURIComponent(platformChannelId)}`);
 		return toLiveStatus(channel);
-	}
-
-	/**
-	 * Lists this app's event subscriptions. Kick delivers every subscription
-	 * to the single webhook URL configured on the app's Developer tab; the
-	 * subscription itself only names the event and the broadcaster.
-	 */
-	async listEventSubscriptions(): Promise<Array<KickEventSubscription>> {
-		const token = await this.getAppToken();
-		const response = await streamerPlatformFetch(`${KICK_API_BASE}/events/subscriptions`, {
-			headers: {Authorization: `Bearer ${token}`, 'User-Agent': STREAMER_BROWSER_USER_AGENT},
-		});
-		if (response.status === 401) {
-			cachedAppToken = null;
-			throw new StreamerPlatformError('unavailable', 'Kick rejected the app token');
-		}
-		if (!response.ok) {
-			throw new StreamerPlatformError('unavailable', `Kick answered ${response.status}`);
-		}
-		const body = (await response.json()) as {data?: Array<KickEventSubscription>};
-		return body.data ?? [];
-	}
-
-	async createLivestreamStatusSubscription(broadcasterUserId: string): Promise<void> {
-		const token = await this.getAppToken();
-		const response = await streamerPlatformFetch(`${KICK_API_BASE}/events/subscriptions`, {
-			method: 'POST',
-			headers: {
-				Authorization: `Bearer ${token}`,
-				'User-Agent': STREAMER_BROWSER_USER_AGENT,
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({
-				broadcaster_user_id: Number(broadcasterUserId),
-				events: [{name: 'livestream.status.updated', version: 1}],
-				method: 'webhook',
-			}),
-		});
-		if (response.status === 401) {
-			cachedAppToken = null;
-			throw new StreamerPlatformError('unavailable', 'Kick rejected the app token');
-		}
-		if (!response.ok) {
-			throw new StreamerPlatformError('unavailable', `Kick answered ${response.status}`);
-		}
-	}
-
-	async deleteEventSubscription(id: string): Promise<void> {
-		const token = await this.getAppToken();
-		const response = await streamerPlatformFetch(
-			`${KICK_API_BASE}/events/subscriptions?id=${encodeURIComponent(id)}`,
-			{
-				method: 'DELETE',
-				headers: {Authorization: `Bearer ${token}`, 'User-Agent': STREAMER_BROWSER_USER_AGENT},
-			},
-		);
-		if (response.status === 401) {
-			cachedAppToken = null;
-			throw new StreamerPlatformError('unavailable', 'Kick rejected the app token');
-		}
-		if (!response.ok) {
-			throw new StreamerPlatformError('unavailable', `Kick answered ${response.status}`);
-		}
-	}
-
-	/** The current app access token, for callers that need it (webhook key fetch fallback). */
-	async getAppAccessToken(): Promise<string> {
-		return this.getAppToken();
 	}
 
 	private async getChannel(query: string): Promise<KickChannel> {

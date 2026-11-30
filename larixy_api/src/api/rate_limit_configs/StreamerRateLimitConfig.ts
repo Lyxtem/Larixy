@@ -16,12 +16,4 @@ export const StreamerRateLimitConfigs = {
 		bucket: 'streamer:link_validate',
 		config: {limit: 10, windowMs: ms('10 seconds')},
 	} as RouteRateLimitConfig,
-	STREAMER_WEBHOOK_TWITCH: {
-		bucket: 'streamer:webhook_twitch',
-		config: {limit: 120, windowMs: ms('10 seconds')},
-	} as RouteRateLimitConfig,
-	STREAMER_WEBHOOK_KICK: {
-		bucket: 'streamer:webhook_kick',
-		config: {limit: 120, windowMs: ms('10 seconds')},
-	} as RouteRateLimitConfig,
 } as const;
