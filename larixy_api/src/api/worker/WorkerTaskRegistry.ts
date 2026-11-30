@@ -67,6 +67,7 @@ import processPremiumGiftCampaignSweep from '@app/api/worker/tasks/ProcessPremiu
 import processPremiumGiftCampaignUser from '@app/api/worker/tasks/ProcessPremiumGiftCampaignUser';
 import processPremiumStateReconciliationQueue from '@app/api/worker/tasks/ProcessPremiumStateReconciliationQueue';
 import processStorePurchaseRefreshQueue from '@app/api/worker/tasks/ProcessStorePurchaseRefreshQueue';
+import processStreamerEventSubscriptionSync from '@app/api/worker/tasks/ProcessStreamerEventSubscriptionSync';
 import processStreamerLivePollSweep from '@app/api/worker/tasks/ProcessStreamerLivePollSweep';
 import processStripeWebhook from '@app/api/worker/tasks/ProcessStripeWebhook';
 import prunePostgresKvTtl from '@app/api/worker/tasks/PrunePostgresKvTtl';
@@ -169,6 +170,7 @@ export const workerTasks: Record<WorkerTaskName, WorkerTaskHandler> = {
 	processPremiumGiftCampaignUser,
 	processPremiumStateReconciliationQueue,
 	processStreamerLivePollSweep,
+	processStreamerEventSubscriptionSync,
 	reconcileAttachmentDecay,
 	reconcileUserPayments,
 	processAppStoreNotification,

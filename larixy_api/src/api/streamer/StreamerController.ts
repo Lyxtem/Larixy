@@ -27,7 +27,7 @@ export function StreamerController(app: HonoApp) {
 			operationId: 'validate_streamer_link',
 			summary: 'Validate a streamer channel link',
 			description:
-				'Resolves a YouTube, Twitch or Kick channel link to the platform channel: its identifier, login, display name and whether it is live right now. Part of the closed streamer mode experiment: accounts outside the experiment get a feature disabled answer.',
+				'Resolves a YouTube, Twitch, Kick or TikTok channel link to the platform channel: its identifier, login, display name and whether it is live right now. Part of the closed streamer mode experiment: accounts outside the experiment get a feature disabled answer.',
 			responseSchema: StreamerLinkValidateResponse,
 			statusCode: 200,
 			security: ['botToken', 'bearerToken', 'sessionToken'],

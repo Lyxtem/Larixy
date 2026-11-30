@@ -6,8 +6,8 @@ import {URLType} from '@larixy/schema/src/primitives/UrlValidators';
 import {z} from 'zod';
 
 export const StreamerPlatformSchema = z
-	.enum(['twitch', 'kick', 'youtube'])
-	.describe('Streaming platform: twitch, kick or youtube');
+	.enum(['twitch', 'kick', 'youtube', 'tiktok'])
+	.describe('Streaming platform: twitch, kick, youtube or tiktok');
 
 export type StreamerPlatform = z.infer<typeof StreamerPlatformSchema>;
 
@@ -63,7 +63,7 @@ export const StreamerLinkParam = GuildIdParam.extend({
 export type StreamerLinkParam = z.infer<typeof StreamerLinkParam>;
 
 export const StreamerLinkValidateRequest = z.object({
-	url: URLType.describe('Channel link to resolve: a YouTube, Twitch or Kick channel URL'),
+	url: URLType.describe('Channel link to resolve: a YouTube, Twitch, Kick or TikTok channel URL'),
 });
 
 export type StreamerLinkValidateRequest = z.infer<typeof StreamerLinkValidateRequest>;

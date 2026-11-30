@@ -8,6 +8,7 @@ import {
 	type StreamerChannelLocator,
 	type StreamerPlatformClient,
 } from '@app/api/streamer/platforms/StreamerPlatformClient';
+import {TikTokStreamerClient} from '@app/api/streamer/platforms/TikTokStreamerClient';
 import {TwitchStreamerClient} from '@app/api/streamer/platforms/TwitchStreamerClient';
 import {YoutubeStreamerClient} from '@app/api/streamer/platforms/YoutubeStreamerClient';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
@@ -24,6 +25,7 @@ const TWITCH_LOGIN_PATTERN = /^[a-zA-Z0-9_]{3,25}$/;
 const KICK_SLUG_PATTERN = /^[a-zA-Z0-9_-]{3,25}$/;
 const YOUTUBE_HANDLE_PATTERN = /^@[a-zA-Z0-9._-]{3,30}$/;
 const YOUTUBE_CHANNEL_ID_PATTERN = /^UC[A-Za-z0-9_-]{22}$/;
+const TIKTOK_HANDLE_PATTERN = /^@[a-zA-Z0-9._]{2,24}$/;
 
 export class StreamerLinkService {
 	constructor(private readonly instanceConfigRepository: InstanceConfigRepository) {}
@@ -63,6 +65,8 @@ export class StreamerLinkService {
 				return new KickStreamerClient(() => this.platformCredentials('kick'));
 			case 'youtube':
 				return new YoutubeStreamerClient();
+			case 'tiktok':
+				return new TikTokStreamerClient();
 		}
 	}
 
@@ -129,7 +133,18 @@ function parseStreamerChannelUrl(rawUrl: string): {platform: StreamerPlatform; l
 		}
 		throw invalidLink();
 	}
-	if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
+	if (host === 'tiktok.com') {
+		const handle = segments[0];
+		const isProfilePath = segments.length === 1;
+		const isLivePath = segments.length === 2 && segments[1] === 'live';
+		if ((isProfilePath || isLivePath) && handle && TIKTOK_HANDLE_PATTERN.test(handle)) {
+			return {platform: 'tiktok', locator: {kind: 'handle', handle}};
+		}
+		throw invalidLink();
+	}
+	if (host.endsWith('.tiktok.com')) {
+		// Short links (vm./vt.tiktok.com) need a redirect hop to learn the
+		// handle; they stay unsupported instead of guessing.
 		throw InputValidationError.fromCode('url', ValidationErrorCodes.STREAMER_PLATFORM_UNSUPPORTED);
 	}
 	throw invalidLink();

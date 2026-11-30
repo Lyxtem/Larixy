@@ -109,10 +109,12 @@ export class StreamerGuildCreationService {
 					platform_channel_id: link.platform_channel_id,
 					state: 'offline',
 					session_started_at: null,
+					session_title: null,
 					last_seen_live_at: null,
 					last_seen_offline_at: null,
 					alert_message_id: null,
 					alerted: false,
+					alert_closed_at: null,
 				});
 			}
 			await this.addGuildToAllowlist(params.guildId);
