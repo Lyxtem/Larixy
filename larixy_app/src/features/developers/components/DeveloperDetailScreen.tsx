@@ -86,11 +86,11 @@ export const DeveloperDetailScreen: React.FC<DeveloperDetailScreenProps> = obser
 
 		return (
 			<>
-				<div className={styles.btnRow} style={{alignItems: 'center'}}>
+				<div className={styles.detailHead}>
 					<AppAvatar application={application} large />
-					<div style={{minWidth: 0}}>
-						<div style={{fontSize: 20, fontWeight: 800}}>{application.name}</div>
-						<div className={styles.btnRow} style={{marginTop: 4}}>
+					<div className={styles.detailText}>
+						<div className={styles.detailName}>{application.name}</div>
+						<div className={styles.detailChips}>
 							<Chip>
 								{application.team_id
 									? i18n._(TEAM_APPLICATION_DESCRIPTOR)

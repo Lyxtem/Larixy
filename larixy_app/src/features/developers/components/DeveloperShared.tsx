@@ -71,11 +71,15 @@ export const Chip: React.FC<{tone?: 'green' | 'amber' | 'red' | 'gray'; children
 	return <span className={`${styles.chip} ${toneClass}`}>{children}</span>;
 };
 
-export const AppAvatar: React.FC<{application: DeveloperApplication; large?: boolean}> = ({application, large}) => {
+export const AppAvatar: React.FC<{application: DeveloperApplication; large?: boolean; medium?: boolean}> = ({
+	application,
+	large,
+	medium,
+}) => {
 	const iconUrl = getApplicationIconUrl(application);
 	const botAvatarUrl = getBotAvatarUrl(application);
 	const src = iconUrl || botAvatarUrl;
-	const className = large ? styles.appCardIcon : styles.appDot;
+	const className = large ? styles.appCardIcon : medium ? styles.appHeadIcon : styles.appDot;
 	if (src) {
 		return (
 			<span className={className}>

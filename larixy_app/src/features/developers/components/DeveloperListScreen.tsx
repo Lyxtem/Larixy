@@ -8,7 +8,7 @@ import DeveloperPortalState from '@app/features/developers/state/DeveloperPortal
 import {getApplicationIconUrl} from '@app/features/developers/utils/DeveloperPortalUtils';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {GaugeIcon, LightningIcon, PlusIcon, ShieldCheckIcon, UsersIcon} from '@phosphor-icons/react';
+import {ArrowRightIcon, GaugeIcon, LightningIcon, PlusIcon, ShieldCheckIcon, UsersIcon} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useEffect} from 'react';
@@ -62,6 +62,14 @@ const PERSONAL_APPLICATION_DESCRIPTOR = msg({
 	message: 'Personal application',
 	comment: 'Label shown on application cards owned by the user.',
 });
+const PUBLIC_BOT_DESCRIPTOR = msg({
+	message: 'Public bot',
+	comment: 'Chip shown on application cards with a public bot.',
+});
+const PRIVATE_BOT_DESCRIPTOR = msg({
+	message: 'Private bot',
+	comment: 'Chip shown on application cards with a private bot.',
+});
 const NO_APPLICATIONS_DESCRIPTOR = msg({
 	message: 'No applications yet. Create your first one to get a bot token and start building.',
 	comment: 'Empty state in the developer portal.',
@@ -74,9 +82,17 @@ const NEW_TEAM_DESCRIPTOR = msg({
 	message: 'New team',
 	comment: 'Button label in the developer portal.',
 });
+const NO_TEAMS_DESCRIPTOR = msg({
+	message: 'No teams yet. A team lets you share applications with other people and split roles.',
+	comment: 'Empty state for the teams section in the developer portal.',
+});
 const MEMBERS_DESCRIPTOR = msg({
 	message: 'members',
 	comment: 'Suffix for a team member count in the developer portal. The count is shown before this word.',
+});
+const APPLICATIONS_SUFFIX_DESCRIPTOR = msg({
+	message: 'applications',
+	comment: 'Suffix for a team application count in the developer portal. The count is shown before this word.',
 });
 const GETTING_STARTED_DESCRIPTOR = msg({
 	message: 'Getting started',
@@ -136,14 +152,16 @@ export const DeveloperListScreen: React.FC<DeveloperListScreenProps> = observer(
 
 		return (
 			<>
-				<ModuleHeader
-					title={i18n._(TITLE_DESCRIPTOR)}
-					subtitle={i18n._(SUBTITLE_DESCRIPTOR)}
-				/>
-				<div className={styles.btnRow}>
-					<Button variant="primary" onClick={onNewApplication} leftIcon={<PlusIcon size={16} />}>
-						{i18n._(NEW_APPLICATION_DESCRIPTOR)}
-					</Button>
+				<div className={styles.pageHead}>
+					<ModuleHeader title={i18n._(TITLE_DESCRIPTOR)} subtitle={i18n._(SUBTITLE_DESCRIPTOR)} />
+					<div className={styles.btnRow}>
+						<Button variant="secondary" onClick={onNewTeam} leftIcon={<PlusIcon size={16} />}>
+							{i18n._(NEW_TEAM_DESCRIPTOR)}
+						</Button>
+						<Button variant="primary" onClick={onNewApplication} leftIcon={<PlusIcon size={16} />}>
+							{i18n._(NEW_APPLICATION_DESCRIPTOR)}
+						</Button>
+					</div>
 				</div>
 
 				<div className={styles.promiseCard}>
@@ -176,44 +194,80 @@ export const DeveloperListScreen: React.FC<DeveloperListScreenProps> = observer(
 					</div>
 				</div>
 
+				<div className={styles.sectionTitle}>
+					{i18n._(TITLE_DESCRIPTOR)} ({applications.length})
+				</div>
 				{store.isLoadingList && applications.length === 0 ? (
 					<div className={styles.emptyState}>…</div>
 				) : applications.length === 0 ? (
 					<div className={styles.emptyState}>{i18n._(NO_APPLICATIONS_DESCRIPTOR)}</div>
 				) : (
-					<div className={styles.appGrid}>
-						{applications.map((application) => (
-							<button
-								key={application.id}
-								type="button"
-								className={styles.appCard}
-								onClick={() => onSelectApplication(application.id)}
-							>
-								<AppAvatar application={application} large />
-								<span style={{minWidth: 0}}>
-									<span className={styles.appCardName}>{application.name}</span>
-									<span className={styles.appCardMeta}>
-										{application.team_id
-											? i18n._(TEAM_APPLICATION_DESCRIPTOR)
-											: i18n._(PERSONAL_APPLICATION_DESCRIPTOR)}
+					<div className={styles.appList}>
+						{applications.map((application) => {
+							const ownerTeam = application.team_id
+								? (teams.find((team) => team.id === application.team_id) ?? null)
+								: null;
+							return (
+								<button
+									key={application.id}
+									type="button"
+									className={styles.appCard}
+									onClick={() => onSelectApplication(application.id)}
+								>
+									<AppAvatar application={application} large />
+									<span className={styles.appCardMain}>
+										<span className={styles.appCardName}>
+											{application.name}
+											{application.bot ? (
+												<Chip tone={application.bot_public ? 'green' : 'gray'}>
+													{application.bot_public
+														? i18n._(PUBLIC_BOT_DESCRIPTOR)
+														: i18n._(PRIVATE_BOT_DESCRIPTOR)}
+												</Chip>
+											) : null}
+											{ownerTeam ? (
+												<Chip>
+													<UsersIcon size={11} />
+													{ownerTeam.name}
+												</Chip>
+											) : null}
+										</span>
+										<span className={styles.appCardId}>
+											ID: {application.id}
+											{application.bot
+												? ` · @${application.bot.username}#${application.bot.discriminator}`
+												: ''}
+										</span>
+										<span className={styles.appCardMeta}>
+											{application.description ??
+												(application.team_id
+													? i18n._(TEAM_APPLICATION_DESCRIPTOR)
+													: i18n._(PERSONAL_APPLICATION_DESCRIPTOR))}
+										</span>
 									</span>
-								</span>
-							</button>
-						))}
+									<span className={styles.appCardArrow}>
+										<ArrowRightIcon size={18} />
+									</span>
+								</button>
+							);
+						})}
 					</div>
 				)}
 
-				<ModuleHeader title={i18n._(TEAMS_TITLE_DESCRIPTOR)} />
+				<div className={styles.sectionTitle}>
+					{i18n._(TEAMS_TITLE_DESCRIPTOR)} ({teams.length})
+				</div>
 				{teams.length === 0 ? (
 					<div className={styles.emptyState}>
-						<div className={styles.btnRow} style={{justifyContent: 'center'}}>
+						<p>{i18n._(NO_TEAMS_DESCRIPTOR)}</p>
+						<div className={styles.btnRow} style={{justifyContent: 'center', marginTop: 12}}>
 							<Button variant="secondary" compact onClick={onNewTeam} leftIcon={<PlusIcon size={15} />}>
 								{i18n._(NEW_TEAM_DESCRIPTOR)}
 							</Button>
 						</div>
 					</div>
 				) : (
-					<div className={styles.appGrid}>
+					<div className={styles.appList}>
 						{teams.map((team) => (
 							<button
 								key={team.id}
@@ -222,13 +276,18 @@ export const DeveloperListScreen: React.FC<DeveloperListScreenProps> = observer(
 								onClick={() => onSelectTeam(team.id)}
 							>
 								<span className={styles.appCardIcon}>
-									<UsersIcon size={20} />
+									<UsersIcon size={26} />
 								</span>
-								<span style={{minWidth: 0}}>
+								<span className={styles.appCardMain}>
 									<span className={styles.appCardName}>{team.name}</span>
 									<span className={styles.appCardMeta}>
-										{team.member_count} {i18n._(MEMBERS_DESCRIPTOR)}
+										{team.member_count} {i18n._(MEMBERS_DESCRIPTOR)} ·{' '}
+										{applications.filter((application) => application.team_id === team.id).length}{' '}
+										{i18n._(APPLICATIONS_SUFFIX_DESCRIPTOR)}
 									</span>
+								</span>
+								<span className={styles.appCardArrow}>
+									<ArrowRightIcon size={18} />
 								</span>
 							</button>
 						))}
@@ -247,11 +306,11 @@ export const DeveloperListScreen: React.FC<DeveloperListScreenProps> = observer(
 
 				{publicDirectory && publicDirectory.length > 0 ? (
 					<>
-						<ModuleHeader
-							title={i18n._(DIRECTORY_TITLE_DESCRIPTOR)}
-							subtitle={i18n._(DIRECTORY_SUBTITLE_DESCRIPTOR)}
-						/>
-						<div className={styles.appGrid}>
+						<div>
+							<div className={styles.sectionTitle}>{i18n._(DIRECTORY_TITLE_DESCRIPTOR)}</div>
+							<p className={styles.moduleSub}>{i18n._(DIRECTORY_SUBTITLE_DESCRIPTOR)}</p>
+						</div>
+						<div className={styles.appList}>
 							{publicDirectory.map((entry) => (
 								<div key={entry.id} className={styles.appCard} style={{cursor: 'default'}}>
 									<span className={styles.appCardIcon}>
@@ -261,7 +320,7 @@ export const DeveloperListScreen: React.FC<DeveloperListScreenProps> = observer(
 											entry.name.charAt(0).toUpperCase()
 										)}
 									</span>
-									<span style={{minWidth: 0}}>
+									<span className={styles.appCardMain}>
 										<span className={styles.appCardName}>
 											{entry.name}{' '}
 											{entry.verified ? <Chip tone="green">{i18n._(VERIFIED_DESCRIPTOR)}</Chip> : null}
