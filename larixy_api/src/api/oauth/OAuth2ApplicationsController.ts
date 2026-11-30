@@ -14,6 +14,7 @@ import {ApplicationIdParam} from '@larixy/schema/src/domains/common/CommonParamS
 import {createApplicationID, createTeamID} from '@app/api/BrandedTypes';
 import {
 	ApplicationAnalyticsResponse,
+	ApplicationVerificationResponse,
 	ApplicationAuthorizationUrlRequest,
 	ApplicationAuthorizationUrlResponse,
 	ApplicationCreateRequest,
@@ -202,6 +203,30 @@ export function OAuth2ApplicationsController(app: HonoApp) {
 			const response = await ctx
 				.get('applicationAnalyticsService')
 				.getAnalytics(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.get(
+		'/oauth2/applications/:id/verification',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENTS_LIST),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'get_application_verification',
+			summary: 'Get application verification state',
+			responseSchema: ApplicationVerificationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Returns the verification-by-activity state of the application. Reading the state evaluates it: an application whose bot is in at least the configured number of guilds becomes verified and its owner receives the developer flag. Verification is never revoked automatically.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationVerificationService')
+				.getVerification(userId, createApplicationID(ctx.req.valid('param').id));
 			return ctx.json(response);
 		},
 	);

@@ -127,6 +127,7 @@ import {
 } from '@app/api/middleware/ServiceSingletons';
 import {ApplicationService} from '@app/api/oauth/ApplicationService';
 import {ApplicationAnalyticsService} from '@app/api/oauth/ApplicationAnalyticsService';
+import {ApplicationVerificationService} from '@app/api/oauth/ApplicationVerificationService';
 import {DeveloperTeamService} from '@app/api/oauth/DeveloperTeamService';
 import {DeveloperTeamsRequestService} from '@app/api/oauth/DeveloperTeamsRequestService';
 import {OAuth2ApplicationsRequestService} from '@app/api/oauth/OAuth2ApplicationsRequestService';
@@ -263,6 +264,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedOAuth2ApplicationsRequestService: OAuth2ApplicationsRequestService | undefined;
 	private cachedDeveloperTeamsRequestService: DeveloperTeamsRequestService | undefined;
 	private cachedApplicationAnalyticsService: ApplicationAnalyticsService | undefined;
+	private cachedApplicationVerificationService: ApplicationVerificationService | undefined;
 	private cachedReportRequestService: ReportRequestService | undefined;
 	private cachedRpcService: RpcService | undefined;
 	private cachedSearchService: SearchService | undefined;
@@ -833,6 +835,17 @@ class RequestServices implements RequestScopedServices {
 			guildRepository: getGuildRepository(),
 		});
 		return this.cachedApplicationAnalyticsService;
+	}
+
+	get applicationVerificationService(): ApplicationVerificationService {
+		this.cachedApplicationVerificationService ??= new ApplicationVerificationService(this.context, {
+			applicationService: this.applicationService,
+			applicationRepository: getApplicationRepository(),
+			analyticsService: this.applicationAnalyticsService,
+			developerTeamRepository: getDeveloperTeamRepository(),
+			userRepository: getUserRepository(),
+		});
+		return this.cachedApplicationVerificationService;
 	}
 
 	get developerTeamsRequestService(): DeveloperTeamsRequestService {
