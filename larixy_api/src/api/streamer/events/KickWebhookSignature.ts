@@ -64,7 +64,7 @@ let cachedPublicKeyPem: string | null = null;
  * is how a key rotation shows up). The endpoint answers without credentials;
  * if that ever changes, an app access token can be supplied as a fallback.
  */
-export async function fetchKickWebhookPublicKey(options?: {
+async function fetchKickWebhookPublicKey(options?: {
 	forceRefresh?: boolean;
 	appToken?: string | null;
 }): Promise<string> {

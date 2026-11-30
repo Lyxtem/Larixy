@@ -22,7 +22,7 @@ import {streamerModeGuildActive} from '@larixy/schema/src/domains/admin/Streamer
 import {ms} from 'itty-time';
 
 const PAGE_SIZE = 100;
-export const STREAMER_GRACE_WINDOW_MS = ms('10 minutes');
+const STREAMER_GRACE_WINDOW_MS = ms('10 minutes');
 const MAX_TITLE_LENGTH = 200;
 
 export interface StreamerLiveSessionDeps {
@@ -47,7 +47,7 @@ export type StreamerObservationOutcome =
 	| 'closed'
 	| 'unchanged';
 
-export function sanitizeStreamTitle(title: string): string {
+function sanitizeStreamTitle(title: string): string {
 	return title
 		.replace(/\s+/g, ' ')
 		.trim()
@@ -56,7 +56,7 @@ export function sanitizeStreamTitle(title: string): string {
 		.slice(0, MAX_TITLE_LENGTH);
 }
 
-export function emptyStreamerLiveState(
+function emptyStreamerLiveState(
 	config: GuildStreamerConfigRow,
 	link: StreamerLinkUdt,
 ): GuildStreamerLiveStateRow {
