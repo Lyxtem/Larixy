@@ -76,7 +76,7 @@ export class TikTokStreamerClient implements StreamerPlatformClient {
 	}
 }
 
-export function parseTikTokLivePage(page: string, login: string): TikTokLivePageData {
+function parseTikTokLivePage(page: string, login: string): TikTokLivePageData {
 	if (!page.includes('__UNIVERSAL_DATA_FOR_REHYDRATION__')) {
 		// A block or consent page instead of the app payload: transient from
 		// the sweep's point of view, and never a reason to report offline.
