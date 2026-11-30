@@ -227,7 +227,6 @@ const GUILD_SETTINGS_TABS_DESCRIPTORS: Array<GuildSettingsTabDescriptor> = [
 		label: STREAMER_DESCRIPTOR,
 		icon: BroadcastIcon,
 		permission: Permissions.MANAGE_GUILD,
-		requireStreamerConfig: true,
 	},
 	{
 		type: 'members',
