@@ -69,6 +69,18 @@ const PLAYBACK_ERROR_DESCRIPTOR = msg({
 	message: 'Playback error',
 	comment: 'Label shown before the media error name when video playback fails in the player.',
 });
+
+// Diagnostic rendering of a media source: host and path only. The query string
+// carries the attachment signature and must never be shown or logged in full.
+function describeMediaSrcForDiagnostics(src: string | undefined): string {
+	if (!src) return '(none)';
+	try {
+		const url = new URL(src);
+		return `${url.host}${url.pathname}`;
+	} catch {
+		return src.split('?')[0] ?? src;
+	}
+}
 const VIDEO_PLAYER_KEYSHORTCUTS = [
 	'Space',
 	'K',
@@ -372,6 +384,16 @@ export const VideoPlayer = observer(function VideoPlayer({
 	const playbackError = state.playError ?? state.error;
 	const playbackErrorLabel =
 		playbackError === null ? null : playbackError.name !== 'Error' ? playbackError.name : playbackError.message;
+	// Read at render time, alongside the error that triggered the render: enough to
+	// tell an empty source (net 3, ready 0) apart from a refused autoplay or a
+	// decode failure without needing device-side debugging.
+	const mediaElement = mediaRef.current;
+	const playbackDiagnostics = {
+		src: describeMediaSrcForDiagnostics(playbackSrc),
+		networkState: mediaElement?.networkState ?? -1,
+		readyState: mediaElement?.readyState ?? -1,
+		errorCode: mediaElement?.error?.code ?? 0,
+	};
 	useEffect(() => {
 		const snapshot = transitionVideoPlayerRenderSnapshot(renderSnapshotRef.current, {
 			type: 'video.observePlayback',
@@ -645,6 +667,17 @@ export const VideoPlayer = observer(function VideoPlayer({
 							data-flx="voice.media-player.video-player.playback-error"
 						>
 							{i18n._(PLAYBACK_ERROR_DESCRIPTOR)}: {playbackErrorLabel}
+						</div>
+					)}
+					{playbackErrorLabel !== null && (
+						<div
+							className={styles.playbackDiagnostics}
+							data-flx="voice.media-player.video-player.playback-diagnostics"
+						>
+							<span>src: {playbackDiagnostics.src}</span>
+							<span>net: {playbackDiagnostics.networkState}</span>
+							<span>ready: {playbackDiagnostics.readyState}</span>
+							<span>err: {playbackDiagnostics.errorCode}</span>
 						</div>
 					)}
 					{renderModel.shouldShowPosterOverlay && (

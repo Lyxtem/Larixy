@@ -20,6 +20,7 @@ export type MediaViewerItem = Readonly<{
 	duration?: number;
 	expiresAt?: string | null;
 	expired?: boolean;
+	unavailable?: boolean;
 	animated?: boolean;
 	providerName?: string;
 	initialTime?: number;

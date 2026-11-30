@@ -32,11 +32,13 @@ import {formatFileSize} from '@app/features/messaging/utils/FileUtils';
 import * as ImageCacheUtils from '@app/features/messaging/utils/ImageCacheUtils';
 import {buildStaticGifPreviewURL} from '@app/features/messaging/utils/MediaProxyUtils';
 import {
+	attachmentToViewerItem,
 	buildViewerMediaURL,
 	getBaseProxyURL,
 	isGifvRenderedAsImage,
 	isViewerImageItem,
 } from '@app/features/messaging/utils/MediaViewerItemUtils';
+import {Logger} from '@app/features/platform/utils/AppLogger';
 import {openThread} from '@app/features/threads/commands/ThreadNavigation';
 import {
 	copyMediaLinkToClipboard,
@@ -124,6 +126,13 @@ const IMAGE_DESCRIPTOR = msg({
 	message: 'Image',
 	comment: 'Media type chip shown in the media viewer info panel for static images.',
 });
+const ATTACHMENT_UNAVAILABLE_DESCRIPTOR = msg({
+	message: 'This attachment is no longer available',
+	comment:
+		'Placeholder shown in the media viewer when an attachment has no playable source URL, even after a refresh attempt.',
+});
+
+const logger = new Logger('MediaViewerModal');
 
 interface MobileMediaOptionsSheetProps {
 	currentItem: MediaViewerItem;
@@ -336,7 +345,50 @@ const MediaViewerModalComponent: FC = observer(() => {
 	const {enabled: isMobile} = MobileLayout;
 	const [isMediaMenuOpen, setIsMediaMenuOpen] = useState(false);
 	const freshItems = items.map(withFreshViewerItemUrls);
-	const currentItem = freshItems[currentIndex];
+	const baseItem = freshItems[currentIndex];
+	const currentItemKey =
+		baseItem != null ? `${channelId ?? ''}:${messageId ?? ''}:${baseItem.attachmentId ?? baseItem.originalSrc}` : null;
+	const [viewerRecovery, setViewerRecovery] = useState<{key: string; item: MediaViewerItem | null} | null>(null);
+	const recoveryForCurrent =
+		viewerRecovery !== null && viewerRecovery.key === currentItemKey ? viewerRecovery : null;
+	const currentItem = recoveryForCurrent?.item ?? baseItem;
+	const currentItemSourceMissing = currentItem != null && currentItem.src.length === 0;
+	const currentItemUnavailable =
+		currentItemSourceMissing && recoveryForCurrent !== null && recoveryForCurrent.item === null;
+	useEffect(() => {
+		if (!isOpen || !baseItem || baseItem.src.length > 0 || currentItemKey === null) return;
+		if (viewerRecovery?.key === currentItemKey) return;
+		// The item reached the viewer with no source URL at all. Mounting the
+		// player anyway produces a <video src=""> that requests nothing, plays
+		// nothing and reports nothing, so log what the item carried, then try a
+		// real recovery: rebuild the item from the message's own attachment and
+		// refresh its URL through the refresh endpoint before giving up on it.
+		logger.warn('Media viewer item has an empty source', {
+			attachmentId: baseItem.attachmentId ?? null,
+			expired: baseItem.expired ?? false,
+			unavailable: baseItem.unavailable ?? false,
+			srcLength: baseItem.src.length,
+			originalSrcLength: baseItem.originalSrc.length,
+			type: baseItem.type,
+		});
+		let cancelled = false;
+		void (async () => {
+			const attachment = baseItem.attachmentId
+				? message?.attachments.find((candidate) => candidate.id === baseItem.attachmentId)
+				: undefined;
+			const rebuilt = attachment ? attachmentToViewerItem(attachment) : null;
+			const candidateSrc = rebuilt?.src || baseItem.originalSrc || '';
+			const refreshedSrc = candidateSrc ? await AttachmentUrlRefresher.refresh(candidateSrc, {force: true}) : '';
+			if (cancelled) return;
+			setViewerRecovery({
+				key: currentItemKey,
+				item: refreshedSrc ? {...baseItem, ...(rebuilt ?? {}), src: refreshedSrc, unavailable: false} : null,
+			});
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [isOpen, baseItem, currentItemKey, message, viewerRecovery]);
 	const currentGifvIsActualGif = currentItem != null && isGifvRenderedAsImage(currentItem);
 	useBottomSheetBackHandler(isOpen, MediaViewerCommands.closeMediaViewer);
 	useEffect(() => {
@@ -606,6 +658,20 @@ const MediaViewerModalComponent: FC = observer(() => {
 	};
 	const modalTitle = getTitle();
 	const renderMedia = () => {
+		if (currentItemSourceMissing) {
+			// Never mount a player for an item without a source: it renders as a
+			// silent black box. Show the recovery spinner, then the unavailable
+			// state if the refresh attempt could not recover a URL.
+			return (
+				<div className={styles.mediaContainer} data-flx="messaging.media-viewer-modal.render-media.unavailable">
+					{currentItemUnavailable ? (
+						<p className={styles.unavailableMessage}>{i18n._(ATTACHMENT_UNAVAILABLE_DESCRIPTOR)}</p>
+					) : (
+						<Spinner size="large" data-flx="messaging.media-viewer-modal.render-media.unavailable-spinner" />
+					)}
+				</div>
+			);
+		}
 		if (currentItem.type === 'gifv') {
 			if (currentGifvIsActualGif) {
 				return (

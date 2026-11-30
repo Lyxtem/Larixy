@@ -30,8 +30,9 @@ export function attachmentToViewerItem(
 	overrides?: Partial<MediaViewerItem>,
 ): MediaViewerItem {
 	const type = determineMediaType(attachment);
+	const src = attachment.proxy_url ?? attachment.url ?? '';
 	return {
-		src: attachment.proxy_url ?? attachment.url ?? '',
+		src,
 		originalSrc: attachment.url ?? '',
 		naturalWidth: attachment.width || 0,
 		naturalHeight: attachment.height || 0,
@@ -44,6 +45,10 @@ export function attachmentToViewerItem(
 		duration: attachment.duration,
 		expiresAt: attachment.expires_at ?? null,
 		expired: attachment.expired ?? false,
+		// An item without any source URL can never load or play. Flag it instead of
+		// letting it reach the viewer as a silent black player with no error, no
+		// network request and no duration; the viewer surfaces it as unavailable.
+		unavailable: src.length === 0,
 		animated: type === 'gif' || type === 'gifv',
 		...overrides,
 	};

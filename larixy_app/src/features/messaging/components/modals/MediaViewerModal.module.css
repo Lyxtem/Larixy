@@ -35,6 +35,15 @@
 	opacity: 0;
 }
 
+.unavailableMessage {
+	margin: 0;
+	padding: 0 2rem;
+	color: rgb(255 255 255 / 0.9);
+	font-size: 0.9375rem;
+	text-align: center;
+	pointer-events: auto;
+}
+
 .audioPlayerContainer {
 	width: 100%;
 	max-width: 42rem;

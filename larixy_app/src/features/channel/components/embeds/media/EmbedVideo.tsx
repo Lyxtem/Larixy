@@ -27,7 +27,11 @@ import {resolveDesktopCrossOriginMediaURL} from '@app/features/messaging/utils/D
 import {createDownloadHandler} from '@app/features/messaging/utils/FileDownloadUtils';
 import * as ImageCacheUtils from '@app/features/messaging/utils/ImageCacheUtils';
 import {buildMediaProxyURL, mediaDevicePixelRatio} from '@app/features/messaging/utils/MediaProxyUtils';
-import {attachmentsToViewerItems, findViewerItemIndex} from '@app/features/messaging/utils/MediaViewerItemUtils';
+import {
+	attachmentToViewerItem,
+	attachmentsToViewerItems,
+	findViewerItemIndex,
+} from '@app/features/messaging/utils/MediaViewerItemUtils';
 import {decodeThumbHashDataURL} from '@app/features/messaging/utils/ThumbHashUtils';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {MediaContextMenu} from '@app/features/ui/action_menu/MediaContextMenu';
@@ -416,19 +420,28 @@ const EmbedVideo: FC<EmbedVideoProps> = observer(
 					allowAttachmentDelete,
 				});
 			} else {
+				// Fallback: prefer building the item from the full attachment, which
+				// carries the real URLs and duration. The loose props below cannot
+				// be trusted for either (the single-media path never passed a
+				// duration, which left the viewer at 0:00 / 0:00).
+				const ownAttachment = attachmentId
+					? mediaAttachments.find((candidate) => candidate.id === attachmentId)
+					: undefined;
 				MediaViewerCommands.openMediaViewer(
 					[
-						{
-							src: effectiveSrc,
-							originalSrc: embedUrl || src,
-							naturalWidth: viewerVideoDimensions.width,
-							naturalHeight: viewerVideoDimensions.height,
-							type: 'video' as const,
-							contentHash,
-							attachmentId,
-							embedIndex,
-							duration,
-						},
+						ownAttachment
+							? attachmentToViewerItem(ownAttachment, {embedIndex})
+							: {
+									src: effectiveSrc,
+									originalSrc: embedUrl || src,
+									naturalWidth: viewerVideoDimensions.width,
+									naturalHeight: viewerVideoDimensions.height,
+									type: 'video' as const,
+									contentHash,
+									attachmentId,
+									embedIndex,
+									duration,
+								},
 					],
 					0,
 					{channelId, messageId, message, sourceChannel: messageViewContext?.channel, allowAttachmentDelete},
@@ -474,20 +487,27 @@ const EmbedVideo: FC<EmbedVideoProps> = observer(
 					allowAttachmentDelete,
 				});
 			} else {
+				// Same fallback as the mobile tap: build from the full attachment
+				// when it is available so the viewer gets real URLs and duration.
+				const ownAttachment = attachmentId
+					? mediaAttachments.find((candidate) => candidate.id === attachmentId)
+					: undefined;
 				MediaViewerCommands.openMediaViewer(
 					[
-						{
-							src: effectiveSrc,
-							originalSrc: embedUrl || src,
-							naturalWidth: viewerVideoDimensions.width,
-							naturalHeight: viewerVideoDimensions.height,
-							type: 'video' as const,
-							contentHash,
-							attachmentId,
-							embedIndex,
-							duration,
-							initialTime: currentTime,
-						},
+						ownAttachment
+							? attachmentToViewerItem(ownAttachment, {embedIndex, initialTime: currentTime})
+							: {
+									src: effectiveSrc,
+									originalSrc: embedUrl || src,
+									naturalWidth: viewerVideoDimensions.width,
+									naturalHeight: viewerVideoDimensions.height,
+									type: 'video' as const,
+									contentHash,
+									attachmentId,
+									embedIndex,
+									duration,
+									initialTime: currentTime,
+								},
 					],
 					0,
 					{channelId, messageId, message, sourceChannel: messageViewContext?.channel, allowAttachmentDelete},
