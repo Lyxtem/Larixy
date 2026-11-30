@@ -2,7 +2,9 @@
 
 import {PublicUserFlags} from '@larixy/constants/src/UserConstants';
 
-export const ApplicationFlags = {} as const;
+export const ApplicationFlags = {
+	VERIFIED: 1,
+} as const;
 export const BotFlags = {
 	FRIENDLY_BOT: PublicUserFlags.FRIENDLY_BOT,
 	FRIENDLY_BOT_MANUAL_APPROVAL: PublicUserFlags.FRIENDLY_BOT_MANUAL_APPROVAL,

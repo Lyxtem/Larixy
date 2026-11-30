@@ -331,6 +331,11 @@ function defaultConfig(): MasterConfig {
 			min_retention_percent: 20,
 			reapply_cooldown_days: 30,
 		},
+		developer_program: {
+			enabled: true,
+			verification_guild_threshold: 100,
+			directory_enabled: true,
+		},
 		attachment_decay_enabled: true,
 		deletion_grace_period_hours: 336,
 		report_retention: {

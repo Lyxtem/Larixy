@@ -530,6 +530,21 @@ export const ApplicationAnalyticsResponse = z.object({
 
 export type ApplicationAnalyticsResponse = z.infer<typeof ApplicationAnalyticsResponse>;
 
+export const ApplicationVerificationResponse = z.object({
+	guild_count: z.number().int().describe('The current number of guilds the bot is a member of'),
+	threshold: z.number().int().describe('The guild count required for verification by activity'),
+	verified: z.boolean().describe('Whether the application is verified'),
+	verified_at: z
+		.string()
+		.nullable()
+		.describe('When the application was verified, as an ISO timestamp, or null when it is not verified'),
+	badge_granted: z
+		.boolean()
+		.describe('Whether the owner (the team owner for team-owned applications) holds the developer flag'),
+});
+
+export type ApplicationVerificationResponse = z.infer<typeof ApplicationVerificationResponse>;
+
 export const BotProfileUpdateRequest = z.object({
 	username: UsernameType.optional().describe('The username of the bot'),
 	discriminator: DiscriminatorType.optional().describe('The discriminator of the bot'),
