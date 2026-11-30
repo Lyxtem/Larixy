@@ -4,6 +4,7 @@ import {ApplicationFlags, BotFlags, BotFlagsDescriptions} from '@larixy/constant
 import {MAX_APPLICATION_REDIRECT_URIS} from '@larixy/constants/src/LimitConstants';
 import {OAuth2Scopes} from '@larixy/constants/src/OAuth2Constants';
 import {PublicUserFlags, PublicUserFlagsDescriptions} from '@larixy/constants/src/UserConstants';
+import {TeamRoleSchema} from '@larixy/schema/src/domains/developer/DeveloperTeamSchemas';
 import {UserPartialResponse} from '@larixy/schema/src/domains/user/UserResponseSchemas';
 import {createBase64ImageType} from '@larixy/schema/src/primitives/FileValidators';
 import {
@@ -187,6 +188,8 @@ export const ApplicationResponse = z.object({
 	terms_of_service_url: z.string().nullable().describe('The terms of service URL of the application'),
 	privacy_policy_url: z.string().nullable().describe('The privacy policy URL of the application'),
 	install: ApplicationInstallSettings.describe('The default installation settings of the application'),
+	team_id: SnowflakeStringType.nullable().describe('The team that owns the application, if any'),
+	my_role: TeamRoleSchema.nullable().describe('The role of the requesting user for this application'),
 	redirect_uris: z
 		.array(z.string())
 		.max(MAX_APPLICATION_REDIRECT_URIS)

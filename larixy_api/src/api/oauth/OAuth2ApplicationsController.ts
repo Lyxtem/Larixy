@@ -11,6 +11,7 @@ import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {SudoVerificationSchema} from '@larixy/schema/src/domains/auth/AuthSchemas';
 import {ApplicationIdParam} from '@larixy/schema/src/domains/common/CommonParamSchemas';
+import {createTeamID} from '@app/api/BrandedTypes';
 import {
 	ApplicationAuthorizationUrlRequest,
 	ApplicationAuthorizationUrlResponse,
@@ -24,6 +25,7 @@ import {
 	BotProfileUpdateRequest,
 	OAuth2ApplicationsMeResponse,
 } from '@larixy/schema/src/domains/oauth/OAuthSchemas';
+import {ApplicationTransferRequest} from '@larixy/schema/src/domains/developer/DeveloperTeamSchemas';
 import type {Context} from 'hono';
 
 export function OAuth2ApplicationsController(app: HonoApp) {
@@ -176,6 +178,32 @@ export function OAuth2ApplicationsController(app: HonoApp) {
 				applicationId: ctx.req.valid('param').id,
 			});
 			return ctx.body(null, 204);
+		},
+	);
+	app.patch(
+		'/oauth2/applications/:id/owner',
+		RateLimitMiddleware(RateLimitConfigs.OAUTH_DEV_CLIENT_UPDATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		Validator('json', ApplicationTransferRequest),
+		OpenAPI({
+			operationId: 'transfer_application_owner',
+			summary: 'Transfer an application to a team or back to a personal account',
+			responseSchema: ApplicationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Moves an application between a personal account and a developer team. Requires the manage level on the application and the admin role in the destination team. Setting team_id to null moves the application to the personal account of the caller.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const body = ctx.req.valid('json');
+			const response = await ctx
+				.get('oauth2ApplicationsRequestService')
+				.transferApplication(userId, ctx.req.valid('param').id, body.team_id ? createTeamID(body.team_id) : null);
+			return ctx.json(response);
 		},
 	);
 	app.put(

@@ -8,6 +8,7 @@ import {
 	mapUserToPartialResponse,
 	mapUserToProfileResponse,
 } from '@app/api/user/UserMappers';
+import {TeamRoles, type TeamRole} from '@larixy/constants/src/DeveloperConstants';
 import type {
 	ApplicationBotResponse,
 	ApplicationResponse,
@@ -48,6 +49,7 @@ export function mapApplicationToResponse(
 		botUser?: User | null;
 		botToken?: string;
 		clientSecret?: string | null;
+		myRole?: TeamRole | null;
 	},
 ): ApplicationResponse {
 	const baseResponse: ApplicationResponse = {
@@ -65,6 +67,8 @@ export function mapApplicationToResponse(
 			scopes: [...application.installScopes],
 			permissions: application.installPermissions,
 		},
+		team_id: application.teamId?.toString() ?? null,
+		my_role: options?.myRole !== undefined ? options.myRole : application.teamId === null ? TeamRoles.OWNER : null,
 		redirect_uris: Array.from(application.oauth2RedirectUris),
 		bot_public: application.botIsPublic,
 		bot_require_code_grant: application.botRequireCodeGrant,

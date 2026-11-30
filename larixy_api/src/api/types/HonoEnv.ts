@@ -49,6 +49,7 @@ import type {AuthSession} from '@app/api/models/AuthSession';
 import type {User} from '@app/api/models/User';
 import type {ApplicationService} from '@app/api/oauth/ApplicationService';
 import type {BotAuthService} from '@app/api/oauth/BotAuthService';
+import type {DeveloperTeamsRequestService} from '@app/api/oauth/DeveloperTeamsRequestService';
 import type {OAuth2ApplicationsRequestService} from '@app/api/oauth/OAuth2ApplicationsRequestService';
 import type {OAuth2RequestService} from '@app/api/oauth/OAuth2RequestService';
 import type {OAuth2Service} from '@app/api/oauth/OAuth2Service';
@@ -192,6 +193,7 @@ export interface HonoEnv {
 		oauth2Service: OAuth2Service;
 		oauth2RequestService: OAuth2RequestService;
 		oauth2ApplicationsRequestService: OAuth2ApplicationsRequestService;
+		developerTeamsRequestService: DeveloperTeamsRequestService;
 		oauth2TokenRepository: OAuth2TokenRepository;
 		botAuthService: BotAuthService;
 		sudoModeValid: boolean;

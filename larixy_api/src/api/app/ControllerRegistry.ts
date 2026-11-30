@@ -27,6 +27,7 @@ import {GifController} from '@app/api/gif/GifController';
 import {GuildController} from '@app/api/guild/controllers/index';
 import {InstanceController} from '@app/api/instance/InstanceController';
 import {InviteController} from '@app/api/invite/InviteController';
+import {DeveloperTeamsController} from '@app/api/oauth/DeveloperTeamsController';
 import {OAuth2ApplicationsController} from '@app/api/oauth/OAuth2ApplicationsController';
 import {OAuth2Controller} from '@app/api/oauth/OAuth2Controller';
 import {OpenAPIController} from '@app/api/openapi/OpenAPIController';
@@ -95,6 +96,7 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	WebhookController(routes);
 	OAuth2Controller(routes);
 	OAuth2ApplicationsController(routes);
+	DeveloperTeamsController(routes);
 	PremiumController(routes);
 	if (!config.instance.selfHosted) {
 		DonationController(routes);

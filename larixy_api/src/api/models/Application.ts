@@ -25,6 +25,7 @@ export class Application {
 	readonly installContexts: Array<string>;
 	readonly installScopes: Array<string>;
 	readonly installPermissions: string | null;
+	readonly teamId: bigint | null;
 
 	constructor(row: ApplicationRow) {
 		this.applicationId = row.application_id;
@@ -48,6 +49,7 @@ export class Application {
 		this.installContexts = row.install_contexts ?? ['guild'];
 		this.installScopes = row.install_scopes ?? [];
 		this.installPermissions = row.install_permissions ?? null;
+		this.teamId = row.team_id ?? null;
 	}
 
 	toRow(): ApplicationRow {
@@ -73,6 +75,7 @@ export class Application {
 			install_contexts: this.installContexts,
 			install_scopes: this.installScopes,
 			install_permissions: this.installPermissions,
+			team_id: this.teamId,
 		};
 	}
 }
