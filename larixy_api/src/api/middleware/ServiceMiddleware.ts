@@ -139,6 +139,8 @@ import {createStoreEntitlementService} from '@app/api/store_billing/StoreEntitle
 import {StreamerConfigService} from '@app/api/streamer/StreamerConfigService';
 import {StreamerGuildCreationService} from '@app/api/streamer/StreamerGuildCreationService';
 import {StreamerLinkService} from '@app/api/streamer/StreamerLinkService';
+import {StreamerWebhookService} from '@app/api/streamer/events/StreamerWebhookService';
+import {StreamerConfigRepository} from '@app/api/streamer/StreamerConfigRepository';
 import {StripeService} from '@app/api/stripe/StripeService';
 import {DiscordTemplateLookupService} from '@app/api/template/DiscordTemplateLookupService';
 import type {HonoEnv} from '@app/api/types/HonoEnv';
@@ -221,6 +223,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedGuildVisitService: GuildVisitService | undefined;
 	private cachedStreamerConfigService: StreamerConfigService | undefined;
 	private cachedStreamerLinkService: StreamerLinkService | undefined;
+	private cachedStreamerWebhookService: StreamerWebhookService | undefined;
 	private cachedDiscordTemplateLookupService: DiscordTemplateLookupService | undefined;
 	private cachedStreamerGuildCreationService: StreamerGuildCreationService | undefined;
 	private cachedGateway: IGatewayService | undefined;
@@ -392,6 +395,18 @@ class RequestServices implements RequestScopedServices {
 	get streamerLinkService(): StreamerLinkService {
 		this.cachedStreamerLinkService ??= new StreamerLinkService(getInstanceConfigRepository());
 		return this.cachedStreamerLinkService;
+	}
+
+	get streamerWebhookService(): StreamerWebhookService {
+		this.cachedStreamerWebhookService ??= new StreamerWebhookService({
+			configRepository: new StreamerConfigRepository(),
+			instanceConfigRepository: getInstanceConfigRepository(),
+			channelRepository: this.channelRepository,
+			guildRepository: getGuildRepository(),
+			channelService: this.channelService,
+			userRepository: getUserRepository(),
+		});
+		return this.cachedStreamerWebhookService;
 	}
 
 	get discordTemplateLookupService(): DiscordTemplateLookupService {
