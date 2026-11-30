@@ -109,6 +109,9 @@ function registerCronJobs(cron: CronScheduler, jobsStreamMaxAgeMs: number, kvCli
 		ledger: false,
 	});
 	cron.upsert('processStreamerLivePollSweep', 'processStreamerLivePollSweep', {}, '0 */2 * * * *', {ledger: false});
+	cron.upsert('processStreamerEventSubscriptionSync', 'processStreamerEventSubscriptionSync', {}, '0 */10 * * * *', {
+		ledger: false,
+	});
 	cron.upsert('closePaymentDisputeAccounts', 'closePaymentDisputeAccounts', {}, '0 40 * * * *', {ledger: false});
 	if (!Config.instance.selfHosted) {
 		cron.upsert('processStorePurchaseRefreshQueue', 'processStorePurchaseRefreshQueue', {}, '0 */5 * * * *', {

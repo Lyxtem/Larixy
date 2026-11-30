@@ -68,6 +68,7 @@ import type {StoreEntitlementService} from '@app/api/store_billing/StoreEntitlem
 import type {StreamerConfigService} from '@app/api/streamer/StreamerConfigService';
 import type {StreamerGuildCreationService} from '@app/api/streamer/StreamerGuildCreationService';
 import type {StreamerLinkService} from '@app/api/streamer/StreamerLinkService';
+import type {StreamerWebhookService} from '@app/api/streamer/events/StreamerWebhookService';
 import type {StripeService} from '@app/api/stripe/StripeService';
 import type {DiscordTemplateLookupService} from '@app/api/template/DiscordTemplateLookupService';
 import type {ThemeService} from '@app/api/theme/ThemeService';
@@ -155,6 +156,7 @@ export interface HonoEnv {
 		guildVisitService: GuildVisitService;
 		streamerConfigService: StreamerConfigService;
 		streamerLinkService: StreamerLinkService;
+		streamerWebhookService: StreamerWebhookService;
 		streamerGuildCreationService: StreamerGuildCreationService;
 		discordTemplateLookupService: DiscordTemplateLookupService;
 		inviteService: InviteService;
