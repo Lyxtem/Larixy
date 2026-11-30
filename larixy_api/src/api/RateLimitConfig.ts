@@ -3,6 +3,7 @@
 import {AdminRateLimitConfigs} from '@app/api/rate_limit_configs/AdminRateLimitConfig';
 import {AuthRateLimitConfigs} from '@app/api/rate_limit_configs/AuthRateLimitConfig';
 import {ChannelRateLimitConfigs} from '@app/api/rate_limit_configs/ChannelRateLimitConfig';
+import {DeveloperDirectoryRateLimitConfigs} from '@app/api/rate_limit_configs/DeveloperDirectoryRateLimitConfig';
 import {DiscoveryRateLimitConfigs} from '@app/api/rate_limit_configs/DiscoveryRateLimitConfig';
 import {DonationRateLimitConfigs} from '@app/api/rate_limit_configs/DonationRateLimitConfig';
 import {GuildRateLimitConfigs} from '@app/api/rate_limit_configs/GuildRateLimitConfig';
@@ -28,6 +29,7 @@ const rateLimitSections = [
 	ChannelRateLimitConfigs,
 	DiscoveryRateLimitConfigs,
 	PartnerProgramRateLimitConfigs,
+	DeveloperDirectoryRateLimitConfigs,
 	DonationRateLimitConfigs,
 	OperatorPassRateLimitConfigs,
 	GuildRateLimitConfigs,

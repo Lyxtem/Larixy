@@ -18,3 +18,12 @@ export const TeamRoleLevels: Record<TeamRole, number> = {
 
 export const MAX_TEAM_MEMBERS = 100;
 export const MAX_TEAMS_PER_USER = 10;
+
+export const DirectoryListingStatuses = {
+	DRAFT: 'draft',
+	PENDING: 'pending',
+	APPROVED: 'approved',
+	REJECTED: 'rejected',
+	UNLISTED: 'unlisted',
+} as const;
+

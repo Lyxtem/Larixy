@@ -27,6 +27,7 @@ import {
 	BotProfileUpdateRequest,
 	OAuth2ApplicationsMeResponse,
 } from '@larixy/schema/src/domains/oauth/OAuthSchemas';
+import {DirectoryListingResponse} from '@larixy/schema/src/domains/developer/ApplicationDirectorySchemas';
 import {ApplicationTransferRequest} from '@larixy/schema/src/domains/developer/DeveloperTeamSchemas';
 import type {Context} from 'hono';
 
@@ -227,6 +228,77 @@ export function OAuth2ApplicationsController(app: HonoApp) {
 			const response = await ctx
 				.get('applicationVerificationService')
 				.getVerification(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.get(
+		'/oauth2/applications/:id/directory',
+		RateLimitMiddleware(RateLimitConfigs.DIRECTORY_LISTING_STATE),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'get_application_directory_listing',
+			summary: 'Get application directory listing state',
+			responseSchema: DirectoryListingResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Returns the directory listing state of the application and its completeness checklist. Applications that were never submitted report the draft state.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationDirectoryService')
+				.getListingState(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.post(
+		'/oauth2/applications/:id/directory/submit',
+		RateLimitMiddleware(RateLimitConfigs.DIRECTORY_LISTING_ACTION),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'submit_application_directory_listing',
+			summary: 'Submit application directory listing for review',
+			responseSchema: DirectoryListingResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description:
+				'Submits the directory listing for manual review. The application profile must be complete (description, at least one tag, terms and privacy URLs) and the bot must be public.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationDirectoryService')
+				.submitListing(userId, createApplicationID(ctx.req.valid('param').id));
+			return ctx.json(response);
+		},
+	);
+	app.post(
+		'/oauth2/applications/:id/directory/unlist',
+		RateLimitMiddleware(RateLimitConfigs.DIRECTORY_LISTING_ACTION),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('param', ApplicationIdParam),
+		OpenAPI({
+			operationId: 'unlist_application_directory_listing',
+			summary: 'Withdraw application directory listing',
+			responseSchema: DirectoryListingResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['OAuth2'],
+			description: 'Withdraws the directory listing of the application at any state.',
+		}),
+		async (ctx) => {
+			const userId = ctx.get('user').id;
+			const response = await ctx
+				.get('applicationDirectoryService')
+				.unlist(userId, createApplicationID(ctx.req.valid('param').id));
 			return ctx.json(response);
 		},
 	);
