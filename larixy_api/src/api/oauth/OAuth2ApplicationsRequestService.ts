@@ -10,7 +10,10 @@ import type {ApplicationRepository} from '@app/api/oauth/repositories/Applicatio
 import {MAX_APPLICATIONS_PER_USER} from '@larixy/constants/src/LimitConstants';
 import {MaxApplicationsError} from '@larixy/errors/src/domains/oauth/MaxApplicationsError';
 import type {
+	ApplicationAuthorizationUrlRequest,
 	ApplicationCreateRequest,
+	ApplicationIconUpdateRequest,
+	ApplicationInstallSettingsRequest,
 	ApplicationUpdateRequest,
 	BotProfileResponse,
 	BotProfileUpdateRequest,
@@ -69,8 +72,45 @@ export class OAuth2ApplicationsRequestService {
 			redirectUris: body.redirect_uris,
 			botPublic: body.bot_public,
 			botRequireCodeGrant: body.bot_require_code_grant,
+			description: body.description,
+			tags: body.tags,
+			termsUrl: body.terms_of_service_url,
+			privacyUrl: body.privacy_policy_url,
 		});
 		return mapApplicationToResponse(updated, {botUser: await findBotUser(this.apiContext.services.users, updated)});
+	}
+
+	async updateInstallSettings(userId: UserID, applicationId: bigint, body: ApplicationInstallSettingsRequest) {
+		const updated = await this.applicationService.updateInstallSettings({
+			userId,
+			applicationId: createApplicationID(applicationId),
+			contexts: body.contexts,
+			scopes: body.scopes,
+			permissions: body.permissions,
+		});
+		return mapApplicationToResponse(updated, {botUser: await findBotUser(this.apiContext.services.users, updated)});
+	}
+
+	async updateApplicationIcon(userId: UserID, applicationId: bigint, body: ApplicationIconUpdateRequest) {
+		const updated = await this.applicationService.updateApplicationIcon({
+			userId,
+			applicationId: createApplicationID(applicationId),
+			icon: body.icon ?? null,
+		});
+		return mapApplicationToResponse(updated, {botUser: await findBotUser(this.apiContext.services.users, updated)});
+	}
+
+	async buildAuthorizationUrl(userId: UserID, applicationId: bigint, body: ApplicationAuthorizationUrlRequest) {
+		const url = await this.applicationService.buildAuthorizationUrl({
+			userId,
+			applicationId: createApplicationID(applicationId),
+			scope: body.scope,
+			permissions: body.permissions,
+			redirectUri: body.redirect_uri,
+			guildId: body.guild_id,
+			disableGuildSelect: body.disable_guild_select,
+		});
+		return {url};
 	}
 
 	async deleteApplication(params: {

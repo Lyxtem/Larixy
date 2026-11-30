@@ -19,6 +19,12 @@ const buildRedirectURIs = (count: number) =>
 const buildApplicationResponse = (redirectURIs: Array<string>) => ({
 	id: '1234567890123456789',
 	name: 'Test Application',
+	description: null,
+	icon: null,
+	tags: [],
+	terms_of_service_url: null,
+	privacy_policy_url: null,
+	install: {contexts: ['guild'], scopes: [], permissions: null},
 	redirect_uris: redirectURIs,
 	bot_public: true,
 	bot_require_code_grant: false,

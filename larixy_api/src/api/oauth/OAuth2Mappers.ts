@@ -53,6 +53,18 @@ export function mapApplicationToResponse(
 	const baseResponse: ApplicationResponse = {
 		id: application.applicationId.toString(),
 		name: application.name,
+		description: application.description,
+		icon: application.iconHash,
+		tags: [...application.tags],
+		terms_of_service_url: application.termsUrl,
+		privacy_policy_url: application.privacyUrl,
+		install: {
+			contexts: application.installContexts.filter(
+				(context): context is 'guild' | 'user' => context === 'guild' || context === 'user',
+			),
+			scopes: [...application.installScopes],
+			permissions: application.installPermissions,
+		},
 		redirect_uris: Array.from(application.oauth2RedirectUris),
 		bot_public: application.botIsPublic,
 		bot_require_code_grant: application.botRequireCodeGrant,

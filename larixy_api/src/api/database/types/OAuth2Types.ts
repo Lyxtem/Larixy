@@ -16,6 +16,17 @@ export interface ApplicationRow {
 	bot_token_created_at: Date | null;
 	client_secret_created_at: Date | null;
 	version?: number | null;
+	description?: string | null;
+	icon_hash?: string | null;
+	tags?: Array<string> | null;
+	terms_url?: string | null;
+	privacy_url?: string | null;
+	team_id?: bigint | null;
+	install_contexts?: Array<string> | null;
+	install_scopes?: Array<string> | null;
+	install_permissions?: string | null;
+	flags?: number | null;
+	verified_at?: Date | null;
 }
 
 export interface ApplicationByOwnerRow {
@@ -75,6 +86,17 @@ export const APPLICATION_COLUMNS = [
 	'bot_token_created_at',
 	'client_secret_created_at',
 	'version',
+	'description',
+	'icon_hash',
+	'tags',
+	'terms_url',
+	'privacy_url',
+	'team_id',
+	'install_contexts',
+	'install_scopes',
+	'install_permissions',
+	'flags',
+	'verified_at',
 ] as const satisfies ReadonlyArray<keyof ApplicationRow>;
 export const OAUTH2_AUTHORIZATION_CODE_COLUMNS = [
 	'code',
