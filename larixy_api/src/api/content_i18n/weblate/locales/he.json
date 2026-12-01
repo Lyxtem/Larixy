@@ -139,6 +139,7 @@
 	"profile_badge.premium_lifetime": "{premium_name} לכל החיים",
 	"profile_badge.premium_since": "מנוי ל-{premium_name} מאז {since_date}",
 	"profile_badge.staff": "צוות {product_name}",
+	"profile_badge.verified": "",
 	"profile_badge.visionary": "Visionary של {product_name}",
 	"profile_badge.visionary_number": "מזהה Visionary {number}",
 	"profile_badge.visionary_since": "Visionary של {product_name} מאז {since_date}",

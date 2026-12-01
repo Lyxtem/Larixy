@@ -139,6 +139,7 @@
 	"profile_badge.premium_lifetime": "{premium_name} de por vida",
 	"profile_badge.premium_since": "Suscriptor de {premium_name} desde el {since_date}",
 	"profile_badge.staff": "Personal de {product_name}",
+	"profile_badge.verified": "",
 	"profile_badge.visionary": "{product_name} Visionary",
 	"profile_badge.visionary_number": "ID de Visionary {number}",
 	"profile_badge.visionary_since": "{product_name} Visionary desde el {since_date}",
