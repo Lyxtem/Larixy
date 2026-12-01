@@ -8,6 +8,7 @@ import {UserAuthController} from '@app/api/user/controllers/UserAuthController';
 import {UserChannelController} from '@app/api/user/controllers/UserChannelController';
 import {UserContentController} from '@app/api/user/controllers/UserContentController';
 import {UserRelationshipController} from '@app/api/user/controllers/UserRelationshipController';
+import {UserVerificationController} from '@app/api/user/controllers/UserVerificationController';
 import {EntranceSoundController} from '@app/api/user/entrance_sound/EntranceSoundController';
 import {EntranceSoundPlayController} from '@app/api/user/entrance_sound/EntranceSoundPlayController';
 
@@ -19,6 +20,7 @@ export function UserController(app: HonoApp) {
 	UserRelationshipController(app);
 	UserChannelController(app);
 	UserContentController(app);
+	UserVerificationController(app);
 	EntranceSoundController(app);
 	EntranceSoundPlayController(app);
 }

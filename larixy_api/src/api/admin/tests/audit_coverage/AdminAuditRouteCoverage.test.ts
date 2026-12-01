@@ -30,6 +30,7 @@ import {SystemDmAdminAuditCases} from '@app/api/admin/tests/audit_coverage/Syste
 import {ThreadAdminAuditCases} from '@app/api/admin/tests/audit_coverage/ThreadAdminAuditCases';
 import {UserAdminAuditCases} from '@app/api/admin/tests/audit_coverage/UserAdminAuditCases';
 import {UserWriteAdminAuditCases} from '@app/api/admin/tests/audit_coverage/UserWriteAdminAuditCases';
+import {VerificationAdminAuditCases} from '@app/api/admin/tests/audit_coverage/VerificationAdminAuditCases';
 import {VoiceAdminAuditCases} from '@app/api/admin/tests/audit_coverage/VoiceAdminAuditCases';
 import type {HonoEnv} from '@app/api/types/HonoEnv';
 import {Hono} from 'hono';
@@ -64,6 +65,7 @@ const ALL_CASES = [
 	...ThreadAdminAuditCases,
 	...UserAdminAuditCases,
 	...UserWriteAdminAuditCases,
+	...VerificationAdminAuditCases,
 	...VoiceAdminAuditCases,
 ];
 

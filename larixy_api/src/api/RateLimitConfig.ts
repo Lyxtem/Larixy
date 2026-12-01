@@ -20,6 +20,7 @@ import {StoreBillingRateLimitConfigs} from '@app/api/rate_limit_configs/StoreBil
 import {StreamerRateLimitConfigs} from '@app/api/rate_limit_configs/StreamerRateLimitConfig';
 import {TemplateRateLimitConfigs} from '@app/api/rate_limit_configs/TemplateRateLimitConfig';
 import {UserRateLimitConfigs} from '@app/api/rate_limit_configs/UserRateLimitConfig';
+import {VerificationRateLimitConfigs} from '@app/api/rate_limit_configs/VerificationRateLimitConfig';
 import {WebhookRateLimitConfigs} from '@app/api/rate_limit_configs/WebhookRateLimitConfig';
 
 const rateLimitSections = [
@@ -29,6 +30,7 @@ const rateLimitSections = [
 	ChannelRateLimitConfigs,
 	DiscoveryRateLimitConfigs,
 	PartnerProgramRateLimitConfigs,
+	VerificationRateLimitConfigs,
 	DeveloperDirectoryRateLimitConfigs,
 	DonationRateLimitConfigs,
 	OperatorPassRateLimitConfigs,

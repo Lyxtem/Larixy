@@ -9,6 +9,7 @@ import {GuildMemberController} from '@app/api/guild/controllers/GuildMemberContr
 import {GuildMemberSearchController} from '@app/api/guild/controllers/GuildMemberSearchController';
 import {GuildPartnerProgramController} from '@app/api/guild/controllers/GuildPartnerProgramController';
 import {GuildRoleController} from '@app/api/guild/controllers/GuildRoleController';
+import {GuildVerificationController} from '@app/api/guild/controllers/GuildVerificationController';
 import {GuildStickerController} from '@app/api/guild/controllers/GuildStickerController';
 import {GuildVisitController} from '@app/api/guild/controllers/GuildVisitController';
 import type {HonoApp} from '@app/api/types/HonoEnv';
@@ -24,5 +25,6 @@ export function GuildController(app: HonoApp) {
 	GuildAuditLogController(app);
 	GuildDiscoveryController(app);
 	GuildPartnerProgramController(app);
+	GuildVerificationController(app);
 	GuildVisitController(app);
 }

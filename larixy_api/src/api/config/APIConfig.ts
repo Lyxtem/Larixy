@@ -364,6 +364,10 @@ export interface APIConfig {
 		minRetentionPercent: number;
 		reapplyCooldownDays: number;
 	};
+	verificationProgram: {
+		enabled: boolean;
+		reapplyCooldownDays: number;
+	};
 	developerProgram: {
 		enabled: boolean;
 		verificationGuildThreshold: number;

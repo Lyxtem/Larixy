@@ -331,6 +331,10 @@ function defaultConfig(): MasterConfig {
 			min_retention_percent: 20,
 			reapply_cooldown_days: 30,
 		},
+		verification_program: {
+			enabled: true,
+			reapply_cooldown_days: 30,
+		},
 		developer_program: {
 			enabled: true,
 			verification_guild_threshold: 100,
