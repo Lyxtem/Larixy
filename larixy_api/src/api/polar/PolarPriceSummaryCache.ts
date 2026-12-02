@@ -14,7 +14,7 @@ const PRICE_CACHE_PRODUCE_TIMEOUT_MS = 15_000;
  * sold by this integration always carry exactly one fixed price; the
  * first entry is the fallback when Polar omits the amount type.
  */
-export function extractPolarProductPrice(product: PolarProductResponse): PremiumPolarPrice | null {
+function extractPolarProductPrice(product: PolarProductResponse): PremiumPolarPrice | null {
 	const prices = product.prices ?? [];
 	const fixed = prices.find((price) => price.amount_type === 'fixed') ?? prices[0];
 	if (!fixed || typeof fixed.price_amount !== 'number' || !fixed.price_currency) {

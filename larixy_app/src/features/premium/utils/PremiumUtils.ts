@@ -63,13 +63,6 @@ export function arePolarGiftPurchasesAvailable(
 	return polar?.available === true && (polar.gift_1_month || polar.gift_1_year);
 }
 
-export function isPolarPlanAvailable(
-	polar: PremiumPolarState | null | undefined,
-	cycle: 'monthly' | 'yearly',
-): boolean {
-	return polar?.available === true && polar[cycle];
-}
-
 export function arePolarPurchasesAvailable(
 	polar: PremiumPolarState | null | undefined,
 	purchaseDisabled = false,

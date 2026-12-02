@@ -45,7 +45,7 @@ export interface PolarCustomerSessionResponse {
 	[key: string]: unknown;
 }
 
-export interface PolarProductPriceResponse {
+interface PolarProductPriceResponse {
 	amount_type?: string;
 	price_amount?: number | null;
 	price_currency?: string | null;
