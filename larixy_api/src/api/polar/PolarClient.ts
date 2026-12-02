@@ -45,6 +45,26 @@ export interface PolarCustomerSessionResponse {
 	[key: string]: unknown;
 }
 
+export interface PolarProductPriceResponse {
+	amount_type?: string;
+	price_amount?: number | null;
+	price_currency?: string | null;
+	[key: string]: unknown;
+}
+
+export interface PolarProductResponse {
+	id: string;
+	prices?: Array<PolarProductPriceResponse>;
+	[key: string]: unknown;
+}
+
+/**
+ * Product reads sit on read paths that must stay responsive (the premium
+ * state endpoint), so they get a hard timeout instead of hanging on a
+ * slow Polar API.
+ */
+const POLAR_PRODUCT_REQUEST_TIMEOUT_MS = 10_000;
+
 export class PolarClient {
 	constructor(
 		private readonly accessToken: string,
@@ -78,6 +98,15 @@ export class PolarClient {
 		return this.request<PolarSubscriptionResponse>('GET', `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`);
 	}
 
+	async getProduct(productId: string): Promise<PolarProductResponse> {
+		return this.request<PolarProductResponse>(
+			'GET',
+			`/v1/products/${encodeURIComponent(productId)}`,
+			undefined,
+			POLAR_PRODUCT_REQUEST_TIMEOUT_MS,
+		);
+	}
+
 	async updateSubscription(
 		subscriptionId: string,
 		patch: {cancel_at_period_end?: boolean},
@@ -96,7 +125,7 @@ export class PolarClient {
 		});
 	}
 
-	private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+	private async request<T>(method: string, path: string, body?: unknown, timeoutMs?: number): Promise<T> {
 		let response: Response;
 		try {
 			response = await fetch(`${this.baseUrl}${path}`, {
@@ -106,6 +135,7 @@ export class PolarClient {
 					'Content-Type': 'application/json',
 				},
 				body: body === undefined ? undefined : JSON.stringify(body),
+				signal: timeoutMs != null ? AbortSignal.timeout(timeoutMs) : undefined,
 			});
 		} catch (error) {
 			throw new PolarError(`Polar API ${method} ${path} could not be reached: ${String(error)}`);

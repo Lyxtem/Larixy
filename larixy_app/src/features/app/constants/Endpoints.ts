@@ -180,6 +180,7 @@ export const Endpoints = {
 	PREMIUM_WITHDRAW: (purchaseId: string) => `/premium/withdrawals/${encodeURIComponent(purchaseId)}`,
 	STRIPE_CHECKOUT_SUBSCRIPTION: '/stripe/checkout/subscription',
 	STRIPE_CHECKOUT_GIFT: '/stripe/checkout/gift',
+	POLAR_CHECKOUT: '/users/@me/premium/polar/checkout',
 	POLAR_GIFT_CHECKOUT: '/users/@me/premium/polar/gift/checkout',
 	BILLING_DOCUMENT_PDF: (documentId: string) => `/users/@me/billing/documents/${encodeURIComponent(documentId)}/pdf`,
 	OPERATOR_PASS_STATE: '/operator-pass/state',

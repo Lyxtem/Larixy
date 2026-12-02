@@ -13,7 +13,12 @@ import {promptForAccountTier} from '@app/features/auth/utils/AccountTierPrompt';
 import {CANCEL_DESCRIPTOR, CLOSE_DESCRIPTOR, OKAY_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {HttpError} from '@app/features/platform/types/EndpointError';
 import {Logger} from '@app/features/platform/utils/AppLogger';
-import {createPolarGiftCheckoutSession} from '@app/features/premium/commands/PolarCommands';
+import {
+	createPolarCheckoutSession,
+	createPolarGiftCheckoutSession,
+	createPolarPromoCheckoutSession,
+	type PolarBillingCycle,
+} from '@app/features/premium/commands/PolarCommands';
 import type {CheckoutPaymentMethod, PriceIds} from '@app/features/premium/commands/PremiumCommands';
 import * as PremiumCommands from '@app/features/premium/commands/PremiumCommands';
 import PremiumState from '@app/features/premium/state/PremiumState';
@@ -394,6 +399,44 @@ export const useCheckoutActions = (
 		},
 		[openCustomerPortalFromCheckoutBlock, i18n],
 	);
+	const openCheckoutUrl = useCallback(
+		async (
+			checkoutUrl: string,
+			{skipMobilePrompt = false, isGift = false}: {skipMobilePrompt?: boolean; isGift?: boolean} = {},
+		) => {
+			const markCheckoutLaunched = () => {
+				forgetPurchaseIntent();
+				if (!isGift) {
+					recordPremiumCheckoutReturnIntent();
+				}
+			};
+			if (mobileEnabled && !skipMobilePrompt) {
+				ModalCommands.push(
+					modal(() => (
+						<ConfirmModal
+							title={i18n._(COMPLETE_PAYMENT_MODAL_TITLE_DESCRIPTOR)}
+							description={i18n._(COMPLETE_PAYMENT_MODAL_BODY_DESCRIPTOR, {
+								paymentProviderName: PAYMENT_PROVIDER_NAME,
+								productName: RuntimeConfig.productName,
+							})}
+							primaryText={i18n._(OKAY_DESCRIPTOR)}
+							primaryVariant="primary"
+							secondaryText={i18n._(CANCEL_DESCRIPTOR)}
+							onPrimary={() => {
+								markCheckoutLaunched();
+								void openExternalUrl(checkoutUrl);
+							}}
+							data-flx="app.plutonium.use-checkout-actions.open-checkout-url.confirm-modal"
+						/>
+					)),
+				);
+				return;
+			}
+			markCheckoutLaunched();
+			await openExternalUrl(checkoutUrl);
+		},
+		[i18n, mobileEnabled],
+	);
 	const handleSelectPlan = useCallback(
 		async (plan: Plan, {isBusiness = false, cnpj}: {isBusiness?: boolean; cnpj?: string} = {}) => {
 			if (loadingCheckout) return;
@@ -409,9 +452,11 @@ export const useCheckoutActions = (
 					)),
 				);
 			};
-			// A gift plan without a Stripe price can still be bought through
-			// Polar when the instance has the matching gift product
-			// configured. Stripe keeps precedence when both are configured.
+			// A plan without a Stripe price can still be bought through
+			// Polar when the instance has the matching Polar product
+			// configured: gift products for gift plans, plan products for
+			// subscription cycles. Stripe keeps precedence when both are
+			// configured.
 			const polarState = PremiumState.state?.polar;
 			let polarGiftDuration: PolarGiftDuration | null = null;
 			if (plan === 'gift_1_month' && priceIds?.gift_1_month == null && polarState?.gift_1_month) {
@@ -419,7 +464,13 @@ export const useCheckoutActions = (
 			} else if (plan === 'gift_1_year' && priceIds?.gift_1_year == null && polarState?.gift_1_year) {
 				polarGiftDuration = '1_year';
 			}
-			if (!priceIds && polarGiftDuration == null) {
+			let polarBillingCycle: PolarBillingCycle | null = null;
+			if (plan === 'monthly' && priceIds?.monthly == null && polarState?.monthly) {
+				polarBillingCycle = 'monthly';
+			} else if (plan === 'yearly' && priceIds?.yearly == null && polarState?.yearly) {
+				polarBillingCycle = 'yearly';
+			}
+			if (!priceIds && polarGiftDuration == null && polarBillingCycle == null) {
 				logger.error('Price IDs not loaded yet');
 				showCheckoutPlanErrorModal(
 					i18n._(PRICING_NOT_LOADED_TOAST_DESCRIPTOR),
@@ -436,7 +487,7 @@ export const useCheckoutActions = (
 			const selected = planConfig[plan];
 			const priceId = selected.id;
 			const isGift = (selected.gift ?? false) || polarGiftDuration != null;
-			if (!priceId && polarGiftDuration == null) {
+			if (!priceId && polarGiftDuration == null && polarBillingCycle == null) {
 				logger.error('Price ID not available for plan', {plan});
 				showCheckoutPlanErrorModal(
 					i18n._(
@@ -448,41 +499,6 @@ export const useCheckoutActions = (
 				);
 				return;
 			}
-			const markCheckoutLaunched = () => {
-				forgetPurchaseIntent();
-				if (!isGift) {
-					recordPremiumCheckoutReturnIntent();
-				}
-			};
-			const openCheckoutUrl = async (
-				checkoutUrl: string,
-				{skipMobilePrompt = false}: {skipMobilePrompt?: boolean} = {},
-			) => {
-				if (mobileEnabled && !skipMobilePrompt) {
-					ModalCommands.push(
-						modal(() => (
-							<ConfirmModal
-								title={i18n._(COMPLETE_PAYMENT_MODAL_TITLE_DESCRIPTOR)}
-								description={i18n._(COMPLETE_PAYMENT_MODAL_BODY_DESCRIPTOR, {
-									paymentProviderName: PAYMENT_PROVIDER_NAME,
-									productName: RuntimeConfig.productName,
-								})}
-								primaryText={i18n._(OKAY_DESCRIPTOR)}
-								primaryVariant="primary"
-								secondaryText={i18n._(CANCEL_DESCRIPTOR)}
-								onPrimary={() => {
-									markCheckoutLaunched();
-									void openExternalUrl(checkoutUrl);
-								}}
-								data-flx="app.plutonium.use-checkout-actions.open-checkout-url.confirm-modal"
-							/>
-						)),
-					);
-					return;
-				}
-				markCheckoutLaunched();
-				await openExternalUrl(checkoutUrl);
-			};
 			const startCheckout = async ({
 				skipMobilePrompt = false,
 				paymentMethod,
@@ -492,20 +508,24 @@ export const useCheckoutActions = (
 			} = {}) => {
 				setLoadingCheckout(true);
 				try {
-					const checkoutUrl =
-						polarGiftDuration != null && priceId == null
-							? await createPolarGiftCheckoutSession(polarGiftDuration)
-							: await PremiumCommands.createCheckoutSession(
-									// The guard above returns early unless a Stripe
-									// price or a Polar gift product covers the plan.
-									priceId as string,
-									countryCode ?? undefined,
-									isGift,
-									paymentMethod,
-									isBusiness,
-									cnpj,
-								);
-					await openCheckoutUrl(checkoutUrl, {skipMobilePrompt});
+					// The guard above returns early unless a Stripe price or
+					// a Polar product covers the plan.
+					let checkoutUrl: string;
+					if (polarGiftDuration != null && priceId == null) {
+						checkoutUrl = await createPolarGiftCheckoutSession(polarGiftDuration);
+					} else if (polarBillingCycle != null && priceId == null) {
+						checkoutUrl = await createPolarCheckoutSession(polarBillingCycle);
+					} else {
+						checkoutUrl = await PremiumCommands.createCheckoutSession(
+							priceId as string,
+							countryCode ?? undefined,
+							isGift,
+							paymentMethod,
+							isBusiness,
+							cnpj,
+						);
+					}
+					await openCheckoutUrl(checkoutUrl, {skipMobilePrompt, isGift});
 				} catch (error) {
 					if (!promptForAccountTier(error, () => void startCheckout({skipMobilePrompt, paymentMethod}))) {
 						handleCheckoutError(error);
@@ -572,11 +592,30 @@ export const useCheckoutActions = (
 			getAlternativePaymentMethodPrompt,
 			hasGiftTime,
 			mobileEnabled,
+			openCheckoutUrl,
 			i18n,
 		],
 	);
+	const handleSelectPromo = useCallback(async () => {
+		if (loadingCheckout) return;
+		const startPromoCheckout = async ({skipMobilePrompt = false}: {skipMobilePrompt?: boolean} = {}) => {
+			setLoadingCheckout(true);
+			try {
+				const checkoutUrl = await createPolarPromoCheckoutSession();
+				await openCheckoutUrl(checkoutUrl, {skipMobilePrompt});
+			} catch (error) {
+				if (!promptForAccountTier(error, () => void startPromoCheckout({skipMobilePrompt}))) {
+					handleCheckoutError(error);
+				}
+			} finally {
+				setLoadingCheckout(false);
+			}
+		};
+		await startPromoCheckout();
+	}, [handleCheckoutError, loadingCheckout, openCheckoutUrl]);
 	return {
 		loadingCheckout,
 		handleSelectPlan,
+		handleSelectPromo,
 	};
 };

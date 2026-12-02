@@ -473,6 +473,38 @@ describe('PolarService webhook handling', () => {
 			expect(checkoutRequests[0]?.products).toEqual([PRODUCT_ID]);
 		});
 
+		it('checks out the promo product bound to the account when the promo plan is requested', async () => {
+			await enablePolar();
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createCheckoutSession(user, 'promo');
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([PROMO_PRODUCT_ID]);
+			expect(checkoutRequests[0]?.external_customer_id).toBe(userId.toString());
+			expect(checkoutRequests[0]?.metadata).toEqual({
+				larixy_user_id: userId.toString(),
+			});
+		});
+
+		it('rejects a promo checkout when the promo product is not configured', async () => {
+			await enablePolar({promo_product_id: null});
+			const user = await getUserRepository().findUniqueAssert(userId);
+			await expect(service.createCheckoutSession(user, 'promo')).rejects.toBeInstanceOf(PolarNotAvailableError);
+			expect(checkoutRequests).toHaveLength(0);
+		});
+
+		it('accepts the promo plan in the checkout endpoint body', async () => {
+			await enablePolar();
+			const response = await createBuilder<UrlResponse>(harness, account.token)
+				.post('/users/@me/premium/polar/checkout')
+				.body({plan: 'promo'})
+				.expect(HTTP_STATUS.OK)
+				.execute();
+			expect(response.url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([PROMO_PRODUCT_ID]);
+		});
+
 		it('checks out the 1 month gift product for a 1 month gift', async () => {
 			await enablePolar();
 			const user = await getUserRepository().findUniqueAssert(userId);

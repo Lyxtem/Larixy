@@ -258,3 +258,27 @@ export const PAGE_LABEL_DESCRIPTOR = msg({
 	message: '{premiumProductName} page',
 	comment: 'Accessible label of the Plutonium page region. premiumProductName is the paid tier name.',
 });
+export const PROMO_EYEBROW_DESCRIPTOR = msg({
+	message: 'Launch offer',
+	comment: 'Eyebrow label over the Plutonium page launch offer banner.',
+});
+export const PROMO_TITLE_DESCRIPTOR = msg({
+	message: 'Get 3 months of {premiumProductName} for {price}',
+	comment:
+		'Plutonium page launch offer banner title. premiumProductName is the paid tier name and price is the formatted one-time price of the offer.',
+});
+export const PROMO_TITLE_NO_PRICE_DESCRIPTOR = msg({
+	message: 'Get 3 months of {premiumProductName}',
+	comment:
+		'Plutonium page launch offer banner title used when the offer price could not be loaded. premiumProductName is the paid tier name.',
+});
+export const PROMO_BODY_DESCRIPTOR = msg({
+	message:
+		'One-time payment, no subscription and no automatic renewal. When the 3 months end, you decide whether to subscribe.',
+	comment:
+		'Plutonium page launch offer banner body. Stresses that the offer is a single payment that never renews on its own.',
+});
+export const PROMO_BUTTON_DESCRIPTOR = msg({
+	message: 'Claim the offer',
+	comment: 'Plutonium page launch offer banner button that starts the one-time offer checkout.',
+});

@@ -8,6 +8,7 @@ import {
 import {PAYMENT_DISPUTE_OPEN_DESCRIPTOR} from '@app/features/premium/utils/PremiumMessageDescriptors';
 import {
 	areGiftPurchasesAvailable,
+	arePolarPurchasesAvailable,
 	arePremiumPurchasesAvailable,
 	canServiceStripeSubscriptions,
 	getPremiumProductName,
@@ -54,7 +55,11 @@ export interface PurchaseSurface {
 }
 
 export function resolvePurchaseSurface(input: PurchaseSurfaceInput): PurchaseSurface {
-	const purchasesAvailable = arePremiumPurchasesAvailable(input.userPurchaseDisabled);
+	// Subscriptions sell through Stripe when billing is configured, or
+	// through Polar when the instance has Polar plan products configured.
+	const purchasesAvailable =
+		arePremiumPurchasesAvailable(input.userPurchaseDisabled) ||
+		arePolarPurchasesAvailable(input.polar, input.userPurchaseDisabled);
 	const giftPurchasesAvailable = areGiftPurchasesAvailable(input.priceIds, input.userPurchaseDisabled, input.polar);
 	const billingUnavailable =
 		!shouldShowPremiumFeatures() ||

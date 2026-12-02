@@ -32,6 +32,12 @@ export const CreatePolarCheckoutRequest = z.object({
 	billing_cycle: BillingCycleSchema.optional().describe(
 		'Billing cycle of the Polar premium plan to check out; omit to check out the default plan (the monthly plan, or the yearly plan when no monthly plan is configured)',
 	),
+	plan: z
+		.enum(['promo'])
+		.optional()
+		.describe(
+			'One-time launch offer to check out instead of a subscription plan; when present it takes precedence over billing_cycle',
+		),
 });
 
 export type CreatePolarCheckoutRequest = z.infer<typeof CreatePolarCheckoutRequest>;
@@ -420,8 +426,35 @@ export const PremiumSubscriptionProvider = withOpenApiType(
 
 export type PremiumSubscriptionProvider = z.infer<typeof PremiumSubscriptionProvider>;
 
+export const PremiumPolarPrice = z.object({
+	amount_minor: z.number().int().describe('Price amount in the currency minor unit'),
+	currency: createStringType(3, 3).describe('ISO 4217 currency code the price is charged in'),
+});
+
+export type PremiumPolarPrice = z.infer<typeof PremiumPolarPrice>;
+
 export const PremiumPolarState = z.object({
 	available: z.boolean().describe('Whether the Polar integration is available on this instance'),
+	monthly: z
+		.boolean()
+		.describe('Whether a Polar product for the monthly plan is configured and subscriptions can be sold through Polar'),
+	yearly: z
+		.boolean()
+		.describe('Whether a Polar product for the yearly plan is configured and subscriptions can be sold through Polar'),
+	monthly_price: PremiumPolarPrice.nullable().describe(
+		'Current Polar price of the monthly plan, null when the plan is not configured or the price could not be loaded',
+	),
+	yearly_price: PremiumPolarPrice.nullable().describe(
+		'Current Polar price of the yearly plan, null when the plan is not configured or the price could not be loaded',
+	),
+	promo: z
+		.boolean()
+		.describe(
+			'Whether a Polar product for the one-time launch offer is configured and the offer can be sold through Polar',
+		),
+	promo_price: PremiumPolarPrice.nullable().describe(
+		'Current Polar price of the launch offer, null when the offer is not configured or the price could not be loaded',
+	),
 	gift_1_month: z
 		.boolean()
 		.describe('Whether a Polar product for the 1 month gift is configured and gift purchases are available'),

@@ -47,7 +47,7 @@ export function PolarController(app: HonoApp) {
 			operationId: 'create_polar_checkout_session',
 			summary: 'Create Polar checkout session',
 			description:
-				'Creates a Polar checkout session for the configured premium product. The optional billing_cycle selects the monthly or yearly plan; without it the monthly plan is used, falling back to the yearly plan when no monthly plan is configured.',
+				'Creates a Polar checkout session for the configured premium product. The optional billing_cycle selects the monthly or yearly plan; without it the monthly plan is used, falling back to the yearly plan when no monthly plan is configured. The optional plan selects a one-time offer (the launch promo) instead of a subscription and takes precedence over billing_cycle.',
 			responseSchema: UrlResponse,
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
@@ -55,8 +55,8 @@ export function PolarController(app: HonoApp) {
 		}),
 		Validator('json', CreatePolarCheckoutRequest),
 		async (ctx) => {
-			const {billing_cycle: billingCycle} = ctx.req.valid('json');
-			const url = await ctx.get('polarService').createCheckoutSession(ctx.get('user'), billingCycle);
+			const {billing_cycle: billingCycle, plan} = ctx.req.valid('json');
+			const url = await ctx.get('polarService').createCheckoutSession(ctx.get('user'), plan ?? billingCycle);
 			return ctx.json({url});
 		},
 	);
