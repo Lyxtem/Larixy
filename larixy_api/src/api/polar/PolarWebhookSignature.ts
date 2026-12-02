@@ -14,9 +14,9 @@ import {createHmac, timingSafeEqual} from 'node:crypto';
  * - The HMAC key depends on when the endpoint secret was generated:
  *   secrets generated on or after 8 September 2026 use the Standard
  *   Webhooks derivation (the key bytes are the base64 decoding of the part
- *   after the `whsec_` prefix), while older secrets — and any secret set by
- *   hand — use Polar's original scheme (the key is the UTF-8 bytes of the
- *   full `whsec_…` string). Polar's own SDKs try both keys, so this
+ *   after the `whsec_` prefix), while older secrets -- and any secret set by
+ *   hand -- use Polar's original scheme (the key is the UTF-8 bytes of the
+ *   full `whsec_...` string). Polar's own SDKs try both keys, so this
  *   verifier does the same.
  * - Timestamps further than the tolerance from now are rejected to bound
  *   replay attacks.

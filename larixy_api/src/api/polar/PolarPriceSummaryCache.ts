@@ -25,8 +25,8 @@ function extractPolarProductPrice(product: PolarProductResponse): PremiumPolarPr
 
 /**
  * Best-effort price lookup for display surfaces (the premium state). A
- * Polar outage must never break the state response, so every failure —
- * unreachable API, error status, timeout — resolves to null and the
+ * Polar outage must never break the state response, so every failure --
+ * unreachable API, error status, timeout -- resolves to null and the
  * client falls back to showing no price. Resolved prices are cached;
  * failures are not, so the next state load retries.
  */
