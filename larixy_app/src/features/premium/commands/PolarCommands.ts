@@ -70,3 +70,34 @@ export async function createPolarGiftCheckoutSession(duration: PolarGiftDuration
 		throw error;
 	}
 }
+
+/**
+ * Cancels the current user's Polar subscription at the end of the current
+ * billing period. The API rejects the call when the user has no Polar
+ * subscription linked to their account.
+ */
+export async function cancelPolarSubscription(): Promise<void> {
+	try {
+		await http.post(Endpoints.POLAR_CANCEL_SUBSCRIPTION);
+		logger.debug('Polar subscription set to cancel at period end');
+	} catch (error) {
+		logger.error('Failed to cancel Polar subscription at period end', error);
+		throw error;
+	}
+}
+
+/**
+ * Creates a Polar customer portal session for the current user and returns
+ * its URL. The API rejects the call when the user has no Polar customer
+ * linked to their account.
+ */
+export async function createPolarCustomerPortalSession(): Promise<string> {
+	try {
+		const response = await http.post<UrlResponse>(Endpoints.POLAR_CUSTOMER_PORTAL);
+		logger.debug('Polar customer portal session created');
+		return response.body.url;
+	} catch (error) {
+		logger.error('Polar customer portal session creation failed', error);
+		throw error;
+	}
+}

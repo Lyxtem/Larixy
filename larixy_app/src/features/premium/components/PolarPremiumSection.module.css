@@ -1,0 +1,68 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.note {
+	max-width: 42rem;
+	color: var(--text-primary-muted);
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	text-wrap: pretty;
+}
+
+.statusLine {
+	color: var(--text-primary);
+	font-size: 0.9375rem;
+	line-height: 1.375rem;
+}
+
+.statusLine strong {
+	font-weight: 600;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+.plans {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr));
+	gap: 0.75rem;
+	margin-top: 0.75rem;
+	max-width: 42rem;
+}
+
+.plan {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1rem;
+	border: 0.0625rem solid var(--background-modifier-accent);
+	border-radius: 0.5rem;
+}
+
+.planName {
+	color: var(--text-primary);
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+
+.planPrice {
+	color: var(--text-primary);
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.planPeriod {
+	color: var(--text-primary-muted);
+	font-size: 0.875rem;
+	font-weight: 400;
+}
+
+.planNote {
+	color: var(--text-primary-muted);
+	font-size: 0.8125rem;
+	line-height: 1.125rem;
+}

@@ -11,6 +11,7 @@ import Guilds from '@app/features/guild/state/Guilds';
 import {ComponentBus} from '@app/features/platform/utils/ComponentBus';
 import * as PlutoniumPageCommands from '@app/features/premium/commands/PlutoniumPageCommands';
 import * as PremiumCommands from '@app/features/premium/commands/PremiumCommands';
+import {PolarPremiumSection} from '@app/features/premium/components/PolarPremiumSection';
 import {
 	resolvePurchaseBlockedNote,
 	resolvePurchaseSurface,
@@ -124,6 +125,7 @@ const SubscriptionsTab = observer(function SubscriptionsTab() {
 	});
 	return (
 		<SettingsTabContainer data-flx="user.subscriptions-tab.settings-tab-container">
+			<PolarPremiumSection data-flx="user.subscriptions-tab.polar-premium-section" />
 			<SubscriptionCard
 				locale={locale}
 				isVisionary={subscriptionStatus.isVisionary}
