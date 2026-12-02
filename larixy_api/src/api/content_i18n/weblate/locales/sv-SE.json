@@ -139,6 +139,7 @@
 	"profile_badge.premium_lifetime": "{premium_name} på livstid",
 	"profile_badge.premium_since": "Abonnent på {premium_name} sedan {since_date}",
 	"profile_badge.staff": "{product_name}-personal",
+	"profile_badge.verified": "",
 	"profile_badge.visionary": "{product_name} Visionary",
 	"profile_badge.visionary_number": "Visionary-ID {number}",
 	"profile_badge.visionary_since": "{product_name} Visionary sedan {since_date}",

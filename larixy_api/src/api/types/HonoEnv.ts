@@ -29,6 +29,7 @@ import type {NatsGifProvider} from '@app/api/gif/NatsGifProvider';
 import type {GuildDiscoveryService} from '@app/api/guild/services/GuildDiscoveryService';
 import type {GuildPartnerProgramService} from '@app/api/guild/services/GuildPartnerProgramService';
 import type {GuildService} from '@app/api/guild/services/GuildService';
+import type {GuildVerificationService} from '@app/api/guild/services/GuildVerificationService';
 import type {GuildVisitService} from '@app/api/guild/visits/GuildVisitService';
 import type {EntityAssetService} from '@app/api/infrastructure/EntityAssetService';
 import type {ErrorI18nService} from '@app/api/infrastructure/ErrorI18nService';
@@ -86,6 +87,7 @@ import type {UserContactChangeLogService} from '@app/api/user/services/UserConta
 import type {UserContentRequestService} from '@app/api/user/services/UserContentRequestService';
 import type {UserRelationshipRequestService} from '@app/api/user/services/UserRelationshipRequestService';
 import type {UserService} from '@app/api/user/services/UserService';
+import type {UserVerificationService} from '@app/api/user/services/UserVerificationService';
 import type {ClientIpResolution} from '@app/api/utils/RequestClientIp';
 import type {ChannelFollowService} from '@app/api/webhook/ChannelFollowService';
 import type {WebhookRequestService} from '@app/api/webhook/WebhookRequestService';
@@ -152,6 +154,8 @@ export interface HonoEnv {
 		gatewayRequestService: GatewayRequestService;
 		discoveryService: GuildDiscoveryService;
 		partnerProgramService: GuildPartnerProgramService;
+		guildVerificationService: GuildVerificationService;
+		userVerificationService: UserVerificationService;
 		guildService: GuildService;
 		guildVisitService: GuildVisitService;
 		streamerConfigService: StreamerConfigService;

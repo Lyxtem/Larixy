@@ -397,6 +397,10 @@ export interface MasterConfig {
 		min_retention_percent: number;
 		reapply_cooldown_days: number;
 	};
+	verification_program: {
+		enabled: boolean;
+		reapply_cooldown_days: number;
+	};
 	developer_program: {
 		enabled: boolean;
 		verification_guild_threshold: number;

@@ -93,6 +93,7 @@ import {
 	getGuildDiscoveryRepository,
 	getGuildDiscoveryService,
 	getGuildPartnerProgramService,
+	getGuildVerificationService,
 	getGuildRepository,
 	getInstanceConfigRepository,
 	getInviteRepository,
@@ -122,6 +123,7 @@ import {
 	getUserCacheService,
 	getUserPermissionUtils,
 	getUserRepository,
+	getUserVerificationService,
 	getVirusScanServiceInstance,
 	getVoiceRepository,
 	getWebhookRepository,
@@ -500,6 +502,14 @@ class RequestServices implements RequestScopedServices {
 
 	get partnerProgramService() {
 		return getGuildPartnerProgramService();
+	}
+
+	get guildVerificationService() {
+		return getGuildVerificationService();
+	}
+
+	get userVerificationService() {
+		return getUserVerificationService();
 	}
 
 	get instanceConfigRepository() {

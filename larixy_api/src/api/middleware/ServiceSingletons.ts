@@ -21,9 +21,11 @@ import {createNatsGifProvider} from '@app/api/gif/NatsGifProvider';
 import {GuildAuditLogService} from '@app/api/guild/GuildAuditLogService';
 import {GuildDiscoveryRepository} from '@app/api/guild/repositories/GuildDiscoveryRepository';
 import {GuildPartnerApplicationRepository} from '@app/api/guild/repositories/GuildPartnerApplicationRepository';
+import {GuildVerificationApplicationRepository} from '@app/api/guild/repositories/GuildVerificationApplicationRepository';
 import {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {GuildDiscoveryService} from '@app/api/guild/services/GuildDiscoveryService';
 import {GuildPartnerProgramService} from '@app/api/guild/services/GuildPartnerProgramService';
+import {GuildVerificationService} from '@app/api/guild/services/GuildVerificationService';
 import {AssetDeletionQueue} from '@app/api/infrastructure/AssetDeletionQueue';
 import {AvatarService} from '@app/api/infrastructure/AvatarService';
 import {CachePurgeQueue, type IPurgeQueue, NoopPurgeQueue} from '@app/api/infrastructure/CachePurgeQueue';
@@ -101,9 +103,11 @@ import {EmailChangeRepository} from '@app/api/user/repositories/auth/EmailChange
 import {PasswordChangeRepository} from '@app/api/user/repositories/auth/PasswordChangeRepository';
 import {UserContactChangeLogRepository} from '@app/api/user/repositories/UserContactChangeLogRepository';
 import {UserRepository} from '@app/api/user/repositories/UserRepository';
+import {UserVerificationApplicationRepository} from '@app/api/user/repositories/UserVerificationApplicationRepository';
 import {VisionarySlotRepository} from '@app/api/user/repositories/VisionarySlotRepository';
 import {UserActivityBuffer} from '@app/api/user/services/UserActivityBuffer';
 import {UserContactChangeLogService} from '@app/api/user/services/UserContactChangeLogService';
+import {UserVerificationService} from '@app/api/user/services/UserVerificationService';
 import {awaitAll} from '@app/api/utils/ConcurrencyUtils';
 import {StoredSecretVerifier} from '@app/api/utils/StoredSecret';
 import {UserPermissionUtils} from '@app/api/utils/UserPermissionUtils';
@@ -144,6 +148,8 @@ export const getApplicationDirectoryRepository = singleton(() => new Application
 export const getOAuth2TokenRepository = singleton(() => new OAuth2TokenRepository());
 export const getGuildDiscoveryRepository = singleton(() => new GuildDiscoveryRepository());
 const getGuildPartnerApplicationRepository = singleton(() => new GuildPartnerApplicationRepository());
+const getGuildVerificationApplicationRepository = singleton(() => new GuildVerificationApplicationRepository());
+const getUserVerificationApplicationRepository = singleton(() => new UserVerificationApplicationRepository());
 export const getEmailChangeRepository = singleton(() => new EmailChangeRepository());
 export const getPasswordChangeRepository = singleton(() => new PasswordChangeRepository());
 const getUserContactChangeLogRepository = singleton(() => new UserContactChangeLogRepository());
@@ -483,6 +489,17 @@ export const getGuildPartnerProgramService = singleton(
 			getUserRepository(),
 			getGatewayService(),
 		),
+);
+export const getGuildVerificationService = singleton(
+	() =>
+		new GuildVerificationService(
+			getGuildVerificationApplicationRepository(),
+			getGuildRepository(),
+			getGatewayService(),
+		),
+);
+export const getUserVerificationService = singleton(
+	() => new UserVerificationService(getUserVerificationApplicationRepository(), getUserRepository()),
 );
 export const getReadStateRequestService = singleton(() => new ReadStateRequestService(getReadStateService()));
 export const getUserCacheService = singleton(() => createUserCacheService());

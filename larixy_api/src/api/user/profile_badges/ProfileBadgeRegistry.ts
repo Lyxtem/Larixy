@@ -114,6 +114,15 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 		),
 	},
 	{
+		kind: 'verified',
+		asset: PROFILE_BADGE_ASSETS.verified,
+		availability: 'everywhere',
+		href: marketing('help/verify'),
+		qualify: flagBadge(UserFlags.VERIFIED, (view) =>
+			getContentMessage('profile_badge.verified', view.locale, {product_name: view.environment.productName}),
+		),
+	},
+	{
 		kind: 'bug_hunter',
 		asset: PROFILE_BADGE_ASSETS.bug_hunter,
 		availability: 'everywhere',

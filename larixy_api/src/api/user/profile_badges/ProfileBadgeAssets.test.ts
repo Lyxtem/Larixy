@@ -31,9 +31,14 @@ function webpCanvasSize(bytes: Buffer): {width: number; height: number} {
 const hashPrefix = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
 
 describe('profile badge assets', () => {
-	const hashes = Object.values(PROFILE_BADGE_ASSETS);
+	// Kinds without a built-in asset yet (null) ship as admin-uploaded
+	// replacement images; they have no hash-named files to verify.
+	const assetEntries: Array<[string, string]> = Object.entries(PROFILE_BADGE_ASSETS).flatMap(([kind, hash]) =>
+		hash === null ? [] : [[kind, hash] as [string, string]],
+	);
+	const hashes = assetEntries.map(([, hash]) => hash);
 
-	test.each(Object.entries(PROFILE_BADGE_ASSETS))('%s ships a 128px PNG and a WebP named by its hash', (_, hash) => {
+	test.each(assetEntries)('%s ships a 128px PNG and a WebP named by its hash', (_, hash) => {
 		const png = fs.readFileSync(path.join(BADGES_DIR, `${hash}.png`));
 		expect(pngSize(png)).toEqual({width: 128, height: 128});
 		expect(hashPrefix(png)).toBe(hash);
