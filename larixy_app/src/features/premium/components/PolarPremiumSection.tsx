@@ -1,0 +1,269 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
+import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
+import GeoIP from '@app/features/app/state/GeoIP';
+import styles from '@app/features/premium/components/PolarPremiumSection.module.css';
+import {resolvePurchaseBlockedNote} from '@app/features/premium/components/plutonium_page/PlutoniumPagePurchases';
+import {usePolarSubscriptionActions} from '@app/features/premium/hooks/usePolarSubscriptionActions';
+import {usePurchaseAccountGate} from '@app/features/premium/hooks/usePurchaseAccountGate';
+import PremiumState from '@app/features/premium/state/PremiumState';
+import {loadedPremiumStateFor} from '@app/features/premium/utils/BillingTabVisibility';
+import {Button} from '@app/features/ui/button/Button';
+import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
+import {modal} from '@app/features/ui/commands/ModalCommands';
+import Users from '@app/features/user/state/Users';
+import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
+import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
+import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
+import {msg} from '@lingui/core/macro';
+import {Trans, useLingui} from '@lingui/react/macro';
+import {observer} from 'mobx-react-lite';
+import type React from 'react';
+import {useCallback} from 'react';
+
+const SECTION_TITLE_DESCRIPTOR = msg({
+	message: 'Polar billing',
+	comment: 'Heading of the settings section that sells and manages the Premium subscription billed through Polar.',
+});
+const LIFETIME_NOTE_DESCRIPTOR = msg({
+	message: 'You have lifetime Premium. There is nothing to pay or manage here.',
+	comment: 'Note in the Polar billing section for lifetime Premium users, who never pay through Polar.',
+});
+const MONTHLY_PLAN_DESCRIPTOR = msg({
+	message: 'Monthly plan',
+	comment: 'Name of the monthly Premium plan in the Polar billing section.',
+});
+const YEARLY_PLAN_DESCRIPTOR = msg({
+	message: 'Yearly plan',
+	comment: 'Name of the yearly Premium plan in the Polar billing section.',
+});
+const PREMIUM_PLAN_DESCRIPTOR = msg({
+	message: 'Premium plan',
+	comment: 'Generic plan name in the Polar billing section when the billing cycle is not known.',
+});
+const RENEWS_ON_DESCRIPTOR = msg({
+	message: 'Renews on {date}.',
+	comment: 'Status line in the Polar billing section; date is the next renewal date of the subscription.',
+});
+const CANCELS_ON_DESCRIPTOR = msg({
+	message: 'Cancels on {date}. You keep Premium until then.',
+	comment: 'Status line in the Polar billing section for a subscription set to cancel; date is when Premium ends.',
+});
+const CANCELS_AT_PERIOD_END_DESCRIPTOR = msg({
+	message: 'Set to cancel at the end of the current billing period.',
+	comment: 'Status line in the Polar billing section for a subscription set to cancel when the end date is not known.',
+});
+const ACTIVE_UNTIL_DESCRIPTOR = msg({
+	message: 'Premium is active until {date}.',
+	comment:
+		'Status line in the Polar billing section for premium that is not a Polar subscription; date is when it ends.',
+});
+const PER_MONTH_DESCRIPTOR = msg({
+	message: '/month',
+	comment: 'Price suffix for the monthly Premium plan in the Polar billing section.',
+});
+const PER_YEAR_DESCRIPTOR = msg({
+	message: '/year',
+	comment: 'Price suffix for the yearly Premium plan in the Polar billing section.',
+});
+
+interface PolarPremiumSectionProps {
+	'data-flx'?: string;
+}
+
+/**
+ * Purchase and management section for the Premium subscription billed
+ * through Polar. The legacy subscription card keeps owning subscriptions
+ * billed through Stripe or the app stores; this section only renders for
+ * users whose subscription is not owned by one of those providers.
+ *
+ * Both plans can be bought from here: each card starts a Polar checkout
+ * for its billing cycle through the API, which checks out the configured
+ * product for the requested cycle.
+ */
+export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(function PolarPremiumSection(props) {
+	const {i18n} = useLingui();
+	const currentUser = Users.currentUser;
+	const countryCode = GeoIP.countryCode ?? undefined;
+	const {
+		loadingCheckout,
+		loadingCancel,
+		loadingPortal,
+		handleStartPolarCheckout,
+		handleCancelPolarSubscription,
+		handleOpenPolarCustomerPortal,
+	} = usePolarSubscriptionActions(countryCode);
+	const accountGate = usePurchaseAccountGate();
+	const handleCancelSubscriptionConfirmed = useCallback(() => {
+		ModalCommands.push(
+			modal(() => (
+				<ConfirmModal
+					title={<Trans>Cancel subscription?</Trans>}
+					description={
+						<Trans>
+							Your subscription stays active until the end of the current billing period. After that, Premium ends and
+							is not renewed.
+						</Trans>
+					}
+					primaryText={<Trans>Cancel subscription</Trans>}
+					primaryVariant="danger"
+					secondaryText={<Trans>Keep subscription</Trans>}
+					onPrimary={async () => {
+						await handleCancelPolarSubscription();
+					}}
+					data-flx="user.subscriptions-tab.polar-premium.cancel-confirm-modal"
+				/>
+			)),
+		);
+	}, [handleCancelPolarSubscription]);
+	if (!currentUser) return null;
+	const premiumState = loadedPremiumStateFor(PremiumState, currentUser);
+	if (premiumState?.effective.self_hosted || premiumState?.effective.bot) return null;
+	const subscriptionProvider = premiumState?.subscription_provider ?? null;
+	const premiumType = currentUser.premiumType;
+	const isLifetime = premiumType === UserPremiumTypes.LIFETIME;
+	const isSubscription = premiumType === UserPremiumTypes.SUBSCRIPTION;
+	// A subscription owned by Stripe or an app store is managed by the legacy
+	// subscription card, never by the Polar controls. A Polar subscription
+	// reports provider 'polar' and is managed here; a subscription with no
+	// recorded provider also falls through to this section.
+	if (isSubscription && subscriptionProvider !== null && subscriptionProvider !== 'polar') return null;
+	const billingCycle = currentUser.premiumBillingCycle ?? null;
+	const premiumUntil = currentUser.premiumUntil ?? null;
+	const premiumWillCancel = currentUser.premiumWillCancel ?? false;
+	// Only a subscription with a recorded recurring cycle can be a Polar
+	// subscription: Polar grants always record the cycle, while fixed-term
+	// grants (the one-time promo, gifts) leave it unset and have no Polar
+	// subscription to cancel or manage.
+	const canManagePolarSubscription = isSubscription && (billingCycle === 'monthly' || billingCycle === 'yearly');
+	const untilLabel = premiumUntil ? getFormattedLongDate(premiumUntil, LocaleUtils.getCurrentLocale()) : null;
+	let planLabel = i18n._(PREMIUM_PLAN_DESCRIPTOR);
+	if (billingCycle === 'yearly') {
+		planLabel = i18n._(YEARLY_PLAN_DESCRIPTOR);
+	} else if (billingCycle === 'monthly') {
+		planLabel = i18n._(MONTHLY_PLAN_DESCRIPTOR);
+	}
+	let statusNote: string | null = null;
+	if (premiumWillCancel) {
+		statusNote = untilLabel
+			? i18n._(CANCELS_ON_DESCRIPTOR, {date: untilLabel})
+			: i18n._(CANCELS_AT_PERIOD_END_DESCRIPTOR);
+	} else if (canManagePolarSubscription) {
+		statusNote = untilLabel ? i18n._(RENEWS_ON_DESCRIPTOR, {date: untilLabel}) : null;
+	} else if (untilLabel) {
+		statusNote = i18n._(ACTIVE_UNTIL_DESCRIPTOR, {date: untilLabel});
+	}
+	const paymentDisputeOpen = premiumState?.effective.payment_dispute_open === true;
+	const purchaseBlockedNote = resolvePurchaseBlockedNote(i18n, accountGate.blockedReason, paymentDisputeOpen);
+	const subscribeDisabled =
+		accountGate.blockedReason !== null ||
+		paymentDisputeOpen ||
+		premiumState?.effective.premium_purchase_disabled === true;
+	let content: React.ReactNode;
+	if (isLifetime) {
+		content = (
+			<p className={styles.note} data-flx="user.subscriptions-tab.polar-premium.lifetime-note">
+				{i18n._(LIFETIME_NOTE_DESCRIPTOR)}
+			</p>
+		);
+	} else if (isSubscription) {
+		content = (
+			<div data-flx="user.subscriptions-tab.polar-premium.status">
+				<p className={styles.statusLine}>
+					<strong>{planLabel}</strong>
+				</p>
+				{statusNote && <p className={styles.note}>{statusNote}</p>}
+				{canManagePolarSubscription && (
+					<div className={styles.actions} data-flx="user.subscriptions-tab.polar-premium.actions">
+						<Button
+							small
+							variant="secondary"
+							fitContent
+							onClick={handleOpenPolarCustomerPortal}
+							submitting={loadingPortal}
+							data-flx="user.subscriptions-tab.polar-premium.button.open-portal"
+						>
+							<Trans>Manage subscription</Trans>
+						</Button>
+						{!premiumWillCancel && (
+							<Button
+								small
+								variant="danger"
+								fitContent
+								onClick={handleCancelSubscriptionConfirmed}
+								submitting={loadingCancel}
+								data-flx="user.subscriptions-tab.polar-premium.button.cancel-subscription"
+							>
+								<Trans>Cancel subscription</Trans>
+							</Button>
+						)}
+					</div>
+				)}
+			</div>
+		);
+	} else {
+		content = (
+			<div data-flx="user.subscriptions-tab.polar-premium.purchase">
+				<p className={styles.note}>
+					<Trans>Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page.</Trans>
+				</p>
+				<div className={styles.plans}>
+					<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.monthly">
+						<div className={styles.planName}>
+							<Trans>Monthly</Trans>
+						</div>
+						<div className={styles.planPrice}>
+							<span>{'US$4.99'}</span> <span className={styles.planPeriod}>{i18n._(PER_MONTH_DESCRIPTOR)}</span>
+						</div>
+						<Button
+							variant="primary"
+							onClick={() => handleStartPolarCheckout('monthly')}
+							submitting={loadingCheckout}
+							disabled={subscribeDisabled}
+							data-flx="user.subscriptions-tab.polar-premium.button.subscribe-monthly"
+						>
+							<Trans>Subscribe</Trans>
+						</Button>
+					</div>
+					<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.yearly">
+						<div className={styles.planName}>
+							<Trans>Yearly</Trans>
+						</div>
+						<div className={styles.planPrice}>
+							<span>{'US$40'}</span> <span className={styles.planPeriod}>{i18n._(PER_YEAR_DESCRIPTOR)}</span>
+						</div>
+						<div className={styles.planNote}>
+							<Trans>About US$3.33 per month</Trans>
+						</div>
+						<Button
+							variant="primary"
+							onClick={() => handleStartPolarCheckout('yearly')}
+							submitting={loadingCheckout}
+							disabled={subscribeDisabled}
+							data-flx="user.subscriptions-tab.polar-premium.button.subscribe-yearly"
+						>
+							<Trans>Subscribe</Trans>
+						</Button>
+					</div>
+				</div>
+				{purchaseBlockedNote && (
+					<p className={styles.note} data-flx="user.subscriptions-tab.polar-premium.purchase-blocked-note">
+						{purchaseBlockedNote}
+					</p>
+				)}
+			</div>
+		);
+	}
+	return (
+		<SettingsSection
+			id="polar-premium"
+			title={i18n._(SECTION_TITLE_DESCRIPTOR)}
+			data-flx={props['data-flx'] ?? 'user.subscriptions-tab.polar-premium-section'}
+		>
+			{content}
+		</SettingsSection>
+	);
+});
+
+export default PolarPremiumSection;
