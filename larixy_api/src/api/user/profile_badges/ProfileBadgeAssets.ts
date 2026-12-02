@@ -4,6 +4,10 @@ export const PROFILE_BADGE_ASSETS = {
 	staff: '42cd5fbc480b7847',
 	partner: 'b58f25b2d2725ad4',
 	bug_hunter: '5d3b4eacacb0ca67',
+	// No default image yet: the verified checkmark ships as an admin-uploaded
+	// replacement image (see REPLACEABLE_PROFILE_BADGE_KINDS) until an official
+	// asset exists.
+	verified: null,
 	operator_pass: '8120d774496aa5f7',
 	visionary: '90fd8b9b5421bb6a',
 	plutonium: '80bb0940d19fa614',

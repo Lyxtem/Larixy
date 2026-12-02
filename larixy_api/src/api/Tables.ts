@@ -159,6 +159,18 @@ import {
 	type GuildPartnerApplicationRow,
 } from '@app/api/database/types/GuildPartnerApplicationTypes';
 import {
+	GUILD_VERIFICATION_APPLICATION_BY_STATUS_COLUMNS,
+	GUILD_VERIFICATION_APPLICATION_COLUMNS,
+	type GuildVerificationApplicationByStatusRow,
+	type GuildVerificationApplicationRow,
+} from '@app/api/database/types/GuildVerificationApplicationTypes';
+import {
+	USER_VERIFICATION_APPLICATION_BY_STATUS_COLUMNS,
+	USER_VERIFICATION_APPLICATION_COLUMNS,
+	type UserVerificationApplicationByStatusRow,
+	type UserVerificationApplicationRow,
+} from '@app/api/database/types/UserVerificationApplicationTypes';
+import {
 	GUILD_AUDIT_LOG_COLUMNS,
 	GUILD_BAN_BY_EMAIL_COLUMNS,
 	GUILD_BAN_BY_USER_ID_COLUMNS,
@@ -558,6 +570,36 @@ export const GuildPartnerApplicationsByStatus = defineTable<
 	name: 'guild_partner_applications_by_status',
 	columns: GUILD_PARTNER_APPLICATION_BY_STATUS_COLUMNS,
 	primaryKey: ['status', 'applied_at', 'guild_id'],
+	partitionKey: ['status'],
+});
+export const GuildVerificationApplications = defineTable<GuildVerificationApplicationRow, 'guild_id'>({
+	name: 'guild_verification_applications',
+	columns: GUILD_VERIFICATION_APPLICATION_COLUMNS,
+	primaryKey: ['guild_id'],
+});
+export const GuildVerificationApplicationsByStatus = defineTable<
+	GuildVerificationApplicationByStatusRow,
+	'status' | 'applied_at' | 'guild_id',
+	'status'
+>({
+	name: 'guild_verification_applications_by_status',
+	columns: GUILD_VERIFICATION_APPLICATION_BY_STATUS_COLUMNS,
+	primaryKey: ['status', 'applied_at', 'guild_id'],
+	partitionKey: ['status'],
+});
+export const UserVerificationApplications = defineTable<UserVerificationApplicationRow, 'user_id'>({
+	name: 'user_verification_applications',
+	columns: USER_VERIFICATION_APPLICATION_COLUMNS,
+	primaryKey: ['user_id'],
+});
+export const UserVerificationApplicationsByStatus = defineTable<
+	UserVerificationApplicationByStatusRow,
+	'status' | 'applied_at' | 'user_id',
+	'status'
+>({
+	name: 'user_verification_applications_by_status',
+	columns: USER_VERIFICATION_APPLICATION_BY_STATUS_COLUMNS,
+	primaryKey: ['status', 'applied_at', 'user_id'],
 	partitionKey: ['status'],
 });
 export const GuildBans = defineTable<GuildBanRow, 'guild_id' | 'user_id'>({
