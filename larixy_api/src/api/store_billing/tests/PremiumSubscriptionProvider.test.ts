@@ -3,6 +3,7 @@
 import {createTestAccount, type TestAccount} from '@app/api/auth/tests/AuthTestUtils';
 import {createUserID} from '@app/api/BrandedTypes';
 import {Config} from '@app/api/Config';
+import {getInstanceConfigRepository} from '@app/api/middleware/ServiceSingletons';
 import {PolarRepository} from '@app/api/polar/PolarRepository';
 import type {StoreEntitlementService} from '@app/api/store_billing/StoreEntitlementService';
 import {
@@ -131,6 +132,50 @@ describe('Premium state subscription provider', () => {
 		await makeStripeSubscriber(account, new Date(Date.now() + ms('60 days')));
 		const state = await getState(account);
 		expect(state.subscription_provider).toBe('stripe');
+	});
+
+	it('reports the polar block as unavailable when Polar is not configured', async () => {
+		const account = await createTestAccount(harness);
+		const state = await getState(account);
+		expect(state.polar).toEqual({available: false, gift_1_month: false, gift_1_year: false});
+	});
+
+	it('reports the polar block from the configured gift products', async () => {
+		const account = await createTestAccount(harness);
+		await getInstanceConfigRepository().setInstanceIntegrationsConfig({
+			polar: {
+				enabled: true,
+				test_mode: true,
+				access_token: 'polar_at_test_token',
+				webhook_secret: 'polar_test_webhook_secret',
+				monthly_product_id: 'monthly-product-test',
+				yearly_product_id: null,
+				promo_product_id: null,
+				gift_1_month_product_id: 'gift-1-month-product-test',
+				gift_1_year_product_id: null,
+			},
+		});
+		const state = await getState(account);
+		expect(state.polar).toEqual({available: true, gift_1_month: true, gift_1_year: false});
+	});
+
+	it('reports the polar block as unavailable while the integration is disabled', async () => {
+		const account = await createTestAccount(harness);
+		await getInstanceConfigRepository().setInstanceIntegrationsConfig({
+			polar: {
+				enabled: false,
+				test_mode: true,
+				access_token: 'polar_at_test_token',
+				webhook_secret: 'polar_test_webhook_secret',
+				monthly_product_id: 'monthly-product-test',
+				yearly_product_id: null,
+				promo_product_id: null,
+				gift_1_month_product_id: 'gift-1-month-product-test',
+				gift_1_year_product_id: 'gift-1-year-product-test',
+			},
+		});
+		const state = await getState(account);
+		expect(state.polar).toEqual({available: false, gift_1_month: false, gift_1_year: false});
 	});
 
 	it('reports null when the Polar link has no subscription (one-time promo only)', async () => {

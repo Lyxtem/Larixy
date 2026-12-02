@@ -23,6 +23,8 @@ const WEBHOOK_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 const PRODUCT_ID = '588e3b9a-e768-4a31-8350-4d9f25afd5b9';
 const YEARLY_PRODUCT_ID = 'yearly-product-test';
 const PROMO_PRODUCT_ID = 'promo-product-test';
+const GIFT_1_MONTH_PRODUCT_ID = 'gift-1-month-product-test';
+const GIFT_1_YEAR_PRODUCT_ID = 'gift-1-year-product-test';
 const UNKNOWN_PRODUCT_ID = 'unknown-product-test';
 const CUSTOMER_ID = 'cust_polar_test';
 const SUBSCRIPTION_ID = 'sub_polar_test';
@@ -67,6 +69,19 @@ function orderData(userId: UserID, overrides: Record<string, unknown> = {}): Rec
 	};
 }
 
+function giftOrderData(userId: UserID, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+	return {
+		id: ORDER_ID,
+		status: 'paid',
+		paid: true,
+		customer_id: CUSTOMER_ID,
+		product_id: GIFT_1_MONTH_PRODUCT_ID,
+		subscription_id: null,
+		metadata: {larixy_user_id: userId.toString(), larixy_gift_duration_months: '1'},
+		...overrides,
+	};
+}
+
 describe('PolarService webhook handling', () => {
 	let harness: ApiTestHarness;
 	let service: PolarService;
@@ -103,6 +118,8 @@ describe('PolarService webhook handling', () => {
 				monthly_product_id: PRODUCT_ID,
 				yearly_product_id: YEARLY_PRODUCT_ID,
 				promo_product_id: PROMO_PRODUCT_ID,
+				gift_1_month_product_id: GIFT_1_MONTH_PRODUCT_ID,
+				gift_1_year_product_id: GIFT_1_YEAR_PRODUCT_ID,
 				...overrides,
 			},
 		});
@@ -308,6 +325,61 @@ describe('PolarService webhook handling', () => {
 		expect(state.premiumUntil?.getTime()).toBe(YEARLY_PERIOD_END.getTime());
 	});
 
+	it('mints a 1 month gift code for the buyer when a gift order is paid', async () => {
+		await enablePolar();
+		await deliver('order.paid', giftOrderData(userId));
+		const gifts = await getUserRepository().findGiftCodesByCreator(userId);
+		expect(gifts).toHaveLength(1);
+		expect(gifts[0]?.durationMonths).toBe(1);
+		expect(gifts[0]?.checkoutSessionId).toBe(ORDER_ID);
+		expect(gifts[0]?.redeemedByUserId).toBeNull();
+		// The buyer receives a code to give away, not premium for themselves.
+		const state = await premiumState();
+		expect(state.premiumType).toBeNull();
+		expect(state.hasEverPurchased).toBe(true);
+		const buyer = await getUserRepository().findUniqueAssert(userId);
+		expect(buyer.giftInventoryServerSeq).toBe(1);
+		const link = await new PolarRepository().findLinkByUser(userId);
+		expect(link?.polar_customer_id).toBe(CUSTOMER_ID);
+	});
+
+	it('mints a 1 year gift code for the buyer when a yearly gift order is paid', async () => {
+		await enablePolar();
+		await deliver(
+			'order.paid',
+			giftOrderData(userId, {
+				product_id: GIFT_1_YEAR_PRODUCT_ID,
+				metadata: {larixy_user_id: userId.toString(), larixy_gift_duration_months: '12'},
+			}),
+		);
+		const gifts = await getUserRepository().findGiftCodesByCreator(userId);
+		expect(gifts).toHaveLength(1);
+		expect(gifts[0]?.durationType).toBe('years');
+		expect(gifts[0]?.durationQuantity).toBe(1);
+		expect(gifts[0]?.durationMonths).toBe(12);
+		expect(gifts[0]?.checkoutSessionId).toBe(ORDER_ID);
+	});
+
+	it('mints only one gift code when the same gift order is redelivered under a new webhook id', async () => {
+		await enablePolar();
+		const data = giftOrderData(userId);
+		await deliver('order.paid', data, {webhookId: 'msg_polar_gift_first'});
+		await deliver('order.paid', data, {webhookId: 'msg_polar_gift_redelivery'});
+		const gifts = await getUserRepository().findGiftCodesByCreator(userId);
+		expect(gifts).toHaveLength(1);
+		const buyer = await getUserRepository().findUniqueAssert(userId);
+		expect(buyer.giftInventoryServerSeq).toBe(1);
+	});
+
+	it('does not mint a gift code for a gift product that is not configured', async () => {
+		await enablePolar({gift_1_month_product_id: null, gift_1_year_product_id: null});
+		await deliver('order.paid', giftOrderData(userId));
+		const gifts = await getUserRepository().findGiftCodesByCreator(userId);
+		expect(gifts).toHaveLength(0);
+		const state = await premiumState();
+		expect(state.premiumType).toBeNull();
+	});
+
 	it('extends premium on renewal (subscription.cycled)', async () => {
 		await enablePolar();
 		await deliver('subscription.active', subscriptionData(userId));
@@ -399,6 +471,52 @@ describe('PolarService webhook handling', () => {
 			expect(response.url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
 			expect(checkoutRequests).toHaveLength(1);
 			expect(checkoutRequests[0]?.products).toEqual([PRODUCT_ID]);
+		});
+
+		it('checks out the 1 month gift product for a 1 month gift', async () => {
+			await enablePolar();
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createGiftCheckoutSession(user, '1_month');
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([GIFT_1_MONTH_PRODUCT_ID]);
+			expect(checkoutRequests[0]?.external_customer_id).toBe(userId.toString());
+			expect(checkoutRequests[0]?.metadata).toEqual({
+				larixy_user_id: userId.toString(),
+				larixy_gift_duration_months: '1',
+			});
+		});
+
+		it('checks out the 1 year gift product for a 1 year gift', async () => {
+			await enablePolar();
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createGiftCheckoutSession(user, '1_year');
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([GIFT_1_YEAR_PRODUCT_ID]);
+			expect(checkoutRequests[0]?.metadata).toEqual({
+				larixy_user_id: userId.toString(),
+				larixy_gift_duration_months: '12',
+			});
+		});
+
+		it('rejects a gift checkout for a duration whose product is not configured', async () => {
+			await enablePolar({gift_1_year_product_id: null});
+			const user = await getUserRepository().findUniqueAssert(userId);
+			await expect(service.createGiftCheckoutSession(user, '1_year')).rejects.toBeInstanceOf(PolarNotAvailableError);
+			expect(checkoutRequests).toHaveLength(0);
+		});
+
+		it('accepts a duration in the gift checkout endpoint body', async () => {
+			await enablePolar();
+			const response = await createBuilder<UrlResponse>(harness, account.token)
+				.post('/users/@me/premium/polar/gift/checkout')
+				.body({duration: '1_year'})
+				.expect(HTTP_STATUS.OK)
+				.execute();
+			expect(response.url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([GIFT_1_YEAR_PRODUCT_ID]);
 		});
 	});
 });

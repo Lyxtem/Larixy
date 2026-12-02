@@ -394,6 +394,8 @@ interface InstancePolarIntegrationConfig {
 	monthly_product_id: string | null;
 	yearly_product_id: string | null;
 	promo_product_id: string | null;
+	gift_1_month_product_id: string | null;
+	gift_1_year_product_id: string | null;
 }
 
 interface InstanceIntegrationsConfig {
@@ -429,7 +431,10 @@ interface InstancePolarEffectiveConfig {
 	monthly_product_id: string | null;
 	yearly_product_id: string | null;
 	promo_product_id: string | null;
+	gift_1_month_product_id: string | null;
+	gift_1_year_product_id: string | null;
 	available: boolean;
+	gifts_available: boolean;
 }
 
 interface InstanceIntegrationsAdminConfig {
@@ -495,6 +500,8 @@ interface InstanceIntegrationsAdminConfig {
 		monthly_product_id: string | null;
 		yearly_product_id: string | null;
 		promo_product_id: string | null;
+		gift_1_month_product_id: string | null;
+		gift_1_year_product_id: string | null;
 		effective_available: boolean;
 	};
 }
@@ -1356,6 +1363,8 @@ const StoredInstanceIntegrationsSchema = z.object({
 			monthly_product_id: StoredIntegrationStringSchema,
 			yearly_product_id: StoredIntegrationStringSchema,
 			promo_product_id: StoredIntegrationStringSchema,
+			gift_1_month_product_id: StoredIntegrationStringSchema,
+			gift_1_year_product_id: StoredIntegrationStringSchema,
 		})
 		.prefault({}),
 }) satisfies z.ZodType<InstanceIntegrationsConfig>;
@@ -3095,6 +3104,9 @@ export class InstanceConfigRepository {
 		const integrations = await this.getInstanceIntegrationsConfig();
 		const polar = integrations.polar;
 		const enabled = polar.enabled ?? false;
+		const available = Boolean(
+			enabled && polar.access_token && polar.webhook_secret && (polar.monthly_product_id || polar.yearly_product_id),
+		);
 		return {
 			enabled,
 			test_mode: polar.test_mode ?? true,
@@ -3103,9 +3115,10 @@ export class InstanceConfigRepository {
 			monthly_product_id: polar.monthly_product_id,
 			yearly_product_id: polar.yearly_product_id,
 			promo_product_id: polar.promo_product_id,
-			available: Boolean(
-				enabled && polar.access_token && polar.webhook_secret && (polar.monthly_product_id || polar.yearly_product_id),
-			),
+			gift_1_month_product_id: polar.gift_1_month_product_id,
+			gift_1_year_product_id: polar.gift_1_year_product_id,
+			available,
+			gifts_available: Boolean(available && (polar.gift_1_month_product_id || polar.gift_1_year_product_id)),
 		};
 	}
 
@@ -3317,6 +3330,8 @@ export class InstanceConfigRepository {
 				monthly_product_id: integrations.polar.monthly_product_id,
 				yearly_product_id: integrations.polar.yearly_product_id,
 				promo_product_id: integrations.polar.promo_product_id,
+				gift_1_month_product_id: integrations.polar.gift_1_month_product_id,
+				gift_1_year_product_id: integrations.polar.gift_1_year_product_id,
 				effective_available:
 					(integrations.polar.enabled ?? false) &&
 					secretIsSet(integrations.polar.access_token) &&

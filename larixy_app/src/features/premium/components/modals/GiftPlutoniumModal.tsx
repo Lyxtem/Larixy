@@ -58,6 +58,11 @@ const GIFTS_UNAVAILABLE_DESCRIPTOR = msg({
 	message: "Gifts aren't available right now.",
 	comment: 'Message in the gift purchase dialog when gifts cannot be bought.',
 });
+const ONE_TIME_PAYMENT_DESCRIPTOR = msg({
+	message: 'One-time payment',
+	comment:
+		'Gift purchase dialog price label for a gift bought through Polar. The exact price is set on the Polar product and shown at checkout, so the dialog shows this instead of an amount.',
+});
 const CLAIM_TO_GIFT_DESCRIPTOR = msg({
 	message: 'Claim your account to buy gifts.',
 	comment: 'Note in the gift purchase dialog for unclaimed accounts.',
@@ -90,8 +95,38 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 		void PremiumCommands.refreshPremiumState(countryCode ?? undefined);
 	}, [countryCode, currentUser?.id]);
 	const accountGate = usePurchaseAccountGate();
+	const userPurchaseDisabled = premiumState?.effective.premium_purchase_disabled === true;
+	const giftsAvailable = areGiftPurchasesAvailable(priceIds, userPurchaseDisabled, premiumState?.polar);
+	// A plan is buyable through Stripe when its price is configured, or
+	// through Polar when the matching gift product is configured. Polar
+	// prices live on the Polar product, so those plans show a one-time
+	// payment label instead of an amount.
+	const polarState = premiumState?.polar;
+	const planAvailable: Readonly<Record<GiftPlan, boolean>> = {
+		gift_1_month: priceIds?.gift_1_month != null || polarState?.gift_1_month === true,
+		gift_1_year: priceIds?.gift_1_year != null || polarState?.gift_1_year === true,
+	};
+	let effectivePlan: GiftPlan = 'gift_1_month';
+	if (planAvailable[plan]) {
+		effectivePlan = plan;
+	} else if (planAvailable.gift_1_year) {
+		effectivePlan = 'gift_1_year';
+	}
+	const effectivePlanUsesPolar =
+		priceIds?.[effectivePlan] == null &&
+		(effectivePlan === 'gift_1_month' ? polarState?.gift_1_month === true : polarState?.gift_1_year === true);
+	const planPriceLabel = (giftPlan: GiftPlan, stripePrice: string): string => {
+		if (priceIds?.[giftPlan] != null) return stripePrice;
+		const polarConfigured = giftPlan === 'gift_1_month' ? polarState?.gift_1_month : polarState?.gift_1_year;
+		return polarConfigured ? i18n._(ONE_TIME_PAYMENT_DESCRIPTOR) : stripePrice;
+	};
+	const planReady = (giftPlan: GiftPlan): boolean => {
+		if (!planAvailable[giftPlan]) return false;
+		if (priceIds?.[giftPlan] == null) return true;
+		return (giftPlan === 'gift_1_month' ? giftMonthlyPrice : giftYearlyPrice) !== PRICE_PLACEHOLDER;
+	};
 	const buy = () => {
-		const companyCnpj = businessPurchaseCnpj(isBusiness, brazil, cnpj);
+		const companyCnpj = effectivePlanUsesPolar ? undefined : businessPurchaseCnpj(isBusiness, brazil, cnpj);
 		if (companyCnpj === null) {
 			setCnpjError(i18n._(CNPJ_INVALID_DESCRIPTOR));
 			return;
@@ -99,24 +134,26 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 		accountGate.start(() => {
 			if (chatChannelId) beginChatGiftSend(chatChannelId);
 			else clearChatGiftSend();
-			void handleSelectPlan(plan, {isBusiness, cnpj: companyCnpj});
+			void handleSelectPlan(effectivePlan, {
+				isBusiness: effectivePlanUsesPolar ? false : isBusiness,
+				cnpj: companyCnpj,
+			});
 		});
 	};
-	const userPurchaseDisabled = premiumState?.effective.premium_purchase_disabled === true;
-	const giftsAvailable = areGiftPurchasesAvailable(priceIds, userPurchaseDisabled);
 	const accountBlockedNote =
 		accountGate.blockedReason !== null ? i18n._(BLOCKED_NOTES[accountGate.blockedReason]) : null;
 	const blockedNote =
 		accountBlockedNote ??
 		(premiumState?.effective.payment_dispute_open === true ? i18n._(PAYMENT_DISPUTE_OPEN_DESCRIPTOR) : null);
-	const pricesLoaded = giftMonthlyPrice !== PRICE_PLACEHOLDER && giftYearlyPrice !== PRICE_PLACEHOLDER;
 	const percent = yearlySavingsPercent(priceIds?.gift_1_month_amount_minor, priceIds?.gift_1_year_amount_minor);
+	const giftYearlyPriceLabel = planPriceLabel('gift_1_year', giftYearlyPrice);
+	const giftMonthlyPriceLabel = planPriceLabel('gift_1_month', giftMonthlyPrice);
 	const options = useMemo<ReadonlyArray<RadioOption<GiftPlan>>>(
 		() => [
-			{value: 'gift_1_year', name: i18n._(ONE_YEAR_DESCRIPTOR), desc: giftYearlyPrice},
-			{value: 'gift_1_month', name: i18n._(ONE_MONTH_DESCRIPTOR), desc: giftMonthlyPrice},
+			{value: 'gift_1_year', name: i18n._(ONE_YEAR_DESCRIPTOR), desc: giftYearlyPriceLabel},
+			{value: 'gift_1_month', name: i18n._(ONE_MONTH_DESCRIPTOR), desc: giftMonthlyPriceLabel},
 		],
-		[giftMonthlyPrice, giftYearlyPrice, i18n],
+		[giftMonthlyPriceLabel, giftYearlyPriceLabel, i18n],
 	);
 	const title = i18n._(GIFT_PREMIUM_DESCRIPTOR, {premiumProductName: getPremiumProductName()});
 	return (
@@ -131,7 +168,7 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 							</Modal.Description>
 							<RadioGroup
 								options={options}
-								value={plan}
+								value={effectivePlan}
 								onChange={setPlan}
 								disabled={loadingCheckout}
 								aria-label={i18n._(GIFT_PLAN_LABEL_DESCRIPTOR)}
@@ -152,24 +189,26 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 								)}
 								data-flx="premium.gift-plutonium-modal.radio-group.set-plan"
 							/>
-							<BusinessPurchaseField
-								checked={isBusiness}
-								disabled={loadingCheckout}
-								onChange={setIsBusiness}
-								cnpj={
-									brazil
-										? {
-												value: cnpj,
-												error: cnpjError,
-												onChange: (value) => {
-													setCnpj(value);
-													setCnpjError(null);
-												},
-											}
-										: undefined
-								}
-								data-flx="premium.gift-plutonium-modal.business-purchase-field"
-							/>
+							{!effectivePlanUsesPolar && (
+								<BusinessPurchaseField
+									checked={isBusiness}
+									disabled={loadingCheckout}
+									onChange={setIsBusiness}
+									cnpj={
+										brazil
+											? {
+													value: cnpj,
+													error: cnpjError,
+													onChange: (value) => {
+														setCnpj(value);
+														setCnpjError(null);
+													},
+												}
+											: undefined
+									}
+									data-flx="premium.gift-plutonium-modal.business-purchase-field"
+								/>
+							)}
 							{blockedNote && (
 								<p className={styles.note} role="note" data-flx="premium.gift-plutonium-modal.blocked-note">
 									{blockedNote}
@@ -192,7 +231,7 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 					<Button
 						onClick={buy}
 						submitting={loadingCheckout}
-						disabled={blockedNote != null || !pricesLoaded}
+						disabled={blockedNote != null || !planReady(effectivePlan)}
 						variant="primary"
 						data-flx="premium.gift-plutonium-modal.button.buy"
 					>

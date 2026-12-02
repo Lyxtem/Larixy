@@ -14,6 +14,7 @@ import {
 	shouldShowPremiumFeatures,
 } from '@app/features/premium/utils/PremiumUtils';
 import {type PurchaseBlockedReason, PurchaseBlockedReasons} from '@larixy/constants/src/AccountTierConstants';
+import type {PremiumPolarState} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import type {I18n, MessageDescriptor} from '@lingui/core';
 
 const PURCHASE_BLOCKED_NOTES: Readonly<Record<PurchaseBlockedReason, MessageDescriptor>> = {
@@ -40,6 +41,7 @@ export interface PurchaseSurfaceInput {
 	isMember: boolean;
 	canStartSubscription: boolean;
 	hasBillingRelationship: boolean;
+	polar?: PremiumPolarState | null;
 }
 
 export interface PurchaseSurface {
@@ -53,7 +55,7 @@ export interface PurchaseSurface {
 
 export function resolvePurchaseSurface(input: PurchaseSurfaceInput): PurchaseSurface {
 	const purchasesAvailable = arePremiumPurchasesAvailable(input.userPurchaseDisabled);
-	const giftPurchasesAvailable = areGiftPurchasesAvailable(input.priceIds, input.userPurchaseDisabled);
+	const giftPurchasesAvailable = areGiftPurchasesAvailable(input.priceIds, input.userPurchaseDisabled, input.polar);
 	const billingUnavailable =
 		!shouldShowPremiumFeatures() ||
 		(!arePremiumPurchasesAvailable() && !(input.hasBillingRelationship && canServiceStripeSubscriptions()));

@@ -120,6 +120,7 @@ const SubscriptionsTab = observer(function SubscriptionsTab() {
 		isMember: subscriptionStatus.shouldShowPremiumCard,
 		canStartSubscription: subscriptionStatus.canStartSubscription,
 		hasBillingRelationship: subscriptionStatus.hasEverPurchased || premiumState.billing.subscription != null,
+		polar: premiumState.polar,
 	});
 	return (
 		<SettingsTabContainer data-flx="user.subscriptions-tab.settings-tab-container">
