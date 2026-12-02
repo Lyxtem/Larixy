@@ -314,7 +314,9 @@ export class PremiumStateService {
 				premium_lifetime_sequence: user.premiumLifetimeSequence,
 				premium_grace_ends_at: toIsoOrNull(user.premiumGraceEndsAt),
 				premium_enabled_override: (user.premiumFlags & PremiumFlags.ENABLED_OVERRIDE) !== 0,
-				premium_purchase_disabled: (user.premiumFlags & PremiumFlags.PURCHASE_DISABLED) !== 0 || !isBillingActive(),
+				premium_purchase_disabled:
+					(user.premiumFlags & PremiumFlags.PURCHASE_DISABLED) !== 0 ||
+					(!isBillingActive() && !polar.available),
 				payment_dispute_open: paymentDisputeOpen,
 				premium_perks_disabled: (user.premiumFlags & PremiumFlags.PERKS_DISABLED) !== 0,
 				self_hosted: Config.instance.selfHosted,
