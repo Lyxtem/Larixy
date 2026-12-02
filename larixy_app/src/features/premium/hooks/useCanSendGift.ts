@@ -3,7 +3,7 @@
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import * as PremiumCommands from '@app/features/premium/commands/PremiumCommands';
 import PremiumState from '@app/features/premium/state/PremiumState';
-import {areGiftPurchasesAvailable, arePremiumPurchasesAvailable} from '@app/features/premium/utils/PremiumUtils';
+import {areGiftPurchasesAvailable, shouldShowPremiumFeatures} from '@app/features/premium/utils/PremiumUtils';
 import Users from '@app/features/user/state/Users';
 import {useEffect, useRef} from 'react';
 
@@ -15,7 +15,7 @@ export function useCanSendGift(active = true): boolean {
 		active &&
 		currentUserId != null &&
 		RuntimeConfig.isSelfHosted() &&
-		arePremiumPurchasesAvailable() &&
+		shouldShowPremiumFeatures() &&
 		premiumState == null &&
 		!PremiumState.loading;
 	const requestedRef = useRef(false);
@@ -24,5 +24,5 @@ export function useCanSendGift(active = true): boolean {
 		requestedRef.current = true;
 		PremiumCommands.refreshPremiumState().catch(() => {});
 	}, [needsPricing]);
-	return areGiftPurchasesAvailable(premiumState?.pricing.localized);
+	return areGiftPurchasesAvailable(premiumState?.pricing.localized, false, premiumState?.polar);
 }

@@ -13,6 +13,7 @@ import {promptForAccountTier} from '@app/features/auth/utils/AccountTierPrompt';
 import {CANCEL_DESCRIPTOR, CLOSE_DESCRIPTOR, OKAY_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {HttpError} from '@app/features/platform/types/EndpointError';
 import {Logger} from '@app/features/platform/utils/AppLogger';
+import {createPolarGiftCheckoutSession} from '@app/features/premium/commands/PolarCommands';
 import type {CheckoutPaymentMethod, PriceIds} from '@app/features/premium/commands/PremiumCommands';
 import * as PremiumCommands from '@app/features/premium/commands/PremiumCommands';
 import PremiumState from '@app/features/premium/state/PremiumState';
@@ -29,6 +30,7 @@ import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
 import {openExternalUrl} from '@app/features/ui/utils/NativeUtils';
 import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
+import type {PolarGiftDuration} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {useCallback, useState} from 'react';
@@ -407,7 +409,17 @@ export const useCheckoutActions = (
 					)),
 				);
 			};
-			if (!priceIds) {
+			// A gift plan without a Stripe price can still be bought through
+			// Polar when the instance has the matching gift product
+			// configured. Stripe keeps precedence when both are configured.
+			const polarState = PremiumState.state?.polar;
+			let polarGiftDuration: PolarGiftDuration | null = null;
+			if (plan === 'gift_1_month' && priceIds?.gift_1_month == null && polarState?.gift_1_month) {
+				polarGiftDuration = '1_month';
+			} else if (plan === 'gift_1_year' && priceIds?.gift_1_year == null && polarState?.gift_1_year) {
+				polarGiftDuration = '1_year';
+			}
+			if (!priceIds && polarGiftDuration == null) {
 				logger.error('Price IDs not loaded yet');
 				showCheckoutPlanErrorModal(
 					i18n._(PRICING_NOT_LOADED_TOAST_DESCRIPTOR),
@@ -416,15 +428,15 @@ export const useCheckoutActions = (
 				return;
 			}
 			const planConfig: Record<Plan, {id: string | null; gift?: boolean}> = {
-				monthly: {id: priceIds.monthly ?? null},
-				yearly: {id: priceIds.yearly ?? null},
-				gift_1_month: {id: priceIds.gift_1_month ?? null, gift: true},
-				gift_1_year: {id: priceIds.gift_1_year ?? null, gift: true},
+				monthly: {id: priceIds?.monthly ?? null},
+				yearly: {id: priceIds?.yearly ?? null},
+				gift_1_month: {id: priceIds?.gift_1_month ?? null, gift: true},
+				gift_1_year: {id: priceIds?.gift_1_year ?? null, gift: true},
 			};
 			const selected = planConfig[plan];
 			const priceId = selected.id;
-			const isGift = selected.gift ?? false;
-			if (!priceId) {
+			const isGift = (selected.gift ?? false) || polarGiftDuration != null;
+			if (!priceId && polarGiftDuration == null) {
 				logger.error('Price ID not available for plan', {plan});
 				showCheckoutPlanErrorModal(
 					i18n._(
@@ -480,14 +492,19 @@ export const useCheckoutActions = (
 			} = {}) => {
 				setLoadingCheckout(true);
 				try {
-					const checkoutUrl = await PremiumCommands.createCheckoutSession(
-						priceId,
-						countryCode ?? undefined,
-						isGift,
-						paymentMethod,
-						isBusiness,
-						cnpj,
-					);
+					const checkoutUrl =
+						polarGiftDuration != null && priceId == null
+							? await createPolarGiftCheckoutSession(polarGiftDuration)
+							: await PremiumCommands.createCheckoutSession(
+									// The guard above returns early unless a Stripe
+									// price or a Polar gift product covers the plan.
+									priceId as string,
+									countryCode ?? undefined,
+									isGift,
+									paymentMethod,
+									isBusiness,
+									cnpj,
+								);
 					await openCheckoutUrl(checkoutUrl, {skipMobilePrompt});
 				} catch (error) {
 					if (!promptForAccountTier(error, () => void startCheckout({skipMobilePrompt, paymentMethod}))) {
@@ -498,13 +515,13 @@ export const useCheckoutActions = (
 				}
 			};
 			const proceedToCheckout = async ({afterConfirm = false}: {afterConfirm?: boolean} = {}) => {
-				const altPaymentMethod = alternativePaymentMethodForCurrency(priceIds.currency, isGift, plan);
-				if (altPaymentMethod && MANDATORY_LOCAL_PAYMENT_CURRENCIES.has(priceIds.currency ?? '')) {
+				const altPaymentMethod = alternativePaymentMethodForCurrency(priceIds?.currency, isGift, plan);
+				if (altPaymentMethod && MANDATORY_LOCAL_PAYMENT_CURRENCIES.has(priceIds?.currency ?? '')) {
 					await startCheckout({skipMobilePrompt: afterConfirm, paymentMethod: altPaymentMethod});
 					return;
 				}
 				if (altPaymentMethod) {
-					const altPrompt = getAlternativePaymentMethodPrompt(priceIds.currency, altPaymentMethod);
+					const altPrompt = getAlternativePaymentMethodPrompt(priceIds?.currency, altPaymentMethod);
 					ModalCommands.push(
 						modal(() => (
 							<ConfirmModal

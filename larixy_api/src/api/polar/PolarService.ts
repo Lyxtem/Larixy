@@ -7,13 +7,16 @@ import type {PolarSubscriptionRow} from '@app/api/database/types/PolarTypes';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {InstanceConfigRepository} from '@app/api/instance/InstanceConfigRepository';
 import {Logger} from '@app/api/Logger';
+import {createGiftCodeRow, generateUniqueGiftCode, mapGiftDurationMonthsToFields} from '@app/api/models/GiftCode';
 import type {User} from '@app/api/models/User';
+import {bumpGiftInventory} from '@app/api/user/GiftInventory';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {getPremiumPaymentRecoveryGraceMs} from '@app/api/user/UserHelpers';
 import {PolarNoSubscriptionError} from '@larixy/errors/src/domains/payment/PolarNoSubscriptionError';
 import {PolarNotAvailableError} from '@larixy/errors/src/domains/payment/PolarNotAvailableError';
 import {PolarWebhookSignatureInvalidError} from '@larixy/errors/src/domains/payment/PolarWebhookSignatureInvalidError';
 import {PolarWebhookSignatureMissingError} from '@larixy/errors/src/domains/payment/PolarWebhookSignatureMissingError';
+import type {PolarGiftDuration} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {
 	type PolarCheckoutSessionResponse,
 	PolarClient,
@@ -25,15 +28,25 @@ import type {PolarRepository} from './PolarRepository';
 import {verifyPolarWebhookSignature} from './PolarWebhookSignature';
 
 const POLAR_USER_ID_METADATA_KEY = 'larixy_user_id';
+const POLAR_GIFT_DURATION_METADATA_KEY = 'larixy_gift_duration_months';
 
 // The promo product is a one-time purchase that grants this many calendar
 // months of premium from the moment the order is paid.
 const POLAR_PROMO_TERM_MONTHS = 3;
 
+// Gift products are one-time purchases too: a paid gift order mints a gift
+// code of this many months for the buyer instead of granting them premium.
+const POLAR_GIFT_DURATION_MONTHS: Record<PolarGiftDuration, number> = {
+	'1_month': 1,
+	'1_year': 12,
+};
+
 interface PolarProductIds {
 	monthlyProductId: string | null;
 	yearlyProductId: string | null;
 	promoProductId: string | null;
+	gift1MonthProductId: string | null;
+	gift1YearProductId: string | null;
 }
 
 interface ResolvedPolarConfig extends PolarProductIds {
@@ -113,8 +126,8 @@ export class PolarService {
 	private readonly premiumService: PolarPremiumService;
 
 	constructor(
-		userRepository: UserRepository,
-		gatewayService: IGatewayService,
+		private userRepository: UserRepository,
+		private gatewayService: IGatewayService,
 		private instanceConfigRepository: InstanceConfigRepository,
 		private polarRepository: PolarRepository,
 	) {
@@ -147,6 +160,35 @@ export class PolarService {
 			customerEmail: user.email ?? undefined,
 			customerName: user.globalName ?? user.username,
 			metadata: {[POLAR_USER_ID_METADATA_KEY]: user.id.toString()},
+			successUrl: `${Config.endpoints.webApp}/premium-callback?status=success`,
+		});
+		return session.url;
+	}
+
+	/**
+	 * Creates a checkout session for one of the gift products. Gifts are
+	 * one-time purchases: the paid order that comes back through the webhook
+	 * mints a gift code for the buyer (see handlePaidGiftOrder), so the
+	 * session only needs to carry who bought which gift length.
+	 */
+	async createGiftCheckoutSession(user: User, duration: PolarGiftDuration): Promise<string> {
+		const effective = await this.instanceConfigRepository.getEffectivePolarConfig();
+		const productId = duration === '1_month' ? effective.gift_1_month_product_id : effective.gift_1_year_product_id;
+		if (!effective.available || !effective.access_token || !productId) {
+			throw new PolarNotAvailableError();
+		}
+		const link = await this.polarRepository.findLinkByUser(user.id);
+		const client = new PolarClient(effective.access_token, effective.test_mode);
+		const session: PolarCheckoutSessionResponse = await client.createCheckoutSession({
+			productId,
+			customerId: link?.polar_customer_id ?? undefined,
+			externalCustomerId: user.id.toString(),
+			customerEmail: user.email ?? undefined,
+			customerName: user.globalName ?? user.username,
+			metadata: {
+				[POLAR_USER_ID_METADATA_KEY]: user.id.toString(),
+				[POLAR_GIFT_DURATION_METADATA_KEY]: String(POLAR_GIFT_DURATION_MONTHS[duration]),
+			},
 			successUrl: `${Config.endpoints.webApp}/premium-callback?status=success`,
 		});
 		return session.url;
@@ -232,6 +274,8 @@ export class PolarService {
 			monthlyProductId: effective.monthly_product_id,
 			yearlyProductId: effective.yearly_product_id,
 			promoProductId: effective.promo_product_id,
+			gift1MonthProductId: effective.gift_1_month_product_id,
+			gift1YearProductId: effective.gift_1_year_product_id,
 		});
 		await this.polarRepository.recordProcessedEvent(params.webhookId, event.type);
 	}
@@ -240,7 +284,7 @@ export class PolarService {
 		const data = event.data ?? {};
 		if (event.type.startsWith('order.')) {
 			if (event.type === 'order.paid') {
-				await this.handlePaidOrder(data, products.promoProductId);
+				await this.handlePaidOrder(data, products);
 			} else {
 				Logger.info(
 					{subscriptionId: readString(data.subscription_id), orderId: readString(data.id)},
@@ -437,15 +481,20 @@ export class PolarService {
 	}
 
 	/**
-	 * Handles a paid order. Only the configured promo product acts: it is a
-	 * one-time purchase, so it grants a fixed term of premium from the
-	 * payment. Paid orders for the subscription products are recorded only;
-	 * their premium flows through the subscription events.
+	 * Handles a paid order. Two one-time products act: the promo product
+	 * grants the buyer a fixed term of premium, and a gift product mints a
+	 * gift code for the buyer. Paid orders for the subscription products are
+	 * recorded only; their premium flows through the subscription events.
 	 */
-	private async handlePaidOrder(data: Record<string, unknown>, promoProductId: string | null): Promise<void> {
+	private async handlePaidOrder(data: Record<string, unknown>, products: PolarProductIds): Promise<void> {
 		const orderId = readString(data.id);
 		const productId = readString(data.product_id);
-		if (!promoProductId || productId !== promoProductId) {
+		const giftDurationMonths = productId ? this.giftDurationMonths(productId, products) : null;
+		if (giftDurationMonths !== null) {
+			await this.handlePaidGiftOrder(data, orderId, giftDurationMonths);
+			return;
+		}
+		if (!products.promoProductId || productId !== products.promoProductId) {
 			Logger.info(
 				{subscriptionId: readString(data.subscription_id), orderId},
 				'Polar order event recorded: order.paid',
@@ -467,6 +516,78 @@ export class PolarService {
 		const termEnd = addMonths(new Date(), POLAR_PROMO_TERM_MONTHS);
 		await this.premiumService.grantFixedTerm(resolved.userId, termEnd);
 		Logger.info({userId: resolved.userId, orderId, termEnd}, 'Polar promo order granted fixed-term premium');
+	}
+
+	/**
+	 * Maps a paid order's product to a gift length in months, or null when
+	 * the product is not one of the configured gift products.
+	 */
+	private giftDurationMonths(productId: string, products: PolarProductIds): number | null {
+		if (products.gift1MonthProductId && productId === products.gift1MonthProductId) {
+			return POLAR_GIFT_DURATION_MONTHS['1_month'];
+		}
+		if (products.gift1YearProductId && productId === products.gift1YearProductId) {
+			return POLAR_GIFT_DURATION_MONTHS['1_year'];
+		}
+		return null;
+	}
+
+	/**
+	 * Mints a gift code for the buyer of a paid gift order, following the
+	 * store gift fulfilment pattern: the code row itself carries the order
+	 * id as its checkout session id, which doubles as the idempotency key.
+	 * The webhook-id dedupe alone is not enough here, because a redelivery
+	 * under a fresh webhook id would mint a second code for the same order.
+	 */
+	private async handlePaidGiftOrder(
+		data: Record<string, unknown>,
+		orderId: string | null,
+		durationMonths: number,
+	): Promise<void> {
+		if (!orderId) {
+			Logger.info({type: 'order.paid'}, 'Polar gift order had no order id to mint against');
+			return;
+		}
+		const resolved = await this.resolveLinkedUser(data, readString(data.subscription_id));
+		if (!resolved) {
+			Logger.info(
+				{type: 'order.paid', orderId, customerId: extractCustomerId(data)},
+				'Polar webhook event could not be linked to a user',
+			);
+			return;
+		}
+		const buyerId = resolved.userId;
+		const existing = (await this.userRepository.findGiftCodesByCreator(buyerId)).find(
+			(gift) => gift.checkoutSessionId === orderId,
+		);
+		if (existing) {
+			Logger.info({userId: buyerId, orderId, code: existing.code}, 'Polar gift order already minted a gift code');
+			return;
+		}
+		const customerId = extractCustomerId(data);
+		if (customerId) {
+			await this.polarRepository.upsertLink(buyerId, {polar_customer_id: customerId});
+		}
+		const code = await generateUniqueGiftCode((candidate) => this.userRepository.findGiftCode(candidate));
+		const duration = mapGiftDurationMonthsToFields(durationMonths);
+		await this.userRepository.createGiftCode(
+			createGiftCodeRow({
+				code,
+				durationType: duration.durationType,
+				durationQuantity: duration.durationQuantity,
+				createdAt: new Date(),
+				createdByUserId: buyerId,
+				checkoutSessionId: orderId,
+			}),
+		);
+		const buyer = await this.userRepository.findUnique(buyerId);
+		const bumped = await bumpGiftInventory(this.userRepository, this.gatewayService, buyerId, {
+			...(buyer?.hasEverPurchased ? {} : {has_ever_purchased: true}),
+		});
+		if (!bumped) {
+			Logger.error({userId: buyerId, orderId}, 'Polar gift purchaser not found for gift inventory bump');
+		}
+		Logger.info({userId: buyerId, orderId, durationMonths}, 'Polar gift order minted a gift code');
 	}
 
 	private subscriptionPatch(data: Record<string, unknown>): Partial<Omit<PolarSubscriptionRow, 'user_id'>> {
@@ -509,6 +630,8 @@ export class PolarService {
 			monthlyProductId: effective.monthly_product_id,
 			yearlyProductId: effective.yearly_product_id,
 			promoProductId: effective.promo_product_id,
+			gift1MonthProductId: effective.gift_1_month_product_id,
+			gift1YearProductId: effective.gift_1_year_product_id,
 			testMode: effective.test_mode,
 		};
 	}

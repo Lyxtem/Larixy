@@ -130,6 +130,7 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 		isMember,
 		canStartSubscription: subscriptionStatus.canStartSubscription,
 		hasBillingRelationship,
+		polar: premiumState?.polar,
 	});
 	const savingsPercent = yearlySavingsPercent(priceIds?.monthly_amount_minor, priceIds?.yearly_amount_minor);
 	const savingsLabel = savingsPercent != null ? i18n._(SAVE_PERCENT_DESCRIPTOR, {percent: savingsPercent}) : null;

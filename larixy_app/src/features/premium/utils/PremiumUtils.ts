@@ -4,7 +4,11 @@ import {APP_STORE_NAME, GOOGLE_PLAY_NAME} from '@app/features/app/config/I18nDis
 import {DEFAULT_PREMIUM_PRODUCT_NAME, PRODUCT_NAME} from '@app/features/app/config/ProductConstants';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import DeveloperOptions from '@app/features/devtools/state/DeveloperOptions';
-import type {PremiumStateResponse, PriceIdsResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
+import type {
+	PremiumPolarState,
+	PremiumStateResponse,
+	PriceIdsResponse,
+} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import type {PremiumStoreSubscriptionState} from '@larixy/schema/src/domains/premium/StoreBillingSchemas';
 
 export function getPremiumProductName(): string {
@@ -49,10 +53,24 @@ export function canServiceStripeSubscriptions(): boolean {
 	return !RuntimeConfig.isSelfHosted() || RuntimeConfig.stripeServiceable;
 }
 
+export function arePolarGiftPurchasesAvailable(
+	polar: PremiumPolarState | null | undefined,
+	purchaseDisabled = false,
+): boolean {
+	if (!shouldShowPremiumFeatures() || purchaseDisabled) {
+		return false;
+	}
+	return polar?.available === true && (polar.gift_1_month || polar.gift_1_year);
+}
+
 export function areGiftPurchasesAvailable(
 	priceIds: PriceIdsResponse | null | undefined,
 	purchaseDisabled = false,
+	polar?: PremiumPolarState | null,
 ): boolean {
+	if (arePolarGiftPurchasesAvailable(polar, purchaseDisabled)) {
+		return true;
+	}
 	if (!arePremiumPurchasesAvailable(purchaseDisabled)) {
 		return false;
 	}

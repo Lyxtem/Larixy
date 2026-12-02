@@ -14,6 +14,7 @@ import type {
 import type {PolarSubscriptionRow} from '@app/api/database/types/PolarTypes';
 import type {StorePurchaseRow} from '@app/api/database/types/StoreBillingTypes';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
+import type {InstanceConfigRepository} from '@app/api/instance/InstanceConfigRepository';
 import {Logger} from '@app/api/Logger';
 import {getPaymentDisputeRepository} from '@app/api/middleware/ServiceSingletons';
 import type {User} from '@app/api/models/User';
@@ -59,6 +60,7 @@ import type {
 	PendingSubscriptionChangeResponse,
 	PremiumBillingPaymentMethodResponse,
 	PremiumBillingSubscriptionResponse,
+	PremiumPolarState,
 	PremiumPricingState,
 	PremiumStateResponse,
 	PremiumSubscriptionProvider,
@@ -232,6 +234,7 @@ export class PremiumStateService {
 		private readonly cacheService: ICacheService | null = null,
 		private readonly storeBillingRepository: StoreBillingRepository | null = null,
 		private readonly polarRepository: PolarRepository | null = null,
+		private readonly instanceConfigRepository: InstanceConfigRepository | null = null,
 	) {}
 
 	async getState(userId: UserID, countryCode?: string, distribution?: string): Promise<PremiumStateResponse> {
@@ -276,6 +279,7 @@ export class PremiumStateService {
 		]);
 		const storeRow = await this.resolveActiveStoreSubscription(user);
 		const store = storeRow ? mapPremiumStoreSubscriptionState(storeRow) : null;
+		const polar = await this.resolvePolarState();
 		const polarLink = this.polarRepository ? await this.polarRepository.findLinkByUser(user.id) : null;
 		const polarEnd = resolvePolarSubscriptionEnd(polarLink, new Date());
 		const refundEligibilityState = await this.resolveRefundEligibility(user, invoices.allRows);
@@ -329,6 +333,7 @@ export class PremiumStateService {
 				refund_eligibility: refundEligibilityState,
 			},
 			pricing,
+			polar,
 			store,
 			subscription_provider: resolveSubscriptionProvider(
 				user,
@@ -337,6 +342,24 @@ export class PremiumStateService {
 				polarEnd,
 				new Date(),
 			),
+		};
+	}
+
+	/**
+	 * Polar availability for the client, from the effective instance
+	 * config: whether the integration can sell at all, and which gift
+	 * lengths have a configured product. Without an instance config
+	 * repository (embedded constructions, tests) Polar reads as absent.
+	 */
+	private async resolvePolarState(): Promise<PremiumPolarState> {
+		if (!this.instanceConfigRepository) {
+			return {available: false, gift_1_month: false, gift_1_year: false};
+		}
+		const polar = await this.instanceConfigRepository.getEffectivePolarConfig();
+		return {
+			available: polar.available,
+			gift_1_month: polar.gifts_available && polar.gift_1_month_product_id !== null,
+			gift_1_year: polar.gifts_available && polar.gift_1_year_product_id !== null,
 		};
 	}
 

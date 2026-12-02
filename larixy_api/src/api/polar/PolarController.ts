@@ -8,6 +8,7 @@ import type {HonoApp} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {
 	CreatePolarCheckoutRequest,
+	CreatePolarGiftCheckoutRequest,
 	UrlResponse,
 	WebhookReceivedResponse,
 } from '@larixy/schema/src/domains/premium/PremiumSchemas';
@@ -56,6 +57,29 @@ export function PolarController(app: HonoApp) {
 		async (ctx) => {
 			const {billing_cycle: billingCycle} = ctx.req.valid('json');
 			const url = await ctx.get('polarService').createCheckoutSession(ctx.get('user'), billingCycle);
+			return ctx.json({url});
+		},
+	);
+
+	app.post(
+		'/users/@me/premium/polar/gift/checkout',
+		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'create_polar_gift_checkout_session',
+			summary: 'Create Polar gift checkout session',
+			description:
+				'Creates a Polar checkout session for the configured gift product of the requested duration. The paid order mints a gift code for the buyer through the Polar webhook.',
+			responseSchema: UrlResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('json', CreatePolarGiftCheckoutRequest),
+		async (ctx) => {
+			const {duration} = ctx.req.valid('json');
+			const url = await ctx.get('polarService').createGiftCheckoutSession(ctx.get('user'), duration);
 			return ctx.json({url});
 		},
 	);

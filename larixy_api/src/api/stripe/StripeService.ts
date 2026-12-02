@@ -70,6 +70,7 @@ export class StripeService {
 			this.cacheService,
 			this.storeBillingRepository,
 			polarRepository,
+			getInstanceConfigRepository(),
 		);
 		this.distributionPriceSync = this.stripe
 			? new DistributionPriceSync(this.stripe, getInstanceConfigRepository())

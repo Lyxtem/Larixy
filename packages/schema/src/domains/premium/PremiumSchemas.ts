@@ -36,6 +36,18 @@ export const CreatePolarCheckoutRequest = z.object({
 
 export type CreatePolarCheckoutRequest = z.infer<typeof CreatePolarCheckoutRequest>;
 
+export const PolarGiftDuration = z.enum(['1_month', '1_year']);
+
+export type PolarGiftDuration = z.infer<typeof PolarGiftDuration>;
+
+export const CreatePolarGiftCheckoutRequest = z.object({
+	duration: PolarGiftDuration.describe(
+		'Gift length to purchase through Polar; the API checks out the configured Polar product for that gift length',
+	),
+});
+
+export type CreatePolarGiftCheckoutRequest = z.infer<typeof CreatePolarGiftCheckoutRequest>;
+
 export const PriceIdsResponse = z.object({
 	monthly: z.string().nullish().describe('Stripe price ID for the monthly subscription'),
 	yearly: z.string().nullish().describe('Stripe price ID for the yearly subscription'),
@@ -408,11 +420,24 @@ export const PremiumSubscriptionProvider = withOpenApiType(
 
 export type PremiumSubscriptionProvider = z.infer<typeof PremiumSubscriptionProvider>;
 
+export const PremiumPolarState = z.object({
+	available: z.boolean().describe('Whether the Polar integration is available on this instance'),
+	gift_1_month: z
+		.boolean()
+		.describe('Whether a Polar product for the 1 month gift is configured and gift purchases are available'),
+	gift_1_year: z
+		.boolean()
+		.describe('Whether a Polar product for the 1 year gift is configured and gift purchases are available'),
+});
+
+export type PremiumPolarState = z.infer<typeof PremiumPolarState>;
+
 export const PremiumStateResponse = z.object({
 	actual: PremiumActualState,
 	effective: PremiumEffectiveState,
 	billing: PremiumBillingState,
 	pricing: PremiumPricingState,
+	polar: PremiumPolarState,
 	store: PremiumStoreSubscriptionState.nullish().describe(
 		'Active App Store or Google Play subscription, null when no store subscription is active',
 	),
