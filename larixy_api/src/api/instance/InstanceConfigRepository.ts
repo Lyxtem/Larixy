@@ -386,6 +386,16 @@ interface InstanceDodoIntegrationConfig {
 	product_id: string | null;
 }
 
+interface InstancePolarIntegrationConfig {
+	enabled: boolean | null;
+	test_mode: boolean | null;
+	access_token: string | null;
+	webhook_secret: string | null;
+	monthly_product_id: string | null;
+	yearly_product_id: string | null;
+	promo_product_id: string | null;
+}
+
 interface InstanceIntegrationsConfig {
 	gif: InstanceGifIntegrationConfig;
 	youtube: InstanceYoutubeIntegrationConfig;
@@ -393,6 +403,7 @@ interface InstanceIntegrationsConfig {
 	email: InstanceEmailIntegrationConfig;
 	bluesky: InstanceBlueskyIntegrationConfig;
 	dodo: InstanceDodoIntegrationConfig;
+	polar: InstancePolarIntegrationConfig;
 }
 
 interface InstanceGifEffectiveConfig {
@@ -407,6 +418,17 @@ interface InstanceDodoEffectiveConfig {
 	api_key: string | null;
 	webhook_secret: string | null;
 	product_id: string | null;
+	available: boolean;
+}
+
+interface InstancePolarEffectiveConfig {
+	enabled: boolean;
+	test_mode: boolean;
+	access_token: string | null;
+	webhook_secret: string | null;
+	monthly_product_id: string | null;
+	yearly_product_id: string | null;
+	promo_product_id: string | null;
 	available: boolean;
 }
 
@@ -465,6 +487,16 @@ interface InstanceIntegrationsAdminConfig {
 		product_id: string | null;
 		effective_available: boolean;
 	};
+	polar: {
+		enabled: boolean;
+		test_mode: boolean;
+		access_token_set: boolean;
+		webhook_secret_set: boolean;
+		monthly_product_id: string | null;
+		yearly_product_id: string | null;
+		promo_product_id: string | null;
+		effective_available: boolean;
+	};
 }
 
 interface InstanceAttachmentDecayConfig {
@@ -516,6 +548,7 @@ export interface InstanceIntegrationsConfigPatch {
 		keys?: Array<Partial<InstanceBlueskyKeyIntegrationConfig>>;
 	};
 	dodo?: Partial<InstanceDodoIntegrationConfig>;
+	polar?: Partial<InstancePolarIntegrationConfig>;
 }
 
 interface InstanceMediaConfigPatch {
@@ -1312,6 +1345,17 @@ const StoredInstanceIntegrationsSchema = z.object({
 			api_key: StoredIntegrationStringSchema,
 			webhook_secret: StoredIntegrationStringSchema,
 			product_id: StoredIntegrationStringSchema,
+		})
+		.prefault({}),
+	polar: z
+		.object({
+			enabled: StoredNullableBooleanSchema,
+			test_mode: StoredNullableBooleanSchema,
+			access_token: StoredIntegrationStringSchema,
+			webhook_secret: StoredIntegrationStringSchema,
+			monthly_product_id: StoredIntegrationStringSchema,
+			yearly_product_id: StoredIntegrationStringSchema,
+			promo_product_id: StoredIntegrationStringSchema,
 		})
 		.prefault({}),
 }) satisfies z.ZodType<InstanceIntegrationsConfig>;
@@ -2960,6 +3004,10 @@ export class InstanceConfigRepository {
 				...current.dodo,
 				...(config.dodo ?? {}),
 			},
+			polar: {
+				...current.polar,
+				...(config.polar ?? {}),
+			},
 		});
 		return {value: JSON.stringify(next), result: next};
 	}
@@ -3040,6 +3088,24 @@ export class InstanceConfigRepository {
 			webhook_secret: dodo.webhook_secret,
 			product_id: dodo.product_id,
 			available: Boolean(enabled && dodo.api_key && dodo.webhook_secret && dodo.product_id),
+		};
+	}
+
+	async getEffectivePolarConfig(): Promise<InstancePolarEffectiveConfig> {
+		const integrations = await this.getInstanceIntegrationsConfig();
+		const polar = integrations.polar;
+		const enabled = polar.enabled ?? false;
+		return {
+			enabled,
+			test_mode: polar.test_mode ?? true,
+			access_token: polar.access_token,
+			webhook_secret: polar.webhook_secret,
+			monthly_product_id: polar.monthly_product_id,
+			yearly_product_id: polar.yearly_product_id,
+			promo_product_id: polar.promo_product_id,
+			available: Boolean(
+				enabled && polar.access_token && polar.webhook_secret && (polar.monthly_product_id || polar.yearly_product_id),
+			),
 		};
 	}
 
@@ -3242,6 +3308,20 @@ export class InstanceConfigRepository {
 					secretIsSet(integrations.dodo.api_key) &&
 					secretIsSet(integrations.dodo.webhook_secret) &&
 					secretIsSet(integrations.dodo.product_id),
+			},
+			polar: {
+				enabled: integrations.polar.enabled ?? false,
+				test_mode: integrations.polar.test_mode ?? true,
+				access_token_set: secretIsSet(integrations.polar.access_token),
+				webhook_secret_set: secretIsSet(integrations.polar.webhook_secret),
+				monthly_product_id: integrations.polar.monthly_product_id,
+				yearly_product_id: integrations.polar.yearly_product_id,
+				promo_product_id: integrations.polar.promo_product_id,
+				effective_available:
+					(integrations.polar.enabled ?? false) &&
+					secretIsSet(integrations.polar.access_token) &&
+					secretIsSet(integrations.polar.webhook_secret) &&
+					(secretIsSet(integrations.polar.monthly_product_id) || secretIsSet(integrations.polar.yearly_product_id)),
 			},
 		};
 	}

@@ -112,4 +112,20 @@ export const IntegrationRateLimitConfigs = {
 		bucket: 'dodo:webhook',
 		config: {limit: 300, windowMs: ms('1 minute'), exemptFromGlobal: true},
 	} as RouteRateLimitConfig,
+	POLAR_CHECKOUT: {
+		bucket: 'polar:checkout',
+		config: {limit: 3, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
+	POLAR_CANCEL: {
+		bucket: 'polar:subscription:cancel',
+		config: {limit: 5, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
+	POLAR_PORTAL: {
+		bucket: 'polar:customer_portal',
+		config: {limit: 5, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
+	POLAR_WEBHOOK: {
+		bucket: 'polar:webhook',
+		config: {limit: 300, windowMs: ms('1 minute'), exemptFromGlobal: true},
+	} as RouteRateLimitConfig,
 } as const;

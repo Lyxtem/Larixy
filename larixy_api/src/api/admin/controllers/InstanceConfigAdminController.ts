@@ -660,6 +660,17 @@ function toIntegrationsPatch(
 				product_id: readOptionalField(integrations.dodo, 'product_id'),
 			})
 		: undefined;
+	patch.polar = integrations.polar
+		? omitUndefinedFields({
+				enabled: readOptionalField(integrations.polar, 'enabled'),
+				test_mode: readOptionalField(integrations.polar, 'test_mode'),
+				access_token: readOptionalField(integrations.polar, 'access_token'),
+				webhook_secret: readOptionalField(integrations.polar, 'webhook_secret'),
+				monthly_product_id: readOptionalField(integrations.polar, 'monthly_product_id'),
+				yearly_product_id: readOptionalField(integrations.polar, 'yearly_product_id'),
+				promo_product_id: readOptionalField(integrations.polar, 'promo_product_id'),
+			})
+		: undefined;
 	return patch;
 }
 
