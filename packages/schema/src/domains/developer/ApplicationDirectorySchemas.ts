@@ -41,6 +41,12 @@ export const DirectoryListingListResponse = z.array(DirectoryListingResponse);
 
 export type DirectoryListingListResponse = z.infer<typeof DirectoryListingListResponse>;
 
+export const DirectoryReviewQuery = z.object({
+	status: z.enum(['draft', 'pending', 'approved', 'rejected', 'unlisted']).default('pending'),
+});
+
+export type DirectoryReviewQuery = z.infer<typeof DirectoryReviewQuery>;
+
 export const DirectoryReviewRequest = z.object({
 	decision: z.enum(['approved', 'rejected']).describe('The review decision'),
 	reason: z
