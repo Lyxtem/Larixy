@@ -2506,10 +2506,20 @@ msgstr "@"
 msgid "@mention"
 msgstr "paminėjimas"
 
+#. Price suffix for the monthly Premium plan in the Polar billing section.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "/month"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
 msgid "/tts"
 msgstr "/tts"
+
+#. Price suffix for the yearly Premium plan in the Polar billing section.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "/year"
+msgstr ""
 
 #. Settings search synonym for the Operator Pass settings tab. #operators is a channel name, keep it as is.
 #: src/features/user/components/settings_utils/search_index/OperatorPassIndex.ts
@@ -2656,6 +2666,11 @@ msgstr "1 savaitė"
 msgid "1 year"
 msgstr "1 metus"
 
+#. Getting started step in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "1. Create an application and copy its bot token from the Bot module."
+msgstr ""
+
 #. Timeout duration option for moderating a member.
 #: src/features/moderation/components/modals/TimeoutMemberOptions.ts
 msgid "10 minutes"
@@ -2724,6 +2739,11 @@ msgstr "2–32 simboliai: raidės, skaičiai ir pabraukimo brūkšniai."
 msgid "2 weeks"
 msgstr "2 savaitės"
 
+#. Getting started step in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "2. Install the SDK: the official TypeScript SDK covers REST and the gateway with typed events."
+msgstr ""
+
 #. Thread auto archive duration option.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "24 hours"
@@ -2773,6 +2793,11 @@ msgstr "3 nariai (rašo)"
 msgid "3 months"
 msgstr "3 mėnesiai"
 
+#. Getting started step in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "3. Use the Installation module to generate an invite link and add the bot to a server."
+msgstr ""
+
 #. Fixed duration label for a 30-minute interval. Used as a standalone label in duration text or option lists.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "30 minutes"
@@ -2781,6 +2806,11 @@ msgstr "30 minučių"
 #: src/features/user/components/modals/tabs/component_gallery_tab/IndicatorsTab.tsx
 msgid "32px, 2 members"
 msgstr "32 pikseliai, 2 nariai"
+
+#. Getting started step in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "4. Reach 100 servers to become verified, then submit the application to the public Directory."
+msgstr ""
 
 #: src/features/app/components/pages/NotFoundPage.tsx
 msgid "404: page not found"
@@ -2905,6 +2935,8 @@ msgid "a forwarded message"
 msgstr "persiųsta žinutė"
 
 #. Description text in the bot profile section.
+#. Placeholder in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/BotProfileSection.tsx
 msgid "A helpful bot that does amazing things!"
 msgstr "Naudingas botas, kuris daro nuostabius dalykus!"
@@ -2962,6 +2994,11 @@ msgstr "Daugkartinio naudojimo komponentas tuščioms būsenoms, klaidoms ir bū
 #: src/features/search/utils/SearchUtils.ts
 msgid "a rich embed or link preview (not an uploaded file)"
 msgstr "raiškusis įterptasis elementas arba nuorodos peržiūra (ne įkeltas failas)"
+
+#. Partner checklist item: the server has a rules channel.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "A rules channel is set up"
+msgstr ""
 
 #. Plutonium page comparison row label for per-community profiles.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -3025,10 +3062,18 @@ msgstr "Apie mane"
 msgid "About me is too long"
 msgstr "Aprašymas per ilgas"
 
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "About US$3.33 per month"
+msgstr ""
+
 #. Short label in the inputs tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.tsx
 msgid "About you"
 msgstr "Apie jus"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "About your community"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -3399,6 +3444,11 @@ msgstr "Pridėti žymeklį"
 msgid "Add a description (optional)"
 msgstr "Pridėkite aprašymą (nebūtina)"
 
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Add a developer by their user ID. They join immediately with the role you pick."
+msgstr ""
+
 #. Empty-state hint in the friends list when the user has no friends yet.
 #: src/features/relationship/utils/FriendsListUtils.tsx
 msgid "Add a friend to get started."
@@ -3408,6 +3458,10 @@ msgstr "Pridėkite draugą, kad pradėtumėte."
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Add a keybind"
 msgstr "Pridėti spartųjį klavišą"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Add a link"
+msgstr ""
 
 #. Body of the optional, dismissible offer to add a passkey.
 #: src/features/auth/components/modals/AuthenticatorOfferModal.tsx
@@ -3439,7 +3493,9 @@ msgstr "Prieš atjungdamas vienkartinį prisijungimą, pridėk slaptažodį arba
 msgid "Add a tag"
 msgstr "Pridėti žymą"
 
+#. Placeholder in the developer portal.
 #. Placeholder in the tag input on the form for applying to Explore. "Enter" refers to the Enter/Return key.
+#: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Add a tag and press Enter"
 msgstr "Pridėkite žymą ir paspauskite Enter"
@@ -3835,11 +3891,22 @@ msgstr "Pridėti elementą"
 msgid "Add keybind"
 msgstr "Pridėti spartųjį klavišą"
 
+#. Button that validates and links a new streaming channel in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Add link"
+msgstr ""
+
 #. Title of the native file picker that selects local theme files to add.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/theme_settings/components/AssetsSection.tsx
 msgid "Add local files"
 msgstr "Pridėti vietinius failus"
+
+#. Button label in the developer portal.
+#. Card title in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Add member"
+msgstr ""
 
 #. Title of the second step of the channel create modal when the channel is private.
 #: src/features/channel/components/modals/ChannelCreateModal.tsx
@@ -3896,6 +3963,11 @@ msgstr "Pridėti reakcijas"
 msgid "Add redirect"
 msgstr "Pridėti nukreipimą"
 
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Add redirect URI"
+msgstr ""
+
 #. Button or menu action label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
 msgid "Add reverse image search"
@@ -3945,6 +4017,10 @@ msgstr "Pridėti žymą"
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Add tags"
 msgstr "Pridėti žymas"
+
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "Add the channels where you stream. When you go live, Larixy announces it in this community automatically."
+msgstr ""
 
 #. Row description for "Import library" in Settings > Themes.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -4122,6 +4198,11 @@ msgstr "Koreguoti šrifto dydį pokalbių srityje."
 msgid "Adjust the master volume for all notification sounds"
 msgstr "Koreguoti visų pranešimų garsų pagrindinį garsumą"
 
+#. Team role label in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Admin"
+msgstr ""
+
 #. Permission name: grants all permissions and bypasses restrictions.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Administrator"
@@ -4221,6 +4302,11 @@ msgstr "Įspėjimai ir informaciniai blokai"
 msgid "Alerts and callouts"
 msgstr "Įspėjimai ir pastabos"
 
+#. Label of the channel picker in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Alerts channel"
+msgstr ""
+
 #. Label in the guild invite splash settings field.
 #. Label in the invite page preview modal.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildInviteSplashSettingsField.tsx
@@ -4269,6 +4355,11 @@ msgstr "Viskas <0/>, amžinai. Jokių sąskaitų, jokių atnaujinimų."
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 msgid "All actions"
 msgstr "Visi veiksmai"
+
+#. Back link in the developer portal sidebar.
+#: src/features/developers/components/DeveloperSidebar.tsx
+msgid "All applications"
+msgstr ""
 
 #. Message search scope menu item. Searches across every joined community.
 #. Short label in the entrance sound section. Keep it concise.
@@ -4518,6 +4609,11 @@ msgstr "Leisti permatomą darbalaukio langą"
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/BotProfileSection.tsx
 msgid "Allow users to send this bot friend requests for manual approval."
 msgstr "Leisti naudotojams siųsti šiam botui draugystės užklausas, kurias reikės patvirtinti rankiniu būdu."
+
+#. Toggle description in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
+msgid "Allow users to send this bot friend requests."
+msgstr ""
 
 #: src/features/connection/components/modals/EditConnectionModal.tsx
 msgid "Allow your friends to see this connection"
@@ -4801,6 +4897,13 @@ msgstr "įkeltas paveikslėlio failas"
 msgid "an uploaded video file"
 msgstr "įkeltas vaizdo įrašas"
 
+#. Developer portal module name.
+#. Developer portal module title.
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "Analytics"
+msgstr ""
+
 #: src/features/guild/components/modals/GuildOwnershipWarningModal.tsx
 msgid "and {remainingCount} more"
 msgstr "ir dar {remainingCount}"
@@ -5067,6 +5170,11 @@ msgstr "Bet kokia reikšmė nuo 0 iki {maxInviteUses}. 0 reiškia, kad apribojim
 msgid "Anyone"
 msgstr "Bet kas"
 
+#. Toggle description in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
+msgid "Anyone can add this bot to their server. Turn it off to keep the bot private to you and your teams."
+msgstr ""
+
 #. Privacy > Communication: select option allowing anyone to add the user to group chats.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/CommunicationTab.tsx
 msgid "Anyone can add you to group chats"
@@ -5180,6 +5288,11 @@ msgstr "Prideda ┬─┬ ノ( ゜-゜ノ) prie jūsų žinutės."
 msgid "Application access revoked"
 msgstr "Programos prieiga atšaukta"
 
+#. Toast in the developer portal.
+#: src/features/developers/components/modules/DangerModule.tsx
+msgid "Application deleted"
+msgstr ""
+
 #. Settings content title shown while a developer application detail page is loading.
 #. Settings content title shown while a developer application detail page is loading.
 #: src/features/app/components/dialogs/components/DesktopSettingsView.tsx
@@ -5192,7 +5305,9 @@ msgstr "Programos informacija"
 msgid "Application icon badge"
 msgstr "Programėlės piktogramos ženklelis"
 
+#. Field label in the developer portal.
 #. Short label in the application header. Keep it concise.
+#: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/ApplicationHeader.tsx
 msgid "Application ID"
 msgstr "Programos ID"
@@ -5220,10 +5335,20 @@ msgstr "Paraiška į skiltį „Naršyti“ išsiųsta"
 msgid "Application to Explore withdrawn"
 msgstr "Paraiška į skiltį „Naršyti“ atšaukta"
 
+#. Toast in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Application transferred"
+msgstr ""
+
 #. Short label in the application detail. Keep it concise.
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Application updated successfully"
 msgstr "Programa sėkmingai atnaujinta"
+
+#. Suffix for a team application count in the developer portal. The count is shown before this word.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "applications"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tab label in the screen-share picker. Lists shareable app windows.
@@ -5261,6 +5386,10 @@ msgstr "Taikyti"
 msgid "Apply changes"
 msgstr "Pritaikyti pakeitimus"
 
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Apply for Partner"
+msgstr ""
+
 #. Completion in the quick CSS editor that inserts an @media rule.
 #: src/features/theme_settings/editor/CssCompletions.ts
 msgid "Apply rules at some window sizes"
@@ -5286,10 +5415,19 @@ msgstr "Taikyti visoms bendruomenėms"
 msgid "Approve this app from the {productName} app you already use. No password needed."
 msgstr "Patvirtinkite šią programėlę iš jau naudojamos {productName} programėlės. Slaptažodis nereikalingas."
 
+#. Directory listing status in the developer portal.
+#. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The community has been approved and is listed.
+#: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Approved"
 msgstr "Patvirtinta"
+
+#. Section subtitle in the developer portal home.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Approved applications anyone can discover and install."
+msgstr ""
 
 #. Short label in the Explore page sidebar. Keep it concise.
 #: src/features/discovery/discovery/DiscoverySidebar.tsx
@@ -5324,6 +5462,11 @@ msgstr "Ar tikrai norite ištrinti {threadName}? Tai negalima atšaukti."
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Are you sure you want to delete <0>{0}</0>?"
 msgstr "Ar tikrai norite ištrinti <0>{0}</0>?"
+
+#. placeholder {0}: application.name
+#: src/features/developers/components/modules/DangerModule.tsx
+msgid "Are you sure you want to delete <0>{0}</0>? This action cannot be undone. All associated data, including the bot user, will be permanently deleted."
+msgstr ""
 
 #. Destructive confirmation for deleting a channel category.
 #. Destructive confirmation for deleting a channel.
@@ -5467,9 +5610,24 @@ msgstr "Ištekliai"
 msgid "Assistive technology"
 msgstr "Pritaikymo neįgaliesiems technologijos"
 
+#. Partner checklist item: minimum member count. {required} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "At least {required} members"
+msgstr ""
+
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
 msgid "At least one channel must have \"{viewChannelPermissionLabel}\" permission enabled for {EVERYONE_MENTION} in order for the vanity URL to work. Currently, no channels are viewable to {EVERYONE_MENTION}."
 msgstr "Kad pasirinktinis URL veiktų, bent vienas kanalas turi turėti įjungtą „{viewChannelPermissionLabel}“ leidimą, skirtą {EVERYONE_MENTION}. Šiuo metu {EVERYONE_MENTION} negali matyti jokių kanalų."
+
+#. Notice in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "At least one install context must stay enabled."
+msgstr ""
+
+#. Directory checklist item in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "At least one tag"
+msgstr ""
 
 #. Error shown when the user sends a new media channel post without an image or video attachment.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -5767,6 +5925,11 @@ msgstr "Autorizacija nepavyko"
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
 msgid "Authorization failed. Try again."
 msgstr "Autorizacija nepavyko. Bandykite dar kartą."
+
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Authorization URL generator"
+msgstr ""
 
 #. OAuth authorization primary button. Grants the selected OAuth access.
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthAuthorizeActions.tsx
@@ -6083,6 +6246,8 @@ msgstr "Grįžti į skambutį"
 msgid "Back to GIF categories"
 msgstr "Atgal į GIF kategorijas"
 
+#. Button label in the developer portal.
+#: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Back to list"
 msgstr "Grįžti į sąrašą"
@@ -6308,7 +6473,9 @@ msgid "Banned users"
 msgstr "Užblokuoti nariai"
 
 #. Button or menu action label in the guild banner upload field. Keep it concise. Keep the tone plain and specific.
+#. Field label in the developer portal.
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildBannerUploadField.tsx
 #: src/features/user/components/modals/tabs/my_profile_tab/BannerUploader.tsx
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -6647,7 +6814,11 @@ msgstr "Sistemos paleidimas"
 msgid "Borders & focus"
 msgstr "Kraštinės ir fokusavimas"
 
+#. Developer portal module name.
+#. Developer portal module title.
 #: src/features/channel/components/ChannelUserTag.tsx
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/BotModule.tsx
 msgid "Bot"
 msgstr "Botas"
 
@@ -6672,7 +6843,9 @@ msgstr "Boto reklamjuostė"
 msgid "Bot banner preview"
 msgstr "Boto reklamjuostės peržiūra"
 
+#. Field label in the developer portal.
 #. Short label in the bot profile section. Keep it concise.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/BotProfileSection.tsx
 msgid "Bot bio"
 msgstr "Boto biografija"
@@ -6702,7 +6875,14 @@ msgstr "Boto kvietimas"
 msgid "Bot invite (no external redirect)"
 msgstr "Boto kvietimas (be išorinio nukreipimo)"
 
+#. Directory checklist item in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Bot is public"
+msgstr ""
+
+#. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Bot permissions"
@@ -6713,7 +6893,9 @@ msgstr "boto leidimai"
 msgid "Bot permissions cannot be negative."
 msgstr "Boto leidimai negali būti neigiami."
 
+#. Card title in the developer portal.
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Bot profile"
 msgstr "Boto profilis"
@@ -6723,12 +6905,16 @@ msgstr "Boto profilis"
 msgid "Bot scope requested"
 msgstr "Užklausta boto aprėptis"
 
+#. Card title in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Bot token"
 msgstr "Boto prieigos raktas"
 
 #. Description text in the application detail. Keep the tone plain and specific.
+#. Toast in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Bot token regenerated. Update any code that uses the old token."
 msgstr "Boto prieigos raktas iš naujo sugeneruotas. Atnaujinkite visą kodą, kuriame naudojamas senas raktas."
@@ -6885,10 +7071,20 @@ msgstr "Naršyklės su tamsiąja tema rodo šį paveikslėlį vietoj svetainės 
 msgid "Build a downloadable archive of your account data, including messages and attachment URLs. Most people want everything, but you can narrow the scope below."
 msgstr "Sukursite atsisiunčiamą savo paskyros duomenų archyvą, įskaitant žinutes ir priedų URL. Dauguma žmonių renkasi viską, bet toliau galite susiaurinti apimtį."
 
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Build a link that starts the authorization flow with the scopes and permissions you pick."
+msgstr ""
+
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Build an authorization URL with scopes, redirects, and bot permissions"
 msgstr "Sukurti autorizavimo URL su aprėptimis, nukreipimais ir boto leidimais"
+
+#. Subtitle of the developer portal home.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Build bots and integrations for Larixy communities. Pick an application to manage it, or create a new one."
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -7237,6 +7433,8 @@ msgid "Can't upload files here"
 msgstr "Čia negalima įkelti failų"
 
 #. Action label for dismissing a mass-mention warning.
+#. Button label in the developer portal.
+#. Button label in the developer portal.
 #. Button label that closes the emoji rename popout without saving.
 #. Button that closes the delete channel confirmation without deleting.
 #. Button that closes the device logout confirmation without changes.
@@ -7259,6 +7457,8 @@ msgstr "Čia negalima įkelti failų"
 #: src/features/channel/components/modals/CreateDMModal.tsx
 #: src/features/connection/components/modals/AddConnectionModal.tsx
 #: src/features/connection/components/modals/EditConnectionModal.tsx
+#: src/features/developers/components/CreateTeamModal.tsx
+#: src/features/developers/components/modules/DangerModule.tsx
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
 #: src/features/expressions/components/modals/AddFavoriteMemeModal.tsx
 #: src/features/expressions/components/modals/AddGuildStickerModal.tsx
@@ -7334,11 +7534,13 @@ msgstr "Atšaukti suplanuotą keitimą"
 #. Billing button that starts subscription cancellation.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionActions.tsx
+#: src/features/premium/components/PolarPremiumSection.tsx
 #: src/features/user/components/modals/tabs/SubscriptionsTab.tsx
 #: src/features/user/components/settings_utils/search_index/SubscriptionsIndex.ts
 msgid "Cancel subscription"
 msgstr "Atšaukti prenumeratą"
 
+#: src/features/premium/components/PolarPremiumSection.tsx
 #: src/features/user/components/modals/tabs/SubscriptionsTab.tsx
 msgid "Cancel subscription?"
 msgstr "Atšaukti prenumeratą?"
@@ -7372,6 +7574,11 @@ msgstr "Aido slopinimas"
 #: src/features/app/components/layout/NativeDownloads.tsx
 msgid "Cancelled. The partial file was deleted."
 msgstr "Atšaukta. Dalinis failas ištrintas."
+
+#. Status line in the Polar billing section for a subscription set to cancel; date is when Premium ends.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Cancels on {date}. You keep Premium until then."
+msgstr ""
 
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionDescription.tsx
 msgid "Cancels on <0>{cancelDate}</0>. <1/> remain active until then."
@@ -7553,11 +7760,6 @@ msgstr "Keisti el. paštą"
 msgid "Change emoji"
 msgstr "Keisti jaustuką"
 
-#. Completion in the quick CSS editor that inserts a :root rule, where theme variables are set.
-#: src/features/theme_settings/editor/CssCompletions.ts
-msgid "Change Larixy variables"
-msgstr "Keisti Larixy kintamuosius"
-
 #. Generic action label that opens the friend-nickname edit flow.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Change friend nickname"
@@ -7601,6 +7803,11 @@ msgstr "Pakeisti kvietimo foną"
 #: src/features/channel/components/embeds/attachments/TextualAttachmentLanguageCombobox.tsx
 msgid "Change language"
 msgstr "Keisti kalbą"
+
+#. Completion in the quick CSS editor that inserts a :root rule, where theme variables are set.
+#: src/features/theme_settings/editor/CssCompletions.ts
+msgid "Change Larixy variables"
+msgstr "Keisti Larixy kintamuosius"
 
 #. Group DM action that lets the current user change their own nickname in the group.
 #: src/features/ui/action_menu/GroupDMContextMenu.tsx
@@ -7939,6 +8146,11 @@ msgstr "Pakeistas patvirtinimo lygis iš {oldLevel} į {newLevel}"
 msgid "Changed the voice region from {oldRegion} to {newRegion}"
 msgstr "Pakeistas balso regionas iš {oldRegion} į {newRegion}"
 
+#. Toast shown after saving in the developer portal.
+#: src/features/developers/components/DeveloperShared.tsx
+msgid "Changes saved"
+msgstr ""
+
 #. Shown at the bottom of the quick CSS editor window while it edits quick CSS.
 #: src/features/theme_settings/components/QuickCssFiles.tsx
 msgid "Changes show in the app as you type."
@@ -8039,6 +8251,11 @@ msgstr "Kanalas ištrintas"
 msgid "Channel details sections"
 msgstr "Kanalo informacijos skiltys"
 
+#. Confirmation under a streaming channel link after it validated. {channelName} is the resolved channel name on the platform.
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "Channel found: {channelName}"
+msgstr ""
+
 #. Toast confirming the channel ID was copied to the clipboard.
 #. Toast confirming the channel ID was copied to the clipboard.
 #: src/features/ui/action_menu/items/ChannelMenuData.tsx
@@ -8057,6 +8274,11 @@ msgstr "Kanalo ID nukopijuotas į iškarpinę"
 #: src/features/messaging/components/markdown/renderers/MentionRenderer.tsx
 msgid "channel link"
 msgstr "kanalo nuoroda"
+
+#. Label of the input where a new streaming channel link is pasted in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Channel link"
+msgstr ""
 
 #. Toast confirming the channel link was copied to the clipboard.
 #: src/features/ui/action_menu/items/ChannelMenuData.tsx
@@ -8217,6 +8439,11 @@ msgstr "pokalbių įvestis"
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Chat keybinds"
 msgstr "Pokalbių spartieji klavišai"
+
+#. Button that validates a streaming channel link in the create-community flow.
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "Check"
+msgstr ""
 
 #. Button on Linux that checks again whether the desktop offers system-wide shortcuts, for example after the desktop service started. Keep it short.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
@@ -8710,6 +8937,11 @@ msgstr "Užregistruoti paskyrą"
 msgid "Claim gift"
 msgstr "Atsiimti dovaną"
 
+#. Plutonium page launch offer banner button that starts the one-time offer checkout.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Claim the offer"
+msgstr ""
+
 #. Short label in the authentication claim account modal. Keep the tone plain and specific.
 #. Title of the error modal shown when an unclaimed account tries to start a DM.
 #: src/features/app/components/alerts/DmActionErrorModal.tsx
@@ -8992,12 +9224,21 @@ msgstr "Spustelėkite, kad peržiūrėtumėte visas reakcijas"
 msgid "Client"
 msgstr "Klientas"
 
+#. Field label in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Client ID"
+msgstr ""
+
+#. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Client secret"
 msgstr "Kliento paslaptis"
 
 #. Description text in the application detail.
+#. Toast in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Client secret regenerated. Update any code that uses the old secret."
 msgstr "Kliento paslaptis sugeneruota iš naujo. Atnaujinkite visą kodą, kuriame naudojama senoji paslaptis."
@@ -9417,11 +9658,13 @@ msgid "Communities you join from now on will use this. Your current communities 
 msgstr "Atsidarysite naujas bendruomenes naudodami šiuos nustatymus. Dabartinės bendruomenės išsaugos savo nustatymus."
 
 #. Community settings sidebar category grouping Explore and the vanity URL.
+#. Community type option in the create-community flow: a general community.
 #. Field label in the follow announcement channel dialog. The user picks the community that receives updates.
 #. Generic label for a community. Used as a field label, filter label, or fallback community name.
 #. Tag shown next to messages copied from a followed announcement channel. Keep it one short word.
 #: src/features/channel/components/ChannelUserTag.tsx
 #: src/features/channel/components/modals/ChannelFollowModal.tsx
+#: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/GuildSettingsConstants.ts
 msgid "Community"
@@ -9607,6 +9850,10 @@ msgstr "Bendruomenės nustatymai"
 msgid "Community temporarily unavailable"
 msgstr "Bendruomenė laikinai nepasiekiama"
 
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Community type"
+msgstr ""
+
 #. Accessible label for the unread badges level radio group in the community notification settings modal.
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
 msgid "Community unread badge level"
@@ -9671,6 +9918,11 @@ msgstr "Užbaigti mokėjimą"
 #: src/features/app/components/layout/NativeDownloads.tsx
 msgid "Completed"
 msgstr "Baigta"
+
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Completeness checklist"
+msgstr ""
 
 #: src/features/auth/components/pages/SignInLinkPage.tsx
 #: src/features/auth/components/pages/SsoCallbackPage.tsx
@@ -10259,7 +10511,9 @@ msgid "Content blocked"
 msgstr "Turinys užblokuotas"
 
 #. Category dropdown option in the "Explore" tab in community settings. Communities run by an individual creator.
+#. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Content creator"
 msgstr "Turinio kūrėjas"
 
@@ -10477,9 +10731,11 @@ msgid "Copied stats JSON to clipboard"
 msgstr "Statistikos JSON nukopijuotas į iškarpinę"
 
 #. Generic success toast confirming that content was copied to the clipboard.
+#. Toast shown after copying a value in the developer portal.
 #. Toast shown after copying text to the clipboard succeeds.
 #. Toast shown after copying text to the clipboard succeeds.
 #: src/features/app/components/BootstrapErrorScreen.tsx
+#: src/features/developers/components/DeveloperShared.tsx
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
 #: src/features/ui/commands/TextCopyCommands.ts
 msgid "Copied to clipboard"
@@ -10696,7 +10952,9 @@ msgstr "Kopijuoti eilutes, skirtas hyprland.conf"
 msgid "Copy lines for hyprland.lua"
 msgstr "Kopijuoti eilutes, skirtas hyprland.lua"
 
+#. Button label in the developer portal.
 #. Generic action label that copies a URL to the clipboard.
+#: src/features/developers/components/modules/InstallModule.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/index.tsx
@@ -10815,6 +11073,11 @@ msgstr "Nukopijuokite sąrankos raktą į savo autentifikavimo programėlę."
 msgid "Copy thread ID"
 msgstr "Kopijuoti gijos ID"
 
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Copy URL"
+msgstr ""
+
 #. Developer-mode action that copies a user snowflake/ID to the clipboard.
 #: src/features/app/components/floating/UserAreaPopout.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -10910,10 +11173,20 @@ msgstr "Nepavyko priimti draugystės užklausos"
 msgid "Couldn't accept the friend request. Try again."
 msgstr "Nepavyko priimti draugystės užklausos. Bandykite dar kartą."
 
+#. Error modal title in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Couldn't add member"
+msgstr ""
+
 #. Error modal title shown when a custom Explore tag cannot be added.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Couldn't add tag"
 msgstr "Nepavyko pridėti žymos"
+
+#. Error toast when a streaming channel link could not be validated or added.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Couldn't add that link. Check the URL and try again."
+msgstr ""
 
 #. Body of the generic fallback error modal shown when adding a friend to a group DM fails.
 #: src/features/channel/components/alerts/GroupDmRecipientErrorModalUtils.tsx
@@ -10955,8 +11228,10 @@ msgstr "Nepavyko atšaukti draugystės užklausos. Bandykite dar kartą."
 msgid "Couldn't cancel your pending billing change"
 msgstr "Nepavyko atšaukti laukiančio atsiskaitymo pakeitimo"
 
+#. Title of the error modal shown when cancelling a Polar subscription fails.
 #. Title of the generic fallback error modal shown when cancelling a Plutonium subscription fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+#: src/features/premium/hooks/usePolarSubscriptionActions.ts
 msgid "Couldn't cancel your subscription"
 msgstr "Nepavyko atšaukti prenumeratos"
 
@@ -11052,6 +11327,11 @@ msgstr "Nepavyko sukurti kvietimo nuorodos"
 msgid "Couldn't create role"
 msgstr "Nepavyko sukurti vaidmens"
 
+#. Error modal title in the developer portal.
+#: src/features/developers/components/CreateTeamModal.tsx
+msgid "Couldn't create team"
+msgstr ""
+
 #. Toast shown when building the recovery kit PDF fails.
 #: src/features/auth/components/modals/RecoveryKitModal.tsx
 msgid "Couldn't create the PDF. Try again or print the kit instead."
@@ -11077,7 +11357,9 @@ msgstr "Nepavyko sukurti jūsų atkūrimo rinkinio. Vėliau galėsite jį sukurt
 msgid "Couldn't crop image"
 msgstr "Nepavyko apkarpyti paveikslėlio"
 
+#. Error modal title in the developer portal.
 #. Title of the error modal shown when deleting a developer application fails.
+#: src/features/developers/components/modules/DangerModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Couldn't delete application"
 msgstr "Nepavyko ištrinti programos"
@@ -11143,6 +11425,11 @@ msgstr "Nepavyko užbaigti lengvatinio laikotarpio"
 #: src/features/channel/components/alerts/GroupDmRecipientErrorModalUtils.tsx
 msgid "Couldn't generate an invite link. Please try again."
 msgstr "Nepavyko sugeneruoti kvietimo nuorodos. Bandykite dar kartą."
+
+#. Error modal title in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Couldn't generate the URL"
+msgstr ""
 
 #. Title of the error modal shown when ignoring an incoming friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -11222,6 +11509,10 @@ msgstr "Nepavyko įkelti nuostatų"
 msgid "Couldn't load the offer. Try again later."
 msgstr "Nepavyko įkelti pasiūlymo. Bandykite vėliau."
 
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Couldn't load the Partner program right now. Try again in a moment."
+msgstr ""
+
 #. Error in the Operator Pass checkout dialog when the price could not be loaded.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
 msgid "Couldn't load the price. Try again."
@@ -11237,6 +11528,7 @@ msgstr "Nepavyko įkelti pranešimo formos."
 msgid "Couldn't load the template automatically. Open the link below in your browser, then copy the entire JSON response and paste it into the box."
 msgstr "Nepavyko automatiškai įkelti šablono. Atsidarykite toliau pateiktą nuorodą savo naršyklėje, tada nukopijuokite visą JSON atsakymą ir įklijuokite jį į laukelį."
 
+#: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Couldn't load this application"
 msgstr "Nepavyko įkelti šios programos"
@@ -11310,10 +11602,17 @@ msgstr "Nepavyko išpirkti šios dovanos. Bandykite dar kartą."
 msgid "Couldn't refund this purchase"
 msgstr "Nepavyko grąžinti pinigų už šį pirkinį"
 
+#. Error modal title in the developer portal.
 #. Title of the error modal shown when regenerating a client secret or bot token fails.
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Couldn't regenerate secret"
 msgstr "Nepavyko iš naujo sugeneruoti paslapties"
+
+#. Error modal title in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
+msgid "Couldn't regenerate token"
+msgstr ""
 
 #. Title of the generic fallback error modal shown when rejoining the Visionary community fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCommunityActions.tsx
@@ -11334,6 +11633,11 @@ msgstr "Nepavyko pašalinti draugo"
 #: src/features/ui/action_menu/GroupDMContextMenu.tsx
 msgid "Couldn't remove from group"
 msgstr "Nepavyko pašalinti iš grupės"
+
+#. Error modal title in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Couldn't remove the listing"
+msgstr ""
 
 #. Toast error shown when removing the current account from the device fails.
 #: src/features/auth/utils/AccountSwitcherModalUtils.tsx
@@ -11382,6 +11686,19 @@ msgstr "Nepavyko paskambinti šiam asmeniui"
 msgid "Couldn't run that command: {detail}"
 msgstr "Nepavyko įvykdyti komandos: {detail}"
 
+#. Error modal title in the developer portal.
+#. Error modal title in the developer portal.
+#. Error modal title in the developer portal.
+#. Error modal title in the developer portal.
+#. Error modal title in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
+#: src/features/developers/components/modules/GeneralModule.tsx
+#: src/features/developers/components/modules/InstallModule.tsx
+#: src/features/developers/components/modules/OAuthModule.tsx
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Couldn't save changes"
+msgstr ""
+
 #. Title of the error dialog shown when saving the channel overview settings failed.
 #: src/features/channel/components/modals/channel_tabs/ChannelOverviewTab.tsx
 msgid "Couldn't save channel settings"
@@ -11391,6 +11708,11 @@ msgstr "Nepavyko įrašyti kanalo nustatymų"
 #: src/features/user/components/modals/tabs/hooks/useEntranceSound.ts
 msgid "Couldn't save entrance sound"
 msgstr "Nepavyko išsaugoti įėjimo garso"
+
+#. Error toast when a streamer setting could not be saved.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Couldn't save the streamer settings. Try again."
+msgstr ""
 
 #. Toast shown when saving a forum tag fails. detail is the server error.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -11422,6 +11744,11 @@ msgstr "Nepavyko išsiųsti kvietimo"
 msgid "Couldn't send invite. Try again."
 msgstr "Nepavyko išsiųsti kvietimo. Bandykite dar kartą."
 
+#. Error modal title shown when a Partner program application cannot be sent.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Couldn't send the application"
+msgstr ""
+
 #. Body of the generic fallback friend-request error modal.
 #. Generic error toast when sending a friend request fails with no recognized API error code.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -11449,8 +11776,10 @@ msgstr "Nepavyko prisijungti"
 msgid "Couldn't start {providerName} authorization"
 msgstr "Nepavyko pradėti „{providerName}“ autorizavimo"
 
+#. Title of the error modal shown when creating a Polar checkout session fails.
 #. Title of the generic fallback error modal shown when creating a checkout session fails unexpectedly.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCheckoutActions.tsx
+#: src/features/premium/hooks/usePolarSubscriptionActions.ts
 msgid "Couldn't start checkout"
 msgstr "Nepavyko pradėti atsiskaitymo"
 
@@ -11484,6 +11813,11 @@ msgstr "Nepavyko baigti peržiūros. Netrukus bandykite dar kartą."
 msgid "Couldn't stop ringing"
 msgstr "Nepavyko nutraukti skambinimo"
 
+#. Error modal title in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Couldn't submit the listing"
+msgstr ""
+
 #. Toast error shown when switching to a different saved account fails.
 #: src/features/auth/utils/AccountSwitcherModalUtils.tsx
 msgid "Couldn't switch accounts. Try again."
@@ -11493,6 +11827,11 @@ msgstr "Nepavyko perjungti paskyrų. Bandykite dar kartą."
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
 msgid "Couldn't take back the offer. It may have moved already."
 msgstr "Nepavyko atšaukti pasiūlymo. Leidimas galėjo būti jau perduotas."
+
+#. Error modal title in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Couldn't transfer application"
+msgstr ""
 
 #. Toast when turning on the Operator Pass that comes with Visionary failed.
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
@@ -11564,6 +11903,11 @@ msgstr "Nepavyko atnaujinti alternatyviojo teksto. Bandykite dar kartą."
 msgid "Couldn't update the post: {detail}"
 msgstr "Nepavyko atnaujinti įrašo: {detail}"
 
+#. Error modal title in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Couldn't update the team"
+msgstr ""
+
 #. Error toast when the previews setting could not be saved.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/GuildVisitsSection.tsx
 msgid "Couldn't update this setting. Try again."
@@ -11604,8 +11948,10 @@ msgstr "Nepavyko patvirtinti ryšio"
 msgid "Couldn't verify with passkey. Try again."
 msgstr "Nepavyko patvirtinti naudojant prieigos raktą. Bandykite dar kartą."
 
+#. Error modal title shown when withdrawing a Partner program application fails.
 #. Error modal title shown when withdrawing an application to Explore fails.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Couldn't withdraw application"
 msgstr "Nepavyko atšaukti paraiškos"
 
@@ -11645,7 +11991,9 @@ msgstr "Viršelis"
 msgid "Cozy"
 msgstr "Jaukus"
 
+#. Button label in the developer portal.
 #. Generic primary action label that creates the item described by the current dialog or form.
+#: src/features/developers/components/CreateTeamModal.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Create"
 msgstr "Sukurti"
@@ -11841,6 +12189,11 @@ msgstr "Kurti vaidmenį"
 msgid "Create tag"
 msgstr "Sukurti žymą"
 
+#. Modal title in the developer portal.
+#: src/features/developers/components/CreateTeamModal.tsx
+msgid "Create team"
+msgstr ""
+
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
 msgid "Create the group DM with the remaining {addableCount, plural, one {# recipient} other {# recipients}} and skip the others?"
 msgstr "Sukurti grupės DM su {addableCount, plural, one {# likusiu gavėju} few {# likusiais gavėjais} many {# likusio gavėjo} other {# likusių gavėjų}} ir praleisti kitus?"
@@ -11919,6 +12272,11 @@ msgstr "Sukurtas: {0}"
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Credentials"
 msgstr "prisijungimo duomenys"
+
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Credentials, redirect URIs and the authorization URL generator for user flows."
+msgstr ""
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -12353,11 +12711,6 @@ msgstr "Tinkinkite savo žymą ({discriminatorLabel}) pagal savo skonį su {prem
 msgid "Customize your tag or keep it when changing your username"
 msgstr "Tinkinkite savo žymą arba pasilikite ją keisdami naudotojo vardą"
 
-#. Label in the accent color picker. Keep the tone plain and specific.
-#: src/features/user/components/modals/tabs/my_profile_tab/AccentColorPicker.tsx
-msgid "Customizes the border and banner color on your profile"
-msgstr "Tinkina profilio kraštinės ir reklamjuostės spalvą"
-
 #: src/features/user/components/modals/tabs/my_profile_tab/PerGuildPremiumUpsell.tsx
 msgid "Customizing your avatar, banner, accent color, and bio for individual communities is not enabled on this instance. Community nicknames and pronouns are available for everyone."
 msgstr "Šioje instancijoje neįgalintas avataro, reklamjuostės, akcento spalvos ir biografijos tinkinimas atskiroms bendruomenėms. Bendruomenės slapyvardis ir įvardžiai prieinami visiems."
@@ -12401,7 +12754,11 @@ msgstr "Pavojus (išjungta)"
 msgid "Danger button clicked."
 msgstr "Pavojaus mygtukas paspaustas."
 
+#. Developer portal module name.
+#. Developer portal module title.
 #. Short label in the account security tab. Keep it concise. Keep the tone plain and specific.
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/DangerModule.tsx
 #: src/features/user/components/modals/tabs/account_security_tab/AccountSecuritySections.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Danger zone"
@@ -12690,6 +13047,16 @@ msgctxt "device-option"
 msgid "Default"
 msgstr "Numatytasis"
 
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Default authorization"
+msgstr ""
+
+#. Field label in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Default bot permissions"
+msgstr ""
+
 #. Fallback label for the system default camera in the screen-share devices tab.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "Default camera"
@@ -12719,6 +13086,11 @@ msgstr "Numatytoji tamsiose temose {value}"
 #: src/features/theme_settings/editor/CssCompletions.ts
 msgid "Default in light themes {value}"
 msgstr "Numatytoji šviesiose temose {value}"
+
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Default install settings: where the application can be added and what it asks for by default."
+msgstr ""
 
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #. Short heading in the keyboard shortcuts cheatsheet.
@@ -12764,6 +13136,11 @@ msgstr "Pagal numatymą atsakymai praleidžia @paminėjimą, o siuntėjas įspė
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
 msgid "Default reverse image search"
 msgstr "Numatytoji atvirkštinė vaizdų paieška"
+
+#. Field label in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Default scopes"
+msgstr ""
 
 #. Short label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
@@ -12887,7 +13264,10 @@ msgstr "Ištrinti veiksmą."
 msgid "Delete all messages"
 msgstr "Ištrinti visas žinutes"
 
+#. Button label in the developer portal.
 #. Button or menu action label in the application detail. Keep it concise. Keep the tone plain and specific.
+#. Modal title in the developer portal.
+#: src/features/developers/components/modules/DangerModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Delete application"
 msgstr "Ištrinti programą"
@@ -13048,6 +13428,12 @@ msgstr "Ištrinti lipduką „{stickerName}“"
 msgid "Delete tag"
 msgstr "Panaikinti žymą"
 
+#. Button label in the developer portal.
+#. Card title in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Delete team"
+msgstr ""
+
 #. Confirm dialog body before deleting an empty channel category.
 #: src/features/ui/action_menu/items/CategoryMenuData.tsx
 msgid "Delete the category \"{categoryName}\"? Can't be undone."
@@ -13063,6 +13449,11 @@ msgstr "Ištrinti temą"
 msgid "Delete theme?"
 msgstr "Ištrinti temą?"
 
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/DangerModule.tsx
+msgid "Delete this application"
+msgstr ""
+
 #. Error message in the channel invites tab. Keep the tone plain and specific.
 #: src/features/channel/components/modals/channel_tabs/ChannelInvitesTab.tsx
 msgid "Delete this invite? Can't be undone."
@@ -13077,6 +13468,11 @@ msgstr "Ištrinti šią žinutę? Veiksmo anuliuoti negalima."
 #: src/features/messaging/commands/MessageCommands.tsx
 msgid "Delete this message? Can't be undone. This message is also removed from every community that follows this channel."
 msgstr "Ištrinti šį pranešimą? Negalima atšaukti. Šis pranešimas taip pat bus pašalintas iš kiekvienos bendruomenės, sekančios šį kanalą."
+
+#. Confirmation prompt in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Delete this team?"
+msgstr ""
 
 #. Destructive moderator action that deletes a thread and all its messages.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -13165,6 +13561,16 @@ msgstr "Ištrina greitąjį CSS, skirtą {username} sistemoje {instanceName}, ir
 msgid "Deletes the quick CSS of the desktop app theme, and every saved theme, asset and local file reference on this device."
 msgstr "Ištrina pasirinktinį CSS darbalaukio temos kodą, visus išsaugotus temos failus, išteklius ir vietinius failų nuorodas šiame įrenginyje."
 
+#. Text in the developer portal.
+#: src/features/developers/components/modules/DangerModule.tsx
+msgid "Deleting removes the application, its bot user, its credentials and its directory listing. Servers keep their data, but the bot stops working immediately. This cannot be undone."
+msgstr ""
+
+#. Text in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Deleting the team removes it for every member. Applications owned by the team return to the team owner as personal applications."
+msgstr ""
+
 #. Required checkbox in the Operator Pass checkout dialog when buying one pass. The buyer asks for the certificate PDF to be delivered right after payment, before the statutory withdrawal period ends, and confirms that the right of withdrawal is lost on delivery. Consumer law text, translate faithfully and keep every condition. Withdraw means the consumer right of withdrawal, never taking money out.
 #: src/features/premium/components/operator_pass/checkout/CheckoutAgreeStage.tsx
 msgid "Deliver my certificate now, before the 14-day withdrawal period ends. I understand that I lose my right to withdraw once it's delivered."
@@ -13247,8 +13653,10 @@ msgstr "Aprašykite šią mediją ekrano skaitytuvams"
 msgid "Describe what your community is about"
 msgstr "Apibūdinkite, kam skirta jūsų bendruomenė"
 
+#. Field label in the developer portal.
 #. Generic form-field label for a free-form description.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -13269,6 +13677,11 @@ msgstr "Aprašymas turi būti bent {discoveryDescriptionMinLength} simbolių ilg
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Description must be no more than {discoveryDescriptionMaxLength} characters."
 msgstr "Aprašymas turi būti ne ilgesnis nei {discoveryDescriptionMaxLength} simbolių."
+
+#. Directory checklist item in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Description written"
+msgstr ""
 
 #. Developer settings tab showing UI component examples.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -13409,10 +13822,17 @@ msgid "Detect while typing"
 msgstr "Aptikti rašant"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#. Team role label in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Developer"
 msgstr "Kūrėjas"
+
+#. Checklist item in the developer portal.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "Developer badge granted to the owner"
+msgstr ""
 
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -13423,6 +13843,13 @@ msgstr "Kūrėjo režimas"
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
 msgid "Developer option"
 msgstr "Kūrėjo parinktis"
+
+#. Brand subtitle in the developer portal sidebar.
+#. Title shown in the developer portal mobile top bar.
+#: src/features/developers/components/DeveloperPortalPage.tsx
+#: src/features/developers/components/DeveloperSidebar.tsx
+msgid "Developer Portal"
+msgstr ""
 
 #: src/features/channel/components/channel_header_components/developer_tools/StateSummaryMenu.tsx
 msgid "Developer state"
@@ -13622,6 +14049,13 @@ msgstr "Tiesioginės žinutės iš kitų"
 msgid "Direct upload active"
 msgstr "Tiesioginis įkėlimas aktyvus"
 
+#. Developer portal module name.
+#. Developer portal module title.
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Directory"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short footer action in the screen-share picker that disables screen-share preview frame uploads.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -13812,7 +14246,9 @@ msgstr "Išjungus peržiūras, ateityje nebus įkeliamos naujos peržiūros. Esa
 msgid "Disabling your account will sign you out of all sessions. You can re-enable your account at any time by signing in again."
 msgstr "Išjungus paskyrą, būsite atjungti nuo visų seansų. Paskyrą galite vėl įjungti bet kada, tiesiog prisijungę iš naujo."
 
+#. Button label that discards unsaved changes in the developer portal.
 #. Confirm button that throws away unsaved changes to a theme in the quick CSS editor window.
+#: src/features/developers/components/DeveloperShared.tsx
 #: src/features/theme_settings/components/QuickCssEditorDiscard.tsx
 msgid "Discard"
 msgstr "Atsimesti"
@@ -13890,7 +14326,9 @@ msgctxt "voice-connection-status"
 msgid "Disconnected"
 msgstr "Atjungta"
 
+#. Field label in the developer portal.
 #. Short label in the bot profile section. Keep it concise.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/BotProfileSection.tsx
 msgid "Discriminator"
 msgstr "Diskriminatorius"
@@ -14115,6 +14553,8 @@ msgid "Docked DevTools and windows partially off-screen can render a gray backgr
 msgstr "Prie lango pritvirtinti kūrėjo įrankiai ir iš dalies už ekrano ribų esantys langai gali rodyti pilką foną, užuot likę permatomi."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#. Sidebar link in the developer portal.
+#: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Documentation"
 msgstr "Dokumentacija"
@@ -14294,10 +14734,6 @@ msgstr "Atsisiųsti eksportą"
 msgid "Download file"
 msgstr "Atsisiųsti failą"
 
-#: src/features/connection/components/modals/AddConnectionModal.tsx
-msgid "Download larixy-verification"
-msgstr "Atsisiųsti larixy-verification"
-
 #. Media context menu action that downloads a GIF attachment.
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
 msgid "Download GIF"
@@ -14312,6 +14748,10 @@ msgstr "Atsisiųsti paveikslėlį"
 #: src/features/updater/commands/UpdaterModalCommands.tsx
 msgid "Download installer"
 msgstr "Atsisiųsti diegimo programą"
+
+#: src/features/connection/components/modals/AddConnectionModal.tsx
+msgid "Download larixy-verification"
+msgstr "Atsisiųsti larixy-verification"
 
 #. Button or menu action label in the channel and chat media container. Keep it concise.
 #. Generic media context menu download action when the specific type is unknown.
@@ -14361,6 +14801,11 @@ msgstr "Atsisiųsti vaizdo įrašą"
 #: src/features/app/components/layout/NativeDownloads.tsx
 msgid "Downloads"
 msgstr "Atsisiuntimai"
+
+#. Directory listing status in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Draft"
+msgstr ""
 
 #. Short heading in the keyboard shortcuts cheatsheet.
 #. Short label in the keybinds tab. Keep it concise.
@@ -15937,6 +16382,11 @@ msgstr "Kiekviena šį kanalą stebinti bendruomenė gaus kopiją. Jei vėliau j
 msgid "Every pass from this order that is still on your account ends now, and our records show their certificate pages as canceled."
 msgstr "Kiekvienas šio užsakymo leidimas, kuris dar yra jūsų paskyroje, baigiasi dabar, o mūsų įrašuose jų sertifikato puslapiai pažymėti kaip anuliuoti."
 
+#. Text in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Every team member can work on this application according to their role."
+msgstr ""
+
 #. Profile timezone privacy option label. Allows anyone who can view the full profile to see local time.
 #: src/features/connection/components/modals/EditConnectionModal.tsx
 #: src/features/user/components/modals/tabs/my_profile_tab/TimezoneProfileSettings.tsx
@@ -17007,86 +17457,6 @@ msgctxt "us-state"
 msgid "Florida"
 msgstr "Florida"
 
-#. Description of the shared usernames option in the setup wizard. Keep the example alex#4821 as it is.
-#: src/features/app/components/setup/SetupIdentitySteps.tsx
-msgid "Larixy adds a random number to each username, like alex#4821, so many people can use the same name."
-msgstr "Larixy prie kiekvieno naudotojo vardo prideda atsitiktinį numerį, pvz., alex#4821, kad tą patį vardą galėtų naudoti daug žmonių."
-
-#. Problem shown in the quick CSS editor on a web address that the app is not allowed to load. Assets are files uploaded under "Assets".
-#: src/features/theme_settings/editor/CssLint.ts
-msgid "Larixy blocked loading {url}. Upload it as an asset."
-msgstr "Larixy užblokavo {url} įkėlimą. Įkelk kaip išteklį."
-
-#. Problem shown in the quick CSS editor on an image address on a site the person has not trusted. Assets are files uploaded under "Assets". Trusting a site lets quick CSS and themes load images from it.
-#: src/features/theme_settings/editor/CssLint.ts
-msgid "Larixy blocked loading {url}. Upload the file as an asset, or trust the site it's on."
-msgstr "Larixy užblokavo {url} įkėlimą. Įkelk failą kaip išteklį arba pasitikėk svetaine, kurioje jis yra."
-
-#. Problem shown in the quick CSS editor on a reference to an uploaded theme asset that does not exist.
-#: src/features/theme_settings/editor/CssLint.ts
-msgid "Larixy can't find the asset \"{name}\"."
-msgstr "Larixy neranda ištekliaus „{name}“."
-
-#. Problem shown in the quick CSS editor on a reference to a file on the computer that Larixy cannot read.
-#: src/features/theme_settings/editor/CssLint.ts
-msgid "Larixy can't find the file \"{path}\"."
-msgstr "Larixy neranda failo „{path}“."
-
-#. Shown for a watched theme folder in Settings > Themes when the folder was moved, deleted or disconnected.
-#: src/features/theme_settings/components/YourThemesSection.tsx
-msgid "Larixy can't find this folder. It will load the themes again when the folder is back."
-msgstr "Larixy neranda šio aplanko. Kai aplankas vėl bus pasiekiamas, temos bus įkeltos iš naujo."
-
-#. Shown for a watched theme folder in Settings > Themes when the desktop app no longer has permission to read it.
-#: src/features/theme_settings/components/YourThemesSection.tsx
-msgid "Larixy can't open this folder. Import it again to keep watching it."
-msgstr "Larixy negali atidaryti šio aplanko. Importuokite jį dar kartą, kad galėtumėte toliau stebėti."
-
-#. Error toast in "Your themes" when the chosen theme folder cannot be opened.
-#: src/features/theme_settings/components/YourThemesSection.tsx
-msgid "Larixy can't read this folder."
-msgstr "Larixy negali perskaityti šio aplanko."
-
-#. Problem shown at the top of the quick CSS editor when the whole sheet was left out.
-#: src/features/theme_settings/editor/CssLint.ts
-msgid "Larixy couldn't apply this CSS. Check it for a broken comment, string or bracket."
-msgstr "Larixy nepavyko pritaikyti šio CSS. Patikrink, ar nėra sugadinto komentaro, eilutės ar skliausto."
-
-#. Alert when the SMTP check fails and the mail server sent no reply. host is the mail server address.
-#: src/features/app/components/setup/SetupEmailSteps.tsx
-msgid "Larixy couldn't connect to {host}."
-msgstr "Larixy nepavyko prisijungti prie {host}."
-
-#. Alert when the SMTP check fails. host is the mail server address and error is its reply.
-#: src/features/app/components/setup/SetupEmailSteps.tsx
-msgid "Larixy couldn't connect to {host}. The server said: \"{error}\""
-msgstr "Larixy nepavyko prisijungti prie {host}. Serveris atsakė: „{error}“"
-
-#. Status shown in the desktop app when it stopped checking the browser sign-in because the instance could not be reached. instanceName is the server name, such as Larixy. "Try again" is the label of the button below and must match its translation.
-#: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
-msgid "Larixy couldn't connect to {instanceName} to check whether your browser approved this sign-in. Check your connection, then select \"Try again\"."
-msgstr "Larixy nepavyko pasiekti {instanceName} ir patikrinti, ar naršyklė patvirtino šį prisijungimą. Patikrinkite ryšį ir pasirinkite „Bandyti dar kartą“."
-
-#. Error shown in the desktop app when a passkey prompt starts but no security key is connected to the computer.
-#: src/features/auth/utils/PasskeyErrorMessages.ts
-msgid "Larixy couldn't find a security key on this computer. Connect your security key and try again, or open Larixy in your web browser and use your passkey there."
-msgstr "Larixy šiame kompiuteryje nerado saugos rakto. Prijunkite saugos raktą ir bandykite dar kartą arba atidarykite Larixy interneto naršyklėje ir naudokite prieigos raktą ten."
-
-#. Name of the section in the Operator Pass settings tab about the Larixy Labs community. Larixy Labs is the name of a community, keep it as is.
-#: src/features/premium/utils/PremiumMessageDescriptors.ts
-msgid "Larixy Labs"
-msgstr "Larixy Labs"
-
-#. Status shown when browser sign-in status polling gives up after repeated failures.
-#: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
-msgid "Larixy stopped checking whether the browser approved this sign-in. It didn't lose your code."
-msgstr "Larixy nustojo tikrinti, ar naršyklė patvirtino šį prisijungimą. Ji neprarado jūsų kodo."
-
-#. Shown in the modal that applies a shared theme when the theme points at files the app will not load.
-#: src/features/theme/components/modals/ThemeAcceptModal.tsx
-msgid "Larixy won't load {count, plural, one {# file} other {# files}} that this theme links to on other sites."
-msgstr "Larixy neįkels {count, plural, one {# failo} few {# failų} other {# failų}} iš kitų svetainių, į kurias nukreipia ši tema."
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
 msgid "Focus"
@@ -17600,6 +17970,8 @@ msgid "Friend requests are turned off on this instance."
 msgstr "Draugų užklausos šioje instancijoje yra išjungtos."
 
 #. Description text in the bot profile section.
+#. Toggle description in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/BotProfileSection.tsx
 msgid "Friend requests to this bot need manual approval."
 msgstr "Šiam botui siunčiamos draugystės užklausos turi būti patvirtintos rankiniu būdu."
@@ -17610,16 +17982,20 @@ msgid "Friend's username"
 msgstr "Draugo naudotojo vardas"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#. Toggle label in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Friendly bot"
 msgstr "Draugiškas botas"
 
+#. Community type option in the create-community flow: a community for a group of friends.
 #. Quick switcher tab label that lists friends.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Sidebar home button tooltip when the instance turns direct messages off but keeps friends.
 #: src/features/app/components/layout/sidebar_nav/LarixyButton.tsx
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
 #: src/features/connection/components/modals/EditConnectionModal.tsx
+#: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
 #: src/features/search/utils/QuickSwitcherModalUtils.tsx
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Friends"
@@ -17799,6 +18175,11 @@ msgstr "Galerija"
 msgid "Game controller"
 msgstr "Žaidimų pultelis"
 
+#. Community type option in the Partner program application form.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Game studio"
+msgstr ""
+
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "gamepad-button-name"
 msgid "Gamepad A / Cross"
@@ -17898,6 +18279,11 @@ msgstr "Valdiklio Y / trikampis"
 msgid "Gaming"
 msgstr "Žaidimai"
 
+#. Community type option in the Partner program application form.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Gaming community"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Gap"
@@ -17918,6 +18304,13 @@ msgstr "GDPR"
 msgid "General"
 msgstr "Pagrindiniai"
 
+#. Developer portal module name.
+#. Developer portal module title.
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "General information"
+msgstr ""
+
 #. Short label in the add friends to group modal. Keep it concise.
 #: src/features/relationship/components/modals/AddFriendsToGroupModal.tsx
 msgid "Generate invite link"
@@ -17926,6 +18319,16 @@ msgstr "Generuoti kvietimo nuorodą"
 #: src/features/auth/flow/HandoffCodeDisplay.tsx
 msgid "Generate new code"
 msgstr "Generuoti naują kodą"
+
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Generate URL"
+msgstr ""
+
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Generated live from the saved install settings. Share it anywhere."
+msgstr ""
 
 #: src/features/auth/flow/HandoffCodeDisplay.tsx
 msgid "Generating code…"
@@ -17967,6 +18370,16 @@ msgstr "Gaukite {premiumProductName}, kad tinkintumėte savo žymą"
 msgid "Get {premiumProductName} to customize your tag or keep it when changing your username"
 msgstr "Gaukite {premiumProductName}, kad tinkintumėte savo žymą arba ją išsaugotumėte keisdami naudotojo vardą"
 
+#. Plutonium page launch offer banner title used when the offer price could not be loaded. premiumProductName is the paid tier name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Get 3 months of {premiumProductName}"
+msgstr ""
+
+#. Plutonium page launch offer banner title. premiumProductName is the paid tier name and price is the formatted one-time price of the offer.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Get 3 months of {premiumProductName} for {price}"
+msgstr ""
+
 #. Title of the first step of the Operator Pass checkout dialog, where the buyer picks how many passes and the names on the certificate. Operator Pass is a product name and stays untranslated.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
 msgid "Get an {operatorPassName}"
@@ -18007,6 +18420,10 @@ msgstr "Gaukite pranešimus, kai gaunate žinučių. Gali reikėti leisti {produ
 msgid "Get notified when you receive messages. You may need to allow notifications in your browser settings. For per-channel/per-community controls, right-click a community icon and open notification settings."
 msgstr "Gaukite pranešimus, kai gaunate žinučių. Gali reikėti leisti pranešimus naršyklės nustatymuose. Norėdami valdyti pranešimus pagal kanalą / bendruomenę, dešiniuoju pelės mygtuku spustelėkite bendruomenės piktogramą ir atidarykite pranešimų nustatymus."
 
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page."
+msgstr ""
+
 #. Button on the first setup wizard screen.
 #: src/features/app/components/setup/SelfHostedSetupWizardGate.tsx
 msgid "Get started"
@@ -18031,6 +18448,11 @@ msgstr "Gaukite naująją „{productName}“ programėlę"
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Get yearly"
 msgstr "Gauti metinį"
+
+#. Section title in the developer portal home.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Getting started"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Type label for GIF media.
@@ -19147,6 +19569,11 @@ msgstr "Užveskite pelės žymeklį ant mygtukų, kad pamatytumėte patarimus sk
 msgid "How about:"
 msgstr "O gal:"
 
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "How it works"
+msgstr ""
+
 #. Helper text under the ban duration dropdown in the destructive ban-member modal.
 #: src/features/moderation/components/modals/BanMemberModal.tsx
 msgid "How long they stay banned."
@@ -19206,6 +19633,11 @@ msgstr "Kaip priėmėme sprendimą"
 #: src/features/app/components/setup/SetupIdentitySteps.tsx
 msgid "How will people sign in?"
 msgstr "Kaip žmonės prisijungs?"
+
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "How your application appears in the directory once approved."
+msgstr ""
 
 #. Accessible label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -19277,6 +19709,11 @@ msgstr "Sutinku su atnaujintomis sąlygomis"
 msgid "I am a tooltip"
 msgstr "Aš esu patarimas"
 
+#. Confirmation switch in the Partner application form.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "I am the server owner (or its official representative) and this information is accurate."
+msgstr ""
+
 #: src/features/guild/components/modals/GuildDeleteModal.tsx
 msgid "I changed my mind"
 msgstr "Persigalvojau"
@@ -19311,7 +19748,9 @@ msgstr "Perku įmonei"
 msgid "I've stored my recovery kit somewhere safe"
 msgstr "Atsidėjau savo atkūrimo rinkinį saugioje vietoje"
 
+#. Field label in the developer portal.
 #. Short label in the guild icon upload field. Keep it concise.
+#: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildIconUploadField.tsx
 msgid "Icon"
 msgstr "Piktograma"
@@ -20101,6 +20540,11 @@ msgstr "Insert"
 msgid "Insert emoji"
 msgstr "Įterpti jaustuką"
 
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Install contexts"
+msgstr ""
+
 #. Second install step on other devices. Refers to the install option in the browser menu.
 #: src/features/app/domain_migration/DomainMovedStepsModal.tsx
 msgid "Install it from your browser menu."
@@ -20115,6 +20559,13 @@ msgstr "Įdiekite darbalaukio programėlę, kad galėtumėte naudoti visą šalt
 #: src/features/app/components/layout/app_layout/nagbars/DomainMovedNagbar.tsx
 msgid "Install the new app"
 msgstr "Įdiegti naująją programėlę"
+
+#. Developer portal module name.
+#. Developer portal module title.
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Installation"
+msgstr ""
 
 #. Desktop updater modal body. The currentVersion placeholder is the installed app version.
 #: src/features/updater/commands/UpdaterModalCommands.tsx
@@ -20324,8 +20775,10 @@ msgstr "Kviesti draugus į „{guildName}“"
 msgid "Invite hidden while sharing"
 msgstr "Kvietimas paslėptas bendrinant"
 
+#. Card title in the developer portal.
 #. Label of the invite code/URL input in the join-community form.
 #. Placeholder in the read-only invite link input when no link is available yet.
+#: src/features/developers/components/modules/InstallModule.tsx
 #: src/features/guild/components/modals/add_guild_modal/shared.ts
 #: src/features/invite/components/modals/InviteModal.tsx
 msgid "Invite link"
@@ -20542,6 +20995,11 @@ msgstr "IP adresas patvirtintas"
 #: src/features/moderation/components/report/OptionDescriptors.ts
 msgid "Ireland"
 msgstr "Airija"
+
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/DangerModule.tsx
+msgid "Irreversible actions for this application."
+msgstr ""
 
 #. Setup wizard title for choosing between many communities and a single community.
 #: src/features/app/components/setup/SetupPolicySteps.tsx
@@ -20765,6 +21223,10 @@ msgstr "Prisijungėte"
 msgid "Joined {productName}"
 msgstr "Prisijungė prie „{productName}“"
 
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Joined this week"
+msgstr ""
+
 #. Generic short action label that scrolls/navigates to a specific message.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/messaging/components/popouts/RecentMentionsContent.tsx
@@ -20955,6 +21417,7 @@ msgstr "Pasilikti pirkinį"
 msgid "Keep running"
 msgstr "Palikti veikti"
 
+#: src/features/premium/components/PolarPremiumSection.tsx
 #: src/features/user/components/modals/tabs/SubscriptionsTab.tsx
 msgid "Keep subscription"
 msgstr "Palikti prenumeratą"
@@ -21090,6 +21553,11 @@ msgstr "Išmesti"
 msgid "Kick a member from this community."
 msgstr "Išmesti narį iš šios bendruomenės."
 
+#. Label of the Kick link input in the streamer step of the create-community flow.
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "Kick channel link"
+msgstr ""
+
 #. Moderation action label that removes a member from a community without banning.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Kick member"
@@ -21145,6 +21613,91 @@ msgstr "Didelis"
 msgid "Largest file you can upload"
 msgstr "Didžiausias failas, kurį galite įkelti"
 
+#. Description of the shared usernames option in the setup wizard. Keep the example alex#4821 as it is.
+#: src/features/app/components/setup/SetupIdentitySteps.tsx
+msgid "Larixy adds a random number to each username, like alex#4821, so many people can use the same name."
+msgstr "Larixy prie kiekvieno naudotojo vardo prideda atsitiktinį numerį, pvz., alex#4821, kad tą patį vardą galėtų naudoti daug žmonių."
+
+#. Problem shown in the quick CSS editor on a web address that the app is not allowed to load. Assets are files uploaded under "Assets".
+#: src/features/theme_settings/editor/CssLint.ts
+msgid "Larixy blocked loading {url}. Upload it as an asset."
+msgstr "Larixy užblokavo {url} įkėlimą. Įkelk kaip išteklį."
+
+#. Problem shown in the quick CSS editor on an image address on a site the person has not trusted. Assets are files uploaded under "Assets". Trusting a site lets quick CSS and themes load images from it.
+#: src/features/theme_settings/editor/CssLint.ts
+msgid "Larixy blocked loading {url}. Upload the file as an asset, or trust the site it's on."
+msgstr "Larixy užblokavo {url} įkėlimą. Įkelk failą kaip išteklį arba pasitikėk svetaine, kurioje jis yra."
+
+#. Problem shown in the quick CSS editor on a reference to an uploaded theme asset that does not exist.
+#: src/features/theme_settings/editor/CssLint.ts
+msgid "Larixy can't find the asset \"{name}\"."
+msgstr "Larixy neranda ištekliaus „{name}“."
+
+#. Problem shown in the quick CSS editor on a reference to a file on the computer that Larixy cannot read.
+#: src/features/theme_settings/editor/CssLint.ts
+msgid "Larixy can't find the file \"{path}\"."
+msgstr "Larixy neranda failo „{path}“."
+
+#. Shown for a watched theme folder in Settings > Themes when the folder was moved, deleted or disconnected.
+#: src/features/theme_settings/components/YourThemesSection.tsx
+msgid "Larixy can't find this folder. It will load the themes again when the folder is back."
+msgstr "Larixy neranda šio aplanko. Kai aplankas vėl bus pasiekiamas, temos bus įkeltos iš naujo."
+
+#. Shown for a watched theme folder in Settings > Themes when the desktop app no longer has permission to read it.
+#: src/features/theme_settings/components/YourThemesSection.tsx
+msgid "Larixy can't open this folder. Import it again to keep watching it."
+msgstr "Larixy negali atidaryti šio aplanko. Importuokite jį dar kartą, kad galėtumėte toliau stebėti."
+
+#. Error toast in "Your themes" when the chosen theme folder cannot be opened.
+#: src/features/theme_settings/components/YourThemesSection.tsx
+msgid "Larixy can't read this folder."
+msgstr "Larixy negali perskaityti šio aplanko."
+
+#. Problem shown at the top of the quick CSS editor when the whole sheet was left out.
+#: src/features/theme_settings/editor/CssLint.ts
+msgid "Larixy couldn't apply this CSS. Check it for a broken comment, string or bracket."
+msgstr "Larixy nepavyko pritaikyti šio CSS. Patikrink, ar nėra sugadinto komentaro, eilutės ar skliausto."
+
+#. Alert when the SMTP check fails and the mail server sent no reply. host is the mail server address.
+#: src/features/app/components/setup/SetupEmailSteps.tsx
+msgid "Larixy couldn't connect to {host}."
+msgstr "Larixy nepavyko prisijungti prie {host}."
+
+#. Alert when the SMTP check fails. host is the mail server address and error is its reply.
+#: src/features/app/components/setup/SetupEmailSteps.tsx
+msgid "Larixy couldn't connect to {host}. The server said: \"{error}\""
+msgstr "Larixy nepavyko prisijungti prie {host}. Serveris atsakė: „{error}“"
+
+#. Status shown in the desktop app when it stopped checking the browser sign-in because the instance could not be reached. instanceName is the server name, such as Larixy. "Try again" is the label of the button below and must match its translation.
+#: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
+msgid "Larixy couldn't connect to {instanceName} to check whether your browser approved this sign-in. Check your connection, then select \"Try again\"."
+msgstr "Larixy nepavyko pasiekti {instanceName} ir patikrinti, ar naršyklė patvirtino šį prisijungimą. Patikrinkite ryšį ir pasirinkite „Bandyti dar kartą“."
+
+#. Error shown in the desktop app when a passkey prompt starts but no security key is connected to the computer.
+#: src/features/auth/utils/PasskeyErrorMessages.ts
+msgid "Larixy couldn't find a security key on this computer. Connect your security key and try again, or open Larixy in your web browser and use your passkey there."
+msgstr "Larixy šiame kompiuteryje nerado saugos rakto. Prijunkite saugos raktą ir bandykite dar kartą arba atidarykite Larixy interneto naršyklėje ir naudokite prieigos raktą ten."
+
+#. Name of the section in the Operator Pass settings tab about the Larixy Labs community. Larixy Labs is the name of a community, keep it as is.
+#: src/features/premium/utils/PremiumMessageDescriptors.ts
+msgid "Larixy Labs"
+msgstr "Larixy Labs"
+
+#. Status shown when browser sign-in status polling gives up after repeated failures.
+#: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
+msgid "Larixy stopped checking whether the browser approved this sign-in. It didn't lose your code."
+msgstr "Larixy nustojo tikrinti, ar naršyklė patvirtino šį prisijungimą. Ji neprarado jūsų kodo."
+
+#. Shown in the modal that applies a shared theme when the theme points at files the app will not load.
+#: src/features/theme/components/modals/ThemeAcceptModal.tsx
+msgid "Larixy won't load {count, plural, one {# file} other {# files}} that this theme links to on other sites."
+msgstr "Larixy neįkels {count, plural, one {# failo} few {# failų} other {# failų}} iš kitų svetainių, į kurias nukreipia ši tema."
+
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "Last 30 days"
+msgstr ""
+
 #. placeholder {0}: DateUtils.getRelativeDateString(user.passwordLastChangedAt, i18n)
 #: src/features/user/components/modals/tabs/account_security_tab/AccountTab.tsx
 msgid "Last changed: {0}"
@@ -21153,6 +21706,11 @@ msgstr "Paskutinį kartą pakeista: {0}"
 #: src/features/user/components/modals/tabs/account_security_tab/AccountTab.tsx
 msgid "Last changed: never"
 msgstr "Paskutinį kartą pakeista: niekada"
+
+#. Label in the notifications, shown before the exact error of the most recent native push registration attempt.
+#: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
+msgid "Last push registration error"
+msgstr ""
 
 #: src/features/user/components/modals/tabs/DevicesTab.tsx
 msgid "Last used"
@@ -21213,6 +21771,11 @@ msgstr "Atverti paštą"
 msgctxt "keyboard-key-name"
 msgid "Launch media"
 msgstr "Atverti medijos leistuvę"
+
+#. Eyebrow label over the Plutonium page launch offer banner.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Launch offer"
+msgstr ""
 
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for stacking order tokens.
 #: src/features/theme_settings/utils/TokenGroups.ts
@@ -21290,6 +21853,10 @@ msgstr "Palikti privatų pokalbį"
 #: src/features/guild/hooks/useLeaveGroup.tsx
 msgid "Leave silently"
 msgstr "Išeiti tyliai"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Leave the Partner program"
+msgstr ""
 
 #. Note under the SMTP username and password fields in the setup wizard. SMTP relays on a private network often need no sign-in.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
@@ -21672,6 +22239,11 @@ msgstr "Susieti {length, plural, one {# temos failas} other {# temos failai}}. J
 msgid "Linked accounts"
 msgstr "Susietos paskyros"
 
+#. Heading of the linked channels list in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Linked channels"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Linked devices"
@@ -21696,6 +22268,10 @@ msgstr "Susietas su failu"
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Links"
 msgstr "Nuorodos"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Links (optional)"
+msgstr ""
 
 #. User settings tab label shown on Linux desktop builds.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -21728,6 +22304,11 @@ msgstr "Įtraukite savo bendruomenę į skiltį „Naršyti“, kad kiti galėt�
 msgid "Listed in Explore"
 msgstr "Įtraukta į skiltį „Naršyti“"
 
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Listing status"
+msgstr ""
+
 #. Short label in the markdown tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab.tsx
 msgid "Lists"
@@ -21758,6 +22339,16 @@ msgstr "Tiesiogiai"
 msgctxt "operators-wall-status"
 msgid "Live"
 msgstr "Paskelbta"
+
+#. Switch label in the streamer settings section. Turns the automatic live announcements on or off.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Live alerts"
+msgstr ""
+
+#. Warning in the streamer settings section when the streamer config needs review.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Live alerts are paused: something they rely on is missing. Pick an alerts channel below and make sure the Avisos role still exists."
+msgstr ""
 
 #. Setting in "Editor settings" of the quick CSS editor. When on, the app changes as you type.
 #: src/features/theme_settings/components/QuickCssEditorSettings.tsx
@@ -22171,6 +22762,7 @@ msgid "Manage roles"
 msgstr "Tvarkyti vaidmenis"
 
 #. Billing action that opens subscription management or the customer billing portal.
+#: src/features/premium/components/PolarPremiumSection.tsx
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
 msgid "Manage subscription"
 msgstr "Tvarkyti prenumeratą"
@@ -22629,6 +23221,11 @@ msgstr "Vidutiniškai šviesus odos atspalvis"
 msgid "Member actions for {displayName}"
 msgstr "Nario {displayName} veiksmai"
 
+#. Toast in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Member added"
+msgstr ""
+
 #. Audit log entry label. A member was banned from the community.
 #: src/features/app/config/AuditLogConstants.ts
 msgid "Member banned"
@@ -22674,6 +23271,11 @@ msgstr "Narys perkeltas"
 msgid "Member not found"
 msgstr "Narys nerastas"
 
+#. Toast in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Member removed"
+msgstr ""
+
 #. Audit log entry label. The roles assigned to a member were changed.
 #: src/features/app/config/AuditLogConstants.ts
 msgid "Member roles updated"
@@ -22704,14 +23306,21 @@ msgid "Member verification level"
 msgstr "Narių patvirtinimo lygis"
 
 #. Community tooltip stat label shown next to a loading skeleton while the member count is loading.
+#. Suffix for a team member count in the developer portal. The count is shown before this word.
 #: src/features/app/components/layout/sidebar_nav/GuildListItemTooltip.tsx
+#: src/features/developers/components/DeveloperListScreen.tsx
 msgid "members"
 msgstr "nariai"
 
+#. Card title in the developer portal.
+#. Card title in the developer portal.
 #. Generic header / tab label for a community or group member list.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/app/components/dialogs/shared/AddOverridePopout.tsx
 #: src/features/channel/components/bottomsheets/ChannelDetailsBottomSheet.tsx
+#: src/features/developers/components/modules/TeamsModule.tsx
+#: src/features/developers/components/TeamScreen.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Members"
@@ -22733,10 +23342,20 @@ msgstr "Nariai pašalinami, kai yra neprisijungę, nebent jiems priskirtas vaidm
 msgid "Members are visible after you join."
 msgstr "Nariai matomi prisijungus."
 
+#. Stat hint in the developer portal.
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "Members of those servers, counted once per server."
+msgstr ""
+
 #. Help text of the moderated switch in the forum tag editor.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Members who can manage posts can add or remove it."
 msgstr "Nariai, galintys tvarkyti įrašus, gali jį pridėti arba pašalinti."
+
+#. Help text under the mention switch in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Members who took the Avisos role get pinged when the alert is posted."
+msgstr ""
 
 #. Channel pins empty-state body shown to community members. Pin permission name is interpolated.
 #: src/features/app/components/shared/ChannelPinsContent.tsx
@@ -22806,6 +23425,11 @@ msgstr "Paminėjo {authorName} kanale {channelName} paskyroje {accountName}"
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Mention preference"
 msgstr "Paminėjimo nuostatos"
+
+#. Switch label in the streamer settings section. When on, live alerts ping the Avisos role.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Mention the Avisos role"
+msgstr ""
 
 #. Label next to the mention toggle in the reply bar.
 #: src/features/channel/components/ChannelReplyBar.tsx
@@ -23462,6 +24086,7 @@ msgid "Month first"
 msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/premium/components/PolarPremiumSection.tsx
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Monthly"
 msgstr "Mėnesinis"
@@ -23478,6 +24103,11 @@ msgstr "Mėnesinis atsiskaitymas prasidės <0>{pendingChangeDate}</0>. Pirmasis 
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Monthly gift"
 msgstr "Mėnesio dovana"
+
+#. Name of the monthly Premium plan in the Polar billing section.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Monthly plan"
+msgstr ""
 
 #. Button in the quick CSS editor that opens a menu with more actions, such as importing and downloading CSS.
 #. Generic label for a button that reveals additional actions.
@@ -23666,6 +24296,11 @@ msgstr "Perkelti redaktorių. Jį galite perkelti rodyklių klavišais."
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
 msgid "Move the line up or down when the cursor isn't on a number"
 msgstr "Perkelti eilutę aukštyn arba žemyn, kai žymeklis nėra ant skaičiaus"
+
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Move this application to a team you administer, or back to your personal account."
+msgstr ""
 
 #. Favorites menu submenu label that moves the favorited channel into another favorites category.
 #: src/features/ui/action_menu/FavoritesChannelContextMenu.tsx
@@ -24024,6 +24659,13 @@ msgstr "Bendros vietos ({count})"
 msgid "My application"
 msgstr "Mano programa"
 
+#. Sidebar section label in the developer portal.
+#. Title of the developer portal home.
+#: src/features/developers/components/DeveloperListScreen.tsx
+#: src/features/developers/components/DeveloperSidebar.tsx
+msgid "My applications"
+msgstr ""
+
 #. Short label in the branding section. Keep it concise.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/BrandingSection.tsx
 msgid "My awesome community"
@@ -24074,6 +24716,16 @@ msgstr "Mano atvirkštinė vaizdų paieška"
 msgid "My search engine"
 msgstr "Mano paieškos sistema"
 
+#. Placeholder in the developer portal.
+#: src/features/developers/components/CreateTeamModal.tsx
+msgid "My studio"
+msgstr ""
+
+#. Section title in the developer portal home.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "My teams"
+msgstr ""
+
 #. Button shown while messaging is paused on the current account, and the title of the help dialog it opens. The email describing the quick step asks the user to send a text message from their phone. This is for users who could not send that text, and also for users who sent it and nothing happened. The translation should cover both. Also used as the subject of the support email.
 #: src/features/user/utils/MessagingPausedHelpEmail.ts
 msgid "My text didn't go through"
@@ -24095,6 +24747,7 @@ msgid "name"
 msgstr "vardas"
 
 #. Column header for custom emoji names.
+#. Field label in the developer portal.
 #. Field label in the theme details modal in Settings > Themes.
 #. Form field label for the name of the item being edited.
 #. Form field label for the name of the item being edited.
@@ -24109,6 +24762,7 @@ msgstr "vardas"
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 #: src/features/channel/components/guild_members_page/MembersTableHeaderRow.tsx
 #: src/features/channel/components/modals/CategoryCreateModal.tsx
+#: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
 #: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
 #: src/features/expressions/components/modals/sticker_form/StickerFormFields.tsx
@@ -24335,6 +24989,13 @@ msgstr "NAUJA"
 msgid "New accounts will wait for your approval in the admin panel."
 msgstr "Naujos paskyros lauks jūsų patvirtinimo administratoriaus skydelyje."
 
+#. Button label in the developer portal sidebar.
+#. Button label in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+#: src/features/developers/components/DeveloperSidebar.tsx
+msgid "New application"
+msgstr ""
+
 #. Body text in the authentication new device monitoring. Keep the tone plain and specific.
 #: src/features/auth/state/NewDeviceMonitoring.tsx
 msgid "New audio device detected!"
@@ -24396,6 +25057,11 @@ msgctxt "us-state"
 msgid "New Jersey"
 msgstr "Naujasis Džersis"
 
+#. Partner checklist item: regular growth activity. {required} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "New members joined in at least {required} of the last 4 weeks"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tooltip on the new message button at the top of the DM list.
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
@@ -24422,6 +25088,11 @@ msgstr "Naujoji Meksika"
 #: src/features/user/components/settings_utils/search_index/VoiceVideoIndex.ts
 msgid "New microphone"
 msgstr "Naujas mikrofonas"
+
+#. Field label in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "New owner"
+msgstr ""
 
 #. Generic field label for the password the user is choosing.
 #. Label for the new password field on the account recovery page.
@@ -24455,6 +25126,11 @@ msgstr "Nauja kaina numatyta <0>{pendingChangeDate}</0>. Nuo tada atnaujinimai k
 msgid "New role"
 msgstr "Naujas vaidmuo"
 
+#. Stat label in the developer portal.
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "New servers (7 days)"
+msgstr ""
+
 #. Section title for recently added settings in the Advanced settings tab.
 #: src/features/user/components/modals/tabs/AdvancedSettingsTab.tsx
 msgid "New settings"
@@ -24464,6 +25140,13 @@ msgstr "Nauji nustatymai"
 #: src/features/user/components/modals/tabs/AdvancedSettingsTab.tsx
 msgid "New settings stay here for 30 days."
 msgstr "Nauji nustatymai bus rodomi 30 dienų."
+
+#. Button label in the developer portal sidebar.
+#. Button label in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+#: src/features/developers/components/DeveloperSidebar.tsx
+msgid "New team"
+msgstr ""
 
 #. Title of the pane used to start a new thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -24593,13 +25276,28 @@ msgstr "Išplėstinių nustatymų nerasta"
 msgid "No AFK channel"
 msgstr "Nėra AFK kanalo"
 
+#. Empty option of the alerts channel picker in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "No alerts channel"
+msgstr ""
+
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "No application windows found"
 msgstr "Programų langų nerasta"
 
+#. Empty state in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "No applications are owned by this team yet. Transfer one from its Teams module."
+msgstr ""
+
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationsList.tsx
 msgid "No applications yet"
 msgstr "Dar nėra programų"
+
+#. Empty state in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "No applications yet. Create your first one to get a bot token and start building."
+msgstr ""
 
 #. Empty state in the "Assets" section in Settings > Themes.
 #: src/features/theme_settings/components/AssetsSection.tsx
@@ -24699,6 +25397,11 @@ msgstr "Nėra pasiekiamų kanalų"
 msgid "No channels found"
 msgstr "Kanalų nerasta"
 
+#. Empty state of the linked channels list in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "No channels linked yet."
+msgstr ""
+
 #. Empty-state hint in Explore shown under the heading when no communities are listed at all.
 #: src/features/discovery/discovery/DiscoveryEmptyState.tsx
 msgid "No communities are listed right now. Check back a little later."
@@ -24734,6 +25437,11 @@ msgstr "Nėra pasirinktinių sparčiųjų klavišų, atitinkančių paiešką."
 #: src/features/user/components/modals/tabs/keybinds_tab/CustomKeybindsList.tsx
 msgid "No custom keybinds yet."
 msgstr "Dar nėra pasirinktinių sparčiųjų klavišų."
+
+#. Empty state in the developer portal.
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "No data yet. The first snapshot is taken tonight; check back tomorrow."
+msgstr ""
 
 #. Empty-state text in the Explore community card.
 #. Empty-state text shown in the Explore community preview modal when a community has no description.
@@ -24783,6 +25491,11 @@ msgstr "Čia nenustatytas įėjimo garsas"
 msgid "No favorite GIFs yet"
 msgstr "Kol kas nėra mėgstamiausių GIF"
 
+#. Text in the developer portal.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "No forms, no ID documents, no review queue. When your bot is a member of enough real servers, verification is granted automatically and stays even if the count later dips."
+msgstr ""
+
 #. Short label in the shared app friend selector.
 #: src/features/app/components/shared/FriendSelector.tsx
 msgid "No friends found"
@@ -24831,6 +25544,11 @@ msgstr "Šiame įrenginyje nerastas aparatinės įrangos kodavimo įrenginys, to
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleSidebar.tsx
 msgid "No hoisted roles. Enable \"Show this role separately\" on a role to see it here."
 msgstr "Nėra iškeltų vaidmenų. Vaidmens nustatymuose įjunkite „Rodyti šį vaidmenį atskirai“, kad jis būtų rodomas čia."
+
+#. Promise item title in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "No intent review, no verification cap"
+msgstr ""
 
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildInviteSplashUploadField.tsx
 msgid "No invite background"
@@ -25122,6 +25840,11 @@ msgstr "Lipdukų dar nėra"
 msgid "No system channel"
 msgstr "Nėra sistemos kanalo"
 
+#. Empty state for the teams section in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "No teams yet. A team lets you share applications with other people and split roles."
+msgstr ""
+
 #. Screen-reader fragment indicating the message has no text body. Lowercase because it appears inside a longer sentence.
 #: src/features/channel/components/ChannelMessage.tsx
 msgid "no text content"
@@ -25330,6 +26053,16 @@ msgstr "Nepriskirta"
 msgid "Not available"
 msgstr "Nepasiekiama"
 
+#. Partner checklist note shown when a metric cannot be measured yet, for example retention with very few new members.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Not enough data yet"
+msgstr ""
+
+#. Stat value in the developer portal when no snapshot from 7 days ago exists.
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "Not enough history yet"
+msgstr ""
+
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Not enough members"
 msgstr "Nepakanka narių"
@@ -25401,6 +26134,11 @@ msgstr "Nenustatyta"
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Not shown in Explore"
 msgstr "Nerodoma skiltyje „Naršyti“"
+
+#. Directory status text in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Not submitted yet. Complete the checklist and submit when you are ready."
+msgstr ""
 
 #. Reason spoken by screen readers when a slash-command argument is not true or false.
 #: src/features/lexical/composer/nodes/SlashSlotNode.ts
@@ -25588,6 +26326,13 @@ msgstr "Leidimų skaičius"
 msgctxt "keyboard-key-name"
 msgid "Numpad {keyName}"
 msgstr "{keyName} (skaitmenų klaviatūra)"
+
+#. Developer portal module name.
+#. Developer portal module title.
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "OAuth2"
+msgstr ""
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
@@ -25815,6 +26560,16 @@ msgstr "Vienu leidimu daugiau"
 msgid "One-time password"
 msgstr "Vienkartinis slaptažodis"
 
+#. Gift purchase dialog price label for a gift bought through Polar. The exact price is set on the Polar product and shown at checkout, so the dialog shows this instead of an amount.
+#: src/features/premium/components/modals/GiftPlutoniumModal.tsx
+msgid "One-time payment"
+msgstr ""
+
+#. Plutonium page launch offer banner body. Stresses that the offer is a single payment that never renews on its own.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "One-time payment, no subscription and no automatic renewal. When the 3 months end, you decide whether to subscribe."
+msgstr ""
+
 #. Community tooltip stat label shown next to a loading skeleton while the online count is loading.
 #: src/features/app/components/layout/sidebar_nav/GuildListItemTooltip.tsx
 msgid "online"
@@ -25890,6 +26645,16 @@ msgstr "Šią etiketę gali pridėti arba pašalinti tik moderatoriai."
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Only moderators can use this tag"
 msgstr "Šią etiketę gali naudoti tik moderatoriai"
+
+#. Notice in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Only owners and admins can manage members."
+msgstr ""
+
+#. Notice in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Only owners and admins can transfer this application."
+msgstr ""
 
 #. Registration mode option where only people with a registration link can sign up.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -25969,10 +26734,24 @@ msgstr "Tik grupės savininkas gali tvarkyti kvietimus."
 msgid "Only the members and roles you pick, plus admins, can view this channel."
 msgstr "Šį kanalą galės matyti tik jūsų pasirinkti nariai ir vaidmenys bei administratoriai."
 
+#. Notice in the developer portal.
+#: src/features/developers/components/modules/DangerModule.tsx
+msgid "Only the owner or a team admin can delete this application."
+msgstr ""
+
 #. Dropdown option that switches the community filter into include-only mode.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
 msgid "Only the selected ones"
 msgstr "Tik pasirinkti"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Only the server owner can apply for the Partner program."
+msgstr ""
+
+#. Notice in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Only the team owner can delete the team."
+msgstr ""
 
 #. Warning in Settings > Themes and in the modal that applies a shared theme. Trusting a site lets quick CSS and themes load images from it, and CSS can make the browser load different images depending on what the app shows.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -25983,6 +26762,11 @@ msgstr "Pasitikėk tik svetainėmis, kurias žinai. Svetainė, kuria pasitiki, g
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCommunityActions.tsx
 msgid "Only Visionary members can join this community. Your access may have changed since this screen was opened."
 msgstr "Tik „Visionary“ nariai gali prisijungti prie šios bendruomenės. Jūsų prieiga galėjo pasikeisti nuo tada, kai atidarėte šį ekraną."
+
+#. Text in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Only you can manage this application. Transfer it to a team to share access with other developers."
+msgstr ""
 
 #: src/features/channel/components/UserMessage.tsx
 msgid "Only you can see this message. <0>Dismiss</0>"
@@ -26350,7 +27134,9 @@ msgstr "Atidaryti naujame skirtuke"
 msgid "Open in Themes"
 msgstr "Atidaryti temose"
 
+#. Button label in the developer portal.
 #. Generic action or tooltip label for opening an external or attached link.
+#: src/features/developers/components/modules/InstallModule.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Open link"
 msgstr "Atidaryti nuorodą"
@@ -26436,6 +27222,11 @@ msgstr "Atidaryti nustatymus"
 msgid "Open software center"
 msgstr "Atidaryti programų centrą"
 
+#. Community type option in the Partner program application form.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Open source project"
+msgstr ""
+
 #. Action that opens the sticker URL in an external browser.
 #: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
 msgid "Open sticker in browser"
@@ -26469,6 +27260,16 @@ msgstr "Atidaryti sistemos nuostatas"
 msgid "Open System Settings → Privacy & Security → Screen Recording, then allow {productName}."
 msgstr "Atidarykite „System Settings“ → „Privacy & Security“ → „Screen Recording“ ir leiskite „{productName}“."
 
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Open team settings"
+msgstr ""
+
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "Open Teams module"
+msgstr ""
+
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
 msgid "Open template JSON"
 msgstr "Atidaryti šablono JSON"
@@ -26492,6 +27293,11 @@ msgstr "Atidaryti administratoriaus skydelį"
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Open the context menu"
 msgstr "Atidaryti kontekstinį meniu"
+
+#. Link label that opens the full developer portal from the applications settings tab.
+#: src/features/user/components/modals/tabs/applications_tab/index.tsx
+msgid "Open the Developer Portal"
+msgstr ""
 
 #. Tip explaining the keyboard shortcut for opening the shortcuts list.
 #: src/features/input/components/modals/KeyboardModeIntroModal.tsx
@@ -26799,7 +27605,9 @@ msgstr "Iš pradžių užblokuota {date}"
 
 #. Catch-all category dropdown option in the "Explore" tab in community settings.
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for tokens that fit no other group.
+#. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Other"
 msgstr "Kita"
@@ -26849,6 +27657,11 @@ msgstr "OTP"
 #: src/features/app/components/dialogs/components/PurchaseDisclaimer.tsx
 msgid "Our <0>privacy policy</0> explains how we handle your data."
 msgstr "Mūsų <0>privatumo politikoje</0> paaiškinta, kaip tvarkome jūsų duomenis."
+
+#. Heading of the promise card in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Our promise to developers"
+msgstr ""
 
 #. Field label in the voice connection status popout. Shows WebRTC estimated available outgoing bandwidth.
 #: src/features/voice/components/voice_connection_status/shared.ts
@@ -26940,6 +27753,14 @@ msgctxt "community-settings-tab"
 msgid "Overview"
 msgstr "Apžvalga"
 
+#. Card title in the developer portal.
+#. Card title in the developer portal.
+#. Team role label in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Owner"
+msgstr ""
+
 #: src/features/guild/components/alerts/GroupOwnershipTransferFailedModal.tsx
 msgid "Ownership could not be transferred to <0>{username}</0> at this time."
 msgstr "Šiuo metu nepavyko perduoti nuosavybės naudotojui <0>{username}</0>."
@@ -27027,6 +27848,28 @@ msgstr "Dalyviai:"
 #: src/features/user/components/profile/VoiceActivityCard.tsx
 msgid "Participants: {names}"
 msgstr "Dalyviai: {names}"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Partner"
+msgstr ""
+
+#. Community settings tab for the Partner program: server analytics, the eligibility checklist and the application form.
+#: src/features/user/components/settings_utils/GuildSettingsConstants.ts
+msgctxt "community-settings-tab"
+msgid "Partner"
+msgstr ""
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Partner application sent"
+msgstr ""
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Partner application withdrawn"
+msgstr ""
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Partner servers get the Partner badge, a vanity URL and a place in Explore. Keep your community active, meet every requirement below, and apply right here."
+msgstr ""
 
 #. Short label in the community badge. Keep it concise.
 #: src/features/guild/components/GuildBadge.tsx
@@ -27340,10 +28183,12 @@ msgstr "Mokėjimai laikinai nepasiekiami. Bandykite dar kartą po kurio laiko."
 msgid "Payments are unavailable"
 msgstr "Mokėjimai nepasiekiami"
 
+#. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application is awaiting staff review.
 #. Tab label in the DM friends view showing pending friend requests.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Pending"
 msgstr "Laukiama"
 
@@ -27351,6 +28196,11 @@ msgstr "Laukiama"
 #: src/features/channel/components/friends/views/PendingFriendsView.tsx
 msgid "Pending friend requests show up here."
 msgstr "Čia rodomos laukiančios draugystės užklausos."
+
+#. Directory listing status in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Pending review"
+msgstr ""
 
 #. US state name, shown next to the country name in the mature content gate.
 #: src/features/user/utils/UserGeo.ts
@@ -27586,6 +28436,18 @@ msgstr "{0} leidimai"
 msgid "Person you're reporting"
 msgstr "Asmuo, apie kurį pranešate"
 
+#. Label in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Personal account"
+msgstr ""
+
+#. Label shown in the developer portal detail header.
+#. Label shown on application cards owned by the user.
+#: src/features/developers/components/DeveloperDetailScreen.tsx
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Personal application"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Personal dictionary"
@@ -27602,6 +28464,11 @@ msgstr "Asmeniniai užrašai"
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
 msgid "Personal notes were already empty"
 msgstr "Asmeniniai užrašai jau buvo tušti"
+
+#. Label in the accent color picker. Keep the tone plain and specific.
+#: src/features/user/components/modals/tabs/my_profile_tab/AccentColorPicker.tsx
+msgid "Personaliza los colores en degradado de tu perfil estilo Discord"
+msgstr ""
 
 #. Keyboard shortcut keycap label for Page Down. Keep the abbreviation compact.
 #: src/features/ui/keybind_hint/KeybindHint.tsx
@@ -27939,6 +28806,11 @@ msgstr "Atkūrimas"
 msgid "Playback devices"
 msgstr "Garso įrenginiai"
 
+#. Label shown before the media error name when video playback fails in the player.
+#: src/features/voice/components/media_player/components/VideoPlayer.tsx
+msgid "Playback error"
+msgstr ""
+
 #. Section / menu header above the playback rate options in the media player.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
@@ -27984,6 +28856,11 @@ msgstr ""
 #: src/features/moderation/components/report/OptionDescriptors.ts
 msgid "Poland"
 msgstr "Lenkija"
+
+#. Heading of the settings section that sells and manages the Premium subscription billed through Polar.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Polar billing"
+msgstr ""
 
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -28064,6 +28941,11 @@ msgstr "Paskelbti gaires"
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Post link copied"
 msgstr "Nuoroda į įrašą nukopijuota"
+
+#. Help text under the live alerts switch in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Post one message in the alerts channel when a linked channel goes live."
+msgstr ""
 
 #. Label and placeholder of the title input in the new forum post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -28164,6 +29046,11 @@ msgstr "Pasibaigusios „Premium“ prenumeratos juosta"
 msgid "Premium grace period nagbar"
 msgstr "„Premium“ lengvatinio laikotarpio juosta"
 
+#. Status line in the Polar billing section for premium that is not a Polar subscription; date is when it ends.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Premium is active until {date}."
+msgstr ""
+
 #. Developer control label for the premium-onboarding banner.
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Premium onboarding nagbar"
@@ -28173,6 +29060,11 @@ msgstr "„Premium“ supažindinimo juosta"
 #: src/features/channel/components/channel_header_components/developer_tools/StateSummaryMenu.tsx
 msgid "Premium perks disabled"
 msgstr "Išjungtos „Premium“ privilegijos"
+
+#. Generic plan name in the Polar billing section when the billing cycle is not known.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Premium plan"
+msgstr ""
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
@@ -28462,10 +29354,25 @@ msgstr "Privatumas"
 msgid "Privacy policy"
 msgstr "Privatumo politika"
 
+#. Field label in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "Privacy Policy URL"
+msgstr ""
+
+#. Directory checklist item in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Privacy Policy URL set"
+msgstr ""
+
 #. Generic section heading / button label for the privacy settings area.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Privacy settings"
 msgstr "Privatumo nustatymai"
+
+#. Chip shown on application cards with a private bot.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Private bot"
+msgstr ""
 
 #. Switch in the channel create modal that limits who can view the new channel.
 #: src/features/channel/components/modals/ChannelCreateModal.tsx
@@ -28556,6 +29463,11 @@ msgstr "Profilio tinkinimo forma"
 msgid "Profile data warning"
 msgstr "Įspėjimas apie profilio duomenis"
 
+#. Plutonium page comparison row label for two-color profile gradients.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Profile gradient colors"
+msgstr ""
+
 #. Profile settings row title for choosing whether profile viewers can see the user local time.
 #: src/features/user/components/modals/tabs/my_profile_tab/TimezoneProfileSettings.tsx
 msgid "Profile local time"
@@ -28610,6 +29522,11 @@ msgstr "Profilio tipas"
 msgid "Profile updated"
 msgstr "Profilis atnaujintas"
 
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "Progress"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Prompt"
@@ -28649,7 +29566,11 @@ msgstr "Nurodykite asmens, apie kurį pranešate, naudotojo ID arba naudotojo va
 msgid "PTT"
 msgstr "PTT"
 
+#. Chip shown on application cards with a public bot.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#. Toggle label in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Public bot"
 msgstr "Viešasis botas"
@@ -28658,6 +29579,16 @@ msgstr "Viešasis botas"
 #: src/features/discovery/components/modals/DiscoveryGuildPreviewModal.tsx
 msgid "Public community"
 msgstr "Vieša bendruomenė"
+
+#. Section title in the developer portal home.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Public directory"
+msgstr ""
+
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Public preview"
+msgstr ""
 
 #. Confirm button on the alert shown before publishing a message from an announcement channel.
 #. Link-style button in the prompt under a new announcement channel message. Publishes the message to the communities that follow the channel.
@@ -28679,6 +29610,11 @@ msgstr "Paskelbti šį pranešimą?"
 #: src/features/channel/components/MessageActionBar.tsx
 msgid "Published"
 msgstr "Paskelbta"
+
+#. Promise item title in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Published, generous API limits"
+msgstr ""
 
 #. Field label in the voice connection status popout. Shows technical WebRTC publisher ICE transport details.
 #: src/features/voice/components/voice_connection_status/shared.ts
@@ -29024,6 +29960,11 @@ msgstr "Radijo mygtukų grupė"
 msgid "Rate"
 msgstr "Greitis"
 
+#. Promise item body in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Rate limits are public and observable in every response header, so you can plan around them."
+msgstr ""
+
 #: src/features/user/components/modals/tabs/EmbedDebuggerTab.tsx
 msgid "Raw embed JSON"
 msgstr "Neapdorotas įterptojo elemento JSON"
@@ -29037,6 +29978,11 @@ msgstr "Vėl įjungti integruotą spartųjį klavišą"
 #: src/features/voice/components/VoiceMessageComposerModal.tsx
 msgid "Re-record"
 msgstr "Įrašyti iš naujo"
+
+#. Checklist item in the developer portal.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "Reach the server threshold"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
@@ -29103,6 +30049,11 @@ msgstr "Skaityti žinutes, išsiųstas prieš atidarant kanalą. Be šio leidimo
 msgid "Read messages sent in this channel before opening it. Without this permission, members only see messages that arrive while they have it open."
 msgstr "Skaityti šiame kanale išsiųstas žinutes prieš jį atidarant. Be šio leidimo nariai mato tik tas žinutes, kurios gaunamos, kol kanalas atidarytas."
 
+#. Team role label in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Read only"
+msgstr ""
+
 #. Permission description in the role/permission editor for the View Activity Log permission. Refers to the per-community audit/activity log.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Read the community's activity log of changes and moderation actions."
@@ -29148,7 +30099,9 @@ msgid "Reason (optional)."
 msgstr "Priežastis (pasirinktinai)."
 
 #. placeholder {0}: application.removal_reason ?? application.review_reason
+#. placeholder {0}: application.review_reason
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Reason: {0}"
 msgstr "Priežastis: {0}"
 
@@ -29350,7 +30303,9 @@ msgstr "Išpirko {redeemerTag}"
 msgid "Redirect address"
 msgstr "Nukreipimo adresas"
 
+#. Field label in the developer portal.
 #. Short label in the o auth builder section. Keep it concise. Keep the tone plain and specific.
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
 msgid "Redirect URI"
 msgstr "Nukreipimo URI"
@@ -29365,7 +30320,9 @@ msgstr "Nukreipimo URI yra privalomas, nes šiam botui reikalingas OAuth2 kodo s
 msgid "Redirect URI is required when not using only the bot scope."
 msgstr "Nukreipimo URI būtinas, kai naudojama ne tik boto leidimų sritis."
 
+#. Card title in the developer portal.
 #. Short label in the application info section. Keep it concise.
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/ApplicationInfoSection.tsx
 msgid "Redirect URIs"
 msgstr "Nukreipimo URI"
@@ -29456,19 +30413,25 @@ msgid "Regenerate backup codes"
 msgstr "Sugeneruoti atsarginius kodus iš naujo"
 
 #. Confirmation prompt in the application detail. Keep the tone plain and specific.
+#. Confirmation prompt in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Regenerate bot token?"
 msgstr "Iš naujo sugeneruoti boto prieigos raktą?"
 
 #. Confirmation prompt in the application detail.
+#. Confirmation prompt in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Regenerate client secret?"
 msgstr "Iš naujo generuoti kliento paslaptį?"
 
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Regenerating will invalidate the current secret. Update any code that uses the old value."
 msgstr "Sugeneravus iš naujo, dabartinė paslaptis taps negaliojanti. Atnaujinkite visą kodą, kuriame naudojama sena reikšmė."
 
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Regenerating will invalidate the current token. Update any code that uses the old value."
 msgstr "Sugeneravus iš naujo, dabartinis prieigos raktas taps nebegaliojantis. Atnaujinkite visą kodą, kuriame naudojama sena reikšmė."
@@ -29526,8 +30489,12 @@ msgstr "Reguliarioji išraiška"
 msgid "Reject"
 msgstr "Atmesti"
 
+#. Directory listing status in the developer portal.
+#. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application was declined by staff.
+#: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Rejected"
 msgstr "Atmestas"
 
@@ -29615,21 +30582,26 @@ msgstr "Prisiminti lango dydį ir padėtį"
 #. Action label for removing the selected item from a list or relationship.
 #. Action label for removing the selected item from a list or relationship.
 #. Button label for removing the current webhook avatar image.
+#. Button label in the developer portal.
 #. Button or menu action label in the channel and chat message reactions sheet. Keep it concise. Keep the tone plain and specific.
 #. Button that clears the default reaction or deletes a tag in forum settings.
 #. Button that removes a branding image in the setup wizard.
+#. Button that unlinks a streaming channel in the streamer settings section.
 #. Confirm button in the dialog that deletes the stored age range.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the shared app saved message missing card. Keep the tone plain and specific.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
 #: src/features/app/components/shared/SavedMessageMissingCard.tsx
 #: src/features/channel/components/MessageReactionsSheet.tsx
+#: src/features/developers/components/TeamScreen.tsx
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildBannerUploadField.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildEmbedSplashUploadField.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildIconUploadField.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildInviteSplashUploadField.tsx
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
 #: src/features/ui/action_menu/GroupDMContextMenu.tsx
 #: src/features/ui/action_menu/UserContextMenu.tsx
@@ -29670,6 +30642,10 @@ msgstr "Pašalinti „{userName}“ iš grupės?"
 #: src/features/relationship/utils/RelationshipActionUtils.tsx
 msgid "Remove {userName} from your friends?"
 msgstr "Pašalinti „{userName}“ iš draugų?"
+
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Remove <0>{username}</0> from this team? They lose access to its applications immediately."
+msgstr ""
 
 #. Button in the sensitive content settings that opens a confirmation to delete the stored age range.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
@@ -29746,6 +30722,11 @@ msgstr "Pašalinti draugą"
 msgid "Remove from dictionary"
 msgstr "Pašalinti iš žodyno"
 
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Remove from directory"
+msgstr ""
+
 #. Action label that unpins the current channel, DM, or attachment from the favorites list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Remove from favorites"
@@ -29788,11 +30769,18 @@ msgstr "Nerodyti viršuje"
 msgid "Remove from URL-only GIF favorites"
 msgstr "Pašalinti iš mėgstamiausių GIF (tik URL)"
 
+#. Button label in the developer portal.
 #: src/features/channel/components/modals/EditGroupModal.tsx
+#: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateShared.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleIconField.tsx
 msgid "Remove icon"
 msgstr "Pašalinti piktogramą"
+
+#. Confirmation prompt in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Remove member?"
+msgstr ""
 
 #. Permission description in the role/permission editor for the Kick Members permission. Note that a kick is not permanent, unlike a ban.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -29922,6 +30910,11 @@ msgstr "Pašalinta iš grupės"
 #: src/features/expressions/commands/FavoriteMemeCommands.tsx
 msgid "Removed from saved media"
 msgstr "Pašalinta iš išsaugotos medijos"
+
+#. Toast in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Removed from the directory"
+msgstr ""
 
 #. Activity log detail line under a community settings update, shown when the community stopped having an AFK channel, the voice channel idle members are moved to. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -30134,6 +31127,11 @@ msgstr "Bendruomenė pervadinta iš {oldName} į {newName}"
 #: src/features/devtools/components/DeveloperOptionsToggleGroups.ts
 msgid "Render all your messages as an unknown message type."
 msgstr "Atvaizduoti visas žinutes kaip nežinomo tipo žinutes."
+
+#. Status line in the Polar billing section; date is the next renewal date of the subscription.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Renews on {date}."
+msgstr ""
 
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "Renews on <0>{renewalDate}.</0>"
@@ -30371,12 +31369,19 @@ msgstr "Reikalauti 2FA moderavimo veiksmams"
 msgid "Require a passkey as your second factor"
 msgstr "Reikalauti prieigos rakto kaip antrojo veiksnio"
 
+#. Toggle label in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Require code grant for the bot"
+msgstr ""
+
 #. Short label for an advanced voice-channel navigation preference.
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedAppearanceControls.tsx
 msgid "Require double-click to join voice channels"
 msgstr "Reikalauti dukart spustelėti norint prisijungti prie balso kanalų"
 
 #. Label in the bot profile section.
+#. Toggle label in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/BotProfileSection.tsx
 msgid "Require manual friend approval"
 msgstr "Reikalauti rankinio draugystės patvirtinimo"
@@ -30421,6 +31426,10 @@ msgstr "Reikalaujama žyma naujuose įrašuose"
 #: src/features/lexical/composer/nodes/SlashSlotNode.ts
 msgid "Required value missing"
 msgstr "Trūksta privalomos reikšmės"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Requirements"
+msgstr ""
 
 #. Helper text for the "Medium" member verification level option on an instance where people sign in with a username and no email.
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
@@ -30839,6 +31848,11 @@ msgstr "Raiška"
 msgid "Resolved previews and rich embeds, not uploads"
 msgstr "Nuorodų peržiūros ir įterptieji elementai, ne įkelti failai"
 
+#. Sidebar section label in the developer portal.
+#: src/features/developers/components/DeveloperSidebar.tsx
+msgid "Resources"
+msgstr ""
+
 #. Warning text in the mention preference tab. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/notifications_tab/MentionPreferenceTab.tsx
 msgid "Respect the sender's intent, with no warning when they toggle the @mention"
@@ -31019,6 +32033,11 @@ msgstr "Prieš tęsdami peržiūrėkite, ko prašo ši programa."
 msgid "Review who can message you"
 msgstr "Peržiūrėkite, kas gali jums rašyti žinutes"
 
+#. Label in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Reviewer feedback"
+msgstr ""
+
 #. Short label in the group invites modal. Keep it concise.
 #: src/features/channel/components/modals/GroupInvitesModal.tsx
 msgid "Revoke"
@@ -31147,7 +32166,9 @@ msgstr "Skambučio elgsena"
 msgid "Ringtone"
 msgstr "Skambėjimo tonas"
 
+#. Field label in the developer portal.
 #. Slash-command argument type name, spoken by screen readers for an argument that takes a role.
+#: src/features/developers/components/TeamScreen.tsx
 #: src/features/lexical/composer/nodes/SlashSlotNode.ts
 msgid "Role"
 msgstr "Vaidmuo"
@@ -31394,8 +32415,10 @@ msgstr "Išsaugoti foną"
 msgid "Save banner"
 msgstr "Išsaugoti reklamjuostę"
 
+#. Button label in the developer portal.
 #. Primary button in the privacy setup modal after the user picks a different setting.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
+#: src/features/developers/components/DeveloperShared.tsx
 #: src/features/user/components/modals/PrivacySetupModal.tsx
 msgid "Save changes"
 msgstr "Išsaugoti pakeitimus"
@@ -31501,10 +32524,17 @@ msgstr "Mokslas ir technologijos"
 msgid "Scope"
 msgstr "Sritis"
 
+#. Field label in the developer portal.
 #. Generic OAuth label for requested authorization scopes.
+#: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Scopes"
 msgstr "Leidimų sritys"
+
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Scopes and permissions pre-selected when someone uses your invite link."
+msgstr ""
 
 #. Section heading for screen-reader related accessibility settings.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -31727,6 +32757,11 @@ msgstr "Slinkimas"
 #: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
 msgid "Scrub preview"
 msgstr "Prasukimo peržiūra"
+
+#. Sidebar link in the developer portal.
+#: src/features/developers/components/DeveloperSidebar.tsx
+msgid "SDK guide"
+msgstr ""
 
 #. Button or menu action label in the channel and chat picker search input. Keep it concise.
 #. Button or menu action label in the inputs tab. Keep it concise.
@@ -32745,6 +33780,38 @@ msgstr "Siuntimas iš eilės"
 msgid "Serve the token file"
 msgstr "Pateikti prieigos rakto failą"
 
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Server age (days)"
+msgstr ""
+
+#. Toggle label in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Server install"
+msgstr ""
+
+#. Partner checklist item: minimum server age in days. {required} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Server is at least {required} days old"
+msgstr ""
+
+#. Suffix for a server count in the developer portal. The count is shown before this word.
+#. Suffix for a server count in the developer portal. The count is shown before this word.
+#: src/features/developers/components/DeveloperListScreen.tsx
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "servers"
+msgstr ""
+
+#. Chart legend in the developer portal.
+#. Stat label in the developer portal.
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "Servers"
+msgstr ""
+
+#. Suffix in the developer portal. The remaining count is shown before this text.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "servers to go"
+msgstr ""
+
 #. Developer / debug surface — keep terse and technical. Label in the developer Nagbar controls panel for the service incident banner.
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Service incident nagbar"
@@ -33175,6 +34242,11 @@ msgstr "Nustatytas balso regionas: {region}"
 msgid "Set the voice region to automatic"
 msgstr "Nustatytas automatinis balso regionas"
 
+#. Status line in the Polar billing section for a subscription set to cancel when the end date is not known.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Set to cancel at the end of the current billing period."
+msgstr ""
+
 #. Button that asks the Linux desktop to register system-wide shortcuts for the app. Keep it short.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
@@ -33309,6 +34381,11 @@ msgstr "Bendrinti veiksmą."
 #: src/features/user/components/settings_utils/section_registry/ThemesSections.ts
 msgid "Share and back up"
 msgstr "Dalintis ir kurti atsargines kopijas"
+
+#. Promise item body in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Share applications with your team and hand ownership over without sharing a password."
+msgstr ""
 
 #. Switch label in the web stream setup modal.
 #: src/features/voice/components/modals/screen_share_picker_modal/WebStreamSetupModal.tsx
@@ -34062,6 +35139,11 @@ msgstr "Rodoma {displayedCount, number} iš {totalCount, plural, one {# nario} f
 msgid "Shown in invite embeds in chat."
 msgstr "Rodoma kvietimų įterptuosiuose elementuose pokalbiuose."
 
+#. Field hint in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "Shown next to your application name everywhere. Square images work best."
+msgstr ""
+
 #. Help text of the default reaction setting in forum settings.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Shown on every post so people can react with one click."
@@ -34741,8 +35823,10 @@ msgstr "Įkeliant narius įvyko klaida. Bandykite dar kartą vėliau."
 msgid "Something went wrong while canceling your pending billing change. Please try again in a moment."
 msgstr "Nepavyko atšaukti laukiančio atsiskaitymo pakeitimo. Bandykite dar kartą po akimirkos."
 
+#. Body of the error modal shown when cancelling a Polar subscription fails.
 #. Body of the generic fallback error modal shown when cancelling a Plutonium subscription fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+#: src/features/premium/hooks/usePolarSubscriptionActions.ts
 msgid "Something went wrong while canceling your subscription. Please try again in a moment."
 msgstr "Nepavyko atšaukti prenumeratos. Bandykite dar kartą po akimirkos."
 
@@ -34811,8 +35895,10 @@ msgstr "Nepavyko išsaugoti šio nustatymo. Bandykite dar kartą po akimirkos."
 msgid "Something went wrong while sending your verification email. Please try again in a moment."
 msgstr "Nepavyko išsiųsti patvirtinimo el. laiško. Bandykite dar kartą po akimirkos."
 
+#. Body of the error modal shown when creating a Polar checkout session fails.
 #. Body of the generic fallback error modal shown when creating a checkout session fails unexpectedly.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCheckoutActions.tsx
+#: src/features/premium/hooks/usePolarSubscriptionActions.ts
 msgid "Something went wrong while starting checkout. Please try again in a moment."
 msgstr "Nepavyko pradėti atsiskaitymo. Bandykite dar kartą po akimirkos."
 
@@ -35440,6 +36526,7 @@ msgid "Status slate"
 msgstr "Būsenos skydelis"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Status:"
 msgstr "Būsena:"
 
@@ -35855,6 +36942,20 @@ msgstr "Transliuoti vaizdą"
 msgid "Stream volume"
 msgstr "Srauto garsumas"
 
+#. Community settings tab for streamer mode: live alerts and linked streaming channels. Same message as the streamer section heading so both share one translation.
+#. Community type option in the create-community flow: a community for a streamer, created with live alerts set up.
+#. Heading of the streamer section in community settings. Only shown for communities in the streamer mode experiment.
+#: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+#: src/features/user/components/settings_utils/GuildSettingsConstants.ts
+msgid "Streamer"
+msgstr ""
+
+#. Explanation in the streamer settings section when streamer mode is not active on the server yet.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Streamer mode is not active on this server yet. Turn it on to link your channels and get automatic live alerts."
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/profile/VoiceActivityCard.tsx
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts
@@ -35918,6 +37019,11 @@ msgstr "Stilius"
 msgid "Submenu"
 msgstr "Antrinis meniu"
 
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Submit again"
+msgstr ""
+
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Submit application"
 msgstr "Pateikti paraišką"
@@ -35927,6 +37033,16 @@ msgstr "Pateikti paraišką"
 msgid "Submit feedback"
 msgstr "Pateikti atsiliepimą"
 
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Submit for review"
+msgstr ""
+
+#. Toast in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Submitted for review"
+msgstr ""
+
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Submitting"
 msgstr "Pateikiama"
@@ -35934,6 +37050,7 @@ msgstr "Pateikiama"
 #. Billing button that starts a recurring subscription for someone on gifted premium time.
 #. Billing button that starts a recurring subscription for someone on gifted premium time.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionActions.tsx
+#: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Subscribe"
 msgstr "Prenumeruoti"
 
@@ -36479,8 +37596,10 @@ msgstr "Žyma"
 msgid "Tag name"
 msgstr "Žymės pavadinimas"
 
+#. Field label in the developer portal.
 #. Field label in the theme details modal in Settings > Themes.
 #. Label of the tag filter in a forum channel and of the tags section in forum settings.
+#: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 #: src/features/theme_settings/components/ThemeDetailsModal.tsx
 msgid "Tags"
@@ -36553,10 +37672,57 @@ msgstr "Užduočių juostos ženkliukas"
 msgid "Teal"
 msgstr "Žalsvai mėlyna"
 
+#. Label shown in the developer portal detail header.
+#. Label shown on application cards owned by a team.
+#: src/features/developers/components/DeveloperDetailScreen.tsx
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Team application"
+msgstr ""
+
+#. Card title in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Team applications"
+msgstr ""
+
+#. Toast in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Team deleted"
+msgstr ""
+
+#. Field label in the developer portal.
+#. Field label in the developer portal.
+#: src/features/developers/components/CreateTeamModal.tsx
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Team name"
+msgstr ""
+
+#. Card title in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "Team settings"
+msgstr ""
+
+#. Developer portal module name.
+#. Developer portal module title.
+#. Sidebar section label in the developer portal.
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Teams"
+msgstr ""
+
+#. Promise item title in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Teams included"
+msgstr ""
+
 #. Overlay label covering the whole voice call view while every participant is moved to a new voice region in place. Trailing ellipsis indicates in-progress.
 #: src/features/voice/components/VoiceRegionTeleportOverlay.tsx
 msgid "Teleporting you to another voice region..."
 msgstr "Perkeliame jus į kitą balso regioną..."
+
+#. Placeholder of the why-partner textarea in the Partner application form.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Tell us what Partner would change for your community."
+msgstr ""
 
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
 msgid "Template"
@@ -36615,6 +37781,16 @@ msgstr "Sąlygų priėmimo priminimas"
 #: src/features/app/components/dialogs/components/DesktopSettingsView.tsx
 msgid "Terms of service"
 msgstr "Paslaugų teikimo sąlygos"
+
+#. Field label in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "Terms of Service URL"
+msgstr ""
+
+#. Directory checklist item in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Terms of Service URL set"
+msgstr ""
 
 #. Settings search entry description for the developer embed debugger.
 #: src/features/user/components/settings_utils/search_index/EmbedDebuggerIndex.ts
@@ -36888,6 +38064,11 @@ msgstr "Programa nulūžo"
 msgid "The app has crashed. Checking for updates that might fix this issue…"
 msgstr "Programa nulūžo. Tikrinama, ar yra naujinimų, kurie galėtų išspręsti šią problemą…"
 
+#. Toggle description in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "The application can be added to servers as a bot or integration."
+msgstr ""
+
 #. Text under the heading The Operator badge on a slide in the Operator Pass checkout dialog. The quoted example is the text on the badge, translate it the way the app shows it in your language. Operator badge is a name, keep Operator in English. Never add a word that says how long the badge lasts.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
 msgid "The badge on your Larixy profile shows when you got your pass, like \"Operator Pass since November 2026\". You can hide it, or just its date, in your settings at any time."
@@ -36915,6 +38096,16 @@ msgstr "Botas pridėtas prie <0>{destinationName}</0>."
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthSuccessState.tsx
 msgid "The bot has been added."
 msgstr "Botas pridėtas."
+
+#. Toggle description in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "The bot scope must go through the full authorization code flow instead of a simplified invite."
+msgstr ""
+
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/BotModule.tsx
+msgid "The bot user attached to this application: its profile, its behavior and its token."
+msgstr ""
 
 #. Status shown when a device preview has not released the camera before the bounded handoff deadline.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -36949,6 +38140,11 @@ msgstr "Dabartinė nuoroda iškart nustoja veikti jums ir visiems, su kuriais ja
 msgid "The desktop update could not be downloaded. Try again from the update button when your connection is stable."
 msgstr "Nepavyko atsisiųsti darbalaukio naujinimo. Bandykite dar kartą paspaudę naujinimo mygtuką, kai ryšys bus stabilus."
 
+#. Checklist item in the developer portal.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "The developer badge is granted to the owner when the application verifies."
+msgstr ""
+
 #. Activity log detail line under a deleted emoji, shown only when someone other than the person who deleted it had uploaded it. {user} is the user who uploaded the emoji, shown as a clickable user chip.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
 msgid "The emoji was uploaded by {user}"
@@ -36967,16 +38163,6 @@ msgstr "Failas perkeltas arba ištrintas."
 #: src/features/messaging/components/alerts/FileSizeTooLargeModal.tsx
 msgid "The file you're trying to upload exceeds the maximum size limit of {maxSizeFormatted}."
 msgstr "Failas, kurį bandote įkelti, viršija didžiausią leidžiamą {maxSizeFormatted} dydį."
-
-#. Helper text under "Age range from your Apple or Google account" in the sensitive content settings.
-#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "The Larixy app for iPhone, iPad or Android sent us this age range. If it shows that you're 18 or older, you can see 18+ content in the UK and Brazil. It doesn't change your date of birth."
-msgstr "Šią amžiaus grupę mums atsiuntė „Larixy“ programa, skirta „iPhone“, „iPad“ arba „Android“. Jei ji rodo, kad jums yra 18 metų ar daugiau, Jungtinėje Karalystėje ir Brazilijoje galite matyti 18+ turinį. Ji nekeičia jūsų gimimo datos."
-
-#. Setup wizard body explaining the push relay.
-#: src/features/app/components/setup/SetupPolicySteps.tsx
-msgid "The Larixy apps for iOS and Android get notifications through a push relay that Larixy runs, which passes them to Apple and Google. To use it, you accept the push relay privacy notice."
-msgstr "Larixy programėlės iOS ir Android gauna pranešimus per Larixy valdomą push tarpininką, kuris perduoda juos Apple ir Google. Norėdami jį naudoti, sutinkate su push tarpininko privatumo pranešimu."
 
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
 msgid "The following people can't be added to this group DM:"
@@ -37056,6 +38242,16 @@ msgstr "Kalba, kuria kalba didžioji jūsų bendruomenės dalis. Ji naudojama re
 msgid "The large image next to the sign-in form, which is always dark. On a phone it only shows next to the name, when there is no wordmark and the product name is not Larixy. Use a square or wide PNG or SVG in light colors with a transparent background, at least 256 pixels tall and up to {size}."
 msgstr "Didelis paveikslėlis šalia prisijungimo formos, kuri visada tamsi. Telefone jis rodomas tik šalia pavadinimo, kai nėra žodinio logotipo, o produkto pavadinimas nėra „Larixy“. Naudokite kvadratinį arba platų šviesių spalvų PNG arba SVG su permatomu fonu, ne mažesnio nei 256 pikselių aukščio ir iki {size}."
 
+#. Helper text under "Age range from your Apple or Google account" in the sensitive content settings.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
+msgid "The Larixy app for iPhone, iPad or Android sent us this age range. If it shows that you're 18 or older, you can see 18+ content in the UK and Brazil. It doesn't change your date of birth."
+msgstr "Šią amžiaus grupę mums atsiuntė „Larixy“ programa, skirta „iPhone“, „iPad“ arba „Android“. Jei ji rodo, kad jums yra 18 metų ar daugiau, Jungtinėje Karalystėje ir Brazilijoje galite matyti 18+ turinį. Ji nekeičia jūsų gimimo datos."
+
+#. Setup wizard body explaining the push relay.
+#: src/features/app/components/setup/SetupPolicySteps.tsx
+msgid "The Larixy apps for iOS and Android get notifications through a push relay that Larixy runs, which passes them to Apple and Google. To use it, you accept the push relay privacy notice."
+msgstr "Larixy programėlės iOS ir Android gauna pranešimus per Larixy valdomą push tarpininką, kuris perduoda juos Apple ir Google. Norėdami jį naudoti, sutinkate su push tarpininko privatumo pranešimu."
+
 #. Error modal body shown when revoking an invite fails; warns the user that the link may still be live.
 #. Error modal body shown when revoking an invite fails; warns the user that the link may still be live.
 #: src/features/channel/components/modals/GroupInvitesModal.tsx
@@ -37126,6 +38322,11 @@ msgstr "Ankstesnis perrašymas leido {permissions}"
 msgid "The override denied {permissions}"
 msgstr "Ankstesnis perrašymas draudė {permissions}"
 
+#. Partner checklist item: owner account standing.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "The owner account is in good standing, with a verified email"
+msgstr ""
+
 #: src/features/app/components/pages/NotFoundPage.tsx
 msgid "The page you're looking for doesn't exist or has been moved."
 msgstr "Puslapis, kurio ieškote, neegzistuoja arba buvo perkeltas."
@@ -37165,6 +38366,16 @@ msgstr "Pateiktas „redirect_uri“ neužregistruotas šiai programai."
 msgid "The provided redirect_uri must use HTTP or HTTPS."
 msgstr "Pateiktas „redirect_uri“ turi naudoti HTTP arba HTTPS."
 
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "The public directory is where people discover bots. Listings are reviewed by the Larixy team before they go public."
+msgstr ""
+
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "The public identity of your application: how it looks in invites, the directory and authorization screens."
+msgstr ""
+
 #. Error under the "Quote on the wall" field when the quote looks like a link, a web address such as example.com, an email address, an @mention or a community invite.
 #: src/features/premium/components/operator_pass/OperatorPassWallQuoteField.tsx
 msgid "The quote can't have links, web addresses, email addresses, @mentions or invites."
@@ -37174,6 +38385,11 @@ msgstr "Citatoje negali būti nuorodų, svetainių adresų, el. pašto adresų, 
 #: src/features/moderation/components/report_flow/ReportFlowCopy.ts
 msgid "The report form changed. Please start again."
 msgstr "Pranešimo forma pasikeitė. Pradėkite iš naujo."
+
+#. Directory status text in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "The review did not pass this time. Fix the feedback below and submit again."
+msgstr ""
 
 #. Activity log detail line under a deleted role, listing the permissions the role gave its members before it was deleted. The role is the subject. {permissions} is a list of permission names that the app joins with commas and the word for "and" in your language. When the list is long it ends with a count of the permissions not named, such as "3 more permissions". Use the same word for role as the rest of the app.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogRoleMessages.ts
@@ -37381,6 +38597,11 @@ msgstr "Temos žetonai"
 msgid "Theme unavailable"
 msgstr "Tema nepasiekiama"
 
+#. Community type option in the Partner program application form.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Themed community"
+msgstr ""
+
 #. Short label in the Explore page sidebar. Keep it concise.
 #. Tab in the quick CSS editor that lists saved themes.
 #. User settings tab for the base theme, theme files, colors, fonts and quick CSS.
@@ -37574,10 +38795,35 @@ msgstr "Ši animacija yra per ilga arba per didelė, kad ją būtų galima apkar
 msgid "This application"
 msgstr "Ši programa"
 
+#. Text in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "This application belongs to a team. Manage members and ownership from the Teams module."
+msgstr ""
+
+#. Text in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "This application belongs to your personal account. Transfer it to a team from the Teams module."
+msgstr ""
+
+#. Empty state in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
+msgid "This application has no bot user."
+msgstr ""
+
+#. Text in the developer portal.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "This application is verified. The verified badge shows next to it in the directory, and the owner holds the developer badge."
+msgstr ""
+
 #. Error message in the channel and chat attachment.
 #: src/features/channel/components/embeds/attachments/Attachment.tsx
 msgid "This attachment has expired"
 msgstr "Šis priedas nebegalioja"
+
+#. Placeholder shown in the media viewer when an attachment has no playable source URL, even after a refresh attempt.
+#: src/features/messaging/components/modals/MediaViewerModal.tsx
+msgid "This attachment is no longer available"
+msgstr ""
 
 #. Problem shown in the quick CSS editor on an opening curly brace of a CSS block that has no closing curly brace.
 #: src/features/theme_settings/editor/CssLint.ts
@@ -38477,6 +39723,10 @@ msgstr "Ši atstatymo nuoroda pasibaigė arba jau buvo panaudota. Paprašykite a
 msgid "This reset link has expired. Reset links last 1 hour. Please request a new one."
 msgstr "Ši naujo slaptažodžio nuoroda nebegalioja. Nuorodos galioja 1 valandą. Paprašykite naujos."
 
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "This server is a Partner. The badge is on the server and on its owner's profile."
+msgstr ""
+
 #. Body of the first setup wizard screen. An instance is one installation of Larixy run by the person reading this.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 msgid "This sets up your instance, the copy of Larixy you installed, and creates your account on it. It takes about five minutes. You can change most choices later in the admin panel, and a screen tells you when you can't."
@@ -38790,6 +40040,11 @@ msgstr "Miniatiūra arba tiesioginis kadras slenkant vaizdo įrašą"
 msgid "Thumbnail preview"
 msgstr "Miniatiūros peržiūra"
 
+#. Label of the TikTok link input in the streamer step of the create-community flow.
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "TikTok channel link"
+msgstr ""
+
 #. Form field label for a time value.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/ui/components/form/DateTimePickerField.tsx
@@ -39061,7 +40316,9 @@ msgstr "Perjungti lipdukų parinkiklį"
 msgid "Toggle voice activity"
 msgstr "Perjungti balso aktyvumą"
 
+#. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Token"
 msgstr "Žetonas"
@@ -39161,6 +40418,11 @@ msgstr "Sekimas"
 msgid "Tracking parameters"
 msgstr "Sekimo parametrai"
 
+#. Button label in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Transfer application"
+msgstr ""
+
 #. Title of the community ownership transfer section in community settings and of its confirmation modal.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Transfer community ownership"
@@ -39172,6 +40434,8 @@ msgid "Transfer group ownership to {userName}?"
 msgstr "Perduoti grupės nuosavybę naudotojui „{userName}“?"
 
 #. Action label in community settings that hands ownership of the community to another member.
+#. Card title in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Transfer ownership"
 msgstr "Perduoti nuosavybę"
@@ -39180,6 +40444,11 @@ msgstr "Perduoti nuosavybę"
 #: src/features/guild/components/modals/TransferOwnershipModal.tsx
 msgid "Transfer ownership ({secondsRemaining})"
 msgstr "Perduoti nuosavybę ({secondsRemaining})"
+
+#. Confirmation prompt in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Transfer this application?"
+msgstr ""
 
 #. Activity log detail line under a community settings update, shown when the community got a new owner. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person. {user} is the new owner, shown as a clickable user chip.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -39398,6 +40667,7 @@ msgstr "Bandyti dar kartą po akimirkos."
 msgid "Try again later."
 msgstr "Bandyti dar kartą vėliau."
 
+#: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Try again or go back to the applications list."
 msgstr "Bandyti dar kartą arba grįžti į programų sąrašą."
@@ -39604,6 +40874,11 @@ msgstr "Įjungti kamerą"
 msgid "Turn on custom CSS"
 msgstr "Įjungti individualų CSS"
 
+#. Button that activates streamer mode on an existing server in the streamer settings section.
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
+msgid "Turn on streamer mode"
+msgstr ""
+
 #. Label for the main streaming privacy settings toggle.
 #: src/features/user/components/modals/tabs/appearance_tab/StreamerModeTab.tsx
 msgid "Turn on streaming privacy"
@@ -39707,6 +40982,11 @@ msgstr "Dvylikos valandų"
 msgid "Twenty-four-hour"
 msgstr "Dvidešimt keturių valandų"
 
+#. Label of the Twitch link input in the streamer step of the create-community flow.
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "Twitch channel link"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Two clicks"
@@ -39737,6 +41017,11 @@ msgstr "Dviejų veiksnių autentifikavimas išjungtas"
 msgid "Two-factor authentication enabled"
 msgstr "Dviejų veiksnių autentifikavimas įjungtas"
 
+#. Partner checklist item: the moderation 2FA requirement is turned on.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Two-factor authentication is required for moderators"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
 msgid "Two-factor backup"
@@ -39752,6 +41037,11 @@ msgstr "Dviejų veiksnių autentifikavimo atsarginiai kodai"
 #: src/features/ui/components/form/ColorPickerField.tsx
 msgid "Type a color (hex, rgb(), hsl(), or name) or use the picker."
 msgstr "Įveskite spalvą (šešioliktainis, rgb(), hsl() arba pavadinimas) arba naudokite parinkiklį."
+
+#. Field label in the developer portal.
+#: src/features/developers/components/modules/DangerModule.tsx
+msgid "Type the application name to confirm"
+msgstr ""
 
 #. Label in the inputs tab.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.tsx
@@ -39963,6 +41253,11 @@ msgstr "Įjungti garsą visuose įrenginiuose"
 #: src/features/voice/utils/VoiceMessageDescriptors.ts
 msgid "Undeafen yourself"
 msgstr "Įjungti garsą sau"
+
+#. Directory status text in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Under review by the Larixy team. You will see the decision here."
+msgstr ""
 
 #. Selection formatting toolbar button.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -40228,6 +41523,11 @@ msgstr "unknown-role"
 msgid "Unlink"
 msgstr "Atjungti"
 
+#. Directory listing status in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Unlisted"
+msgstr ""
+
 #: src/features/channel/components/EmojiPicker.tsx
 #: src/features/channel/components/MobileEmojiPicker.tsx
 msgid "Unlock {lockedEmojiCount, plural, one {# custom emoji} other {# custom emojis}} from {communityCount, plural, one {# community} other {# communities}} with {PREMIUM_PRODUCT_NAME}."
@@ -40365,12 +41665,14 @@ msgstr "Atšaukti giją"
 msgid "Unnamed"
 msgstr "Be pavadinimo"
 
+#. Fallback label for a channel without a name in the streamer settings section.
 #. Fallback name for a channel on another account when its name is not known yet.
 #. Short label in the idle settings section. Keep it concise.
 #. Short label in the system welcome section. Keep it concise.
 #: src/features/channel/components/bottomsheets/ChannelSearchBottomSheet.tsx
 #: src/features/channel/components/message_search_bar/ChannelsSection.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/IdleSettingsSection.tsx
+#: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/SystemWelcomeSection.tsx
 #: src/features/search/components/search/ChannelFilterSheet.tsx
 #: src/features/search/state/QuickSwitcherAccountResults.ts
@@ -40619,6 +41921,11 @@ msgstr "Iki {maxParticipants, plural, one {# asmens} other {# asmenų}}."
 msgid "Up to 4K at 60 FPS"
 msgstr "Iki 4K esant 60 FPS"
 
+#. Field hint in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "Up to 5 tags. They help people find your application in the directory."
+msgstr ""
+
 #. Plutonium page comparison value for free video quality. Keep 720p and FPS as written.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Up to 720p at 30 FPS"
@@ -40836,7 +42143,9 @@ msgstr "Įkelkite failus ir mediją į žinutes."
 msgid "Upload files and media in this channel."
 msgstr "Įkelkite failus ir mediją į šį kanalą."
 
+#. Button label in the developer portal.
 #: src/features/channel/components/modals/EditGroupModal.tsx
+#: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateShared.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildIconUploadField.tsx
 msgid "Upload icon"
@@ -41191,11 +42500,6 @@ msgstr "Naudoti išorinius lipdukus"
 msgid "Use filters or enter keywords to find messages"
 msgstr "Norėdami rasti žinutes, naudokite filtrus arba įveskite raktinius žodžius"
 
-#. Toggle label and settings search entry for showing app text in the Larixy Sans font instead of the Windows system font. Larixy Sans is a font name and must not be translated.
-#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
-msgid "Use Larixy Sans on Windows"
-msgstr "Naudoti „Larixy Sans“ sistemoje „Windows“"
-
 #. Short label in the banner uploader. Keep it concise. Keep the tone plain and specific.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Use global profile"
@@ -41205,6 +42509,11 @@ msgstr "Naudoti visuotinį profilį"
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedDesktopControls.tsx
 msgid "Use hardware acceleration"
 msgstr "Naudoti aparatinį spartinimą"
+
+#. Toggle label and settings search entry for showing app text in the Larixy Sans font instead of the Windows system font. Larixy Sans is a font name and must not be translated.
+#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
+msgid "Use Larixy Sans on Windows"
+msgstr "Naudoti „Larixy Sans“ sistemoje „Windows“"
 
 #. Label in the theme tab content.
 #: src/features/theme_settings/components/ThemeSelector.tsx
@@ -41338,6 +42647,11 @@ msgstr "Naudokite savo atkūrimo rinkinį"
 msgid "Used by default unless a community or DM sound overrides it."
 msgstr "Naudojama pagal numatytuosius nustatymus, nebent ją pakeičia bendruomenės ar tiesioginių žinučių garsas."
 
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Used by your server-side code to exchange authorization codes. Never ship it in a client."
+msgstr ""
+
 #. Description text in the entrance sound section.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
 msgid "Used for all direct-message calls."
@@ -41395,6 +42709,11 @@ msgstr "Naudotojo valdikliai"
 msgid "User debug"
 msgstr "Naudotojo derinimas"
 
+#. Field label in the developer portal.
+#: src/features/developers/components/TeamScreen.tsx
+msgid "User ID"
+msgstr ""
+
 #. Field label on the details step of the DSA report form (user report). Optional Larixy user snowflake ID. "ID" is conventional.
 #: src/features/moderation/components/report/ReportStepDetails.tsx
 msgid "User ID (optional)"
@@ -41409,6 +42728,11 @@ msgstr "Naudotojo ID nukopijuotas"
 #: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelDetailsBottomSheetShared.ts
 msgid "User ID copied to clipboard"
 msgstr "Naudotojo ID nukopijuotas į iškarpinę"
+
+#. Toggle label in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "User install"
+msgstr ""
 
 #. Notification sound setting label. Sound played when another user joins the voice channel.
 #: src/features/notification/utils/SoundLabels.ts
@@ -41468,10 +42792,12 @@ msgstr "Naudotojo žyma (pasirinktinai)"
 msgid "User volume"
 msgstr "Naudotojo garsumas"
 
+#. Field label in the developer portal.
 #. Generic form-field label for a username.
 #. Label for the SMTP username field.
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
+#: src/features/developers/components/modules/BotModule.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/modals/LarixyTagChangeModal.tsx
 #: src/features/user/components/modals/tabs/my_profile_tab/MyProfileTabUsernameSection.tsx
@@ -41543,6 +42869,17 @@ msgstr "Naudotojo vardą gali sudaryti tik raidės (a-z, A-Z), skaičiai (0-9) i
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Users"
 msgstr "Naudotojai"
+
+#. Toggle description in the developer portal.
+#: src/features/developers/components/modules/InstallModule.tsx
+msgid "Users can install the application on their own account and use it anywhere."
+msgstr ""
+
+#. Chart legend in the developer portal.
+#. Stat label in the developer portal.
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "Users reached"
+msgstr ""
 
 #: src/features/invite/components/InviteListItem.tsx
 msgid "Uses"
@@ -41657,7 +42994,11 @@ msgstr "Pasirinktiniai URL turi būti nuo 2 iki 32 simbolių ilgio, juose gali b
 msgid "Variables"
 msgstr "Kintamieji"
 
+#. Developer portal module name.
+#. Developer portal module title.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/developers/components/DeveloperSidebar.tsx
+#: src/features/developers/components/modules/VerificationModule.tsx
 #: src/features/user/components/settings_utils/search_index/LinkedAccountsIndex.ts
 msgid "Verification"
 msgstr "Patvirtinimas"
@@ -41671,6 +43012,11 @@ msgstr "Patvirtinimo ir narystės apribojimai"
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
 msgid "Verification barrier"
 msgstr "Patvirtinimo barjeras"
+
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "Verification by activity, not by documents. Grow your bot and the badge follows."
+msgstr ""
 
 #. Generic form-field label for a one-time verification code.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -41697,6 +43043,15 @@ msgstr "Patvirtinimo laikas baigėsi"
 msgid "Verification failed"
 msgstr "Patvirtinimas nepavyko"
 
+#. Badge label in the developer portal.
+#. Badge label in the developer portal.
+#. Badge label in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+#: src/features/developers/components/modules/DirectoryModule.tsx
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "Verified"
+msgstr ""
+
 #. Label in the community badge.
 #: src/features/guild/components/GuildBadge.tsx
 msgid "Verified & partnered community"
@@ -41711,6 +43066,11 @@ msgstr "Patvirtintos ir partnerių bendruomenės visada reikalauja moderatorių 
 #: src/features/guild/components/GuildBadge.tsx
 msgid "Verified community"
 msgstr "Patvirtinta bendruomenė"
+
+#. Label in the developer portal. The date follows this text.
+#: src/features/developers/components/modules/VerificationModule.tsx
+msgid "Verified on"
+msgstr ""
 
 #. Generic primary action label that confirms a code, identity check, or account verification step.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -42636,6 +43996,11 @@ msgstr "Nerandame aktyvios prenumeratos šioje paskyroje. Atnaujinkite ir bandyk
 msgid "We couldn't find that {theOtherPlatform} template. Check the link and try again."
 msgstr "Nepavyko rasti šablono iš {theOtherPlatform}. Patikrinkite nuorodą ir pabandykite dar kartą."
 
+#. Error under a streaming channel link when the platform could not resolve it.
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "We couldn't find that channel. Check the link and try again."
+msgstr ""
+
 #. Error message in the message forward failed modal.
 #: src/features/messaging/components/modals/ForwardModal.tsx
 msgid "We couldn't forward the message at this time."
@@ -42963,10 +44328,23 @@ msgstr "Webhookai atnaujinti"
 msgid "Website"
 msgstr "Svetainė"
 
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Website (optional)"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Website previews"
 msgstr "Svetainių peržiūros"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Week 1 retention"
+msgstr ""
+
+#. Partner checklist item: minimum share of new members still active after their first week. {required} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Week 1 retention of at least {required}%"
+msgstr ""
 
 #. Hidden heading of the first setup wizard screen, read by screen readers while the greeting rotates.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -43090,10 +44468,25 @@ msgstr "Kas suteikiama su {operatorPassName}"
 msgid "What comes with the pass is described in the <0>{OPERATOR_PASS_NAME} terms</0>."
 msgstr "Viskas, kas suteikiama su leidimu, aprašyta <0>{OPERATOR_PASS_NAME} sąlygose</0>."
 
+#. Placeholder in the developer portal.
+#: src/features/developers/components/modules/GeneralModule.tsx
+msgid "What does your application do?"
+msgstr ""
+
 #. Heading on the account restriction screen above what the team did and what it means.
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
 msgid "What happened"
 msgstr "Kas nutiko"
+
+#. Placeholder of the about textarea in the Partner application form.
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "What is your community about, and who is it for?"
+msgstr ""
+
+#. Question above the community type options in the create-community flow. Only shown to accounts in the streamer mode experiment.
+#: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
+msgid "What kind of community is this?"
+msgstr ""
 
 #. Display-name field placeholder in account registration forms.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -43207,10 +44600,29 @@ msgstr "Kai įkeliama tiesiai į {productName}"
 msgid "When we have a new {productName} feature ready for testing, we may invite you to try it before it's released and to tell us what you think of it. Features that haven't been released yet can still have bugs."
 msgstr "Kai turime naują {productName} funkciją, paruoštą testavimui, galime pakviesti jus ją išbandyti prieš išleidžiant ir pasakyti, ką apie ją manote. Dar neišleistose funkcijose gali būti klaidų."
 
+#. Heading of the links step in the create-community flow when the streamer type is chosen.
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "Where do you stream?"
+msgstr ""
+
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Where users land after authorizing. HTTPS is required, except for loopback addresses during development."
+msgstr ""
+
 #. Empty state body in the friends list when the user has no friends. Tone can be friendly and playful.
 #: src/features/channel/components/friends/views/FriendsList.tsx
 msgid "Where we're going, we need more friends."
 msgstr "Ten, kur einame, reikia daugiau draugų."
+
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/AnalyticsModule.tsx
+msgid "Where your bot lives. Counts update once a day."
+msgstr ""
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Where your community already lives: YouTube, Twitch, Kick, X, GitHub…"
+msgstr ""
 
 #. Heading of the communities step in the data-request carousel modal.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -43291,6 +44703,11 @@ msgstr "Kas gali matyti visą jūsų profilį"
 msgid "Who is typing"
 msgstr "Kas rašo"
 
+#. Developer portal module subtitle.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Who owns this application and who can work on it. Teams share access without sharing accounts."
+msgstr ""
+
 #. Setup wizard title for the sender address and name of outgoing email.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
 msgid "Who should emails come from?"
@@ -43313,6 +44730,10 @@ msgstr "Visas žodis"
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
 msgid "Why"
 msgstr "Kodėl"
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Why do you want to be a Partner?"
+msgstr ""
 
 #. Link after the date of birth text that opens the help article about why the app asks for a date of birth.
 #: src/features/auth/components/date_of_birth/DateOfBirthGate.tsx
@@ -43464,6 +44885,10 @@ msgstr "Kai įjungtas sumažintas judesys, lipdukai animuojami tik sąveikaujant
 msgid "Withdraw"
 msgstr "Atsiimti"
 
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Withdraw application"
+msgstr ""
+
 #. Title of the dialog that withdraws from a paid Operator Pass purchase. "Withdraw" means using the consumer right of withdrawal on an Operator Pass purchase for a full refund, before the certificate is delivered or, where the law keeps the right after delivery such as in Brazil, within the days it gives. Never a word for taking money out.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
 msgid "Withdraw from contract"
@@ -43558,6 +44983,7 @@ msgid "Year"
 msgstr "Metai"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/premium/components/PolarPremiumSection.tsx
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Yearly"
 msgstr "Metinis"
@@ -43566,6 +44992,11 @@ msgstr "Metinis"
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Yearly gift"
 msgstr "Metinė dovana"
+
+#. Name of the yearly Premium plan in the Polar billing section.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Yearly plan"
+msgstr ""
 
 #: src/features/app/components/dialogs/components/plutonium/ScheduledSubscriptionChangeDescription.tsx
 msgid "Yearly upgrade scheduled for <0>{pendingChangeDate}</0>."
@@ -43754,11 +45185,6 @@ msgstr "Galite atgauti visus pinigus iki {date} imtinai."
 msgid "You can get a full refund until {date}. This also ends your subscription right away."
 msgstr "Galite atgauti visus pinigus iki {date} imtinai. Tai taip pat iš karto nutrauks jūsų prenumeratą."
 
-#. Nagbar body telling people that the Larixy app for Android phones can be installed from Google Play. {googlePlay} is the store brand name Google Play and must stay as is. Keep Larixy and Android untranslated. Keep the tone calm and plain.
-#: src/features/app/components/layout/app_layout/nagbars/AndroidAppNagbar.tsx
-msgid "You can get the Larixy app for Android on {googlePlay} and chat from your phone."
-msgstr "Larixy programėlę Android įrenginiams galite atsisiųsti iš „{googlePlay}“ ir susirašinėti telefonu."
-
 #. Line under "Full refund" in the Payments settings. {amount} is the price paid, with currency, and {date} is the last day of the refund window, such as Nov 2, 2026. Both are filled in by code.
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 msgid "You can get the full {amount} back until {date}."
@@ -43768,6 +45194,11 @@ msgstr "Galite atgauti visą sumą {amount} iki {date} imtinai."
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 msgid "You can get the full {amount} back until {date}. This also ends your subscription right away."
 msgstr "Galite atgauti visą sumą {amount} iki {date} imtinai. Tai taip pat iš karto nutrauks jūsų prenumeratą."
+
+#. Nagbar body telling people that the Larixy app for Android phones can be installed from Google Play. {googlePlay} is the store brand name Google Play and must stay as is. Keep Larixy and Android untranslated. Keep the tone calm and plain.
+#: src/features/app/components/layout/app_layout/nagbars/AndroidAppNagbar.tsx
+msgid "You can get the Larixy app for Android on {googlePlay} and chat from your phone."
+msgstr "Larixy programėlę Android įrenginiams galite atsisiųsti iš „{googlePlay}“ ir susirašinėti telefonu."
 
 #: src/features/premium/components/pages/PremiumCallbackPage.tsx
 msgid "You can now close this tab and return to the app."
@@ -44178,10 +45609,20 @@ msgstr "Esate užblokuotas šioje bendruomenėje."
 msgid "You have blocked {username}. Unblock them to send messages."
 msgstr "Užblokavote {username}. Atblokuokite jį, kad galėtumėte siųsti žinutes."
 
+#. Note in the Polar billing section for lifetime Premium users, who never pay through Polar.
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "You have lifetime Premium. There is nothing to pay or manage here."
+msgstr ""
+
 #. Short label in the shared app friend selector.
 #: src/features/app/components/shared/FriendSelector.tsx
 msgid "You have no friends yet"
 msgstr "Dar neturite draugų"
+
+#. Notice in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "You have no teams yet. Create one from the portal home to transfer this application."
+msgstr ""
 
 #. Title of the error modal shown when a self-serve refund is blocked by the cooldown period.
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
@@ -44337,6 +45778,11 @@ msgstr "Sumokėjote {paid} {paidDate}. Jei dabar atsisakysite sutarties, pasilik
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
 msgid "You paid {paid}. We keep the part for the time you've had {premiumProductName}, so we refund {amount} to your original payment method."
 msgstr "Sumokėjote {paid}. Pasiliekame dalį už laikotarpį, kai naudojotės {premiumProductName}, todėl grąžinsime {amount} į jūsų pirminį mokėjimo būdą."
+
+#. Directory status text in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "You removed this application from the directory. Submit again to relist it."
+msgstr ""
 
 #. Status in the setup wizard once the administrator has a recovery kit.
 #: src/features/app/components/setup/SetupRecoveryKitStep.tsx
@@ -44803,6 +46249,15 @@ msgstr "Jūsų atsakymai"
 msgid "Your application is pending review. You can still update your listing details or withdraw the application."
 msgstr "Jūsų paraiška laukia peržiūros. Vis dar galite atnaujinti savo įrašo informaciją arba atšaukti paraišką."
 
+#. Directory status text in the developer portal.
+#: src/features/developers/components/modules/DirectoryModule.tsx
+msgid "Your application is public in the directory."
+msgstr ""
+
+#: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+msgid "Your application is with our team. We'll review it by hand — this can take a few days."
+msgstr ""
+
 #. Sentence in the Operator Pass withdrawal dialogs, shown instead of the usual one when the withdrawal ends the last Operator Pass on the account and you have Visionary. The badge is the Operator badge on the profile and the wall listing is the spot on the Operators' wall. #operators is the channel name in Larixy Labs and Visionary is a plan name, keep both as is. Visionary keeps access to #operators under section 13 of the Operator Pass terms.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
 msgid "Your badge and wall listing go too. You keep #operators through your Visionary."
@@ -44827,6 +46282,11 @@ msgstr "Kai leidimas pereis asmeniui {name}, jūsų ženklelis, įrašas sienoje
 #: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
 msgid "Your badges couldn't be loaded."
 msgstr "Nepavyko įkelti jūsų ženklelių."
+
+#. Promise item body in the developer portal.
+#: src/features/developers/components/DeveloperListScreen.tsx
+msgid "Your bot works in every server from day one. Verification comes from real activity: 100 servers, no documents."
+msgstr ""
 
 #. Toast on the web app when the browser blocks the quick CSS editor window from opening.
 #: src/features/theme_settings/components/QuickCssEditorHost.tsx
@@ -45264,6 +46724,24 @@ msgstr "Prenumeratos atnaujinimo mokėjimas nepavyko, bet <0/> liks aktyvios iki
 msgid "Your report didn't go through. Try again."
 msgstr "Nepavyko išsiųsti jūsų pranešimo. Bandykite dar kartą."
 
+#. Label in the developer portal.
+#: src/features/developers/components/modules/TeamsModule.tsx
+msgid "Your role"
+msgstr ""
+
+#. Notice in the developer portal.
+#. Notice in the developer portal.
+#. Notice in the developer portal.
+#. Notice in the developer portal.
+#. Notice in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
+#: src/features/developers/components/modules/DirectoryModule.tsx
+#: src/features/developers/components/modules/GeneralModule.tsx
+#: src/features/developers/components/modules/InstallModule.tsx
+#: src/features/developers/components/modules/OAuthModule.tsx
+msgid "Your role in the owning team is read-only, so you cannot change these settings."
+msgstr ""
+
 #. Video settings note shown when the saved screen share quality is above what this account can send. Resolutions are short labels such as 1440p or Source and rates are whole numbers. FPS is a technical token.
 #: src/features/user/components/modals/tabs/UserVideoTab.tsx
 msgid "Your saved {savedResolution} at {savedFrameRate} FPS needs {premiumProductName}, so shares use {resolution} at {frameRate} FPS."
@@ -45320,7 +46798,9 @@ msgid "Your subscription has been reactivated."
 msgstr "Jūsų prenumerata vėl aktyvuota."
 
 #. Toast success shown after a Plutonium subscription is set to cancel at the end of the billing period.
+#. Toast success shown after a Polar subscription is set to cancel at the end of the billing period.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
+#: src/features/premium/hooks/usePolarSubscriptionActions.ts
 msgid "Your subscription has been set to cancel at the end of your billing period."
 msgstr "Jūsų prenumerata bus atšaukta pasibaigus atsiskaitymo laikotarpiui."
 
@@ -45342,6 +46822,10 @@ msgstr "Jūsų prenumerata nėra nustatyta atšaukti, todėl nėra ko aktyvinti 
 #: src/features/app/components/dialogs/components/plutonium/hooks/useSubscriptionActions.ts
 msgid "Your subscription moves to the new price on {effectiveDate}."
 msgstr "Jūsų prenumerata į naują kainą persikels {effectiveDate}."
+
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Your subscription stays active until the end of the current billing period. After that, Premium ends and is not renewed."
+msgstr ""
 
 #. Plutonium subscription card line shown to a subscriber on a legacy price whose subscription is already set to cancel. {cancelDate} is a date and {listPriceNewLabel} is a currency amount, both already formatted and localized by code; never write a date or an amount into the translation.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
@@ -45373,6 +46857,11 @@ msgstr "Jūsų temos CSS per didelis, kad būtų galima bendrinti. Apkarpykite j
 msgid "Your themes"
 msgstr "Jūsų temos"
 
+#. Card subtitle in the developer portal.
+#: src/features/developers/components/modules/BotModule.tsx
+msgid "Your token is the key to your bot. Keep it secret: anyone with it controls the bot. Regenerating invalidates the old token immediately."
+msgstr ""
+
 #. Tooltip on the disabled Change username button when the sign-in provider sets usernames. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/my_profile_tab/MyProfileTabUsernameSection.tsx
 msgid "Your username comes from your sign-in provider."
@@ -45403,6 +46892,11 @@ msgstr "Su jūsų Visionary gaunate Operator Pass. Už jo įjungimą nieko papil
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
 msgid "Your Visionary gives you #operators in {labsName} once you join with this account. After you turn on your Operator Pass, joining also gives you the Operator role."
 msgstr "Dėl savo Visionary gausite prieigą prie #operators, kai tik prisijungsite prie {labsName} su šia paskyra. Įjungę Operator Pass, prisijungę gausite ir Operator vaidmenį."
+
+#. Label of the YouTube link input in the streamer step of the create-community flow.
+#: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
+msgid "YouTube channel link"
+msgstr ""
 
 #. Label for the YouTube Data API key field. YouTube Data API is a product name.
 #: src/features/app/components/setup/SetupServicesStep.tsx
