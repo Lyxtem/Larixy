@@ -265,5 +265,3 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		</SettingsSection>
 	);
 });
-
-export default PolarPremiumSection;
