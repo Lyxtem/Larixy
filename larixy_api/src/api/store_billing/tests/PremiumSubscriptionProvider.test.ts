@@ -20,6 +20,7 @@ import {createBuilder} from '@app/api/test/TestRequestBuilder';
 import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import type {PremiumStateResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {ms} from 'itty-time';
+import {HttpResponse, http} from 'msw';
 import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it} from 'vitest';
 
 describe('Premium state subscription provider', () => {
@@ -137,7 +138,17 @@ describe('Premium state subscription provider', () => {
 	it('reports the polar block as unavailable when Polar is not configured', async () => {
 		const account = await createTestAccount(harness);
 		const state = await getState(account);
-		expect(state.polar).toEqual({available: false, gift_1_month: false, gift_1_year: false});
+		expect(state.polar).toEqual({
+			available: false,
+			monthly: false,
+			yearly: false,
+			monthly_price: null,
+			yearly_price: null,
+			promo: false,
+			promo_price: null,
+			gift_1_month: false,
+			gift_1_year: false,
+		});
 	});
 
 	it('reports the polar block from the configured gift products', async () => {
@@ -155,8 +166,110 @@ describe('Premium state subscription provider', () => {
 				gift_1_year_product_id: null,
 			},
 		});
+		server.use(
+			http.get('https://sandbox-api.polar.sh/v1/products/monthly-product-test', () =>
+				HttpResponse.json({
+					id: 'monthly-product-test',
+					prices: [{amount_type: 'fixed', price_amount: 499, price_currency: 'usd'}],
+				}),
+			),
+		);
 		const state = await getState(account);
-		expect(state.polar).toEqual({available: true, gift_1_month: true, gift_1_year: false});
+		expect(state.polar).toEqual({
+			available: true,
+			monthly: true,
+			yearly: false,
+			monthly_price: {amount_minor: 499, currency: 'usd'},
+			yearly_price: null,
+			promo: false,
+			promo_price: null,
+			gift_1_month: true,
+			gift_1_year: false,
+		});
+	});
+
+	it('reports the polar subscription plans with the prices read from Polar', async () => {
+		const account = await createTestAccount(harness);
+		await getInstanceConfigRepository().setInstanceIntegrationsConfig({
+			polar: {
+				enabled: true,
+				test_mode: true,
+				access_token: 'polar_at_test_token',
+				webhook_secret: 'polar_test_webhook_secret',
+				monthly_product_id: 'monthly-price-test',
+				yearly_product_id: 'yearly-price-test',
+				promo_product_id: 'promo-price-test',
+				gift_1_month_product_id: null,
+				gift_1_year_product_id: null,
+			},
+		});
+		server.use(
+			http.get('https://sandbox-api.polar.sh/v1/products/monthly-price-test', () =>
+				HttpResponse.json({
+					id: 'monthly-price-test',
+					prices: [{amount_type: 'fixed', price_amount: 499, price_currency: 'usd'}],
+				}),
+			),
+			http.get('https://sandbox-api.polar.sh/v1/products/yearly-price-test', () =>
+				HttpResponse.json({
+					id: 'yearly-price-test',
+					prices: [{amount_type: 'fixed', price_amount: 3999, price_currency: 'usd'}],
+				}),
+			),
+			http.get('https://sandbox-api.polar.sh/v1/products/promo-price-test', () =>
+				HttpResponse.json({
+					id: 'promo-price-test',
+					prices: [{amount_type: 'fixed', price_amount: 100, price_currency: 'usd'}],
+				}),
+			),
+		);
+		const state = await getState(account);
+		expect(state.polar).toEqual({
+			available: true,
+			monthly: true,
+			yearly: true,
+			monthly_price: {amount_minor: 499, currency: 'usd'},
+			yearly_price: {amount_minor: 3999, currency: 'usd'},
+			promo: true,
+			promo_price: {amount_minor: 100, currency: 'usd'},
+			gift_1_month: false,
+			gift_1_year: false,
+		});
+	});
+
+	it('keeps the polar plans available with null prices when the Polar API fails', async () => {
+		const account = await createTestAccount(harness);
+		await getInstanceConfigRepository().setInstanceIntegrationsConfig({
+			polar: {
+				enabled: true,
+				test_mode: true,
+				access_token: 'polar_at_test_token',
+				webhook_secret: 'polar_test_webhook_secret',
+				monthly_product_id: 'monthly-failing-test',
+				yearly_product_id: null,
+				promo_product_id: null,
+				gift_1_month_product_id: null,
+				gift_1_year_product_id: null,
+			},
+		});
+		server.use(
+			http.get(
+				'https://sandbox-api.polar.sh/v1/products/monthly-failing-test',
+				() => new HttpResponse(null, {status: 500}),
+			),
+		);
+		const state = await getState(account);
+		expect(state.polar).toEqual({
+			available: true,
+			monthly: true,
+			yearly: false,
+			monthly_price: null,
+			yearly_price: null,
+			promo: false,
+			promo_price: null,
+			gift_1_month: false,
+			gift_1_year: false,
+		});
 	});
 
 	it('reports the polar block as unavailable while the integration is disabled', async () => {
@@ -175,7 +288,17 @@ describe('Premium state subscription provider', () => {
 			},
 		});
 		const state = await getState(account);
-		expect(state.polar).toEqual({available: false, gift_1_month: false, gift_1_year: false});
+		expect(state.polar).toEqual({
+			available: false,
+			monthly: false,
+			yearly: false,
+			monthly_price: null,
+			yearly_price: null,
+			promo: false,
+			promo_price: null,
+			gift_1_month: false,
+			gift_1_year: false,
+		});
 	});
 
 	it('reports null when the Polar link has no subscription (one-time promo only)', async () => {

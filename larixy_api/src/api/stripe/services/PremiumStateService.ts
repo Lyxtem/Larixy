@@ -19,6 +19,8 @@ import {Logger} from '@app/api/Logger';
 import {getPaymentDisputeRepository} from '@app/api/middleware/ServiceSingletons';
 import type {User} from '@app/api/models/User';
 import {hasOpenPaymentDispute} from '@app/api/payment_disputes/PaymentDisputeReviews';
+import {PolarClient} from '@app/api/polar/PolarClient';
+import {getCachedPolarPriceSummary} from '@app/api/polar/PolarPriceSummaryCache';
 import type {PolarRepository} from '@app/api/polar/PolarRepository';
 import {
 	findGooglePlayRefundTarget,
@@ -347,17 +349,52 @@ export class PremiumStateService {
 
 	/**
 	 * Polar availability for the client, from the effective instance
-	 * config: whether the integration can sell at all, and which gift
-	 * lengths have a configured product. Without an instance config
-	 * repository (embedded constructions, tests) Polar reads as absent.
+	 * config: whether the integration can sell at all, which subscription
+	 * plans, gift lengths and launch offer have a configured product, and
+	 * the plan prices as last read from Polar (cached, best-effort — a
+	 * Polar outage reports null prices, never a failed state). Without
+	 * an instance config repository (embedded constructions, tests)
+	 * Polar reads as absent.
 	 */
 	private async resolvePolarState(): Promise<PremiumPolarState> {
 		if (!this.instanceConfigRepository) {
-			return {available: false, gift_1_month: false, gift_1_year: false};
+			return {
+				available: false,
+				monthly: false,
+				yearly: false,
+				monthly_price: null,
+				yearly_price: null,
+				promo: false,
+				promo_price: null,
+				gift_1_month: false,
+				gift_1_year: false,
+			};
 		}
 		const polar = await this.instanceConfigRepository.getEffectivePolarConfig();
+		const monthly = polar.available && polar.monthly_product_id !== null;
+		const yearly = polar.available && polar.yearly_product_id !== null;
+		const promo = polar.available && polar.promo_product_id !== null;
+		const client =
+			(monthly || yearly || promo) && polar.access_token ? new PolarClient(polar.access_token, polar.test_mode) : null;
+		const [monthlyPrice, yearlyPrice, promoPrice] = await Promise.all([
+			client && monthly
+				? getCachedPolarPriceSummary({client, cacheService: this.cacheService, productId: polar.monthly_product_id})
+				: Promise.resolve(null),
+			client && yearly
+				? getCachedPolarPriceSummary({client, cacheService: this.cacheService, productId: polar.yearly_product_id})
+				: Promise.resolve(null),
+			client && promo
+				? getCachedPolarPriceSummary({client, cacheService: this.cacheService, productId: polar.promo_product_id})
+				: Promise.resolve(null),
+		]);
 		return {
 			available: polar.available,
+			monthly,
+			yearly,
+			monthly_price: monthlyPrice,
+			yearly_price: yearlyPrice,
+			promo,
+			promo_price: promoPrice,
 			gift_1_month: polar.gifts_available && polar.gift_1_month_product_id !== null,
 			gift_1_year: polar.gifts_available && polar.gift_1_year_product_id !== null,
 		};

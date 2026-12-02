@@ -3,9 +3,53 @@
 import {Endpoints} from '@app/features/app/constants/Endpoints';
 import {http} from '@app/features/platform/transport/RestTransport';
 import {Logger} from '@app/features/platform/utils/AppLogger';
-import type {PolarGiftDuration, UrlResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
+import type {
+	CreatePolarCheckoutRequest,
+	PolarGiftDuration,
+	UrlResponse,
+} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 
 const logger = new Logger('PolarPremium');
+
+export type PolarBillingCycle = NonNullable<CreatePolarCheckoutRequest['billing_cycle']>;
+
+/**
+ * Creates a Polar checkout session for a premium subscription and returns
+ * its URL. The billing cycle selects the plan: the API checks out the
+ * configured Polar product for that cycle and rejects the call when that
+ * product is not configured on the instance.
+ */
+export async function createPolarCheckoutSession(billingCycle: PolarBillingCycle): Promise<string> {
+	try {
+		const response = await http.post<UrlResponse>(Endpoints.POLAR_CHECKOUT, {
+			body: {billing_cycle: billingCycle},
+		});
+		logger.debug('Polar checkout session created', {billingCycle});
+		return response.body.url;
+	} catch (error) {
+		logger.error('Polar checkout session creation failed', error);
+		throw error;
+	}
+}
+
+/**
+ * Creates a Polar checkout session for the one-time launch promo and
+ * returns its URL. The session is bound to the current account, so the
+ * paid order grants the promo term to that account through the Polar
+ * webhook.
+ */
+export async function createPolarPromoCheckoutSession(): Promise<string> {
+	try {
+		const response = await http.post<UrlResponse>(Endpoints.POLAR_CHECKOUT, {
+			body: {plan: 'promo'},
+		});
+		logger.debug('Polar promo checkout session created');
+		return response.body.url;
+	} catch (error) {
+		logger.error('Polar promo checkout session creation failed', error);
+		throw error;
+	}
+}
 
 /**
  * Creates a Polar checkout session for a premium gift and returns its URL.

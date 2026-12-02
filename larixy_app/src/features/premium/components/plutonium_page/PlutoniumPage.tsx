@@ -40,6 +40,11 @@ import {
 	PAGE_LABEL_DESCRIPTOR,
 	PREMIUM_INFO_LINK_DESCRIPTOR,
 	PRICE_OR_DESCRIPTOR,
+	PROMO_BODY_DESCRIPTOR,
+	PROMO_BUTTON_DESCRIPTOR,
+	PROMO_EYEBROW_DESCRIPTOR,
+	PROMO_TITLE_DESCRIPTOR,
+	PROMO_TITLE_NO_PRICE_DESCRIPTOR,
 	REDEEM_GIFT_CODE_DESCRIPTOR,
 	REDEEM_ONLY_DESCRIPTOR,
 	SUBSCRIBE_MONTHLY_DESCRIPTOR,
@@ -59,7 +64,11 @@ import PremiumState from '@app/features/premium/state/PremiumState';
 import {forgetPurchaseIntent, type PurchasePlan, peekPurchaseIntent} from '@app/features/premium/state/PurchaseIntent';
 import {MANAGE_SUBSCRIPTION_DESCRIPTOR} from '@app/features/premium/utils/PremiumMessageDescriptors';
 import {yearlySavingsPercent} from '@app/features/premium/utils/PremiumSavings';
-import {getPremiumProductFullName, getPremiumProductName} from '@app/features/premium/utils/PremiumUtils';
+import {
+	getPremiumProductFullName,
+	getPremiumProductName,
+	shouldShowPolarPromoOffer,
+} from '@app/features/premium/utils/PremiumUtils';
 import {getSubscriptionStatus} from '@app/features/premium/utils/SubscriptionStatus';
 import {getPremiumPageVariables} from '@app/features/theme/utils/InstanceBrandColors';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
@@ -107,16 +116,22 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 	const scrollerRef = useRef<HTMLDivElement | null>(null);
 	const [pendingPlan, setPendingPlan] = useState<PurchasePlan | null>(null);
 	const subscriptionStatus = getSubscriptionStatus(currentUser, premiumState);
-	const {priceIds, monthlyPrice, yearlyPrice} = usePremiumData({premiumState});
-	const {loadingCheckout, handleSelectPlan} = useCheckoutActions(priceIds, countryCode, isMobile, {
+	const {priceIds, monthlyPrice, yearlyPrice, polarMonthlyPrice, polarYearlyPrice, polarPromoPrice} = usePremiumData({
+		premiumState,
+	});
+	const {loadingCheckout, handleSelectPlan, handleSelectPromo} = useCheckoutActions(priceIds, countryCode, isMobile, {
 		hasGiftTime: subscriptionStatus.isGiftSubscription,
 	});
+	const [promoPending, setPromoPending] = useState(false);
 	useEffect(() => {
 		if (!currentUser?.id) return;
 		void PremiumCommands.refreshPremiumState(countryCode ?? undefined);
 	}, [countryCode, currentUser?.id]);
 	useEffect(() => {
-		if (!loadingCheckout) setPendingPlan(null);
+		if (!loadingCheckout) {
+			setPendingPlan(null);
+			setPromoPending(false);
+		}
 	}, [loadingCheckout]);
 	const accountGate = usePurchaseAccountGate();
 	const paymentDisputeOpen = premiumState?.effective.payment_dispute_open === true;
@@ -132,7 +147,11 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 		hasBillingRelationship,
 		polar: premiumState?.polar,
 	});
-	const savingsPercent = yearlySavingsPercent(priceIds?.monthly_amount_minor, priceIds?.yearly_amount_minor);
+	const monthlyAmountMinor =
+		priceIds?.monthly != null ? priceIds?.monthly_amount_minor : premiumState?.polar?.monthly_price?.amount_minor;
+	const yearlyAmountMinor =
+		priceIds?.yearly != null ? priceIds?.yearly_amount_minor : premiumState?.polar?.yearly_price?.amount_minor;
+	const savingsPercent = yearlySavingsPercent(monthlyAmountMinor, yearlyAmountMinor);
 	const savingsLabel = savingsPercent != null ? i18n._(SAVE_PERCENT_DESCRIPTOR, {percent: savingsPercent}) : null;
 	const uploadSizes = resolveUploadSizes(i18n.locale);
 	const purchaseBlockedNote = resolvePurchaseBlockedNote(i18n, accountGate.blockedReason, paymentDisputeOpen);
@@ -147,9 +166,24 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 		},
 		[accountGate, handleSelectPlan, loadingCheckout, purchaseDisabled],
 	);
+	const showPromoOffer = shouldShowPolarPromoOffer({
+		polar: premiumState?.polar,
+		isVisionary: subscriptionStatus.isVisionary,
+		hasRecurringSubscription: premiumState?.subscription_provider != null,
+		premiumUntil: subscriptionStatus.actualPremiumUntil,
+	});
+	const startPromoCheckout = useCallback(() => {
+		if (purchaseDisabled || loadingCheckout) return;
+		const checkout = () => {
+			setPromoPending(true);
+			void handleSelectPromo();
+		};
+		accountGate.start(checkout);
+	}, [accountGate, handleSelectPromo, loadingCheckout, purchaseDisabled]);
 	const purchaseIntentCheckedRef = useRef(false);
 	useEffect(() => {
-		if (purchaseIntentCheckedRef.current || priceIds == null || currentUser?.id == null) return;
+		if (purchaseIntentCheckedRef.current || currentUser?.id == null) return;
+		if (priceIds == null && premiumState?.polar?.available !== true) return;
 		purchaseIntentCheckedRef.current = true;
 		const intendedPlan = peekPurchaseIntent();
 		if (intendedPlan === null) return;
@@ -163,7 +197,16 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 			return;
 		}
 		startCheckout(intendedPlan, forgetPurchaseIntent);
-	}, [priceIds, currentUser?.id, startCheckout, purchaseDisabled, giftPurchasesAvailable, purchasesAvailable, i18n]);
+	}, [
+		priceIds,
+		premiumState?.polar?.available,
+		currentUser?.id,
+		startCheckout,
+		purchaseDisabled,
+		giftPurchasesAvailable,
+		purchasesAvailable,
+		i18n,
+	]);
 	const scrollToId = useCallback((id: string, block: ScrollLogicalPosition = 'start') => {
 		const target = scrollerRef.current?.querySelector<HTMLElement>(`#${id}`);
 		target?.scrollIntoView({behavior: 'smooth', block});
@@ -184,7 +227,13 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 		RouterUtils.transitionTo(Routes.ME);
 	}, []);
 	if (!currentUser) return null;
-	const pricesLoaded = monthlyPrice !== PLACEHOLDER_PRICE && yearlyPrice !== PLACEHOLDER_PRICE;
+	// A cycle sells through Polar when Stripe has no price for it but a
+	// Polar plan product is configured; its display price is the Polar
+	// price from the premium state when Polar reported one, and the
+	// pending placeholder otherwise — never an invented figure.
+	const monthlyDisplayPrice = priceIds?.monthly != null ? monthlyPrice : (polarMonthlyPrice ?? PLACEHOLDER_PRICE);
+	const yearlyDisplayPrice = priceIds?.yearly != null ? yearlyPrice : (polarYearlyPrice ?? PLACEHOLDER_PRICE);
+	const pricesLoaded = monthlyDisplayPrice !== PLACEHOLDER_PRICE && yearlyDisplayPrice !== PLACEHOLDER_PRICE;
 	const [monthlyBefore, monthlyAfter] = splitTemplate(
 		i18n._(MONTHLY_PRICE_DESCRIPTOR, {monthlyPrice: '\u0000'}),
 		'\u0000',
@@ -357,7 +406,7 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 						</span>
 					)}
 					<span className={styles.priceAmount} data-flx="premium.plutonium-page.hero.price-monthly-amount">
-						{monthlyPrice}
+						{monthlyDisplayPrice}
 					</span>
 					{monthlyAfter && (
 						<span className={styles.pricePeriod} data-flx="premium.plutonium-page.hero.price-monthly-after">
@@ -379,7 +428,7 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 							</span>
 						)}
 						<span className={styles.priceAmount} data-flx="premium.plutonium-page.hero.price-yearly-amount">
-							{yearlyPrice}
+							{yearlyDisplayPrice}
 						</span>
 						{yearlyAfter && (
 							<span className={styles.pricePeriod} data-flx="premium.plutonium-page.hero.price-yearly-after">
@@ -524,6 +573,43 @@ export const PlutoniumPage = observer(function PlutoniumPage() {
 					</div>
 				</section>
 				<div className={styles.sections} data-flx="premium.plutonium-page.sections">
+					{showPromoOffer && (
+						<section
+							className={clsx(styles.board, styles.boardFeature, styles.onBrand, styles.promo)}
+							data-flx="premium.plutonium-page.promo"
+						>
+							<div className={styles.promoInner} data-flx="premium.plutonium-page.promo-inner">
+								<p className={styles.promoEyebrow} data-flx="premium.plutonium-page.promo.eyebrow">
+									{i18n._(PROMO_EYEBROW_DESCRIPTOR)}
+								</p>
+								<h2 className={styles.displayHeading} data-flx="premium.plutonium-page.promo.title">
+									{polarPromoPrice
+										? i18n._(PROMO_TITLE_DESCRIPTOR, {
+												premiumProductName: getPremiumProductName(),
+												price: polarPromoPrice,
+											})
+										: i18n._(PROMO_TITLE_NO_PRICE_DESCRIPTOR, {
+												premiumProductName: getPremiumProductName(),
+											})}
+								</h2>
+								<p className={styles.promoBody} data-flx="premium.plutonium-page.promo.body">
+									{i18n._(PROMO_BODY_DESCRIPTOR)}
+								</p>
+								<div className={styles.actions} data-flx="premium.plutonium-page.promo.actions">
+									<PlutoniumPageButton
+										variant="primary"
+										onClick={startPromoCheckout}
+										disabled={purchaseDisabled}
+										loading={loadingCheckout && promoPending}
+										directional
+										data-flx="premium.plutonium-page.promo.claim"
+									>
+										{i18n._(PROMO_BUTTON_DESCRIPTOR)}
+									</PlutoniumPageButton>
+								</div>
+							</div>
+						</section>
+					)}
 					<PlutoniumPageShowcase
 						uploadSize={uploadSizes.premium}
 						freeUploadSize={uploadSizes.free}

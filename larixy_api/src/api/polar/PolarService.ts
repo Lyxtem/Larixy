@@ -122,6 +122,9 @@ function extractExternalCustomerId(data: Record<string, unknown>): UserID | null
 	return null;
 }
 
+/** What a premium checkout session sells: a subscription cycle, or the one-time launch promo. */
+export type PolarCheckoutPlan = 'monthly' | 'yearly' | 'promo';
+
 export class PolarService {
 	private readonly premiumService: PolarPremiumService;
 
@@ -134,16 +137,21 @@ export class PolarService {
 		this.premiumService = new PolarPremiumService(userRepository, gatewayService);
 	}
 
-	async createCheckoutSession(user: User, billingCycle?: 'monthly' | 'yearly'): Promise<string> {
+	async createCheckoutSession(user: User, plan?: PolarCheckoutPlan): Promise<string> {
 		const config = await this.requireAvailableConfig();
-		// An explicit cycle checks out exactly that cycle's product and
-		// fails when it is not configured. Without a cycle the default is
-		// the monthly product, falling back to the yearly product so
-		// instances that only configured the yearly plan keep selling.
+		// An explicit plan checks out exactly that plan's product and
+		// fails when it is not configured: a subscription cycle, or the
+		// one-time promo product, whose paid order grants the fixed term
+		// to this same account through the webhook (see handlePaidOrder).
+		// Without a plan the default is the monthly product, falling back
+		// to the yearly product so instances that only configured the
+		// yearly plan keep selling.
 		let productId: string | null;
-		if (billingCycle === 'yearly') {
+		if (plan === 'promo') {
+			productId = config.promoProductId;
+		} else if (plan === 'yearly') {
 			productId = config.yearlyProductId;
-		} else if (billingCycle === 'monthly') {
+		} else if (plan === 'monthly') {
 			productId = config.monthlyProductId;
 		} else {
 			productId = config.monthlyProductId ?? config.yearlyProductId;

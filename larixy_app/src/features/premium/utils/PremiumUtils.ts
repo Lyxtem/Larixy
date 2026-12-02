@@ -63,6 +63,53 @@ export function arePolarGiftPurchasesAvailable(
 	return polar?.available === true && (polar.gift_1_month || polar.gift_1_year);
 }
 
+export function arePolarPurchasesAvailable(
+	polar: PremiumPolarState | null | undefined,
+	purchaseDisabled = false,
+): boolean {
+	if (!shouldShowPremiumFeatures() || purchaseDisabled) {
+		return false;
+	}
+	return polar?.available === true && (polar.monthly || polar.yearly);
+}
+
+export function isPolarPromoAvailable(polar: PremiumPolarState | null | undefined): boolean {
+	return polar?.available === true && polar.promo;
+}
+
+/** Length of premium the launch promo grants, in calendar months. */
+export const POLAR_PROMO_TERM_MONTHS = 3;
+
+/**
+ * Who the launch promo banner is for: accounts the fixed promo term
+ * would actually extend — no premium at all, or a fixed term that ends
+ * sooner than the promo term would. Recurring subscribers (any
+ * provider) and lifetime members gain nothing from it and never see it.
+ */
+export function shouldShowPolarPromoOffer({
+	polar,
+	isVisionary,
+	hasRecurringSubscription,
+	premiumUntil,
+	now = new Date(),
+}: {
+	polar: PremiumPolarState | null | undefined;
+	isVisionary: boolean;
+	hasRecurringSubscription: boolean;
+	premiumUntil: Date | null;
+	now?: Date;
+}): boolean {
+	if (!isPolarPromoAvailable(polar) || isVisionary || hasRecurringSubscription) {
+		return false;
+	}
+	if (premiumUntil === null) {
+		return true;
+	}
+	const promoTermEnd = new Date(now);
+	promoTermEnd.setMonth(promoTermEnd.getMonth() + POLAR_PROMO_TERM_MONTHS);
+	return premiumUntil.getTime() < promoTermEnd.getTime();
+}
+
 export function areGiftPurchasesAvailable(
 	priceIds: PriceIdsResponse | null | undefined,
 	purchaseDisabled = false,

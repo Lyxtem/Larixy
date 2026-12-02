@@ -1135,6 +1135,40 @@
 	}
 }
 
+.promo {
+	padding: 3rem 1.5rem;
+	text-align: center;
+}
+
+@container plutonium-page (min-width: 48rem) {
+	.promo {
+		padding-block: 4rem;
+	}
+}
+
+.promoInner {
+	max-width: 56rem;
+	margin-inline: auto;
+}
+
+.promoEyebrow {
+	margin-bottom: var(--pl-stack);
+	color: var(--pl-copy);
+	font-size: var(--pl-text-lead);
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.promoBody {
+	max-width: 42rem;
+	margin: var(--pl-stack) auto var(--pl-group);
+	color: var(--pl-copy);
+	font-size: var(--pl-text-lead);
+	line-height: 1.55;
+	text-wrap: pretty;
+}
+
 .srOnly {
 	position: absolute;
 	width: 1px;
