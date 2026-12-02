@@ -351,7 +351,7 @@ export class PremiumStateService {
 	 * Polar availability for the client, from the effective instance
 	 * config: whether the integration can sell at all, which subscription
 	 * plans, gift lengths and launch offer have a configured product, and
-	 * the plan prices as last read from Polar (cached, best-effort — a
+	 * the plan prices as last read from Polar (cached, best-effort -- a
 	 * Polar outage reports null prices, never a failed state). Without
 	 * an instance config repository (embedded constructions, tests)
 	 * Polar reads as absent.
