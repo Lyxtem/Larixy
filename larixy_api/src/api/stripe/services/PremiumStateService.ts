@@ -11,12 +11,14 @@ import type {
 	BillingRefundRow,
 	BillingSubscriptionRow,
 } from '@app/api/database/types/BillingTypes';
+import type {PolarSubscriptionRow} from '@app/api/database/types/PolarTypes';
 import type {StorePurchaseRow} from '@app/api/database/types/StoreBillingTypes';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import {Logger} from '@app/api/Logger';
 import {getPaymentDisputeRepository} from '@app/api/middleware/ServiceSingletons';
 import type {User} from '@app/api/models/User';
 import {hasOpenPaymentDispute} from '@app/api/payment_disputes/PaymentDisputeReviews';
+import type {PolarRepository} from '@app/api/polar/PolarRepository';
 import {
 	findGooglePlayRefundTarget,
 	isGooglePlaySelfServiceRefundEnabled,
@@ -160,10 +162,31 @@ function normalizeCountryCode(countryCode: string | null | undefined): string | 
 	return normalized && normalized.length === 2 ? normalized : null;
 }
 
+// Polar subscription statuses in which the subscription still owns the
+// recurring entitlement: it is billing now, trialing, or past due inside
+// its recovery grace. Anything else (canceled, revoked, paused, unpaid)
+// has already had its premium revoked by the webhook mirror.
+const POLAR_LIVE_SUBSCRIPTION_STATUSES = new Set(['active', 'trialing', 'past_due']);
+
+/**
+ * Access end of the user's mirrored Polar subscription, or null when the
+ * link row does not describe a live recurring subscription. One-time
+ * grants (the promo) never set a subscription id, so they never resolve
+ * as the subscription provider.
+ */
+function resolvePolarSubscriptionEnd(link: PolarSubscriptionRow | null, now: Date): Date | null {
+	if (!link?.polar_subscription_id || !link.status || !POLAR_LIVE_SUBSCRIPTION_STATUSES.has(link.status)) {
+		return null;
+	}
+	const end = link.current_period_end;
+	return end && end.getTime() > now.getTime() ? end : null;
+}
+
 function resolveSubscriptionProvider(
 	user: User,
 	stripeSubscription: BillingSubscriptionRow | null,
 	storeRow: StorePurchaseRow | null,
+	polarEnd: Date | null,
 	now: Date,
 ): PremiumSubscriptionProvider | null {
 	if (user.premiumType === UserPremiumTypes.LIFETIME) {
@@ -173,6 +196,13 @@ function resolveSubscriptionProvider(
 		stripeSubscription?.provider_id === user.stripeSubscriptionId ? stripeSubscription?.current_period_end : null;
 	const stripeEnd = isStripeSubscriptionActive(user, now) ? (stripePeriodEnd ?? user.premiumUntil) : null;
 	const storeEnd = storeRow ? resolveStoreAccessEnd(storeRow) : null;
+	if (
+		polarEnd &&
+		(!stripeEnd || polarEnd.getTime() >= stripeEnd.getTime()) &&
+		(!storeEnd || polarEnd.getTime() >= storeEnd.getTime())
+	) {
+		return 'polar';
+	}
 	if (storeRow && storeEnd && (!stripeEnd || storeEnd.getTime() >= stripeEnd.getTime())) {
 		return storeRow.provider;
 	}
@@ -201,6 +231,7 @@ export class PremiumStateService {
 		private readonly stripe: Stripe | null = null,
 		private readonly cacheService: ICacheService | null = null,
 		private readonly storeBillingRepository: StoreBillingRepository | null = null,
+		private readonly polarRepository: PolarRepository | null = null,
 	) {}
 
 	async getState(userId: UserID, countryCode?: string, distribution?: string): Promise<PremiumStateResponse> {
@@ -245,6 +276,8 @@ export class PremiumStateService {
 		]);
 		const storeRow = await this.resolveActiveStoreSubscription(user);
 		const store = storeRow ? mapPremiumStoreSubscriptionState(storeRow) : null;
+		const polarLink = this.polarRepository ? await this.polarRepository.findLinkByUser(user.id) : null;
+		const polarEnd = resolvePolarSubscriptionEnd(polarLink, new Date());
 		const refundEligibilityState = await this.resolveRefundEligibility(user, invoices.allRows);
 		const listPriceSwitch = this.resolveListPriceSwitch(subscription, subscriptionPrice, pendingSubscriptionChange);
 		const pendingBillingCycleChange =
@@ -297,7 +330,13 @@ export class PremiumStateService {
 			},
 			pricing,
 			store,
-			subscription_provider: resolveSubscriptionProvider(user, subscription, store ? storeRow : null, new Date()),
+			subscription_provider: resolveSubscriptionProvider(
+				user,
+				subscription,
+				store ? storeRow : null,
+				polarEnd,
+				new Date(),
+			),
 		};
 	}
 

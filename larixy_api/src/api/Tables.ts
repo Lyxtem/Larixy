@@ -303,6 +303,16 @@ import {
 	type DodoWebhookEventRow,
 } from '@app/api/database/types/DodoTypes';
 import {
+	POLAR_SUBSCRIPTION_BY_CUSTOMER_COLUMNS,
+	POLAR_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
+	POLAR_SUBSCRIPTION_COLUMNS,
+	POLAR_WEBHOOK_EVENT_COLUMNS,
+	type PolarSubscriptionByCustomerRow,
+	type PolarSubscriptionBySubscriptionRow,
+	type PolarSubscriptionRow,
+	type PolarWebhookEventRow,
+} from '@app/api/database/types/PolarTypes';
+import {
 	DSA_REPORT_EMAIL_VERIFICATION_COLUMNS,
 	DSA_REPORT_TICKET_COLUMNS,
 	type DSAReportEmailVerificationRow,
@@ -1006,6 +1016,34 @@ export const DodoSubscriptionsBySubscription = defineTable<
 export const DodoWebhookEvents = defineTable<DodoWebhookEventRow, 'event_id'>({
 	name: 'dodo_webhook_events',
 	columns: DODO_WEBHOOK_EVENT_COLUMNS,
+	primaryKey: ['event_id'],
+	defaultTtlSeconds: 2_592_000,
+});
+
+export const PolarSubscriptions = defineTable<PolarSubscriptionRow, 'user_id'>({
+	name: 'polar_subscriptions',
+	columns: POLAR_SUBSCRIPTION_COLUMNS,
+	primaryKey: ['user_id'],
+});
+
+export const PolarSubscriptionsByCustomer = defineTable<PolarSubscriptionByCustomerRow, 'polar_customer_id'>({
+	name: 'polar_subscriptions_by_customer',
+	columns: POLAR_SUBSCRIPTION_BY_CUSTOMER_COLUMNS,
+	primaryKey: ['polar_customer_id'],
+});
+
+export const PolarSubscriptionsBySubscription = defineTable<
+	PolarSubscriptionBySubscriptionRow,
+	'polar_subscription_id'
+>({
+	name: 'polar_subscriptions_by_subscription',
+	columns: POLAR_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
+	primaryKey: ['polar_subscription_id'],
+});
+
+export const PolarWebhookEvents = defineTable<PolarWebhookEventRow, 'event_id'>({
+	name: 'polar_webhook_events',
+	columns: POLAR_WEBHOOK_EVENT_COLUMNS,
 	primaryKey: ['event_id'],
 	defaultTtlSeconds: 2_592_000,
 });

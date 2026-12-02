@@ -3,6 +3,7 @@
 import {createTestAccount, type TestAccount} from '@app/api/auth/tests/AuthTestUtils';
 import {createUserID} from '@app/api/BrandedTypes';
 import {Config} from '@app/api/Config';
+import {PolarRepository} from '@app/api/polar/PolarRepository';
 import type {StoreEntitlementService} from '@app/api/store_billing/StoreEntitlementService';
 import {
 	createTestStoreEntitlementService,
@@ -47,6 +48,20 @@ describe('Premium state subscription provider', () => {
 			.get('/premium/state')
 			.expect(HTTP_STATUS.OK)
 			.execute();
+	}
+
+	async function seedPolarSubscription(account: TestAccount, periodEnd: Date): Promise<void> {
+		await setTestPremium(harness, account.token, account.userId, {
+			premium_type: UserPremiumTypes.SUBSCRIPTION,
+			premium_until: periodEnd.toISOString(),
+			premium_billing_cycle: 'monthly',
+		});
+		await new PolarRepository().upsertLink(createUserID(BigInt(account.userId)), {
+			polar_customer_id: `cust_provider_${account.userId}`,
+			polar_subscription_id: `sub_polar_provider_${account.userId}`,
+			status: 'active',
+			current_period_end: periodEnd,
+		});
 	}
 
 	async function makeStripeSubscriber(account: TestAccount, premiumUntil: Date): Promise<void> {
@@ -101,5 +116,34 @@ describe('Premium state subscription provider', () => {
 		} finally {
 			Config.instance.selfHosted = originalSelfHosted;
 		}
+	});
+
+	it('reports polar for an active Polar subscription', async () => {
+		const account = await createTestAccount(harness);
+		await seedPolarSubscription(account, new Date(Date.now() + ms('30 days')));
+		const state = await getState(account);
+		expect(state.subscription_provider).toBe('polar');
+	});
+
+	it('reports stripe when Stripe is paid through later than Polar', async () => {
+		const account = await createTestAccount(harness);
+		await seedPolarSubscription(account, new Date(Date.now() + ms('30 days')));
+		await makeStripeSubscriber(account, new Date(Date.now() + ms('60 days')));
+		const state = await getState(account);
+		expect(state.subscription_provider).toBe('stripe');
+	});
+
+	it('reports null when the Polar link has no subscription (one-time promo only)', async () => {
+		const account = await createTestAccount(harness);
+		const periodEnd = new Date(Date.now() + ms('90 days'));
+		await setTestPremium(harness, account.token, account.userId, {
+			premium_type: UserPremiumTypes.SUBSCRIPTION,
+			premium_until: periodEnd.toISOString(),
+		});
+		await new PolarRepository().upsertLink(createUserID(BigInt(account.userId)), {
+			polar_customer_id: `cust_provider_${account.userId}`,
+		});
+		const state = await getState(account);
+		expect(state.subscription_provider).toBeNull();
 	});
 });

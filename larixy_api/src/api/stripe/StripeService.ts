@@ -11,6 +11,7 @@ import {
 	createOperatorPassFulfilmentService,
 	type OperatorPassFulfilmentService,
 } from '@app/api/operator_pass/OperatorPassFulfilmentService';
+import type {PolarRepository} from '@app/api/polar/PolarRepository';
 import type {StoreBillingRepository} from '@app/api/store_billing/StoreBillingRepository';
 import type {StoreEntitlementService} from '@app/api/store_billing/StoreEntitlementService';
 import {DistributionPriceSync} from '@app/api/stripe/DistributionPriceSync';
@@ -50,6 +51,7 @@ export class StripeService {
 		private storeBillingRepository: StoreBillingRepository | null = null,
 		private storeEntitlementService: StoreEntitlementService | null = null,
 		operatorPassServices: OperatorPassServices,
+		polarRepository: PolarRepository | null = null,
 	) {
 		this.productRegistry = getProductRegistry();
 		this.stripe = getStripeClient();
@@ -67,6 +69,7 @@ export class StripeService {
 			this.stripe,
 			this.cacheService,
 			this.storeBillingRepository,
+			polarRepository,
 		);
 		this.distributionPriceSync = this.stripe
 			? new DistributionPriceSync(this.stripe, getInstanceConfigRepository())

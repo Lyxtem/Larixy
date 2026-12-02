@@ -903,6 +903,16 @@ const InstanceIntegrationsResponse = z.object({
 		product_id: z.string().nullable(),
 		effective_available: z.boolean(),
 	}),
+	polar: z.object({
+		enabled: z.boolean(),
+		test_mode: z.boolean(),
+		access_token_set: z.boolean(),
+		webhook_secret_set: z.boolean(),
+		monthly_product_id: z.string().nullable(),
+		yearly_product_id: z.string().nullable(),
+		promo_product_id: z.string().nullable(),
+		effective_available: z.boolean(),
+	}),
 	connection_providers: z
 		.array(ConnectionProviderConfigResponse)
 		.describe('Profile connection providers. Always empty outside self-hosted instances'),
@@ -1113,6 +1123,17 @@ export const InstanceConfigUpdateRequest = z.object({
 					api_key: z.string().trim().max(4096).nullish(),
 					webhook_secret: z.string().trim().max(4096).nullish(),
 					product_id: z.string().trim().max(256).nullish(),
+				})
+				.nullish(),
+			polar: z
+				.object({
+					enabled: z.boolean().nullish(),
+					test_mode: z.boolean().nullish(),
+					access_token: z.string().trim().max(4096).nullish(),
+					webhook_secret: z.string().trim().max(4096).nullish(),
+					monthly_product_id: z.string().trim().max(256).nullish(),
+					yearly_product_id: z.string().trim().max(256).nullish(),
+					promo_product_id: z.string().trim().max(256).nullish(),
 				})
 				.nullish(),
 			connection_providers: z

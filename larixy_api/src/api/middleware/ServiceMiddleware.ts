@@ -22,6 +22,8 @@ import {ConnectionService} from '@app/api/connection/ConnectionService';
 import {OAuthConnectionService} from '@app/api/connection/OAuthConnectionService';
 import {DodoRepository} from '@app/api/dodo/DodoRepository';
 import {DodoService} from '@app/api/dodo/DodoService';
+import {PolarRepository} from '@app/api/polar/PolarRepository';
+import {PolarService} from '@app/api/polar/PolarService';
 import {DonationService} from '@app/api/donation/DonationService';
 import {DonationCheckoutService} from '@app/api/donation/services/DonationCheckoutService';
 import {DonationMagicLinkService} from '@app/api/donation/services/DonationMagicLinkService';
@@ -277,6 +279,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedStoreEntitlementService: StoreEntitlementService | undefined;
 	private cachedDonationService: DonationService | undefined;
 	private cachedDodoService: DodoService | undefined;
+	private cachedPolarService: PolarService | undefined;
 	private cachedOperatorPassCheckoutService: OperatorPassCheckoutService | undefined;
 	private cachedUserService: UserService | undefined;
 	private cachedUserAccountRequestService: UserAccountRequestService | undefined;
@@ -954,6 +957,7 @@ class RequestServices implements RequestScopedServices {
 			getStoreBillingRepository(),
 			this.storeEntitlementService,
 			this.operatorPassServices,
+			new PolarRepository(),
 		);
 		return this.cachedStripeService;
 	}
@@ -993,6 +997,16 @@ class RequestServices implements RequestScopedServices {
 			new DodoRepository(),
 		);
 		return this.cachedDodoService;
+	}
+
+	get polarService(): PolarService {
+		this.cachedPolarService ??= new PolarService(
+			getUserRepository(),
+			this.gatewayService,
+			getInstanceConfigRepository(),
+			new PolarRepository(),
+		);
+		return this.cachedPolarService;
 	}
 
 	get operatorPassEntitlementService(): OperatorPassEntitlementService | undefined {
