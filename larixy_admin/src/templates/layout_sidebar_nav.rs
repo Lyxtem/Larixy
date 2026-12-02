@@ -63,6 +63,12 @@ pub const NAV_SECTIONS: &[NavSection] = &[
                 [acl::DISCOVERY_REVIEW]
             ),
             item!(
+                "Verificación",
+                "/verification",
+                "verification",
+                [acl::DISCOVERY_REVIEW]
+            ),
+            item!(
                 "Registros Pendientes",
                 "/pending-registrations",
                 PENDING_REGISTRATIONS_KEY,
