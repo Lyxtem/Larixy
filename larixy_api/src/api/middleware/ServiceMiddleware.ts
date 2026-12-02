@@ -957,6 +957,7 @@ class RequestServices implements RequestScopedServices {
 			getStoreBillingRepository(),
 			this.storeEntitlementService,
 			this.operatorPassServices,
+			new PolarRepository(),
 		);
 		return this.cachedStripeService;
 	}

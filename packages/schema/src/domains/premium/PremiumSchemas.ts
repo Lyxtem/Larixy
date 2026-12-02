@@ -28,6 +28,14 @@ export const UrlResponse = z.object({
 
 export type UrlResponse = z.infer<typeof UrlResponse>;
 
+export const CreatePolarCheckoutRequest = z.object({
+	billing_cycle: BillingCycleSchema.optional().describe(
+		'Billing cycle of the Polar premium plan to check out; omit to check out the default plan (the monthly plan, or the yearly plan when no monthly plan is configured)',
+	),
+});
+
+export type CreatePolarCheckoutRequest = z.infer<typeof CreatePolarCheckoutRequest>;
+
 export const PriceIdsResponse = z.object({
 	monthly: z.string().nullish().describe('Stripe price ID for the monthly subscription'),
 	yearly: z.string().nullish().describe('Stripe price ID for the yearly subscription'),
@@ -394,7 +402,7 @@ export const PremiumPricingState = z.object({
 export type PremiumPricingState = z.infer<typeof PremiumPricingState>;
 
 export const PremiumSubscriptionProvider = withOpenApiType(
-	z.enum(['stripe', 'app_store', 'google_play']),
+	z.enum(['stripe', 'app_store', 'google_play', 'polar']),
 	'PremiumSubscriptionProvider',
 );
 

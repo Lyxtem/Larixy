@@ -121,9 +121,20 @@ export class PolarService {
 		this.premiumService = new PolarPremiumService(userRepository, gatewayService);
 	}
 
-	async createCheckoutSession(user: User): Promise<string> {
+	async createCheckoutSession(user: User, billingCycle?: 'monthly' | 'yearly'): Promise<string> {
 		const config = await this.requireAvailableConfig();
-		const productId = config.monthlyProductId ?? config.yearlyProductId;
+		// An explicit cycle checks out exactly that cycle's product and
+		// fails when it is not configured. Without a cycle the default is
+		// the monthly product, falling back to the yearly product so
+		// instances that only configured the yearly plan keep selling.
+		let productId: string | null;
+		if (billingCycle === 'yearly') {
+			productId = config.yearlyProductId;
+		} else if (billingCycle === 'monthly') {
+			productId = config.monthlyProductId;
+		} else {
+			productId = config.monthlyProductId ?? config.yearlyProductId;
+		}
 		if (!productId) {
 			throw new PolarNotAvailableError();
 		}

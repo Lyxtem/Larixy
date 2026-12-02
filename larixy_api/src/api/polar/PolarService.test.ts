@@ -8,11 +8,16 @@ import {PolarRepository} from '@app/api/polar/PolarRepository';
 import {PolarService} from '@app/api/polar/PolarService';
 import {computePolarWebhookSignature} from '@app/api/polar/PolarWebhookSignature';
 import {type ApiTestHarness, createApiTestHarness} from '@app/api/test/ApiTestHarness';
+import {server} from '@app/api/test/msw/server';
+import {HTTP_STATUS} from '@app/api/test/TestConstants';
+import {createBuilder} from '@app/api/test/TestRequestBuilder';
 import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {PolarNotAvailableError} from '@larixy/errors/src/domains/payment/PolarNotAvailableError';
 import {PolarWebhookSignatureInvalidError} from '@larixy/errors/src/domains/payment/PolarWebhookSignatureInvalidError';
 import {PolarWebhookSignatureMissingError} from '@larixy/errors/src/domains/payment/PolarWebhookSignatureMissingError';
-import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
+import type {UrlResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
+import {HttpResponse, http} from 'msw';
+import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it} from 'vitest';
 
 const WEBHOOK_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 const PRODUCT_ID = '588e3b9a-e768-4a31-8350-4d9f25afd5b9';
@@ -88,7 +93,7 @@ describe('PolarService webhook handling', () => {
 		await harness.shutdown();
 	});
 
-	async function enablePolar(): Promise<void> {
+	async function enablePolar(overrides: Record<string, unknown> = {}): Promise<void> {
 		await getInstanceConfigRepository().setInstanceIntegrationsConfig({
 			polar: {
 				enabled: true,
@@ -98,6 +103,7 @@ describe('PolarService webhook handling', () => {
 				monthly_product_id: PRODUCT_ID,
 				yearly_product_id: YEARLY_PRODUCT_ID,
 				promo_product_id: PROMO_PRODUCT_ID,
+				...overrides,
 			},
 		});
 	}
@@ -316,5 +322,83 @@ describe('PolarService webhook handling', () => {
 		const state = await premiumState();
 		expect(state.premiumType).toBe(UserPremiumTypes.SUBSCRIPTION);
 		expect(state.premiumUntil?.getTime()).toBe(nextPeriodEnd.getTime());
+	});
+
+	describe('checkout sessions', () => {
+		const checkoutRequests: Array<Record<string, unknown>> = [];
+
+		beforeEach(() => {
+			checkoutRequests.length = 0;
+			server.use(
+				http.post('https://sandbox-api.polar.sh/v1/checkouts/', async ({request}) => {
+					checkoutRequests.push((await request.json()) as Record<string, unknown>);
+					return HttpResponse.json({
+						id: 'checkout_polar_test',
+						url: 'https://sandbox.polar.sh/checkout/checkout_polar_test',
+					});
+				}),
+			);
+		});
+
+		afterEach(() => {
+			server.resetHandlers();
+		});
+
+		it('checks out the monthly product when the monthly cycle is requested', async () => {
+			await enablePolar();
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createCheckoutSession(user, 'monthly');
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([PRODUCT_ID]);
+		});
+
+		it('checks out the yearly product when the yearly cycle is requested', async () => {
+			await enablePolar();
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createCheckoutSession(user, 'yearly');
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([YEARLY_PRODUCT_ID]);
+		});
+
+		it('checks out the monthly product when no cycle is requested', async () => {
+			await enablePolar();
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createCheckoutSession(user);
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([PRODUCT_ID]);
+		});
+
+		it('rejects a checkout for a cycle whose product is not configured', async () => {
+			await enablePolar({yearly_product_id: null});
+			const user = await getUserRepository().findUniqueAssert(userId);
+			await expect(service.createCheckoutSession(user, 'yearly')).rejects.toBeInstanceOf(PolarNotAvailableError);
+			expect(checkoutRequests).toHaveLength(0);
+		});
+
+		it('accepts a billing_cycle in the checkout endpoint body', async () => {
+			await enablePolar();
+			const response = await createBuilder<UrlResponse>(harness, account.token)
+				.post('/users/@me/premium/polar/checkout')
+				.body({billing_cycle: 'yearly'})
+				.expect(HTTP_STATUS.OK)
+				.execute();
+			expect(response.url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([YEARLY_PRODUCT_ID]);
+		});
+
+		it('accepts an empty body at the checkout endpoint and checks out the monthly product', async () => {
+			await enablePolar();
+			const response = await createBuilder<UrlResponse>(harness, account.token)
+				.post('/users/@me/premium/polar/checkout')
+				.expect(HTTP_STATUS.OK)
+				.execute();
+			expect(response.url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([PRODUCT_ID]);
+		});
 	});
 });

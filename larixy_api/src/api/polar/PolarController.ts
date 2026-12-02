@@ -5,7 +5,12 @@ import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
-import {UrlResponse, WebhookReceivedResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
+import {Validator} from '@app/api/Validator';
+import {
+	CreatePolarCheckoutRequest,
+	UrlResponse,
+	WebhookReceivedResponse,
+} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 
 export function PolarController(app: HonoApp) {
 	app.post(
@@ -40,14 +45,17 @@ export function PolarController(app: HonoApp) {
 		OpenAPI({
 			operationId: 'create_polar_checkout_session',
 			summary: 'Create Polar checkout session',
-			description: 'Creates a Polar checkout session for the configured premium product.',
+			description:
+				'Creates a Polar checkout session for the configured premium product. The optional billing_cycle selects the monthly or yearly plan; without it the monthly plan is used, falling back to the yearly plan when no monthly plan is configured.',
 			responseSchema: UrlResponse,
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
 			tags: 'Premium',
 		}),
+		Validator('json', CreatePolarCheckoutRequest),
 		async (ctx) => {
-			const url = await ctx.get('polarService').createCheckoutSession(ctx.get('user'));
+			const {billing_cycle: billingCycle} = ctx.req.valid('json');
+			const url = await ctx.get('polarService').createCheckoutSession(ctx.get('user'), billingCycle);
 			return ctx.json({url});
 		},
 	);
