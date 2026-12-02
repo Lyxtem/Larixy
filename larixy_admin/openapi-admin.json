@@ -444,6 +444,140 @@
 				]
 			}
 		},
+		"/admin/application-directory": {
+			"get": {
+				"operationId": "list_admin_application_directory",
+				"summary": "List application directory listings by status",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DirectoryListingListResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns every directory listing in the requested status (pending by default). Requires DISCOVERY_REVIEW permission.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "status",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"default": "pending",
+							"type": "string",
+							"enum": ["draft", "pending", "approved", "rejected", "unlisted"]
+						}
+					}
+				]
+			}
+		},
+		"/admin/application-directory/{id}": {
+			"patch": {
+				"operationId": "review_admin_application_directory",
+				"summary": "Review an application directory listing",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DirectoryListingResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Approves or rejects a pending directory listing. Requires DISCOVERY_REVIEW permission.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"description": "The ID of the application",
+							"allOf": [{"$ref": "#/components/schemas/SnowflakeType"}]
+						},
+						"description": "The ID of the application"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DirectoryReviewRequest"}}}
+				}
+			}
+		},
 		"/admin/applications": {
 			"get": {
 				"operationId": "list_admin_applications",
@@ -1430,7 +1564,7 @@
 		"/admin/badges/built-in/{kind}/hidden": {
 			"put": {
 				"operationId": "hide_admin_built_in_badge",
-				"summary": "Hide built-in community badge",
+				"summary": "Hide built-in badge",
 				"tags": ["Admin"],
 				"responses": {
 					"200": {
@@ -1476,7 +1610,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Stops clients on this instance from showing a built-in community badge. Communities keep the feature behind it, so a discoverable community stays listed in discovery. Creates audit log entry. Requires BADGE_UPDATE permission.",
+				"description": "Stops clients on this instance from showing a built-in badge. For community badges the feature behind the badge keeps working, so a discoverable community stays listed in discovery. Creates audit log entry. Requires BADGE_UPDATE permission.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -1484,13 +1618,13 @@
 						"in": "path",
 						"required": true,
 						"schema": {"allOf": [{"$ref": "#/components/schemas/HideableBuiltInBadgeKindSchema"}]},
-						"description": "A built-in community badge that this instance can stop showing: guild_verified, guild_partnered or guild_discoverable"
+						"description": "A built-in badge that this instance can stop showing: any profile badge kind (for example plutonium) or a community badge (guild_verified, guild_partnered or guild_discoverable)"
 					}
 				]
 			},
 			"delete": {
 				"operationId": "show_admin_built_in_badge",
-				"summary": "Show built-in community badge",
+				"summary": "Show built-in badge",
 				"tags": ["Admin"],
 				"responses": {
 					"200": {
@@ -1536,7 +1670,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Shows a hidden built-in community badge again. Creates audit log entry. Requires BADGE_UPDATE permission.",
+				"description": "Shows a hidden built-in badge again. Creates audit log entry. Requires BADGE_UPDATE permission.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -1544,7 +1678,7 @@
 						"in": "path",
 						"required": true,
 						"schema": {"allOf": [{"$ref": "#/components/schemas/HideableBuiltInBadgeKindSchema"}]},
-						"description": "A built-in community badge that this instance can stop showing: guild_verified, guild_partnered or guild_discoverable"
+						"description": "A built-in badge that this instance can stop showing: any profile badge kind (for example plutonium) or a community badge (guild_verified, guild_partnered or guild_discoverable)"
 					}
 				]
 			}
@@ -3615,341 +3749,6 @@
 					"required": true,
 					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscoveryAdminRemoveRequest"}}}
 				}
-			}
-		},
-		"/admin/partner-program/applications": {
-			"get": {
-				"operationId": "list_admin_partner_program_applications",
-				"summary": "List Partner program applications",
-				"tags": [
-					"Admin"
-				],
-				"responses": {
-					"200": {
-						"description": "Success",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/PartnerAdminApplicationListResponse"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Bad Request - The request was malformed or contained invalid data",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Unauthorized - Authentication is required or the token is invalid",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"403": {
-						"description": "Forbidden - You do not have permission to perform this action",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"429": {
-						"description": "Too Many Requests - You are being rate limited",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ThrottledError"
-								}
-							}
-						},
-						"headers": {
-							"Retry-After": {
-								"description": "Number of seconds to wait before retrying (only on 429)",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Limit": {
-								"description": "The number of requests that can be made in the current window",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Remaining": {
-								"description": "The number of remaining requests that can be made",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Reset": {
-								"description": "Unix timestamp when the rate limit resets",
-								"schema": {
-									"type": "integer"
-								}
-							}
-						}
-					},
-					"500": {
-						"description": "Internal Server Error - An unexpected error occurred",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					}
-				},
-				"description": "Returns every pending discovery application, enriched with guild metadata. No pagination. Requires DISCOVERY_REVIEW permission.",
-				"security": [
-					{
-						"adminApiKey": []
-					}
-				]
-			}
-		},
-		"/admin/partner-program/applications/{guild_id}": {
-			"patch": {
-				"operationId": "update_admin_partner_program_application",
-				"summary": "Review Partner program application",
-				"tags": [
-					"Admin"
-				],
-				"responses": {
-					"200": {
-						"description": "Success",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/PartnerProgramApplicationResponse"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Bad Request - The request was malformed or contained invalid data",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Unauthorized - Authentication is required or the token is invalid",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"403": {
-						"description": "Forbidden - You do not have permission to perform this action",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"429": {
-						"description": "Too Many Requests - You are being rate limited",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ThrottledError"
-								}
-							}
-						},
-						"headers": {
-							"Retry-After": {
-								"description": "Number of seconds to wait before retrying (only on 429)",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Limit": {
-								"description": "The number of requests that can be made in the current window",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Remaining": {
-								"description": "The number of remaining requests that can be made",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Reset": {
-								"description": "Unix timestamp when the rate limit resets",
-								"schema": {
-									"type": "integer"
-								}
-							}
-						}
-					},
-					"500": {
-						"description": "Internal Server Error - An unexpected error occurred",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					}
-				},
-				"description": "Approve or reject a pending discovery application. Requires DISCOVERY_REVIEW permission.",
-				"security": [
-					{
-						"adminApiKey": []
-					}
-				],
-				"parameters": [
-					{
-						"name": "guild_id",
-						"in": "path",
-						"required": true,
-						"schema": {
-							"description": "The ID of the guild",
-							"allOf": [
-								{
-									"$ref": "#/components/schemas/SnowflakeType"
-								}
-							]
-						},
-						"description": "The ID of the guild"
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/PartnerAdminApplicationUpdateRequest"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/partner-program/partners": {
-			"get": {
-				"operationId": "list_admin_partner_program_partners",
-				"summary": "List Partner program partners",
-				"tags": [
-					"Admin"
-				],
-				"responses": {
-					"200": {
-						"description": "Success",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/PartnerAdminApplicationListResponse"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Bad Request - The request was malformed or contained invalid data",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Unauthorized - Authentication is required or the token is invalid",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"403": {
-						"description": "Forbidden - You do not have permission to perform this action",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					},
-					"429": {
-						"description": "Too Many Requests - You are being rate limited",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ThrottledError"
-								}
-							}
-						},
-						"headers": {
-							"Retry-After": {
-								"description": "Number of seconds to wait before retrying (only on 429)",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Limit": {
-								"description": "The number of requests that can be made in the current window",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Remaining": {
-								"description": "The number of remaining requests that can be made",
-								"schema": {
-									"type": "integer"
-								}
-							},
-							"X-RateLimit-Reset": {
-								"description": "Unix timestamp when the rate limit resets",
-								"schema": {
-									"type": "integer"
-								}
-							}
-						}
-					},
-					"500": {
-						"description": "Internal Server Error - An unexpected error occurred",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Error"
-								}
-							}
-						}
-					}
-				},
-				"description": "Returns every pending discovery application, enriched with guild metadata. No pagination. Requires DISCOVERY_REVIEW permission.",
-				"security": [
-					{
-						"adminApiKey": []
-					}
-				]
 			}
 		},
 		"/admin/enforcement-decisions": {
@@ -7767,6 +7566,186 @@
 					}
 				},
 				"description": "Returns the published wall version and whether publishing is frozen. Only available on hosted instances. Requires USER_LOOKUP permission.",
+				"security": [{"adminApiKey": []}]
+			}
+		},
+		"/admin/partner-program/applications": {
+			"get": {
+				"operationId": "list_admin_partner_program_applications",
+				"summary": "List Partner program applications",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/PartnerAdminApplicationListResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns every pending Partner program application, enriched with guild metadata. No pagination. Requires DISCOVERY_REVIEW permission.",
+				"security": [{"adminApiKey": []}]
+			}
+		},
+		"/admin/partner-program/applications/{guild_id}": {
+			"patch": {
+				"operationId": "update_admin_partner_program_application",
+				"summary": "Review Partner program application",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/PartnerProgramApplicationResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Approve or reject a pending Partner program application. Approving grants the PARTNERED, VANITY_URL and DISCOVERABLE guild features and the Partner badge to the guild owner. Requires DISCOVERY_REVIEW permission.",
+				"security": [{"adminApiKey": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "allOf": [{"$ref": "#/components/schemas/SnowflakeType"}]},
+						"description": "The ID of the guild"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {"schema": {"$ref": "#/components/schemas/PartnerAdminApplicationUpdateRequest"}}
+					}
+				}
+			}
+		},
+		"/admin/partner-program/partners": {
+			"get": {
+				"operationId": "list_admin_partner_program_partners",
+				"summary": "List Partner program partners",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/PartnerAdminApplicationListResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns every approved Partner program application, enriched with guild metadata. No pagination. Requires DISCOVERY_REVIEW permission.",
 				"security": [{"adminApiKey": []}]
 			}
 		},
@@ -13337,6 +13316,260 @@
 				]
 			}
 		},
+		"/admin/verification/applications": {
+			"get": {
+				"operationId": "list_admin_verification_applications",
+				"summary": "List guild verification applications",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {
+								"schema": {"$ref": "#/components/schemas/VerificationAdminGuildApplicationListResponse"}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns every pending guild verification application, enriched with guild metadata. No pagination. Requires DISCOVERY_REVIEW permission.",
+				"security": [{"adminApiKey": []}]
+			}
+		},
+		"/admin/verification/applications/{guild_id}": {
+			"patch": {
+				"operationId": "update_admin_verification_application",
+				"summary": "Review guild verification application",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/GuildVerificationApplicationResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Approve or reject a pending guild verification application. Approving grants the VERIFIED guild feature. Requires DISCOVERY_REVIEW permission.",
+				"security": [{"adminApiKey": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "allOf": [{"$ref": "#/components/schemas/SnowflakeType"}]},
+						"description": "The ID of the guild"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {"schema": {"$ref": "#/components/schemas/VerificationAdminApplicationUpdateRequest"}}
+					}
+				}
+			}
+		},
+		"/admin/verification/user-applications": {
+			"get": {
+				"operationId": "list_admin_verification_user_applications",
+				"summary": "List account verification applications",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {
+								"schema": {"$ref": "#/components/schemas/VerificationAdminUserApplicationListResponse"}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns every pending account verification application, enriched with account metadata. No pagination. Requires DISCOVERY_REVIEW permission.",
+				"security": [{"adminApiKey": []}]
+			}
+		},
+		"/admin/verification/user-applications/{user_id}": {
+			"patch": {
+				"operationId": "update_admin_verification_user_application",
+				"summary": "Review account verification application",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/UserVerificationApplicationResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Approve or reject a pending account verification application. Approving grants the VERIFIED user flag and profile badge. Requires DISCOVERY_REVIEW permission.",
+				"security": [{"adminApiKey": []}],
+				"parameters": [
+					{
+						"name": "user_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the user", "allOf": [{"$ref": "#/components/schemas/SnowflakeType"}]},
+						"description": "The ID of the user"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {"schema": {"$ref": "#/components/schemas/VerificationAdminApplicationUpdateRequest"}}
+					}
+				}
+			}
+		},
 		"/admin/voice/join-tokens": {
 			"post": {
 				"operationId": "create_admin_voice_join_token",
@@ -15038,6 +15271,96 @@
 				},
 				"required": ["token_id", "token", "expires_at", "command"],
 				"additionalProperties": false
+			},
+			"VerificationAdminApplicationUpdateRequest": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"status": {"type": "string", "enum": ["approved"], "description": "Approve the pending application"},
+							"reason": {"allOf": [{"$ref": "#/components/schemas/VerificationReviewReason"}]}
+						},
+						"required": ["status"]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {"type": "string", "enum": ["rejected"], "description": "Reject the pending application"},
+							"reason": {"allOf": [{"$ref": "#/components/schemas/VerificationRejectionReason"}]}
+						},
+						"required": ["status", "reason"]
+					}
+				]
+			},
+			"UserVerificationApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"user_id": {"description": "User ID", "allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]},
+					"status": {"type": "string", "description": "Application status"},
+					"entity_type": {"type": "number", "description": "Type of public entity"},
+					"entity_name": {"type": "string", "description": "Public name of the person or project"},
+					"about": {"type": "string", "description": "Who the applicant is and why they are publicly relevant"},
+					"audience": {"type": "string", "description": "Verifiable audience information"},
+					"website": {"description": "Website of the person or project", "nullable": true, "type": "string"},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links proving the public audience"
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "nullable": true, "type": "string"},
+					"review_reason": {"description": "Review reason (approval/rejection)", "nullable": true, "type": "string"}
+				},
+				"required": [
+					"user_id",
+					"status",
+					"entity_type",
+					"entity_name",
+					"about",
+					"audience",
+					"social_links",
+					"applied_at"
+				],
+				"additionalProperties": false
+			},
+			"VerificationAdminUserApplicationListResponse": {
+				"type": "array",
+				"items": {"$ref": "#/components/schemas/VerificationAdminUserApplicationResponse"}
+			},
+			"GuildVerificationApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"description": "Guild ID", "allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]},
+					"status": {"type": "string", "description": "Application status"},
+					"entity_type": {"type": "number", "description": "Type of public entity"},
+					"entity_name": {"type": "string", "description": "Public name of the person or project"},
+					"about": {"type": "string", "description": "Who the applicant is and why they are publicly relevant"},
+					"audience": {"type": "string", "description": "Verifiable audience information"},
+					"website": {"description": "Website of the person or project", "nullable": true, "type": "string"},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links proving the public audience"
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "nullable": true, "type": "string"},
+					"review_reason": {"description": "Review reason (approval/rejection)", "nullable": true, "type": "string"}
+				},
+				"required": [
+					"guild_id",
+					"status",
+					"entity_type",
+					"entity_name",
+					"about",
+					"audience",
+					"social_links",
+					"applied_at"
+				],
+				"additionalProperties": false
+			},
+			"VerificationAdminGuildApplicationListResponse": {
+				"type": "array",
+				"items": {"$ref": "#/components/schemas/VerificationAdminGuildApplicationResponse"}
 			},
 			"WebAuthnCredentialListResponse": {
 				"type": "array",
@@ -17495,6 +17818,56 @@
 				"required": ["reviews"],
 				"additionalProperties": false
 			},
+			"PartnerAdminApplicationListResponse": {
+				"type": "array",
+				"items": {"$ref": "#/components/schemas/PartnerAdminApplicationResponse"}
+			},
+			"PartnerAdminApplicationUpdateRequest": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"status": {"type": "string", "enum": ["approved"], "description": "Approve the pending application"},
+							"reason": {"allOf": [{"$ref": "#/components/schemas/PartnerReviewReason"}]}
+						},
+						"required": ["status"]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {"type": "string", "enum": ["rejected"], "description": "Reject the pending application"},
+							"reason": {"allOf": [{"$ref": "#/components/schemas/PartnerRejectionReason"}]}
+						},
+						"required": ["status", "reason"]
+					}
+				]
+			},
+			"PartnerProgramApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"description": "Guild ID", "allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]},
+					"status": {"type": "string", "description": "Application status"},
+					"community_type": {"type": "number", "description": "Type of community"},
+					"about": {"type": "string", "description": "What the community is about"},
+					"website": {"description": "Website of the community or project", "nullable": true, "type": "string"},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links to profiles on other platforms"
+					},
+					"why_partner": {"type": "string", "description": "Why the community wants to become a Partner"},
+					"metrics_snapshot": {
+						"description": "Server metrics captured when the application was submitted",
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/PartnerMetricsSnapshotSchema"}]
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "nullable": true, "type": "string"},
+					"review_reason": {"description": "Review reason (approval/rejection)", "nullable": true, "type": "string"}
+				},
+				"required": ["guild_id", "status", "community_type", "about", "social_links", "why_partner", "applied_at"],
+				"additionalProperties": false
+			},
 			"AdminOperatorPassWallStateResponse": {
 				"type": "object",
 				"properties": {
@@ -18020,6 +18393,7 @@
 							"feature_guild_create",
 							"feature_higher_video_quality",
 							"feature_per_guild_profiles",
+							"feature_profile_colors",
 							"feature_voice_entrance_sounds",
 							"guild_visit_history_days_unverified",
 							"max_attachments_per_message",
@@ -18251,6 +18625,8 @@
 					},
 					"accounts": {"$ref": "#/components/schemas/AccountsConfigSchema"},
 					"guild_visits": {"$ref": "#/components/schemas/GuildVisitsConfigResponse"},
+					"streamer_mode": {"$ref": "#/components/schemas/StreamerModeConfigResponse"},
+					"premium_gift_campaign": {"$ref": "#/components/schemas/PremiumGiftCampaignConfigResponse"},
 					"experiment_delivery": {"$ref": "#/components/schemas/ExperimentDeliveryConfigResponse"},
 					"registration": {
 						"type": "object",
@@ -18507,6 +18883,22 @@
 								"required": ["api_key_set", "effective_available"],
 								"additionalProperties": false
 							},
+							"streamer": {
+								"type": "object",
+								"properties": {
+									"twitch_client_id": {"nullable": true, "type": "string"},
+									"twitch_client_secret_set": {"type": "boolean"},
+									"kick_client_id": {"nullable": true, "type": "string"},
+									"kick_client_secret_set": {"type": "boolean"}
+								},
+								"required": [
+									"twitch_client_id",
+									"twitch_client_secret_set",
+									"kick_client_id",
+									"kick_client_secret_set"
+								],
+								"additionalProperties": false
+							},
 							"email": {
 								"type": "object",
 								"properties": {
@@ -18615,13 +19007,33 @@
 								],
 								"additionalProperties": false
 							},
+							"dodo": {
+								"type": "object",
+								"properties": {
+									"enabled": {"type": "boolean"},
+									"test_mode": {"type": "boolean"},
+									"api_key_set": {"type": "boolean"},
+									"webhook_secret_set": {"type": "boolean"},
+									"product_id": {"nullable": true, "type": "string"},
+									"effective_available": {"type": "boolean"}
+								},
+								"required": [
+									"enabled",
+									"test_mode",
+									"api_key_set",
+									"webhook_secret_set",
+									"product_id",
+									"effective_available"
+								],
+								"additionalProperties": false
+							},
 							"connection_providers": {
 								"type": "array",
 								"items": {"$ref": "#/components/schemas/ConnectionProviderConfigResponse"},
 								"description": "Profile connection providers. Always empty outside self-hosted instances"
 							}
 						},
-						"required": ["gif", "youtube", "email", "bluesky", "connection_providers"],
+						"required": ["gif", "youtube", "streamer", "email", "bluesky", "dodo", "connection_providers"],
 						"additionalProperties": false
 					},
 					"media": {
@@ -18752,6 +19164,8 @@
 					"auth",
 					"accounts",
 					"guild_visits",
+					"streamer_mode",
+					"premium_gift_campaign",
 					"experiment_delivery",
 					"registration",
 					"self_hosted",
@@ -18977,6 +19391,14 @@
 						"nullable": true,
 						"allOf": [{"$ref": "#/components/schemas/GuildVisitsConfigUpdateRequest"}]
 					},
+					"streamer_mode": {
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/StreamerModeConfigUpdateRequest"}]
+					},
+					"premium_gift_campaign": {
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/PremiumGiftCampaignConfigUpdateRequest"}]
+					},
 					"experiment_delivery": {
 						"nullable": true,
 						"allOf": [{"$ref": "#/components/schemas/ExperimentDeliveryConfigUpdateRequest"}]
@@ -19126,6 +19548,16 @@
 								"type": "object",
 								"properties": {"api_key": {"nullable": true, "type": "string", "maxLength": 4096}}
 							},
+							"streamer": {
+								"nullable": true,
+								"type": "object",
+								"properties": {
+									"twitch_client_id": {"nullable": true, "type": "string", "maxLength": 256},
+									"twitch_client_secret": {"nullable": true, "type": "string", "maxLength": 4096},
+									"kick_client_id": {"nullable": true, "type": "string", "maxLength": 256},
+									"kick_client_secret": {"nullable": true, "type": "string", "maxLength": 4096}
+								}
+							},
 							"email": {
 								"nullable": true,
 								"type": "object",
@@ -19193,6 +19625,17 @@
 											"required": ["kid"]
 										}
 									}
+								}
+							},
+							"dodo": {
+								"nullable": true,
+								"type": "object",
+								"properties": {
+									"enabled": {"nullable": true, "type": "boolean"},
+									"test_mode": {"nullable": true, "type": "boolean"},
+									"api_key": {"nullable": true, "type": "string", "maxLength": 4096},
+									"webhook_secret": {"nullable": true, "type": "string", "maxLength": 4096},
+									"product_id": {"nullable": true, "type": "string", "maxLength": 256}
 								}
 							},
 							"connection_providers": {
@@ -21259,7 +21702,7 @@
 					},
 					"settings": {"$ref": "#/components/schemas/AdminCustomBadgeSettingsResponse"},
 					"built_in": {
-						"maxItems": 5,
+						"maxItems": 10,
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/AdminBuiltInBadgeImageResponse"},
 						"description": "Every built-in badge and the image this instance shows for it"
@@ -21270,12 +21713,36 @@
 			},
 			"HideableBuiltInBadgeKindSchema": {
 				"type": "string",
-				"enum": ["guild_verified", "guild_partnered", "guild_discoverable"],
-				"description": "A built-in community badge that this instance can stop showing: guild_verified, guild_partnered or guild_discoverable"
+				"enum": [
+					"staff",
+					"partner",
+					"bug_hunter",
+					"verified",
+					"operator_pass",
+					"visionary",
+					"visionary_number",
+					"plutonium",
+					"premium",
+					"guild_verified",
+					"guild_partnered",
+					"guild_discoverable"
+				],
+				"description": "A built-in badge that this instance can stop showing: any profile badge kind (for example plutonium) or a community badge (guild_verified, guild_partnered or guild_discoverable)"
 			},
 			"BuiltInBadgeKindSchema": {
 				"type": "string",
-				"enum": ["staff", "partner", "bug_hunter", "operator_pass", "visionary", "premium", "guild_verified", "guild_partnered", "guild_discoverable"],
+				"enum": [
+					"staff",
+					"partner",
+					"bug_hunter",
+					"verified",
+					"operator_pass",
+					"visionary",
+					"premium",
+					"guild_verified",
+					"guild_partnered",
+					"guild_discoverable"
+				],
 				"description": "A built-in badge whose image can be replaced: the staff or premium profile badge, or a community badge starting with guild_"
 			},
 			"ReplaceBuiltInBadgeImageRequest": {
@@ -21513,6 +21980,68 @@
 				"required": ["application"],
 				"additionalProperties": false
 			},
+			"DirectoryReviewRequest": {
+				"type": "object",
+				"properties": {
+					"decision": {"type": "string", "enum": ["approved", "rejected"], "description": "The review decision"},
+					"reason": {
+						"description": "An optional reason for the decision, shown to the application owner",
+						"type": "string",
+						"maxLength": 500
+					}
+				},
+				"required": ["decision"]
+			},
+			"DirectoryListingResponse": {
+				"type": "object",
+				"properties": {
+					"application_id": {
+						"description": "The unique identifier of the application",
+						"allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]
+					},
+					"status": {"allOf": [{"$ref": "#/components/schemas/DirectoryListingStatusSchema"}]},
+					"submitted_at": {
+						"nullable": true,
+						"description": "When the listing was last submitted for review, as an ISO timestamp",
+						"type": "string"
+					},
+					"reviewed_at": {
+						"nullable": true,
+						"description": "When the listing was last reviewed, as an ISO timestamp",
+						"type": "string"
+					},
+					"reviewed_by": {
+						"nullable": true,
+						"description": "The administrator who last reviewed the listing",
+						"allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]
+					},
+					"review_reason": {
+						"nullable": true,
+						"description": "The reason given for the last review decision",
+						"type": "string"
+					},
+					"checklist": {"allOf": [{"$ref": "#/components/schemas/DirectoryChecklist"}]},
+					"complete": {
+						"type": "boolean",
+						"description": "Whether every checklist item passes and the listing can be submitted"
+					}
+				},
+				"required": [
+					"application_id",
+					"status",
+					"submitted_at",
+					"reviewed_at",
+					"reviewed_by",
+					"review_reason",
+					"checklist",
+					"complete"
+				],
+				"additionalProperties": false
+			},
+			"DirectoryListingListResponse": {
+				"type": "array",
+				"items": {"$ref": "#/components/schemas/DirectoryListingResponse"}
+			},
 			"ListAppSessionsResponse": {
 				"type": "object",
 				"properties": {
@@ -21680,6 +22209,27 @@
 				},
 				"required": ["acls"],
 				"additionalProperties": false
+			},
+			"DirectoryChecklist": {
+				"type": "object",
+				"properties": {
+					"description": {"type": "boolean", "description": "Whether the application has a description"},
+					"tags": {"type": "boolean", "description": "Whether the application has at least one tag"},
+					"terms_of_service_url": {
+						"type": "boolean",
+						"description": "Whether the application has a terms of service URL"
+					},
+					"privacy_policy_url": {"type": "boolean", "description": "Whether the application has a privacy policy URL"},
+					"bot_public": {"type": "boolean", "description": "Whether the bot is public"}
+				},
+				"required": ["description", "tags", "terms_of_service_url", "privacy_policy_url", "bot_public"],
+				"additionalProperties": false,
+				"description": "The completeness checklist of an application directory listing"
+			},
+			"DirectoryListingStatusSchema": {
+				"type": "string",
+				"enum": ["draft", "pending", "approved", "rejected", "unlisted"],
+				"description": "The state of an application directory listing"
 			},
 			"ApplicationAdminResponse": {
 				"type": "object",
@@ -22188,6 +22738,7 @@
 				"format": "int64",
 				"x-bitflagValues": [
 					{"name": "STAFF", "value": "1", "description": "User is a staff member"},
+					{"name": "DEVELOPER", "value": "2", "description": "User is a verified developer"},
 					{"name": "PARTNER", "value": "4", "description": "User is a partner"},
 					{"name": "BUG_HUNTER", "value": "8", "description": "User is a bug hunter"},
 					{
@@ -22203,6 +22754,7 @@
 					},
 					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"},
 					{"name": "PROFILE_HIDDEN", "value": "128", "description": "User profile details are hidden from other users"},
+					{"name": "VERIFIED", "value": "256", "description": "User is verified"},
 					{"name": "DELETED", "value": "17179869184", "description": "User account has been deleted"},
 					{"name": "SELF_DELETED", "value": "68719476736", "description": "User account was self-deleted"},
 					{"name": "DISABLED", "value": "274877906944", "description": "User account is disabled"},
@@ -23514,6 +24066,7 @@
 				"format": "int32",
 				"x-bitflagValues": [
 					{"name": "STAFF", "value": "1", "description": "User is a staff member"},
+					{"name": "DEVELOPER", "value": "2", "description": "User is a verified developer"},
 					{"name": "PARTNER", "value": "4", "description": "User is a partner"},
 					{"name": "BUG_HUNTER", "value": "8", "description": "User is a bug hunter"},
 					{"name": "FRIENDLY_BOT", "value": "16", "description": "Bot accepts friend requests from users"},
@@ -23522,7 +24075,8 @@
 						"value": "32",
 						"description": "Bot requires manual approval for friend requests"
 					},
-					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"}
+					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"},
+					{"name": "VERIFIED", "value": "256", "description": "User is verified"}
 				]
 			},
 			"MessageAttachmentFlags": {
@@ -23868,318 +24422,6 @@
 				"description": "Rejection reason"
 			},
 			"DiscoveryReviewReason": {"type": "string", "maxLength": 500, "description": "Review reason"},
-			"PartnerAdminApplicationListResponse": {
-				"type": "array",
-				"items": {
-					"$ref": "#/components/schemas/PartnerAdminApplicationResponse"
-				}
-			},
-			"PartnerAdminApplicationResponse": {
-				"type": "object",
-				"properties": {
-					"guild_id": {
-						"description": "Guild ID",
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/SnowflakeStringType"
-							}
-						]
-					},
-					"status": {
-						"type": "string",
-						"description": "Application status"
-					},
-					"community_type": {
-						"type": "number",
-						"description": "Type of community"
-					},
-					"about": {
-						"type": "string",
-						"description": "What the community is about"
-					},
-					"website": {
-						"description": "Website of the community or project",
-						"nullable": true,
-						"type": "string"
-					},
-					"social_links": {
-						"type": "array",
-						"items": {
-							"$ref": "#/components/schemas/PartnerSocialLinkSchema"
-						},
-						"description": "Links to profiles on other platforms"
-					},
-					"why_partner": {
-						"type": "string",
-						"description": "Why the community wants to become a Partner"
-					},
-					"metrics_snapshot": {
-						"description": "Server metrics captured when the application was submitted",
-						"nullable": true,
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/PartnerMetricsSnapshotSchema"
-							}
-						]
-					},
-					"applied_at": {
-						"type": "string",
-						"description": "Application timestamp"
-					},
-					"reviewed_at": {
-						"description": "Review timestamp",
-						"nullable": true,
-						"type": "string"
-					},
-					"review_reason": {
-						"description": "Review reason (approval/rejection)",
-						"nullable": true,
-						"type": "string"
-					},
-					"guild_name": {
-						"type": "string",
-						"description": "Guild name"
-					},
-					"guild_icon": {
-						"description": "Guild icon hash",
-						"nullable": true,
-						"type": "string"
-					},
-					"guild_owner_id": {
-						"description": "Guild owner user ID",
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/SnowflakeStringType"
-							}
-						]
-					},
-					"guild_owner_username": {
-						"description": "Guild owner username",
-						"nullable": true,
-						"type": "string"
-					},
-					"guild_owner_global_name": {
-						"description": "Guild owner display name",
-						"nullable": true,
-						"type": "string"
-					},
-					"guild_owner_discriminator": {
-						"description": "Guild owner discriminator",
-						"nullable": true,
-						"type": "string"
-					},
-					"guild_member_count": {
-						"type": "number",
-						"description": "Approximate member count"
-					}
-				},
-				"required": [
-					"guild_id",
-					"status",
-					"community_type",
-					"about",
-					"social_links",
-					"why_partner",
-					"applied_at",
-					"guild_name",
-					"guild_icon",
-					"guild_owner_id",
-					"guild_owner_username",
-					"guild_owner_global_name",
-					"guild_owner_discriminator",
-					"guild_member_count"
-				],
-				"additionalProperties": false
-			},
-			"PartnerAdminApplicationUpdateRequest": {
-				"oneOf": [
-					{
-						"type": "object",
-						"properties": {
-							"reason": {
-								"allOf": [
-									{
-										"$ref": "#/components/schemas/PartnerReviewReason"
-									}
-								]
-							},
-							"status": {
-								"type": "string",
-								"enum": [
-									"approved"
-								],
-								"description": "Approve the pending application"
-							}
-						},
-						"required": [
-							"status"
-						]
-					},
-					{
-						"type": "object",
-						"properties": {
-							"reason": {
-								"allOf": [
-									{
-										"$ref": "#/components/schemas/PartnerRejectionReason"
-									}
-								]
-							},
-							"status": {
-								"type": "string",
-								"enum": [
-									"rejected"
-								],
-								"description": "Reject the pending application"
-							}
-						},
-						"required": [
-							"reason",
-							"status"
-						]
-					}
-				]
-			},
-			"PartnerMetricsSnapshotSchema": {
-				"type": "object",
-				"properties": {
-					"member_count": {
-						"type": "number",
-						"description": "Member count when the snapshot was taken"
-					},
-					"guild_age_days": {
-						"type": "number",
-						"description": "Server age in days when the snapshot was taken"
-					},
-					"weekly_joins": {
-						"type": "array",
-						"items": {
-							"type": "number"
-						},
-						"description": "New members per week, most recent week first"
-					},
-					"retention_percent": {
-						"description": "Week 1 retention percentage, or null when there is not enough data",
-						"nullable": true,
-						"type": "number"
-					},
-					"retention_cohort_size": {
-						"type": "number",
-						"description": "Number of members in the retention cohort"
-					}
-				},
-				"required": [
-					"member_count",
-					"guild_age_days",
-					"weekly_joins",
-					"retention_percent",
-					"retention_cohort_size"
-				],
-				"additionalProperties": false
-			},
-			"PartnerProgramApplicationResponse": {
-				"type": "object",
-				"properties": {
-					"guild_id": {
-						"description": "Guild ID",
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/SnowflakeStringType"
-							}
-						]
-					},
-					"status": {
-						"type": "string",
-						"description": "Application status"
-					},
-					"community_type": {
-						"type": "number",
-						"description": "Type of community"
-					},
-					"about": {
-						"type": "string",
-						"description": "What the community is about"
-					},
-					"website": {
-						"description": "Website of the community or project",
-						"nullable": true,
-						"type": "string"
-					},
-					"social_links": {
-						"type": "array",
-						"items": {
-							"$ref": "#/components/schemas/PartnerSocialLinkSchema"
-						},
-						"description": "Links to profiles on other platforms"
-					},
-					"why_partner": {
-						"type": "string",
-						"description": "Why the community wants to become a Partner"
-					},
-					"metrics_snapshot": {
-						"description": "Server metrics captured when the application was submitted",
-						"nullable": true,
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/PartnerMetricsSnapshotSchema"
-							}
-						]
-					},
-					"applied_at": {
-						"type": "string",
-						"description": "Application timestamp"
-					},
-					"reviewed_at": {
-						"description": "Review timestamp",
-						"nullable": true,
-						"type": "string"
-					},
-					"review_reason": {
-						"description": "Review reason (approval/rejection)",
-						"nullable": true,
-						"type": "string"
-					}
-				},
-				"required": [
-					"guild_id",
-					"status",
-					"community_type",
-					"about",
-					"social_links",
-					"why_partner",
-					"applied_at"
-				],
-				"additionalProperties": false
-			},
-			"PartnerRejectionReason": {
-				"type": "string",
-				"minLength": 1,
-				"maxLength": 500,
-				"description": "Rejection reason"
-			},
-			"PartnerReviewReason": {
-				"type": "string",
-				"maxLength": 500,
-				"description": "Review reason"
-			},
-			"PartnerSocialLinkSchema": {
-				"type": "object",
-				"properties": {
-					"platform": {
-						"type": "string",
-						"description": "Platform name (e.g. YouTube, Twitch, Kick, X, GitHub)"
-					},
-					"url": {
-						"type": "string",
-						"description": "Link to the profile or channel on that platform"
-					}
-				},
-				"required": [
-					"platform",
-					"url"
-				],
-				"additionalProperties": false
-			},
 			"DiscoveryCategoryResponse": {
 				"type": "object",
 				"properties": {
@@ -25060,6 +25302,37 @@
 					"poll_jitter_percent": {"type": "integer", "minimum": 0, "maximum": 50}
 				}
 			},
+			"PremiumGiftCampaignConfigUpdateRequest": {
+				"type": "object",
+				"properties": {
+					"enabled": {
+						"type": "boolean",
+						"description": "Master switch for the premium gift campaign: when on, the system account DMs every non-Premium user (and every new registration) a bound gift link worth 3 months of Premium"
+					}
+				}
+			},
+			"StreamerModeConfigUpdateRequest": {
+				"type": "object",
+				"properties": {
+					"enabled": {"type": "boolean", "description": "Kill switch for the streamer mode experiment"},
+					"open_to_everyone": {
+						"type": "boolean",
+						"description": "When true, streamer mode is available to every account and every guild, ignoring the included lists"
+					},
+					"included_user_ids": {
+						"maxItems": 1000,
+						"type": "array",
+						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
+						"description": "Accounts that can create and manage streamer guilds"
+					},
+					"included_guild_ids": {
+						"maxItems": 1000,
+						"type": "array",
+						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
+						"description": "Guilds where streamer mode is active"
+					}
+				}
+			},
 			"GuildVisitsConfigUpdateRequest": {
 				"type": "object",
 				"properties": {
@@ -25635,6 +25908,49 @@
 					"poll_jitter_percent": {"default": 15, "type": "integer", "minimum": 0, "maximum": 50}
 				},
 				"required": ["poll_interval_seconds", "poll_jitter_percent"],
+				"additionalProperties": false
+			},
+			"PremiumGiftCampaignConfigResponse": {
+				"type": "object",
+				"properties": {
+					"enabled": {
+						"default": false,
+						"type": "boolean",
+						"description": "Master switch for the premium gift campaign: when on, the system account DMs every non-Premium user (and every new registration) a bound gift link worth 3 months of Premium"
+					}
+				},
+				"required": ["enabled"],
+				"additionalProperties": false
+			},
+			"StreamerModeConfigResponse": {
+				"type": "object",
+				"properties": {
+					"enabled": {
+						"default": false,
+						"type": "boolean",
+						"description": "Kill switch for the streamer mode experiment"
+					},
+					"open_to_everyone": {
+						"default": false,
+						"type": "boolean",
+						"description": "When true, streamer mode is available to every account and every guild, ignoring the included lists"
+					},
+					"included_user_ids": {
+						"default": [],
+						"maxItems": 1000,
+						"type": "array",
+						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
+						"description": "Accounts that can create and manage streamer guilds"
+					},
+					"included_guild_ids": {
+						"default": [],
+						"maxItems": 1000,
+						"type": "array",
+						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
+						"description": "Guilds where streamer mode is active"
+					}
+				},
+				"required": ["enabled", "open_to_everyone", "included_user_ids", "included_guild_ids"],
 				"additionalProperties": false
 			},
 			"GuildVisitsConfigResponse": {
@@ -26220,6 +26536,93 @@
 					}
 				},
 				"required": ["user_id", "name", "avatar_url", "count", "tier", "first_pass_at", "deleted"],
+				"additionalProperties": false
+			},
+			"PartnerMetricsSnapshotSchema": {
+				"type": "object",
+				"properties": {
+					"member_count": {"type": "number", "description": "Member count when the snapshot was taken"},
+					"guild_age_days": {"type": "number", "description": "Server age in days when the snapshot was taken"},
+					"weekly_joins": {
+						"type": "array",
+						"items": {"type": "number"},
+						"description": "New members per week, most recent week first"
+					},
+					"retention_percent": {
+						"nullable": true,
+						"description": "Week 1 retention percentage, or null when there is not enough data",
+						"type": "number"
+					},
+					"retention_cohort_size": {"type": "number", "description": "Number of members in the retention cohort"}
+				},
+				"required": ["member_count", "guild_age_days", "weekly_joins", "retention_percent", "retention_cohort_size"],
+				"additionalProperties": false
+			},
+			"PartnerSocialLinkSchema": {
+				"type": "object",
+				"properties": {
+					"platform": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 30,
+						"description": "Platform name (e.g. YouTube, Twitch, Kick, X, GitHub)"
+					},
+					"url": {"type": "string", "maxLength": 200, "description": "Link to the profile or channel on that platform"}
+				},
+				"required": ["platform", "url"],
+				"additionalProperties": false
+			},
+			"PartnerRejectionReason": {"type": "string", "minLength": 1, "maxLength": 500, "description": "Rejection reason"},
+			"PartnerReviewReason": {"type": "string", "maxLength": 500, "description": "Review reason"},
+			"PartnerAdminApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"description": "Guild ID", "allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]},
+					"status": {"type": "string", "description": "Application status"},
+					"community_type": {"type": "number", "description": "Type of community"},
+					"about": {"type": "string", "description": "What the community is about"},
+					"website": {"description": "Website of the community or project", "nullable": true, "type": "string"},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links to profiles on other platforms"
+					},
+					"why_partner": {"type": "string", "description": "Why the community wants to become a Partner"},
+					"metrics_snapshot": {
+						"description": "Server metrics captured when the application was submitted",
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/PartnerMetricsSnapshotSchema"}]
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "nullable": true, "type": "string"},
+					"review_reason": {"description": "Review reason (approval/rejection)", "nullable": true, "type": "string"},
+					"guild_name": {"type": "string", "description": "Guild name"},
+					"guild_icon": {"nullable": true, "description": "Guild icon hash", "type": "string"},
+					"guild_owner_id": {
+						"description": "Guild owner user ID",
+						"allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]
+					},
+					"guild_owner_username": {"nullable": true, "description": "Guild owner username", "type": "string"},
+					"guild_owner_global_name": {"nullable": true, "description": "Guild owner display name", "type": "string"},
+					"guild_owner_discriminator": {"nullable": true, "description": "Guild owner discriminator", "type": "string"},
+					"guild_member_count": {"type": "number", "description": "Approximate member count"}
+				},
+				"required": [
+					"guild_id",
+					"status",
+					"community_type",
+					"about",
+					"social_links",
+					"why_partner",
+					"applied_at",
+					"guild_name",
+					"guild_icon",
+					"guild_owner_id",
+					"guild_owner_username",
+					"guild_owner_global_name",
+					"guild_owner_discriminator",
+					"guild_member_count"
+				],
 				"additionalProperties": false
 			},
 			"AdminPaymentDisputeReviewBlockerSchema": {
@@ -27539,6 +27942,100 @@
 				"required": ["id", "name", "created_at", "last_used_at", "rp_id"],
 				"additionalProperties": false
 			},
+			"VerificationAdminGuildApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"description": "Guild ID", "allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]},
+					"status": {"type": "string", "description": "Application status"},
+					"entity_type": {"type": "number", "description": "Type of public entity"},
+					"entity_name": {"type": "string", "description": "Public name of the person or project"},
+					"about": {"type": "string", "description": "Who the applicant is and why they are publicly relevant"},
+					"audience": {"type": "string", "description": "Verifiable audience information"},
+					"website": {"description": "Website of the person or project", "nullable": true, "type": "string"},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links proving the public audience"
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "nullable": true, "type": "string"},
+					"review_reason": {"description": "Review reason (approval/rejection)", "nullable": true, "type": "string"},
+					"guild_name": {"type": "string", "description": "Guild name"},
+					"guild_icon": {"nullable": true, "description": "Guild icon hash", "type": "string"},
+					"guild_owner_id": {
+						"description": "Guild owner user ID",
+						"allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]
+					},
+					"guild_owner_username": {"nullable": true, "description": "Guild owner username", "type": "string"},
+					"guild_owner_global_name": {"nullable": true, "description": "Guild owner display name", "type": "string"},
+					"guild_owner_discriminator": {"nullable": true, "description": "Guild owner discriminator", "type": "string"},
+					"guild_member_count": {"type": "number", "description": "Approximate member count"}
+				},
+				"required": [
+					"guild_id",
+					"status",
+					"entity_type",
+					"entity_name",
+					"about",
+					"audience",
+					"social_links",
+					"applied_at",
+					"guild_name",
+					"guild_icon",
+					"guild_owner_id",
+					"guild_owner_username",
+					"guild_owner_global_name",
+					"guild_owner_discriminator",
+					"guild_member_count"
+				],
+				"additionalProperties": false
+			},
+			"VerificationAdminUserApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"user_id": {"description": "User ID", "allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]},
+					"status": {"type": "string", "description": "Application status"},
+					"entity_type": {"type": "number", "description": "Type of public entity"},
+					"entity_name": {"type": "string", "description": "Public name of the person or project"},
+					"about": {"type": "string", "description": "Who the applicant is and why they are publicly relevant"},
+					"audience": {"type": "string", "description": "Verifiable audience information"},
+					"website": {"description": "Website of the person or project", "nullable": true, "type": "string"},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links proving the public audience"
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "nullable": true, "type": "string"},
+					"review_reason": {"description": "Review reason (approval/rejection)", "nullable": true, "type": "string"},
+					"user_username": {"nullable": true, "description": "Account username", "type": "string"},
+					"user_global_name": {"nullable": true, "description": "Account display name", "type": "string"},
+					"user_discriminator": {"nullable": true, "description": "Account discriminator", "type": "string"},
+					"user_avatar": {"nullable": true, "description": "Account avatar hash", "type": "string"}
+				},
+				"required": [
+					"user_id",
+					"status",
+					"entity_type",
+					"entity_name",
+					"about",
+					"audience",
+					"social_links",
+					"applied_at",
+					"user_username",
+					"user_global_name",
+					"user_discriminator",
+					"user_avatar"
+				],
+				"additionalProperties": false
+			},
+			"VerificationRejectionReason": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 500,
+				"description": "Rejection reason"
+			},
+			"VerificationReviewReason": {"type": "string", "maxLength": 500, "description": "Review reason"},
 			"VoiceInternalEndpointType": {
 				"type": "string",
 				"maxLength": 512,
@@ -27877,6 +28374,30 @@
 					"DISCOVERY_DISABLED",
 					"DISCOVERY_INSUFFICIENT_MEMBERS",
 					"DISCOVERY_NOT_DISCOVERABLE",
+					"PARTNER_PROGRAM_DISABLED",
+					"PARTNER_PROGRAM_ALREADY_APPLIED",
+					"PARTNER_PROGRAM_APPLICATION_NOT_FOUND",
+					"PARTNER_PROGRAM_APPLICATION_ALREADY_REVIEWED",
+					"PARTNER_PROGRAM_NOT_ELIGIBLE",
+					"PARTNER_PROGRAM_ALREADY_PARTNER",
+					"PARTNER_PROGRAM_NOT_OWNER",
+					"VERIFICATION_PROGRAM_DISABLED",
+					"VERIFICATION_ALREADY_APPLIED",
+					"VERIFICATION_APPLICATION_NOT_FOUND",
+					"VERIFICATION_APPLICATION_ALREADY_REVIEWED",
+					"VERIFICATION_NOT_OWNER",
+					"VERIFICATION_ALREADY_VERIFIED",
+					"VERIFICATION_ACCOUNT_ALREADY_APPLIED",
+					"VERIFICATION_ACCOUNT_ALREADY_VERIFIED",
+					"VERIFICATION_REAPPLY_COOLDOWN_ACTIVE",
+					"TEAM_NOT_FOUND",
+					"TEAM_MEMBER_NOT_FOUND",
+					"TEAM_LIMIT_REACHED",
+					"TEAM_MEMBER_LIMIT_REACHED",
+					"TEAM_ALREADY_MEMBER",
+					"DIRECTORY_LISTING_NOT_FOUND",
+					"DIRECTORY_LISTING_INCOMPLETE",
+					"DIRECTORY_LISTING_ALREADY_PENDING",
 					"DISCRIMINATOR_REQUIRED",
 					"EMAIL_DELIVERY_OFF",
 					"EMAIL_SERVICE_NOT_TESTABLE",
@@ -28056,6 +28577,11 @@
 					"STRIPE_WEBHOOK_NOT_AVAILABLE",
 					"STRIPE_WEBHOOK_SIGNATURE_INVALID",
 					"STRIPE_WEBHOOK_SIGNATURE_MISSING",
+					"DODO_ERROR",
+					"DODO_NOT_AVAILABLE",
+					"DODO_NO_SUBSCRIPTION",
+					"DODO_WEBHOOK_SIGNATURE_INVALID",
+					"DODO_WEBHOOK_SIGNATURE_MISSING",
 					"DIRECT_MESSAGES_DISABLED",
 					"FRIENDS_DISABLED",
 					"PERSONAL_NOTES_DISABLED",
@@ -28274,6 +28800,30 @@
 					"Explore isn't available on this instance.",
 					"This community doesn't have enough members to be listed in Explore.",
 					"This community isn't listed in Explore.",
+					"The Partner program isn't available on this instance.",
+					"This community already has a pending Partner application.",
+					"The Partner application wasn't found.",
+					"This Partner application has already been reviewed.",
+					"This community doesn't meet the Partner program requirements yet.",
+					"This community is already a Partner.",
+					"Only the server owner can apply for the Partner program.",
+					"Verification isn't available on this instance.",
+					"This server already has a pending verification application.",
+					"The verification application wasn't found.",
+					"This verification application has already been reviewed.",
+					"Only the server owner can apply for verification.",
+					"This server is already verified.",
+					"This account already has a pending verification application.",
+					"This account is already verified.",
+					"Verification was recently rejected. Please wait before applying again.",
+					"The team wasn't found.",
+					"The team member wasn't found.",
+					"You can't belong to more than {limit, plural, one {# team} other {# teams}}.",
+					"A team can't have more than {limit, plural, one {# member} other {# members}}.",
+					"This user is already a member of the team.",
+					"This application does not have a directory listing.",
+					"The application profile is incomplete. A description, at least one tag, terms and privacy URLs, and a public bot are required to submit a directory listing.",
+					"This application already has a directory listing waiting for review.",
 					"Discriminator is required.",
 					"This instance doesn't send email. Create a password reset link instead.",
 					"Email service is temporarily unavailable. Please try again later.",
@@ -28453,6 +29003,11 @@
 					"Webhook processing isn't available.",
 					"Stripe webhook signature is invalid.",
 					"Stripe webhook signature is missing.",
+					"{supportEmail, select, null {Payment processing encountered an error. Please try again or contact the administrators of this instance.} other {Payment processing encountered an error. Please try again or contact support.}}",
+					"Payments with Dodo aren't available on this instance.",
+					"No subscription found.",
+					"Dodo webhook signature is invalid.",
+					"Dodo webhook signature is missing.",
 					"Direct messages are disabled on this instance.",
 					"Friend requests are disabled on this instance.",
 					"Personal notes are turned off on this instance.",

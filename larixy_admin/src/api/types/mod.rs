@@ -21,6 +21,7 @@ mod search;
 mod system;
 mod system_dm;
 mod user_detail;
+mod verification;
 mod voice;
 
 pub use admin_api_keys::*;
@@ -44,4 +45,5 @@ pub use search::*;
 pub use system::*;
 pub use system_dm::*;
 pub use user_detail::*;
+pub use verification::*;
 pub use voice::*;

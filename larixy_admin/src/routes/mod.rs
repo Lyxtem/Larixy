@@ -26,6 +26,7 @@ mod system_actions;
 mod user_actions;
 mod user_tabs;
 pub mod users;
+pub mod verification;
 pub mod voice;
 mod voice_actions;
 
@@ -73,6 +74,7 @@ pub fn build_router(config: AdminConfig) -> anyhow::Result<Router> {
         .merge(payment_disputes::router())
         .merge(discovery::router())
         .merge(partners::router())
+        .merge(verification::router())
         .merge(enforcement::router())
         .merge(registrations::router())
         .merge(jobs::router())

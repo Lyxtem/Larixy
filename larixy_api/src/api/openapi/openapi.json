@@ -107,6 +107,50 @@
 				"security": [{"botToken": []}]
 			}
 		},
+		"/applications/directory": {
+			"get": {
+				"operationId": "list_public_directory",
+				"summary": "List the public bot directory",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/PublicDirectoryListResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Lists the applications with an approved directory listing, without authentication. Returns an empty list when the directory is disabled in the developer program configuration."
+			}
+		},
 		"/attachments/refresh-urls": {
 			"post": {
 				"operationId": "refresh_attachment_urls",
@@ -10595,6 +10639,193 @@
 				]
 			}
 		},
+		"/guilds/{guild_id}/partner-program": {
+			"get": {
+				"operationId": "get_partner_program_overview",
+				"summary": "Get Partner program overview for a guild",
+				"tags": ["Partner Program"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/PartnerProgramOverviewResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the Partner program eligibility checklist with live server metrics and the current application, if any. Requires MANAGE_GUILD permission.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				]
+			},
+			"delete": {
+				"operationId": "withdraw_partner_program_application",
+				"summary": "Withdraw a Partner program application",
+				"tags": ["Partner Program"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Withdraw a pending Partner application, or give up Partner status when the application was approved. Requires MANAGE_GUILD permission.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				]
+			}
+		},
+		"/guilds/{guild_id}/partner-program/apply": {
+			"post": {
+				"operationId": "apply_for_partner_program",
+				"summary": "Apply for the Partner program",
+				"tags": ["Partner Program"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/PartnerProgramApplicationResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Submit a Partner program application for a guild. Only the guild owner can apply, and every checklist requirement must be met.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/PartnerProgramApplicationRequest"}}}
+				}
+			}
+		},
 		"/guilds/{guild_id}/roles": {
 			"get": {
 				"operationId": "list_guild_roles",
@@ -11447,6 +11678,324 @@
 				]
 			}
 		},
+		"/guilds/{guild_id}/streamer": {
+			"get": {
+				"operationId": "get_guild_streamer_config",
+				"summary": "Get guild streamer config",
+				"tags": ["Guilds"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildStreamerConfigResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the streamer config of the guild: linked channels, alerts channel and role, and whether live alerts are on. Requires manage guild permission. Part of the closed streamer mode experiment: for guilds outside the experiment this answers as if the guild did not exist.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				]
+			},
+			"post": {
+				"operationId": "create_guild_streamer_config",
+				"summary": "Activate streamer mode for a guild",
+				"tags": ["Guilds"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildStreamerConfigResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates the streamer config of an existing guild, activating streamer mode without creating a new server. Answers with the existing config when the guild already has one. Requires manage guild permission. Part of the closed streamer mode experiment.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				]
+			},
+			"patch": {
+				"operationId": "update_guild_streamer_config",
+				"summary": "Update guild streamer config",
+				"tags": ["Guilds"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildStreamerConfigResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Changes the alerts channel, turns live alerts on or off, and toggles the alerts role mention. Requires manage guild permission. Part of the closed streamer mode experiment.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildStreamerConfigUpdateRequest"}}}
+				}
+			}
+		},
+		"/guilds/{guild_id}/streamer/links": {
+			"post": {
+				"operationId": "add_guild_streamer_link",
+				"summary": "Add a streamer link to a guild",
+				"tags": ["Guilds"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildStreamerConfigResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Links a streaming channel to the guild, at most one per platform. The channel must already be resolved by link validation. Requires manage guild permission. Part of the closed streamer mode experiment.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/StreamerLinkCreateRequestInput"}}}
+				}
+			}
+		},
+		"/guilds/{guild_id}/streamer/links/{platform}": {
+			"delete": {
+				"operationId": "remove_guild_streamer_link",
+				"summary": "Remove a streamer link from a guild",
+				"tags": ["Guilds"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Removes the link for the given platform and its live state. Answers 204 even when the guild had no link for that platform. Requires manage guild permission. Part of the closed streamer mode experiment.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					},
+					{
+						"name": "platform",
+						"in": "path",
+						"required": true,
+						"schema": {"$ref": "#/components/schemas/StreamerPlatformSchema"},
+						"description": "Streaming platform: twitch, kick, youtube or tiktok"
+					}
+				]
+			}
+		},
 		"/guilds/{guild_id}/threads/active": {
 			"get": {
 				"operationId": "list_guild_active_threads",
@@ -11703,6 +12252,195 @@
 				"requestBody": {
 					"required": false,
 					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildVanityURLUpdateRequest"}}}
+				}
+			}
+		},
+		"/guilds/{guild_id}/verification": {
+			"get": {
+				"operationId": "get_guild_verification_status",
+				"summary": "Get verification status for a guild",
+				"tags": ["Verification"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/GuildVerificationStatusResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the current verification application, whether the guild is verified, and whether a new application can be submitted. Requires MANAGE_GUILD permission.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				]
+			},
+			"delete": {
+				"operationId": "withdraw_guild_verification_application",
+				"summary": "Withdraw a guild verification application",
+				"tags": ["Verification"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Withdraw a pending verification application. Reviewed applications and the VERIFIED feature can only be changed by an administrator. Requires MANAGE_GUILD permission.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				]
+			}
+		},
+		"/guilds/{guild_id}/verification/apply": {
+			"post": {
+				"operationId": "apply_for_guild_verification",
+				"summary": "Apply for guild verification",
+				"tags": ["Verification"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/GuildVerificationApplicationResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Submit a verification application for a guild. Only the guild owner can apply. Requires MANAGE_GUILD permission.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the guild", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the guild"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/VerificationApplicationRequest"}}}
 				}
 			}
 		},
@@ -13127,6 +13865,138 @@
 				}
 			}
 		},
+		"/oauth2/applications/{id}/analytics": {
+			"get": {
+				"operationId": "get_application_analytics",
+				"summary": "Get application analytics",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationAnalyticsResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the current guild and user counts for the application, the guild count change over the last 7 days, and the daily series of the last 30 days from the daily snapshots.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				]
+			}
+		},
+		"/oauth2/applications/{id}/authorization-url": {
+			"post": {
+				"operationId": "generate_application_authorization_url",
+				"summary": "Generate an OAuth2 authorization URL",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationAuthorizationUrlResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Builds an OAuth2 authorization URL for the application. Any omitted parameter falls back to the persisted installation settings. A provided redirect URI must be one of the registered redirect URIs.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationAuthorizationUrlRequest"}}
+					}
+				}
+			}
+		},
 		"/oauth2/applications/{id}/bot": {
 			"patch": {
 				"operationId": "update_bot_profile",
@@ -13325,6 +14195,392 @@
 				}
 			}
 		},
+		"/oauth2/applications/{id}/directory": {
+			"get": {
+				"operationId": "get_application_directory_listing",
+				"summary": "Get application directory listing state",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DirectoryListingResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the directory listing state of the application and its completeness checklist. Applications that were never submitted report the draft state.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				]
+			}
+		},
+		"/oauth2/applications/{id}/directory/submit": {
+			"post": {
+				"operationId": "submit_application_directory_listing",
+				"summary": "Submit application directory listing for review",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DirectoryListingResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Submits the directory listing for manual review. The application profile must be complete (description, at least one tag, terms and privacy URLs) and the bot must be public.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				]
+			}
+		},
+		"/oauth2/applications/{id}/directory/unlist": {
+			"post": {
+				"operationId": "unlist_application_directory_listing",
+				"summary": "Withdraw application directory listing",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DirectoryListingResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Withdraws the directory listing of the application at any state.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				]
+			}
+		},
+		"/oauth2/applications/{id}/icon": {
+			"post": {
+				"operationId": "update_application_icon",
+				"summary": "Update application icon",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Sets or removes the icon of the application itself, independent from the bot user avatar.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationIconUpdateRequest"}}}
+				}
+			}
+		},
+		"/oauth2/applications/{id}/installation": {
+			"put": {
+				"operationId": "update_application_installation",
+				"summary": "Update application installation settings",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Replaces the default installation settings of an application: the installation contexts, the default OAuth2 scopes, and the default bot permissions used to build install links.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationInstallSettingsRequest"}}
+					}
+				}
+			}
+		},
+		"/oauth2/applications/{id}/owner": {
+			"patch": {
+				"operationId": "transfer_application_owner",
+				"summary": "Transfer an application to a team or back to a personal account",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Moves an application between a personal account and a developer team. Requires the manage level on the application and the admin role in the destination team. Setting team_id to null moves the application to the personal account of the caller.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationTransferRequest"}}}
+				}
+			}
+		},
 		"/oauth2/applications/{id}/public": {
 			"get": {
 				"operationId": "get_public_application",
@@ -13367,6 +14623,70 @@
 					}
 				},
 				"description": "Retrieves public information about an OAuth2 application without authentication. Allows clients to discover application metadata before initiating authorization.",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the application", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the application"
+					}
+				]
+			}
+		},
+		"/oauth2/applications/{id}/verification": {
+			"get": {
+				"operationId": "get_application_verification",
+				"summary": "Get application verification state",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationVerificationResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the verification-by-activity state of the application. Reading the state evaluates it: an application whose bot is in at least the configured number of guilds becomes verified and its owner receives the developer flag. Verification is never revoked automatically.",
+				"security": [{"sessionToken": []}],
 				"parameters": [
 					{
 						"name": "id",
@@ -13481,6 +14801,503 @@
 					"required": true,
 					"content": {"multipart/form-data": {"schema": {"$ref": "#/components/schemas/IntrospectRequestForm"}}}
 				}
+			}
+		},
+		"/oauth2/teams": {
+			"post": {
+				"operationId": "create_developer_team",
+				"summary": "Create a developer team",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a developer team owned by the authenticated user. Teams can own applications and share access to them with role-based permissions.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamCreateRequest"}}}
+				}
+			},
+			"get": {
+				"operationId": "list_developer_teams",
+				"summary": "List developer teams",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamListResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Lists the developer teams the authenticated user belongs to, with their role in each.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/oauth2/teams/{id}": {
+			"get": {
+				"operationId": "get_developer_team",
+				"summary": "Get a developer team",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Retrieves a developer team and its members. Only team members can read a team.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the team", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the team"
+					}
+				]
+			},
+			"patch": {
+				"operationId": "update_developer_team",
+				"summary": "Update a developer team",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Renames a developer team. Requires the admin or owner role in the team.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the team", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the team"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamUpdateRequest"}}}
+				}
+			},
+			"delete": {
+				"operationId": "delete_developer_team",
+				"summary": "Delete a developer team",
+				"tags": ["OAuth2"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Deletes a developer team. Only the team owner can delete it. Applications owned by the team move to the personal account of the team owner.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the team", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the team"
+					}
+				]
+			}
+		},
+		"/oauth2/teams/{id}/members": {
+			"post": {
+				"operationId": "add_developer_team_member",
+				"summary": "Add a developer team member",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Adds a user to a developer team with a role. Requires the admin or owner role in the team.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the team", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the team"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamMemberAddRequest"}}}
+				}
+			}
+		},
+		"/oauth2/teams/{id}/members/{user_id}": {
+			"patch": {
+				"operationId": "update_developer_team_member_role",
+				"summary": "Change a developer team member role",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Changes the role of a team member. Only the team owner can grant or revoke the admin role; the owner role can never be reassigned.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the team", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the team"
+					},
+					{
+						"name": "user_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the team member", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the team member"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamMemberUpdateRequest"}}}
+				}
+			},
+			"delete": {
+				"operationId": "remove_developer_team_member",
+				"summary": "Remove a developer team member",
+				"tags": ["OAuth2"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TeamResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Removes a member from a developer team. Members can remove themselves; removing others requires the admin or owner role. The team owner cannot be removed.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the team", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the team"
+					},
+					{
+						"name": "user_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the team member", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the team member"
+					}
+				]
 			}
 		},
 		"/oauth2/token": {
@@ -16949,6 +18766,63 @@
 				]
 			}
 		},
+		"/streamer/validate-link": {
+			"post": {
+				"operationId": "validate_streamer_link",
+				"summary": "Validate a streamer channel link",
+				"tags": ["Guilds"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/StreamerLinkValidateResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Resolves a YouTube, Twitch, Kick or TikTok channel link to the platform channel: its identifier, login, display name and whether it is live right now. Part of the closed streamer mode experiment: accounts outside the experiment get a feature disabled answer.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/StreamerLinkValidateRequest"}}}
+				}
+			}
+		},
 		"/streams/{stream_key}/preview": {
 			"get": {
 				"operationId": "get_stream_preview",
@@ -17416,6 +19290,63 @@
 					}
 				},
 				"description": "Handles incoming Stripe webhook events for payment processing and subscription management."
+			}
+		},
+		"/templates/discord/lookup": {
+			"post": {
+				"operationId": "lookup_discord_template",
+				"summary": "Look up a template of the other platform by code",
+				"tags": ["Guilds"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscordTemplateLookupResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Fetches the template document for a template code from the other platform, server-side, so web and mobile clients can import a template from its link alone. Answers with the same success/failure contract the desktop app bridge uses; lookup failures are data, not HTTP errors.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiscordTemplateLookupRequest"}}}
+				}
 			}
 		},
 		"/tenor/featured": {
@@ -23879,6 +25810,162 @@
 				}
 			}
 		},
+		"/users/@me/premium/dodo/cancel": {
+			"post": {
+				"operationId": "cancel_dodo_subscription",
+				"summary": "Cancel Dodo subscription",
+				"tags": ["Premium"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Cancels the authenticated user's Dodo premium subscription at the end of the current billing period.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/premium/dodo/checkout": {
+			"post": {
+				"operationId": "create_dodo_checkout_session",
+				"summary": "Create Dodo checkout session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Dodo Payments checkout session for the configured premium product.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/premium/dodo/portal": {
+			"post": {
+				"operationId": "create_dodo_customer_portal_session",
+				"summary": "Create Dodo customer portal session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Dodo Payments customer portal session for the linked customer.",
+				"security": [{"sessionToken": []}]
+			}
+		},
 		"/users/@me/premium/reset": {
 			"post": {
 				"operationId": "reset_current_user_premium_state",
@@ -25493,6 +27580,166 @@
 				}
 			}
 		},
+		"/users/@me/verification": {
+			"get": {
+				"operationId": "get_current_user_verification_status",
+				"summary": "Get verification status for the current account",
+				"tags": ["Verification"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserVerificationStatusResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the current account verification application, whether the account is verified, and whether a new application can be submitted.",
+				"security": [{"sessionToken": []}]
+			},
+			"delete": {
+				"operationId": "withdraw_user_verification_application",
+				"summary": "Withdraw an account verification application",
+				"tags": ["Verification"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Withdraw a pending verification application. Reviewed applications and the VERIFIED flag can only be changed by an administrator.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/verification/apply": {
+			"post": {
+				"operationId": "apply_for_user_verification",
+				"summary": "Apply for account verification",
+				"tags": ["Verification"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {
+							"application/json": {"schema": {"$ref": "#/components/schemas/UserVerificationApplicationResponse"}}
+						}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Submit a verification application for the authenticated account.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/VerificationApplicationRequest"}}}
+				}
+			}
+		},
 		"/users/check-tag": {
 			"get": {
 				"operationId": "check_username_tag_availability",
@@ -26050,6 +28297,138 @@
 					"required": true,
 					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/VoiceP2pConnectionReportsRequest"}}}
 				}
+			}
+		},
+		"/webhooks/dodo": {
+			"post": {
+				"operationId": "process_dodo_webhook",
+				"summary": "Process Dodo webhook",
+				"tags": ["Billing"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/WebhookReceivedResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Handles incoming Dodo Payments webhook events for premium subscription management."
+			}
+		},
+		"/webhooks/streamer/kick": {
+			"post": {
+				"operationId": "process_streamer_kick_webhook",
+				"summary": "Process a Kick webhook",
+				"tags": ["Webhooks"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/WebhookReceivedResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Receives Kick webhook deliveries (livestream.status.updated) for streamer mode. Authenticated by the Kick RSA signature against the public key Kick publishes."
+			}
+		},
+		"/webhooks/streamer/twitch": {
+			"post": {
+				"operationId": "process_streamer_twitch_webhook",
+				"summary": "Process a Twitch EventSub webhook",
+				"tags": ["Webhooks"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/WebhookReceivedResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Receives Twitch EventSub deliveries (stream.online / stream.offline) for streamer mode. Authenticated by the EventSub HMAC signature. Answers the callback verification challenge in plain text."
 			}
 		},
 		"/webhooks/{webhook_id}": {
@@ -28433,6 +30812,12 @@
 				"required": ["id", "guild_id", "channel_id", "name", "type", "user"],
 				"additionalProperties": false
 			},
+			"WebhookReceivedResponse": {
+				"type": "object",
+				"properties": {"received": {"type": "boolean", "description": "Whether the webhook was successfully received"}},
+				"required": ["received"],
+				"additionalProperties": false
+			},
 			"VoiceP2pConnectionReportsRequest": {
 				"type": "object",
 				"properties": {
@@ -28952,6 +31337,111 @@
 					"taken": {"type": "boolean", "description": "Whether the username/discriminator combination is already taken"}
 				},
 				"required": ["taken"],
+				"additionalProperties": false
+			},
+			"VerificationApplicationRequest": {
+				"type": "object",
+				"properties": {
+					"entity_type": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 3,
+						"description": "Type of public entity applying for verification"
+					},
+					"entity_name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100,
+						"description": "Public name of the person, project, organization, or community"
+					},
+					"about": {
+						"type": "string",
+						"minLength": 10,
+						"maxLength": 1000,
+						"description": "Who the applicant is and why they are publicly relevant"
+					},
+					"audience": {
+						"type": "string",
+						"minLength": 10,
+						"maxLength": 1000,
+						"description": "Verifiable audience size and where reviewers can confirm it"
+					},
+					"website": {
+						"description": "Website of the person or project",
+						"anyOf": [{"type": "string", "maxLength": 200}, {"type": "null"}]
+					},
+					"social_links": {
+						"minItems": 1,
+						"maxItems": 5,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchemaInput"},
+						"description": "Links that prove the public audience; at least one is required"
+					},
+					"confirm_accuracy": {
+						"type": "boolean",
+						"const": true,
+						"description": "The applicant confirms they are the owner or an official representative and the information is accurate"
+					}
+				},
+				"required": ["entity_type", "entity_name", "about", "audience", "social_links", "confirm_accuracy"]
+			},
+			"UserVerificationApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"user_id": {"description": "User ID", "$ref": "#/components/schemas/SnowflakeStringType"},
+					"status": {"type": "string", "description": "Application status"},
+					"entity_type": {"type": "number", "description": "Type of public entity"},
+					"entity_name": {"type": "string", "description": "Public name of the person or project"},
+					"about": {"type": "string", "description": "Who the applicant is and why they are publicly relevant"},
+					"audience": {"type": "string", "description": "Verifiable audience information"},
+					"website": {"description": "Website of the person or project", "type": ["string", "null"]},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links proving the public audience"
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "type": ["string", "null"]},
+					"review_reason": {"description": "Review reason (approval/rejection)", "type": ["string", "null"]}
+				},
+				"required": [
+					"user_id",
+					"status",
+					"entity_type",
+					"entity_name",
+					"about",
+					"audience",
+					"social_links",
+					"applied_at"
+				],
+				"additionalProperties": false
+			},
+			"UserVerificationStatusResponse": {
+				"type": "object",
+				"properties": {
+					"application": {
+						"description": "Current verification application, if any",
+						"anyOf": [{"$ref": "#/components/schemas/UserVerificationApplicationResponse"}, {"type": "null"}]
+					},
+					"verified": {"type": "boolean", "description": "Whether the account already has the VERIFIED flag"},
+					"can_apply": {"type": "boolean", "description": "Whether a new application can be submitted now"},
+					"reapply_available_at": {
+						"description": "When a rejected applicant can apply again, or null when there is no active cooldown",
+						"type": ["string", "null"]
+					},
+					"requirements": {
+						"type": "object",
+						"properties": {
+							"reapply_cooldown_days": {
+								"type": "number",
+								"description": "Days to wait before reapplying after a rejection"
+							}
+						},
+						"required": ["reapply_cooldown_days"],
+						"additionalProperties": false
+					}
+				},
+				"required": ["verified", "can_apply", "requirements"],
 				"additionalProperties": false
 			},
 			"ThemeCreateRequest": {
@@ -30027,6 +32517,12 @@
 					}
 				},
 				"required": ["profile_badges", "own_badges"],
+				"additionalProperties": false
+			},
+			"UrlResponse": {
+				"type": "object",
+				"properties": {"url": {"type": "string", "description": "The URL to redirect to"}},
+				"required": ["url"],
 				"additionalProperties": false
 			},
 			"PreloadMessagesRequest": {
@@ -32483,6 +34979,10 @@
 						"description": "Profile accent color as integer",
 						"anyOf": [{"$ref": "#/components/schemas/ColorType"}, {"type": "null"}]
 					},
+					"banner_color": {
+						"description": "Profile primary banner color as integer for gradient theme",
+						"anyOf": [{"$ref": "#/components/schemas/ColorType"}, {"type": "null"}]
+					},
 					"timezone": {
 						"description": "IANA timezone identifier saved for profile local time",
 						"type": ["string", "null"]
@@ -33023,11 +35523,23 @@
 				"required": ["gifs", "categories"],
 				"additionalProperties": false
 			},
-			"WebhookReceivedResponse": {
+			"DiscordTemplateLookupRequest": {
 				"type": "object",
-				"properties": {"received": {"type": "boolean", "description": "Whether the webhook was successfully received"}},
-				"required": ["received"],
-				"additionalProperties": false
+				"properties": {
+					"code": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64,
+						"description": "Template code of the other platform, as it appears at the end of a template URL"
+					}
+				},
+				"required": ["code"]
+			},
+			"DiscordTemplateLookupResponse": {
+				"oneOf": [
+					{"$ref": "#/components/schemas/Variant0DiscordTemplateLookupResponse"},
+					{"$ref": "#/components/schemas/Variant1DiscordTemplateLookupResponse"}
+				]
 			},
 			"CreateCheckoutSessionRequest": {
 				"type": "object",
@@ -33058,12 +35570,6 @@
 					"distribution_token": {"$ref": "#/components/schemas/DistributionTokenParam"}
 				},
 				"required": ["price_id"]
-			},
-			"UrlResponse": {
-				"type": "object",
-				"properties": {"url": {"type": "string", "description": "The URL to redirect to"}},
-				"required": ["url"],
-				"additionalProperties": false
 			},
 			"StreamUpdateBodySchema": {
 				"type": "object",
@@ -33133,6 +35639,44 @@
 				"format": "binary",
 				"contentEncoding": "binary",
 				"description": "The current stream preview image"
+			},
+			"StreamerLinkValidateRequest": {
+				"type": "object",
+				"properties": {
+					"url": {
+						"description": "Channel link to resolve: a YouTube, Twitch, Kick or TikTok channel URL",
+						"type": "string"
+					}
+				},
+				"required": ["url"]
+			},
+			"StreamerLinkValidateResponse": {
+				"type": "object",
+				"properties": {
+					"platform": {"$ref": "#/components/schemas/StreamerPlatformSchema"},
+					"url": {"type": "string", "description": "Canonical channel URL"},
+					"platform_channel_id": {
+						"type": "string",
+						"description": "Platform channel identifier resolved from the link"
+					},
+					"platform_login": {"type": "string", "description": "Platform login, slug or handle of the channel"},
+					"display_name": {"type": "string", "description": "Channel display name, used in the live alert text"},
+					"avatar_url": {
+						"description": "Channel avatar URL, when the platform exposes one",
+						"type": ["string", "null"]
+					},
+					"live_now": {"type": "boolean", "description": "Whether the channel is live right now"}
+				},
+				"required": [
+					"platform",
+					"url",
+					"platform_channel_id",
+					"platform_login",
+					"display_name",
+					"avatar_url",
+					"live_now"
+				],
+				"additionalProperties": false
 			},
 			"GuildExpressionSourceGuildResponse": {
 				"type": "object",
@@ -34976,6 +37520,76 @@
 				"required": ["access_token", "token_type", "expires_in", "scope"],
 				"additionalProperties": false
 			},
+			"TeamResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "The unique identifier of the team",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"name": {"type": "string", "description": "The name of the team"},
+					"owner_id": {
+						"description": "The user ID of the team owner",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"my_role": {
+						"description": "The role of the requesting user in this team",
+						"$ref": "#/components/schemas/TeamRoleSchema"
+					},
+					"member_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "The number of members in the team"
+					},
+					"members": {
+						"description": "The members of the team",
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/TeamMemberResponse"}
+					},
+					"created_at": {"type": "string", "description": "The timestamp when the team was created"}
+				},
+				"required": ["id", "name", "owner_id", "my_role", "member_count", "created_at"],
+				"additionalProperties": false,
+				"description": "A developer team"
+			},
+			"TeamMemberUpdateRequest": {
+				"type": "object",
+				"properties": {
+					"role": {
+						"type": "string",
+						"enum": ["admin", "developer", "read_only"],
+						"description": "A team role that can be assigned to a member"
+					}
+				},
+				"required": ["role"]
+			},
+			"TeamMemberAddRequest": {
+				"type": "object",
+				"properties": {
+					"user_id": {
+						"description": "The ID of the user to add to the team",
+						"$ref": "#/components/schemas/SnowflakeType"
+					},
+					"role": {
+						"type": "string",
+						"enum": ["admin", "developer", "read_only"],
+						"description": "A team role that can be assigned to a member"
+					}
+				},
+				"required": ["user_id", "role"]
+			},
+			"TeamUpdateRequest": {
+				"type": "object",
+				"properties": {"name": {"description": "The name of the team", "type": "string"}},
+				"required": ["name"]
+			},
+			"TeamListResponse": {"type": "array", "items": {"$ref": "#/components/schemas/TeamResponse"}},
+			"TeamCreateRequest": {
+				"type": "object",
+				"properties": {"name": {"description": "The name of the team", "type": "string"}},
+				"required": ["name"]
+			},
 			"IntrospectRequestForm": {
 				"type": "object",
 				"properties": {
@@ -35034,6 +37648,34 @@
 				"required": ["redirect_to"],
 				"additionalProperties": false
 			},
+			"ApplicationVerificationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "The current number of guilds the bot is a member of"
+					},
+					"threshold": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "The guild count required for verification by activity"
+					},
+					"verified": {"type": "boolean", "description": "Whether the application is verified"},
+					"verified_at": {
+						"description": "When the application was verified, as an ISO timestamp, or null when it is not verified",
+						"type": ["string", "null"]
+					},
+					"badge_granted": {
+						"type": "boolean",
+						"description": "Whether the owner (the team owner for team-owned applications) holds the developer flag"
+					}
+				},
+				"required": ["guild_count", "threshold", "verified", "verified_at", "badge_granted"],
+				"additionalProperties": false
+			},
 			"ApplicationPublicResponse": {
 				"type": "object",
 				"properties": {
@@ -35090,6 +37732,16 @@
 				"required": ["id", "name", "icon", "description", "redirect_uris", "scopes", "bot_public", "bot"],
 				"additionalProperties": false
 			},
+			"ApplicationTransferRequest": {
+				"type": "object",
+				"properties": {
+					"team_id": {
+						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}],
+						"description": "The team to transfer the application to, or null to move it back to a personal account"
+					}
+				},
+				"required": ["team_id"]
+			},
 			"ApplicationResponse": {
 				"type": "object",
 				"properties": {
@@ -35098,6 +37750,29 @@
 						"$ref": "#/components/schemas/SnowflakeStringType"
 					},
 					"name": {"type": "string", "description": "The name of the application"},
+					"description": {"description": "The description of the application", "type": ["string", "null"]},
+					"icon": {"description": "The icon hash of the application", "type": ["string", "null"]},
+					"tags": {"type": "array", "items": {"type": "string"}, "description": "The tags of the application"},
+					"terms_of_service_url": {
+						"description": "The terms of service URL of the application",
+						"type": ["string", "null"]
+					},
+					"privacy_policy_url": {
+						"description": "The privacy policy URL of the application",
+						"type": ["string", "null"]
+					},
+					"install": {
+						"description": "The default installation settings of the application",
+						"$ref": "#/components/schemas/ApplicationInstallSettings"
+					},
+					"team_id": {
+						"anyOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}, {"type": "null"}],
+						"description": "The team that owns the application, if any"
+					},
+					"my_role": {
+						"anyOf": [{"$ref": "#/components/schemas/TeamRoleSchema"}, {"type": "null"}],
+						"description": "The role of the requesting user for this application"
+					},
 					"redirect_uris": {
 						"maxItems": 10,
 						"type": "array",
@@ -35134,7 +37809,93 @@
 						"additionalProperties": false
 					}
 				},
-				"required": ["id", "name", "redirect_uris", "bot_public", "bot_require_code_grant"],
+				"required": [
+					"id",
+					"name",
+					"description",
+					"icon",
+					"tags",
+					"terms_of_service_url",
+					"privacy_policy_url",
+					"install",
+					"team_id",
+					"my_role",
+					"redirect_uris",
+					"bot_public",
+					"bot_require_code_grant"
+				],
+				"additionalProperties": false
+			},
+			"ApplicationInstallSettingsRequest": {
+				"type": "object",
+				"properties": {
+					"contexts": {
+						"minItems": 1,
+						"maxItems": 2,
+						"type": "array",
+						"items": {"type": "string", "enum": ["guild", "user"]},
+						"description": "The default installation contexts for the application"
+					},
+					"scopes": {
+						"maxItems": 50,
+						"type": "array",
+						"items": {"type": "string"},
+						"description": "The default OAuth2 scopes requested when installing the application"
+					},
+					"permissions": {
+						"description": "The default bot permissions requested when installing the application, as a decimal string",
+						"type": ["string", "null"]
+					}
+				},
+				"required": ["contexts", "scopes", "permissions"],
+				"description": "The persisted default installation settings for an application"
+			},
+			"ApplicationIconUpdateRequest": {
+				"type": "object",
+				"properties": {
+					"icon": {
+						"description": "The application icon image as base64, or null to remove it",
+						"anyOf": [{"$ref": "#/components/schemas/Base64ImageType"}, {"type": "null"}]
+					}
+				}
+			},
+			"DirectoryListingResponse": {
+				"type": "object",
+				"properties": {
+					"application_id": {
+						"description": "The unique identifier of the application",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"status": {"$ref": "#/components/schemas/DirectoryListingStatusSchema"},
+					"submitted_at": {
+						"description": "When the listing was last submitted for review, as an ISO timestamp",
+						"type": ["string", "null"]
+					},
+					"reviewed_at": {
+						"description": "When the listing was last reviewed, as an ISO timestamp",
+						"type": ["string", "null"]
+					},
+					"reviewed_by": {
+						"anyOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}, {"type": "null"}],
+						"description": "The administrator who last reviewed the listing"
+					},
+					"review_reason": {"description": "The reason given for the last review decision", "type": ["string", "null"]},
+					"checklist": {"$ref": "#/components/schemas/DirectoryChecklist"},
+					"complete": {
+						"type": "boolean",
+						"description": "Whether every checklist item passes and the listing can be submitted"
+					}
+				},
+				"required": [
+					"application_id",
+					"status",
+					"submitted_at",
+					"reviewed_at",
+					"reviewed_by",
+					"review_reason",
+					"checklist",
+					"complete"
+				],
 				"additionalProperties": false
 			},
 			"BotTokenResetResponse": {
@@ -35208,6 +37969,62 @@
 				"required": ["id", "username", "discriminator", "avatar", "banner", "bio", "flags"],
 				"additionalProperties": false
 			},
+			"ApplicationAuthorizationUrlRequest": {
+				"type": "object",
+				"properties": {
+					"scope": {
+						"description": "The space-separated OAuth2 scopes to request; defaults to the installation scopes",
+						"type": "string"
+					},
+					"permissions": {
+						"description": "The bot permissions to request, as a decimal string; defaults to the installation permissions",
+						"type": "string"
+					},
+					"redirect_uri": {
+						"description": "The redirect URI to use; must be one of the registered redirect URIs",
+						"type": "string"
+					},
+					"guild_id": {
+						"description": "The guild ID to pre-select for bot authorization",
+						"$ref": "#/components/schemas/SnowflakeType"
+					},
+					"disable_guild_select": {"description": "Whether to disable guild selection", "type": "boolean"}
+				}
+			},
+			"ApplicationAuthorizationUrlResponse": {
+				"type": "object",
+				"properties": {"url": {"type": "string", "description": "The generated OAuth2 authorization URL"}},
+				"required": ["url"],
+				"additionalProperties": false
+			},
+			"ApplicationAnalyticsResponse": {
+				"type": "object",
+				"properties": {
+					"guild_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "The current number of guilds the bot is a member of"
+					},
+					"user_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "The summed member count of the guilds the bot is in; users in several guilds count several times"
+					},
+					"new_guilds_last_7_days": {
+						"anyOf": [{"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, {"type": "null"}],
+						"description": "The change in guild count over the last 7 days, or null when no snapshot from 7 days ago exists yet"
+					},
+					"series_30d": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/ApplicationAnalyticsPoint"},
+						"description": "The daily guild and user counts of the last 30 days"
+					}
+				},
+				"required": ["guild_count", "user_count", "new_guilds_last_7_days", "series_30d"],
+				"additionalProperties": false
+			},
 			"ApplicationUpdateRequest": {
 				"type": "object",
 				"properties": {
@@ -35217,7 +38034,19 @@
 					"redirect_uris": {
 						"description": "The redirect URIs for OAuth2 flows",
 						"anyOf": [{"maxItems": 10, "type": "array", "items": {"type": "string"}}, {"type": "null"}]
-					}
+					},
+					"description": {"description": "The description of the application", "type": ["string", "null"]},
+					"tags": {
+						"description": "The tags of the application, at most 5",
+						"maxItems": 5,
+						"type": "array",
+						"items": {"type": "string"}
+					},
+					"terms_of_service_url": {
+						"description": "The terms of service URL of the application",
+						"type": ["string", "null"]
+					},
+					"privacy_policy_url": {"description": "The privacy policy URL of the application", "type": ["string", "null"]}
 				}
 			},
 			"OAuth2ApplicationsMeResponse": {
@@ -35461,6 +38290,65 @@
 				"description": "The ZIP archive containing the requested user data"
 			},
 			"WebhookListResponse": {"type": "array", "items": {"$ref": "#/components/schemas/WebhookResponse"}},
+			"GuildVerificationApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"description": "Guild ID", "$ref": "#/components/schemas/SnowflakeStringType"},
+					"status": {"type": "string", "description": "Application status"},
+					"entity_type": {"type": "number", "description": "Type of public entity"},
+					"entity_name": {"type": "string", "description": "Public name of the person or project"},
+					"about": {"type": "string", "description": "Who the applicant is and why they are publicly relevant"},
+					"audience": {"type": "string", "description": "Verifiable audience information"},
+					"website": {"description": "Website of the person or project", "type": ["string", "null"]},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links proving the public audience"
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "type": ["string", "null"]},
+					"review_reason": {"description": "Review reason (approval/rejection)", "type": ["string", "null"]}
+				},
+				"required": [
+					"guild_id",
+					"status",
+					"entity_type",
+					"entity_name",
+					"about",
+					"audience",
+					"social_links",
+					"applied_at"
+				],
+				"additionalProperties": false
+			},
+			"GuildVerificationStatusResponse": {
+				"type": "object",
+				"properties": {
+					"application": {
+						"description": "Current verification application, if any",
+						"anyOf": [{"$ref": "#/components/schemas/GuildVerificationApplicationResponse"}, {"type": "null"}]
+					},
+					"verified": {"type": "boolean", "description": "Whether the guild already has the VERIFIED feature"},
+					"can_apply": {"type": "boolean", "description": "Whether a new application can be submitted now"},
+					"reapply_available_at": {
+						"description": "When a rejected applicant can apply again, or null when there is no active cooldown",
+						"type": ["string", "null"]
+					},
+					"requirements": {
+						"type": "object",
+						"properties": {
+							"reapply_cooldown_days": {
+								"type": "number",
+								"description": "Days to wait before reapplying after a rejection"
+							}
+						},
+						"required": ["reapply_cooldown_days"],
+						"additionalProperties": false
+					}
+				},
+				"required": ["verified", "can_apply", "requirements"],
+				"additionalProperties": false
+			},
 			"GuildVanityURLUpdateRequest": {
 				"type": "object",
 				"properties": {
@@ -35548,6 +38436,99 @@
 				},
 				"required": ["threads", "members"],
 				"additionalProperties": false
+			},
+			"StreamerPlatformSchema": {
+				"type": "string",
+				"enum": ["twitch", "kick", "youtube", "tiktok"],
+				"description": "Streaming platform: twitch, kick, youtube or tiktok"
+			},
+			"StreamerLinkCreateRequestInput": {
+				"type": "object",
+				"properties": {
+					"platform": {"$ref": "#/components/schemas/StreamerPlatformSchema"},
+					"url": {"description": "The channel URL the owner pasted", "type": "string"},
+					"platform_channel_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "Platform channel identifier, resolved when the link was validated"
+					},
+					"platform_login": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "Platform login, slug or handle of the channel"
+					},
+					"display_name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "Channel display name, used in the live alert text"
+					}
+				},
+				"required": ["platform", "url", "platform_channel_id", "platform_login", "display_name"]
+			},
+			"GuildStreamerConfigResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"description": "ID of the guild", "$ref": "#/components/schemas/SnowflakeStringType"},
+					"owner_user_id": {
+						"description": "ID of the guild owner, whose channels are watched",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"enabled": {"type": "boolean", "description": "Whether live alerts are on for this guild"},
+					"status": {"$ref": "#/components/schemas/StreamerConfigStatusSchema"},
+					"alerts_channel_id": {
+						"anyOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}, {"type": "null"}],
+						"description": "Channel where live alerts are posted"
+					},
+					"alerts_role_id": {
+						"anyOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}, {"type": "null"}],
+						"description": "Role the live alerts mention when mention_role is on"
+					},
+					"mention_role": {"type": "boolean", "description": "Whether live alerts mention the alerts role"},
+					"links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/StreamerLinkCreateRequest"},
+						"description": "Linked channels, at most one per platform"
+					},
+					"created_at": {
+						"type": "string",
+						"format": "date-time",
+						"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+						"description": "When the streamer config was created"
+					},
+					"updated_at": {
+						"type": "string",
+						"format": "date-time",
+						"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+						"description": "When the streamer config was last changed"
+					}
+				},
+				"required": [
+					"guild_id",
+					"owner_user_id",
+					"enabled",
+					"status",
+					"alerts_channel_id",
+					"alerts_role_id",
+					"mention_role",
+					"links",
+					"created_at",
+					"updated_at"
+				],
+				"additionalProperties": false
+			},
+			"GuildStreamerConfigUpdateRequest": {
+				"type": "object",
+				"properties": {
+					"alerts_channel_id": {
+						"description": "New alerts channel, or null to clear it",
+						"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}]
+					},
+					"enabled": {"description": "Turn live alerts on or off without deleting the config", "type": "boolean"},
+					"mention_role": {"description": "Whether live alerts mention the alerts role", "type": "boolean"}
+				}
 			},
 			"GuildStickerUpdateRequest": {
 				"type": "object",
@@ -35787,6 +38768,106 @@
 				"required": ["name"]
 			},
 			"GuildRoleListResponse": {"type": "array", "items": {"$ref": "#/components/schemas/GuildRoleResponse"}},
+			"PartnerProgramApplicationRequest": {
+				"type": "object",
+				"properties": {
+					"community_type": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 5,
+						"description": "Type of community applying for the Partner program"
+					},
+					"about": {"type": "string", "minLength": 10, "maxLength": 1000, "description": "What the community is about"},
+					"website": {
+						"description": "Website of the community or project",
+						"anyOf": [{"type": "string", "maxLength": 200}, {"type": "null"}]
+					},
+					"social_links": {
+						"description": "Links to the community or creator profiles on other platforms",
+						"maxItems": 5,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchemaInput"}
+					},
+					"why_partner": {
+						"type": "string",
+						"minLength": 10,
+						"maxLength": 1000,
+						"description": "Why the community wants to become a Partner"
+					},
+					"confirm_accuracy": {
+						"type": "boolean",
+						"const": true,
+						"description": "The applicant confirms they are the server owner or an official representative and the information is accurate"
+					}
+				},
+				"required": ["community_type", "about", "why_partner", "confirm_accuracy"]
+			},
+			"PartnerProgramApplicationResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"description": "Guild ID", "$ref": "#/components/schemas/SnowflakeStringType"},
+					"status": {"type": "string", "description": "Application status"},
+					"community_type": {"type": "number", "description": "Type of community"},
+					"about": {"type": "string", "description": "What the community is about"},
+					"website": {"description": "Website of the community or project", "type": ["string", "null"]},
+					"social_links": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerSocialLinkSchema"},
+						"description": "Links to profiles on other platforms"
+					},
+					"why_partner": {"type": "string", "description": "Why the community wants to become a Partner"},
+					"metrics_snapshot": {
+						"description": "Server metrics captured when the application was submitted",
+						"anyOf": [{"$ref": "#/components/schemas/PartnerMetricsSnapshotSchema"}, {"type": "null"}]
+					},
+					"applied_at": {"type": "string", "description": "Application timestamp"},
+					"reviewed_at": {"description": "Review timestamp", "type": ["string", "null"]},
+					"review_reason": {"description": "Review reason (approval/rejection)", "type": ["string", "null"]}
+				},
+				"required": ["guild_id", "status", "community_type", "about", "social_links", "why_partner", "applied_at"],
+				"additionalProperties": false
+			},
+			"PartnerProgramOverviewResponse": {
+				"type": "object",
+				"properties": {
+					"application": {
+						"description": "Current Partner application, if any",
+						"anyOf": [{"$ref": "#/components/schemas/PartnerProgramApplicationResponse"}, {"type": "null"}]
+					},
+					"eligible": {
+						"type": "boolean",
+						"description": "Whether every measurable checklist requirement is met and the server can apply"
+					},
+					"checklist": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/PartnerChecklistItemResponse"},
+						"description": "Eligibility checklist with live measurements"
+					},
+					"metrics": {
+						"description": "Current server metrics",
+						"$ref": "#/components/schemas/PartnerMetricsSnapshotSchema"
+					},
+					"requirements": {
+						"type": "object",
+						"properties": {
+							"min_member_count": {"type": "number", "description": "Minimum member count required"},
+							"min_age_weeks": {"type": "number", "description": "Minimum server age in weeks required"},
+							"min_retention_percent": {
+								"type": "number",
+								"description": "Minimum week 1 retention percentage required"
+							},
+							"reapply_cooldown_days": {
+								"type": "number",
+								"description": "Days to wait before reapplying after a rejection"
+							}
+						},
+						"required": ["min_member_count", "min_age_weeks", "min_retention_percent", "reapply_cooldown_days"],
+						"additionalProperties": false
+					}
+				},
+				"required": ["eligible", "checklist", "metrics", "requirements"],
+				"additionalProperties": false
+			},
 			"GuildMemberUpdateRequest": {
 				"type": "object",
 				"properties": {
@@ -36634,6 +39715,20 @@
 					"template": {
 						"description": "Serialised template data to use for guild structure",
 						"$ref": "#/components/schemas/TemplateSerializedGuild"
+					},
+					"streamer": {
+						"description": "Create the guild as a streamer guild (closed streamer mode experiment): the streamer template is applied and live alerts are configured",
+						"type": "object",
+						"properties": {
+							"links": {
+								"minItems": 1,
+								"maxItems": 3,
+								"type": "array",
+								"items": {"$ref": "#/components/schemas/StreamerLinkCreateRequestInput"},
+								"description": "Resolved streaming channel links for the guild"
+							}
+						},
+						"required": ["links"]
 					}
 				},
 				"required": ["name"]
@@ -36719,7 +39814,8 @@
 							"channel_threads": {"$ref": "#/components/schemas/ChannelThreadsAssignmentResponse"},
 							"plutonium_page": {"$ref": "#/components/schemas/PlutoniumPageAssignmentResponse"},
 							"voice_p2p": {"$ref": "#/components/schemas/VoiceP2pAssignmentResponse"},
-							"guild_visits": {"$ref": "#/components/schemas/GuildVisitsAssignmentResponse"}
+							"guild_visits": {"$ref": "#/components/schemas/GuildVisitsAssignmentResponse"},
+							"streamer_mode": {"$ref": "#/components/schemas/StreamerModeAssignmentResponse"}
 						},
 						"additionalProperties": false
 					}
@@ -39530,6 +42626,7 @@
 				"required": ["refreshed_urls"],
 				"additionalProperties": false
 			},
+			"PublicDirectoryListResponse": {"type": "array", "items": {"$ref": "#/components/schemas/PublicDirectoryEntry"}},
 			"ApplicationsMeResponse": {
 				"type": "object",
 				"properties": {
@@ -40536,6 +43633,7 @@
 				"format": "int32",
 				"x-bitflagValues": [
 					{"name": "STAFF", "value": "1", "description": "User is a staff member"},
+					{"name": "DEVELOPER", "value": "2", "description": "User is a verified developer"},
 					{"name": "PARTNER", "value": "4", "description": "User is a partner"},
 					{"name": "BUG_HUNTER", "value": "8", "description": "User is a bug hunter"},
 					{"name": "FRIENDLY_BOT", "value": "16", "description": "Bot accepts friend requests from users"},
@@ -40544,8 +43642,32 @@
 						"value": "32",
 						"description": "Bot requires manual approval for friend requests"
 					},
-					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"}
+					{"name": "SPAMMER", "value": "64", "description": "User is flagged as a spammer"},
+					{"name": "VERIFIED", "value": "256", "description": "User is verified"}
 				]
+			},
+			"PublicDirectoryEntry": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "The unique identifier of the application",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"name": {"type": "string", "description": "The name of the application"},
+					"description": {"description": "The description of the application", "type": ["string", "null"]},
+					"icon": {"description": "The icon hash of the application", "type": ["string", "null"]},
+					"tags": {"type": "array", "items": {"type": "string"}, "description": "The tags of the application"},
+					"verified": {"type": "boolean", "description": "Whether the application is verified by activity"},
+					"guild_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "The number of guilds the bot is a member of"
+					}
+				},
+				"required": ["id", "name", "description", "icon", "tags", "verified", "guild_count"],
+				"additionalProperties": false,
+				"description": "A public directory entry for an approved application"
 			},
 			"RefreshedAttachmentUrl": {
 				"type": "object",
@@ -42993,6 +46115,12 @@
 				"additionalProperties": false
 			},
 			"DonationCurrency": {"type": "string", "enum": ["usd", "eur", "brl", "inr", "pln", "try", "sek", "dkk", "nok"]},
+			"StreamerModeAssignmentResponse": {
+				"type": "object",
+				"properties": {"enabled": {"type": "boolean", "description": "Whether this person can use streamer mode"}},
+				"required": ["enabled"],
+				"additionalProperties": false
+			},
 			"GuildVisitsAssignmentResponse": {
 				"type": "object",
 				"properties": {
@@ -44310,6 +47438,67 @@
 					{"name": "BANNER_UNSET", "value": "2", "description": "Guild member banner is unset"}
 				]
 			},
+			"PartnerMetricsSnapshotSchema": {
+				"type": "object",
+				"properties": {
+					"member_count": {"type": "number", "description": "Member count when the snapshot was taken"},
+					"guild_age_days": {"type": "number", "description": "Server age in days when the snapshot was taken"},
+					"weekly_joins": {
+						"type": "array",
+						"items": {"type": "number"},
+						"description": "New members per week, most recent week first"
+					},
+					"retention_percent": {
+						"description": "Week 1 retention percentage, or null when there is not enough data",
+						"type": ["number", "null"]
+					},
+					"retention_cohort_size": {"type": "number", "description": "Number of members in the retention cohort"}
+				},
+				"required": ["member_count", "guild_age_days", "weekly_joins", "retention_percent", "retention_cohort_size"],
+				"additionalProperties": false
+			},
+			"PartnerChecklistItemResponse": {
+				"type": "object",
+				"properties": {
+					"key": {"type": "string", "description": "Checklist requirement key"},
+					"status": {
+						"type": "string",
+						"enum": ["met", "unmet", "insufficient_data"],
+						"description": "Whether the requirement is met, unmet, or cannot be measured yet"
+					},
+					"current": {"description": "Current measured value", "type": ["number", "boolean", "null"]},
+					"required": {"description": "Required value", "type": ["number", "boolean", "null"]}
+				},
+				"required": ["key", "status", "current", "required"],
+				"additionalProperties": false
+			},
+			"PartnerSocialLinkSchema": {
+				"type": "object",
+				"properties": {
+					"platform": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 30,
+						"description": "Platform name (e.g. YouTube, Twitch, Kick, X, GitHub)"
+					},
+					"url": {"type": "string", "maxLength": 200, "description": "Link to the profile or channel on that platform"}
+				},
+				"required": ["platform", "url"],
+				"additionalProperties": false
+			},
+			"PartnerSocialLinkSchemaInput": {
+				"type": "object",
+				"properties": {
+					"platform": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 30,
+						"description": "Platform name (e.g. YouTube, Twitch, Kick, X, GitHub)"
+					},
+					"url": {"type": "string", "maxLength": 200, "description": "Link to the profile or channel on that platform"}
+				},
+				"required": ["platform", "url"]
+			},
 			"GuildStickerWithUserResponse": {
 				"type": "object",
 				"properties": {
@@ -44337,6 +47526,43 @@
 				},
 				"required": ["id", "name", "description", "tags", "animated", "nsfw", "user"],
 				"additionalProperties": false
+			},
+			"StreamerLinkCreateRequest": {
+				"type": "object",
+				"properties": {
+					"platform": {"$ref": "#/components/schemas/StreamerPlatformSchema"},
+					"url": {
+						"description": "The channel URL the owner pasted",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 2048
+					},
+					"platform_channel_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "Platform channel identifier, resolved when the link was validated"
+					},
+					"platform_login": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "Platform login, slug or handle of the channel"
+					},
+					"display_name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "Channel display name, used in the live alert text"
+					}
+				},
+				"required": ["platform", "url", "platform_channel_id", "platform_login", "display_name"],
+				"additionalProperties": false
+			},
+			"StreamerConfigStatusSchema": {
+				"type": "string",
+				"enum": ["active", "needs_review"],
+				"description": "Streamer config health: active, or needs_review when something the alerts rely on is gone"
 			},
 			"GroupDmInviteResponse": {
 				"type": "object",
@@ -44460,7 +47686,7 @@
 				"maximum": 2147483647,
 				"description": "The application flags",
 				"format": "int32",
-				"x-bitflagValues": []
+				"x-bitflagValues": [{"name": "VERIFIED", "value": "1"}]
 			},
 			"OAuth2AuthorizationResponse": {
 				"type": "object",
@@ -44492,6 +47718,89 @@
 				"required": ["application", "scopes", "authorized_at"],
 				"additionalProperties": false,
 				"description": ""
+			},
+			"ApplicationAnalyticsPoint": {
+				"type": "object",
+				"properties": {
+					"date": {"type": "string", "description": "The day of the snapshot, as an ISO date (YYYY-MM-DD)"},
+					"guild_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "The number of guilds the bot was a member of on that day"
+					},
+					"user_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "The summed member count of those guilds on that day"
+					}
+				},
+				"required": ["date", "guild_count", "user_count"],
+				"additionalProperties": false,
+				"description": "One day of application analytics"
+			},
+			"DirectoryChecklist": {
+				"type": "object",
+				"properties": {
+					"description": {"type": "boolean", "description": "Whether the application has a description"},
+					"tags": {"type": "boolean", "description": "Whether the application has at least one tag"},
+					"terms_of_service_url": {
+						"type": "boolean",
+						"description": "Whether the application has a terms of service URL"
+					},
+					"privacy_policy_url": {"type": "boolean", "description": "Whether the application has a privacy policy URL"},
+					"bot_public": {"type": "boolean", "description": "Whether the bot is public"}
+				},
+				"required": ["description", "tags", "terms_of_service_url", "privacy_policy_url", "bot_public"],
+				"additionalProperties": false,
+				"description": "The completeness checklist of an application directory listing"
+			},
+			"DirectoryListingStatusSchema": {
+				"type": "string",
+				"enum": ["draft", "pending", "approved", "rejected", "unlisted"],
+				"description": "The state of an application directory listing"
+			},
+			"TeamRoleSchema": {
+				"type": "string",
+				"enum": ["owner", "admin", "developer", "read_only"],
+				"description": "The role of a team member"
+			},
+			"ApplicationInstallSettings": {
+				"type": "object",
+				"properties": {
+					"contexts": {
+						"minItems": 1,
+						"maxItems": 2,
+						"type": "array",
+						"items": {"type": "string", "enum": ["guild", "user"]},
+						"description": "The default installation contexts for the application"
+					},
+					"scopes": {
+						"maxItems": 50,
+						"type": "array",
+						"items": {"type": "string", "minLength": 1, "maxLength": 256},
+						"description": "The default OAuth2 scopes requested when installing the application"
+					},
+					"permissions": {
+						"anyOf": [{"type": "string", "minLength": 1, "maxLength": 256}, {"type": "null"}],
+						"description": "The default bot permissions requested when installing the application, as a decimal string"
+					}
+				},
+				"required": ["contexts", "scopes", "permissions"],
+				"additionalProperties": false,
+				"description": "The persisted default installation settings for an application"
+			},
+			"TeamMemberResponse": {
+				"type": "object",
+				"properties": {
+					"user": {"description": "The team member", "$ref": "#/components/schemas/UserPartialResponse"},
+					"role": {"$ref": "#/components/schemas/TeamRoleSchema"},
+					"joined_at": {"type": "string", "description": "The timestamp when the user joined the team"}
+				},
+				"required": ["user", "role", "joined_at"],
+				"additionalProperties": false,
+				"description": "A member of a developer team"
 			},
 			"RefreshTokenTokenRequest": {
 				"type": "object",
@@ -46296,6 +49605,34 @@
 				"maxLength": 4096
 			},
 			"CheckoutPaymentMethodEnum": {"type": "string", "enum": ["card", "pix", "upi"]},
+			"Variant1DiscordTemplateLookupResponse": {
+				"type": "object",
+				"properties": {
+					"ok": {"type": "boolean", "const": false},
+					"failure": {"$ref": "#/components/schemas/DiscordTemplateLookupFailureSchema"}
+				},
+				"required": ["ok", "failure"],
+				"additionalProperties": false
+			},
+			"Variant0DiscordTemplateLookupResponse": {
+				"type": "object",
+				"properties": {
+					"ok": {"type": "boolean", "const": true},
+					"template": {
+						"type": "object",
+						"propertyNames": {"type": "string"},
+						"additionalProperties": {},
+						"description": "The template document exactly as the other platform returned it"
+					}
+				},
+				"required": ["ok", "template"],
+				"additionalProperties": false
+			},
+			"DiscordTemplateLookupFailureSchema": {
+				"type": "string",
+				"enum": ["invalid_code", "not_found", "rate_limited", "network", "invalid_response"],
+				"description": "Why a template lookup failed, mirroring the desktop template fetch contract"
+			},
 			"GifCategoryTagResponse": {
 				"type": "object",
 				"properties": {
@@ -46427,7 +49764,7 @@
 				]
 			},
 			"HiddenProfileBadgesType": {
-				"maxItems": 1008,
+				"maxItems": 1009,
 				"type": "array",
 				"items": {
 					"type": "string",
@@ -47478,6 +50815,30 @@
 					"DISCOVERY_DISABLED",
 					"DISCOVERY_INSUFFICIENT_MEMBERS",
 					"DISCOVERY_NOT_DISCOVERABLE",
+					"PARTNER_PROGRAM_DISABLED",
+					"PARTNER_PROGRAM_ALREADY_APPLIED",
+					"PARTNER_PROGRAM_APPLICATION_NOT_FOUND",
+					"PARTNER_PROGRAM_APPLICATION_ALREADY_REVIEWED",
+					"PARTNER_PROGRAM_NOT_ELIGIBLE",
+					"PARTNER_PROGRAM_ALREADY_PARTNER",
+					"PARTNER_PROGRAM_NOT_OWNER",
+					"VERIFICATION_PROGRAM_DISABLED",
+					"VERIFICATION_ALREADY_APPLIED",
+					"VERIFICATION_APPLICATION_NOT_FOUND",
+					"VERIFICATION_APPLICATION_ALREADY_REVIEWED",
+					"VERIFICATION_NOT_OWNER",
+					"VERIFICATION_ALREADY_VERIFIED",
+					"VERIFICATION_ACCOUNT_ALREADY_APPLIED",
+					"VERIFICATION_ACCOUNT_ALREADY_VERIFIED",
+					"VERIFICATION_REAPPLY_COOLDOWN_ACTIVE",
+					"TEAM_NOT_FOUND",
+					"TEAM_MEMBER_NOT_FOUND",
+					"TEAM_LIMIT_REACHED",
+					"TEAM_MEMBER_LIMIT_REACHED",
+					"TEAM_ALREADY_MEMBER",
+					"DIRECTORY_LISTING_NOT_FOUND",
+					"DIRECTORY_LISTING_INCOMPLETE",
+					"DIRECTORY_LISTING_ALREADY_PENDING",
 					"DISCRIMINATOR_REQUIRED",
 					"EMAIL_DELIVERY_OFF",
 					"EMAIL_SERVICE_NOT_TESTABLE",
@@ -47657,6 +51018,11 @@
 					"STRIPE_WEBHOOK_NOT_AVAILABLE",
 					"STRIPE_WEBHOOK_SIGNATURE_INVALID",
 					"STRIPE_WEBHOOK_SIGNATURE_MISSING",
+					"DODO_ERROR",
+					"DODO_NOT_AVAILABLE",
+					"DODO_NO_SUBSCRIPTION",
+					"DODO_WEBHOOK_SIGNATURE_INVALID",
+					"DODO_WEBHOOK_SIGNATURE_MISSING",
 					"DIRECT_MESSAGES_DISABLED",
 					"FRIENDS_DISABLED",
 					"PERSONAL_NOTES_DISABLED",
@@ -47875,6 +51241,30 @@
 					"Explore isn't available on this instance.",
 					"This community doesn't have enough members to be listed in Explore.",
 					"This community isn't listed in Explore.",
+					"The Partner program isn't available on this instance.",
+					"This community already has a pending Partner application.",
+					"The Partner application wasn't found.",
+					"This Partner application has already been reviewed.",
+					"This community doesn't meet the Partner program requirements yet.",
+					"This community is already a Partner.",
+					"Only the server owner can apply for the Partner program.",
+					"Verification isn't available on this instance.",
+					"This server already has a pending verification application.",
+					"The verification application wasn't found.",
+					"This verification application has already been reviewed.",
+					"Only the server owner can apply for verification.",
+					"This server is already verified.",
+					"This account already has a pending verification application.",
+					"This account is already verified.",
+					"Verification was recently rejected. Please wait before applying again.",
+					"The team wasn't found.",
+					"The team member wasn't found.",
+					"You can't belong to more than {limit, plural, one {# team} other {# teams}}.",
+					"A team can't have more than {limit, plural, one {# member} other {# members}}.",
+					"This user is already a member of the team.",
+					"This application does not have a directory listing.",
+					"The application profile is incomplete. A description, at least one tag, terms and privacy URLs, and a public bot are required to submit a directory listing.",
+					"This application already has a directory listing waiting for review.",
 					"Discriminator is required.",
 					"This instance doesn't send email. Create a password reset link instead.",
 					"Email service is temporarily unavailable. Please try again later.",
@@ -48054,6 +51444,11 @@
 					"Webhook processing isn't available.",
 					"Stripe webhook signature is invalid.",
 					"Stripe webhook signature is missing.",
+					"{supportEmail, select, null {Payment processing encountered an error. Please try again or contact the administrators of this instance.} other {Payment processing encountered an error. Please try again or contact support.}}",
+					"Payments with Dodo aren't available on this instance.",
+					"No subscription found.",
+					"Dodo webhook signature is invalid.",
+					"Dodo webhook signature is missing.",
 					"Direct messages are disabled on this instance.",
 					"Friend requests are disabled on this instance.",
 					"Personal notes are turned off on this instance.",
@@ -48266,7 +51661,9 @@
 		{"name": "GIFs (Deprecated)"},
 		{"name": "Discovery"},
 		{"name": "Emojis"},
+		{"name": "Partner Program"},
 		{"name": "Stickers"},
+		{"name": "Verification"},
 		{"name": "Operator Pass"},
 		{"name": "Debug"},
 		{"name": "Voice"}
