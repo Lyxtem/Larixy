@@ -11,6 +11,7 @@ import GuildRolesTab from '@app/features/guild/components/modals/guild_tabs/Guil
 import GuildStickersTab from '@app/features/guild/components/modals/guild_tabs/GuildStickersTab';
 import GuildStreamerTab from '@app/features/guild/components/modals/guild_tabs/GuildStreamerTab';
 import GuildVanityURLTab from '@app/features/guild/components/modals/guild_tabs/GuildVanityURLTab';
+import GuildVerificationTab from '@app/features/guild/components/modals/guild_tabs/GuildVerificationTab';
 import GuildWebhooksTab from '@app/features/guild/components/modals/guild_tabs/GuildWebhooksTab';
 import GuildOverviewTab from '@app/features/guild/components/modals/guild_tabs/guild_overview_tab';
 import type {GuildSettingsTabType} from '@app/features/user/components/settings_utils/GuildSettingsConstants';
@@ -29,6 +30,7 @@ const GUILD_SETTINGS_TAB_COMPONENTS: Record<GuildSettingsTabType, GuildSettingsT
 	stickers: GuildStickersTab,
 	discovery: GuildDiscoveryTab,
 	partner: GuildPartnerTab,
+	verification: GuildVerificationTab,
 	vanity_url: GuildVanityURLTab,
 	webhooks: GuildWebhooksTab,
 	streamer: GuildStreamerTab,

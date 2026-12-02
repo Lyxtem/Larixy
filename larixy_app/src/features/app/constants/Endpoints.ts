@@ -314,6 +314,8 @@ export const Endpoints = {
 	GUILD_DISCOVERY: (guildId: string) => `/guilds/${guildId}/discovery`,
 	GUILD_PARTNER_PROGRAM: (guildId: string) => `/guilds/${guildId}/partner-program`,
 	GUILD_PARTNER_PROGRAM_APPLY: (guildId: string) => `/guilds/${guildId}/partner-program/apply`,
+	GUILD_VERIFICATION: (guildId: string) => `/guilds/${guildId}/verification`,
+	GUILD_VERIFICATION_APPLY: (guildId: string) => `/guilds/${guildId}/verification/apply`,
 	CONNECTIONS: '/users/@me/connections',
 	CONNECTIONS_VERIFY_AND_CREATE: '/users/@me/connections/verify',
 	BLUESKY_AUTHORIZE: '/users/@me/connections/bluesky/authorize',
