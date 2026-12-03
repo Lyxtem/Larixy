@@ -39241,6 +39241,11 @@ msgstr "이 파일은 {size}보다 큽니다. 더 작은 파일을 선택하세�
 msgid "This file type is not supported. Supported types are {formats}."
 msgstr "지원되지 않는 파일 형식입니다. 지원되는 형식은 {formats}입니다."
 
+#. Security notice at the top of a modal form opened by a bot or native interaction handler, telling the user which application receives the form.
+#: src/features/messaging/components/modals/InteractionModal.tsx
+msgid "This form will be sent to <0>{applicationName}</0>. Do not share passwords or any kind of confidential information."
+msgstr ""
+
 #. Shown in forum settings when the forum has no tags.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "This forum has no tags yet."
