@@ -3,6 +3,7 @@
 import type {GatewayHandlerContext} from '@app/features/gateway/events/EventRouter';
 import GuildReadState from '@app/features/guild/state/GuildReadState';
 import GuildMembers from '@app/features/member/state/GuildMembers';
+import InteractionState from '@app/features/messaging/state/InteractionState';
 import MessageReferences from '@app/features/messaging/state/MessageReferences';
 import Messages from '@app/features/messaging/state/MessagingMessages';
 import MentionFeed from '@app/features/notification/state/MentionFeed';
@@ -37,6 +38,7 @@ export function handleMessageCreate(data: Message, _context: GatewayHandlerConte
 	}
 	RollingTypingStore.remove(data.channel_id, data.author.id);
 	Messages.handleIncomingMessage({channelId: data.channel_id, message: data});
+	InteractionState.noteMessageCreated(data.channel_id);
 	MessageReferences.handleMessageCreate(data, false);
 	Notification.handleMessageCreate({message: data});
 	ReadStates.handleIncomingMessage({channelId: data.channel_id, message: data});

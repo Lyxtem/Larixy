@@ -9,6 +9,7 @@ import {GiftEmbed} from '@app/features/channel/components/GiftEmbed';
 import {InviteEmbed} from '@app/features/channel/components/InviteEmbed';
 import {getAttachmentRenderingState} from '@app/features/channel/components/MessageAttachmentStateUtils';
 import styles from '@app/features/channel/components/MessageAttachments.module.css';
+import {MessageComponents} from '@app/features/channel/components/message_components/MessageComponents';
 import {MessageReactions} from '@app/features/channel/components/MessageReactions';
 import {useMessageViewContext} from '@app/features/channel/components/MessageViewContext';
 import {ThemeEmbed} from '@app/features/channel/components/ThemeEmbed';
@@ -28,6 +29,7 @@ import {
 import * as GiftCodeUtils from '@app/features/gift/utils/GiftCodeUtils';
 import {GuildIcon} from '@app/features/guild/components/popouts/GuildIcon';
 import * as InviteUtils from '@app/features/invite/utils/InviteUtils';
+import * as InteractionCommands from '@app/features/messaging/commands/InteractionCommands';
 import {SafeMarkdown} from '@app/features/messaging/components/markdown';
 import {MarkdownContext} from '@app/features/messaging/components/markdown/renderers/RendererTypes';
 import {useMessageReactions as useMessageReactionsSnapshot} from '@app/features/messaging/hooks/useMessageReactionStore';
@@ -59,7 +61,7 @@ import type {
 	MessageStickerItem,
 } from '@larixy/schema/src/domains/message/MessageResponseSchemas';
 import {Trans, useLingui} from '@lingui/react/macro';
-import {NotePencilIcon} from '@phosphor-icons/react';
+import {EyeIcon, NotePencilIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
@@ -595,6 +597,7 @@ export const MessageAttachments = observer(() => {
 		useMessageViewContext();
 	const isPreview = Boolean(previewContext);
 	const reactionsIsPreview = isPreview || Boolean(suppressMessageActions);
+	const isComponentsV2 = message.isComponentsV2;
 	const reactions = useMessageReactionsSnapshot(message.id);
 	const spoileredUrlEmbeds = useMemo(() => {
 		const embeddableCodeLinkContent = extractEmbeddableCodeLinkContent(message.content);
@@ -656,7 +659,7 @@ export const MessageAttachments = observer(() => {
 					</FocusRing>
 				</SpoileredUrlEmbed>
 			))}
-			{message.stickers && message.stickers.length > 0 && (
+			{!isComponentsV2 && message.stickers && message.stickers.length > 0 && (
 				<div className={styles.stickersContainer} data-flx="channel.message-attachments.stickers-container">
 					{message.stickers.map((sticker: MessageStickerItem) => (
 						<StickerItem
@@ -670,10 +673,11 @@ export const MessageAttachments = observer(() => {
 					))}
 				</div>
 			)}
-			{(() => {
-				const {enrichedAttachments, mediaAttachments, shouldUseMosaic} = getAttachmentRenderingState(
-					message.attachments,
-				);
+			{!isComponentsV2 &&
+				(() => {
+					const {enrichedAttachments, mediaAttachments, shouldUseMosaic} = getAttachmentRenderingState(
+						message.attachments,
+					);
 				return (
 					<>
 						{shouldUseMosaic && (
@@ -700,6 +704,7 @@ export const MessageAttachments = observer(() => {
 				);
 			})()}
 			{UserSettings.renderEmbeds &&
+				!isComponentsV2 &&
 				!message.suppressEmbeds &&
 				message.embeds.map((embed, index) => {
 					const embedKey = `${embed.id}-${index}`;
@@ -715,6 +720,9 @@ export const MessageAttachments = observer(() => {
 						/>
 					);
 				})}
+			{message.components.length > 0 && (
+				<MessageComponents message={message} interactive={!reactionsIsPreview} />
+			)}
 			{UserSettings.renderReactions && reactions.length > 0 && (
 				<MessageReactions
 					message={message}
@@ -725,6 +733,24 @@ export const MessageAttachments = observer(() => {
 			)}
 			{!isPreview && ThreadGuilds.anyActive && (
 				<MessageThreadChip message={message} data-flx="channel.message-attachments.message-thread-chip" />
+			)}
+			{message.isEphemeral && !isPreview && (
+				<div className={messageStyles.systemMessageContainer} data-flx="channel.message-attachments.ephemeral-footer">
+					<EyeIcon className={messageStyles.systemMessageIcon} data-flx="channel.message-attachments.ephemeral-footer.icon" />
+					<div data-flx="channel.message-attachments.ephemeral-footer.text">
+						<Trans>
+							Only you can see this message.{' '}
+							<button
+								type="button"
+								className={messageStyles.systemMessageDismissButton}
+								onClick={() => InteractionCommands.dismissEphemeralMessage(message.channelId, message.id)}
+								data-flx="channel.message-attachments.ephemeral-footer.dismiss"
+							>
+								Dismiss
+							</button>
+						</Trans>
+					</div>
+				</div>
 			)}
 		</>
 	);

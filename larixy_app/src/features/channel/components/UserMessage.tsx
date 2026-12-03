@@ -175,6 +175,8 @@ export const UserMessage = observer(() => {
 		astNodes.length === 1 &&
 		astNodes[0].type === NodeType.Link &&
 		!message.suppressEmbeds;
+	// Components V2 messages render their component tree instead of content/embeds.
+	const isComponentsV2 = message.isComponentsV2;
 	const hasStyleableTextContent = useMemo(() => hasStyleableMessageText(astNodes), [astNodes]);
 	const guild = Guilds.getGuild(channel.guildId ?? '');
 	const member = GuildMembers.getMember(guild?.id ?? '', author?.id ?? '');
@@ -308,7 +310,7 @@ export const UserMessage = observer(() => {
 				/>
 			);
 		}
-		if (shouldHideContent) return null;
+		if (shouldHideContent || isComponentsV2) return null;
 		return (
 			<div
 				className={clsx(markupStyles.markup)}
@@ -348,6 +350,7 @@ export const UserMessage = observer(() => {
 	}, [
 		shouldShowEditingInput,
 		shouldHideContent,
+		isComponentsV2,
 		markdownOptions,
 		contentCopyText,
 		message,
@@ -613,7 +616,7 @@ export const UserMessage = observer(() => {
 								{...compactMarkdownProps()}
 							>
 								{showMetadata && compactAuthorPrefix}
-								{!shouldHideContent && (
+								{!shouldHideContent && !isComponentsV2 && (
 									<SafeMarkdown
 										content={getDisplayedContent(message, i18n)}
 										options={markdownOptions}

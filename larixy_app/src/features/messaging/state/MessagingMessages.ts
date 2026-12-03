@@ -86,6 +86,7 @@ class Messages {
 	cacheGeneration = 0;
 	private pendingFullHydration = false;
 	private bootRequests = new Map<string, Promise<unknown>>();
+	private ephemeralMessageIdsByInteractionId = new Map<string, string>();
 
 	constructor() {
 		makeAutoObservable<
@@ -100,6 +101,7 @@ class Messages {
 			| 'prefetchingSeededChannelIds'
 			| 'seededReconcileGenerations'
 			| 'lastSeededReconcileGeneration'
+			| 'ephemeralMessageIdsByInteractionId'
 		>(
 			this,
 			{
@@ -113,6 +115,7 @@ class Messages {
 				prefetchingSeededChannelIds: false,
 				seededReconcileGenerations: false,
 				lastSeededReconcileGeneration: false,
+				ephemeralMessageIdsByInteractionId: false,
 			},
 			{autoBind: true},
 		);
@@ -1150,6 +1153,41 @@ class Messages {
 		this.commitMessages(messages);
 		this.notifyChange();
 		return true;
+	}
+
+	/**
+	 * Inserts (or updates) an ephemeral interaction response as a local-only
+	 * message. Ephemeral messages never come from channel history and are
+	 * never fetched from the server: they only exist in this client's memory.
+	 * A second delivery with the same interaction id is an edit of the
+	 * interaction's original response and updates the local message in place.
+	 */
+	handleEphemeralMessage(action: {interactionId: string; message: WireMessage}): boolean {
+		const channelId = action.message.channel_id;
+		const existing = ChannelMessages.get(channelId);
+		if (!existing?.ready) return false;
+		const knownMessageId = this.ephemeralMessageIdsByInteractionId.get(action.interactionId);
+		if (knownMessageId && existing.has(knownMessageId)) {
+			const updated = existing.update(knownMessageId, (message) => message.withUpdates(action.message));
+			this.commitMessages(updated);
+			this.notifyChange();
+			return true;
+		}
+		const updated = existing.applyIncomingMessage(action.message, Dimension.channelPinnedToEnd(channelId));
+		this.commitMessages(updated);
+		this.notifyChange();
+		this.ephemeralMessageIdsByInteractionId.set(action.interactionId, action.message.id);
+		return true;
+	}
+
+	/** Removes an ephemeral message from this client only and forgets its interaction mapping. */
+	dismissEphemeralMessage(action: {channelId: string; messageId: string}): boolean {
+		for (const [interactionId, messageId] of this.ephemeralMessageIdsByInteractionId) {
+			if (messageId === action.messageId) {
+				this.ephemeralMessageIdsByInteractionId.delete(interactionId);
+			}
+		}
+		return this.handleMessageDelete({channelId: action.channelId, id: action.messageId});
 	}
 
 	clearReferencedMessage(channelId: string, messageId: string): void {

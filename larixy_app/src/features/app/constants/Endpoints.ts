@@ -107,6 +107,7 @@ export const Endpoints = {
 	CHANNEL_MESSAGE_REACTIONS: (channelId: string, messageId: string) =>
 		`/channels/${channelId}/messages/${messageId}/reactions`,
 	CHANNEL_MESSAGES_PURGE: (channelId: string) => `/channels/${channelId}/messages/purge`,
+	INTERACTIONS: '/interactions',
 	CHANNEL_PIN: (channelId: string, messageId: string) => `/channels/${channelId}/pins/${messageId}`,
 	CHANNEL_PINS: (channelId: string) => `/channels/${channelId}/messages/pins`,
 	CHANNEL_PINS_ACK: (channelId: string) => `/channels/${channelId}/pins/ack`,
@@ -180,10 +181,6 @@ export const Endpoints = {
 	PREMIUM_WITHDRAW: (purchaseId: string) => `/premium/withdrawals/${encodeURIComponent(purchaseId)}`,
 	STRIPE_CHECKOUT_SUBSCRIPTION: '/stripe/checkout/subscription',
 	STRIPE_CHECKOUT_GIFT: '/stripe/checkout/gift',
-	POLAR_CHECKOUT: '/users/@me/premium/polar/checkout',
-	POLAR_GIFT_CHECKOUT: '/users/@me/premium/polar/gift/checkout',
-	POLAR_CANCEL_SUBSCRIPTION: '/users/@me/premium/polar/cancel',
-	POLAR_CUSTOMER_PORTAL: '/users/@me/premium/polar/portal',
 	BILLING_DOCUMENT_PDF: (documentId: string) => `/users/@me/billing/documents/${encodeURIComponent(documentId)}/pdf`,
 	OPERATOR_PASS_STATE: '/operator-pass/state',
 	OPERATOR_PASS_CHECKOUT: '/operator-pass/checkout',
