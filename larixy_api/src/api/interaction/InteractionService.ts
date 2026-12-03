@@ -372,8 +372,8 @@ export class InteractionService {
 
 	// PATCH /interactions/{interaction_id}/{token}/messages/@original. Edits
 	// the initial response: the persisted response message, the message a
-	// deferral creates on first edit, the stored ephemeral object, or — for
-	// update-type responses — the original message itself.
+	// deferral creates on first edit, the stored ephemeral object, or -- for
+	// update-type responses -- the original message itself.
 	async editOriginalMessage(params: {
 		interactionId: bigint;
 		token: string;
