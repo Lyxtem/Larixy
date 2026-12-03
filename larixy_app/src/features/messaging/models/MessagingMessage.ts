@@ -16,6 +16,7 @@ import {User} from '@app/features/user/models/User';
 import Users from '@app/features/user/state/Users';
 import {LRUMap} from '@app/lib/list/ListLruMap';
 import {MessageFlags, MessageStates, MessageTypes} from '@larixy/constants/src/ChannelConstants';
+import type {MessageComponentTopLevel} from '@larixy/schema/src/domains/message/ComponentSchemas';
 import type {MessageEmbed} from '@larixy/schema/src/domains/message/EmbedSchemas';
 import type {
 	AllowedMentions,
@@ -160,6 +161,7 @@ export class Message {
 	readonly mentionRoles: ReadonlyArray<string>;
 	readonly mentionChannels: ReadonlyArray<ChannelMention>;
 	readonly embeds: ReadonlyArray<MessageEmbed>;
+	readonly components: ReadonlyArray<MessageComponentTopLevel>;
 	readonly attachments: ReadonlyArray<MessageAttachment>;
 	readonly stickerItems: ReadonlyArray<MessageStickerItem>;
 	readonly messageReference?: MessageReference;
@@ -219,6 +221,7 @@ export class Message {
 				return embed.id === id ? embed : {...embed, id};
 			}),
 		);
+		this.components = Object.freeze(message.components ?? []);
 		this.attachments = Object.freeze(message.attachments ?? []);
 		this.stickerItems = Object.freeze(message.stickers ?? []);
 		if (!options?.skipReactionHydration) {
@@ -253,6 +256,14 @@ export class Message {
 
 	get suppressEmbeds(): boolean {
 		return this.hasFlag(MessageFlags.SUPPRESS_EMBEDS);
+	}
+
+	get isEphemeral(): boolean {
+		return this.hasFlag(MessageFlags.EPHEMERAL);
+	}
+
+	get isComponentsV2(): boolean {
+		return this.hasFlag(MessageFlags.IS_COMPONENTS_V2);
 	}
 
 	get isCrossposted(): boolean {
@@ -332,6 +343,7 @@ export class Message {
 				mention_roles: ('mention_roles' in updates ? updates.mention_roles : this.mentionRoles) ?? [],
 				mention_channels: updates.mention_channels ?? this.mentionChannels,
 				embeds: updates.embeds ?? this.embeds,
+				components: updates.components ?? this.components,
 				attachments: updates.attachments ?? this.attachments,
 				stickers: updates.stickers ?? this.stickerItems,
 				reactions: updates.reactions ?? this.reactions,
@@ -389,6 +401,7 @@ export class Message {
 		if (this.mentionRoles.length !== other.mentionRoles.length) return false;
 		if (this.mentionChannels.length !== other.mentionChannels.length) return false;
 		if (this.embeds.length !== other.embeds.length) return false;
+		if (canonicalize(this.components) !== canonicalize(other.components)) return false;
 		if (this.attachments.length !== other.attachments.length) return false;
 		if (this.stickerItems.length !== other.stickerItems.length) return false;
 		if (this.reactions.length !== other.reactions.length) return false;
@@ -511,6 +524,7 @@ export class Message {
 			mention_roles: this.mentionRoles,
 			mention_channels: this.mentionChannels,
 			embeds: this.embeds,
+			components: this.components,
 			attachments: this.attachments,
 			stickers: this.stickerItems,
 			reactions: this.reactions,

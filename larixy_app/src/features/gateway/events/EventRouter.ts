@@ -36,6 +36,7 @@ import {handleGuildUpdate} from '@app/features/guild/events/GuildUpdate';
 import {handlePassiveUpdates} from '@app/features/guild/events/PassiveUpdates';
 import {handleInviteCreate} from '@app/features/invite/events/InviteCreate';
 import {handleInviteDelete} from '@app/features/invite/events/InviteDelete';
+import {handleInteractionEphemeralMessage} from '@app/features/messaging/events/InteractionEphemeralMessage';
 import {handleMessageAck} from '@app/features/messaging/events/MessageAck';
 import {handleMessageCreate} from '@app/features/messaging/events/MessageCreate';
 import {handleMessageDelete} from '@app/features/messaging/events/MessageDelete';
@@ -149,6 +150,7 @@ export function createHandlerRegistry(): GatewayHandlerRegistry {
 	registry.set('CHANNEL_PINS_ACK', handleChannelPinsAck as GatewayEventHandler);
 	registry.set('CHANNEL_RECIPIENT_ADD', handleChannelRecipientAdd as GatewayEventHandler);
 	registry.set('CHANNEL_RECIPIENT_REMOVE', handleChannelRecipientRemove as GatewayEventHandler);
+	registry.set('INTERACTION_EPHEMERAL_MESSAGE', handleInteractionEphemeralMessage as GatewayEventHandler);
 	registry.set('MESSAGE_CREATE', handleMessageCreate as GatewayEventHandler);
 	registry.set('MESSAGE_UPDATE', handleMessageUpdate as GatewayEventHandler);
 	registry.set('MESSAGE_DELETE', handleMessageDelete as GatewayEventHandler);

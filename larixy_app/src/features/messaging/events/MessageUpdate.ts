@@ -4,6 +4,7 @@ import ChannelPins from '@app/features/channel/state/ChannelPins';
 import ForumPosts from '@app/features/forum/state/ForumPosts';
 import type {GatewayHandlerContext} from '@app/features/gateway/events/EventRouter';
 import GuildMembers from '@app/features/member/state/GuildMembers';
+import InteractionState from '@app/features/messaging/state/InteractionState';
 import MessageReferences from '@app/features/messaging/state/MessageReferences';
 import Messages from '@app/features/messaging/state/MessagingMessages';
 import SavedMessages from '@app/features/messaging/state/SavedMessages';
@@ -43,6 +44,9 @@ export function handleMessageUpdate(data: MessageUpdatePayload, _context: Gatewa
 	ForumPosts.handleMessageUpdate(message);
 	ChannelPins.handleMessageUpdate(message);
 	Messages.handleMessageUpdate({message});
+	if (message.channel_id) {
+		InteractionState.noteMessageUpdated(message.channel_id, message.id);
+	}
 	MessageReferences.handleMessageUpdate(message);
 	MentionFeed.handleMessageUpdate(message);
 	if (message.channel_id && message.call) {
