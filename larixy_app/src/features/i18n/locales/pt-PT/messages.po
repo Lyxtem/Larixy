@@ -7466,6 +7466,7 @@ msgstr ""
 #: src/features/messaging/components/modals/ExternalLinkWarningModal.tsx
 #: src/features/messaging/components/modals/ForwardModal.tsx
 #: src/features/messaging/components/modals/ImageCropModal.tsx
+#: src/features/messaging/components/modals/InteractionModal.tsx
 #: src/features/messaging/components/modals/MessageHistoryThresholdModal.tsx
 #: src/features/moderation/components/modals/BanMemberModal.tsx
 #: src/features/moderation/components/modals/RemoveTimeoutModal.tsx
@@ -10021,6 +10022,7 @@ msgstr ""
 #. Action label for confirming a mass mention that may notify many people.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/channel/components/MentionEveryonePopout.tsx
+#: src/features/channel/components/message_components/MessageComponentSelect.tsx
 #: src/features/user/components/modals/BouncedEmailChangeModal.tsx
 #: src/features/user/components/modals/EmailChangeModal.tsx
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
@@ -24386,6 +24388,16 @@ msgstr ""
 msgid "Music note"
 msgstr ""
 
+#. Validation error shown under a text input in an interaction modal that is shorter than its minimum length.
+#: src/features/messaging/components/modals/InteractionModal.tsx
+msgid "Must be at least {minLength} characters"
+msgstr ""
+
+#. Validation error shown under a text input in an interaction modal that is longer than its maximum length.
+#: src/features/messaging/components/modals/InteractionModal.tsx
+msgid "Must be at most {maxLength} characters"
+msgstr ""
+
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
 #. Column header in the notification overrides table. Short label for the per-channel mute toggle. Standalone verb used as a column label.
 #: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelDetailsBottomSheetShared.ts
@@ -26760,6 +26772,7 @@ msgstr ""
 msgid "Only you can manage this application. Transfer it to a team to share access with other developers."
 msgstr ""
 
+#: src/features/channel/components/MessageAttachments.tsx
 #: src/features/channel/components/UserMessage.tsx
 msgid "Only you can see this message. <0>Dismiss</0>"
 msgstr ""
@@ -33320,6 +33333,10 @@ msgstr ""
 msgid "Select an account to continue, or add a different one."
 msgstr ""
 
+#: src/features/channel/components/message_components/MessageComponentSelect.tsx
+msgid "Select an option"
+msgstr ""
+
 #. Button or menu action label in the selections tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
 msgid "Select an option from the radio group"
@@ -37011,6 +37028,11 @@ msgstr ""
 msgid "Submenu"
 msgstr ""
 
+#. Submit button on a modal form opened by a bot or native interaction handler.
+#: src/features/messaging/components/modals/InteractionModal.tsx
+msgid "Submit"
+msgstr ""
+
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submit again"
@@ -39185,6 +39207,11 @@ msgstr ""
 msgid "This field has an error"
 msgstr ""
 
+#. Validation error shown under a required text input in an interaction modal that was left empty.
+#: src/features/messaging/components/modals/InteractionModal.tsx
+msgid "This field is required"
+msgstr ""
+
 #. Error text for animated emoji or SVG uploads that exceed the file size limit. {fileSize} and {maxSize} are formatted file sizes.
 #: src/features/guild/components/modals/guild_tabs/GuildEmojiTab.tsx
 msgid "This file is {fileSize}, over the {maxSize} limit. Animated emojis and SVGs must already be small enough to upload. Choose a smaller file or shorten the animation."
@@ -39337,6 +39364,11 @@ msgstr "Esta instância exige que utilize o início de sessão único."
 #. Setup wizard explanation of why the sign-in method is fixed: the instance is older than username sign-in.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 msgid "This instance was upgraded from a version of Larixy that used email sign-in, so it stays on email."
+msgstr ""
+
+#. Error message shown when a message component interaction produces no visible response in time.
+#: src/features/messaging/state/InteractionState.ts
+msgid "This interaction failed"
 msgstr ""
 
 #. Helper text shown on an invite embed while streaming privacy is active.
