@@ -39241,6 +39241,11 @@ msgstr "Ez a fájl nagyobb, mint {size}. Válassz kisebbet."
 msgid "This file type is not supported. Supported types are {formats}."
 msgstr "Ez a fájltípus nem támogatott. Támogatott típusok: {formats}."
 
+#. Security notice at the top of a modal form opened by a bot or native interaction handler, telling the user which application receives the form.
+#: src/features/messaging/components/modals/InteractionModal.tsx
+msgid "This form will be sent to <0>{applicationName}</0>. Do not share passwords or any kind of confidential information."
+msgstr ""
+
 #. Shown in forum settings when the forum has no tags.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "This forum has no tags yet."
