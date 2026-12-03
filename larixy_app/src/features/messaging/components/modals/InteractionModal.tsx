@@ -125,8 +125,8 @@ export const InteractionModal = observer(({payload}: InteractionModalProps) => {
 							<WarningIcon className={styles.warningIcon} size={20} weight="fill" aria-hidden />
 							<p className={styles.warningText}>
 								<Trans comment="Security notice at the top of a modal form opened by a bot or native interaction handler, telling the user which application receives the form.">
-									This form will be sent to <strong>{applicationName}</strong>. Do not share passwords or
-									any kind of confidential information.
+									This form will be sent to <strong>{applicationName}</strong>. Do not share passwords or any kind of
+									confidential information.
 								</Trans>
 							</p>
 						</div>
