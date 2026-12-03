@@ -23,13 +23,22 @@ import {
 	SeparatorSpacing,
 } from '@larixy/constants/src/ComponentConstants';
 import {hasVisibleContent} from '@larixy/schema/src/primitives/MessageValidators';
-import {ColorType, createStringType, Int32Type, SnowflakeType} from '@larixy/schema/src/primitives/SchemaPrimitives';
+import {
+	ColorType,
+	createStringType,
+	Int32Type,
+	SnowflakeStringType,
+} from '@larixy/schema/src/primitives/SchemaPrimitives';
 import {z} from 'zod';
 
 const ComponentIdField = Int32Type.optional().describe('Optional component identifier, unique within the message');
 
 export const ComponentEmojiSchema = z.object({
-	id: SnowflakeType.optional().describe('The custom emoji ID'),
+	// SnowflakeStringType, not SnowflakeType: components are stored and served
+	// as JSON inside message responses, and SnowflakeType is an input-only
+	// union->bigint transform that cannot be represented in an output schema
+	// (it breaks OpenAPI generation for every response embedding a message).
+	id: SnowflakeStringType.optional().describe('The custom emoji ID'),
 	name: createStringType(1, 64).optional().describe('The emoji name or unicode emoji character'),
 	animated: z.boolean().optional().describe('Whether the emoji is animated'),
 });
