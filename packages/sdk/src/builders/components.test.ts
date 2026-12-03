@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {describe, expect, it} from 'vitest';
-import {ButtonStyles, ComponentTypes, SeparatorSpacing} from '../types/components';
+import {ButtonStyles, ComponentTypes, SeparatorSpacing, TextInputStyles} from '../types/components';
 import {
 	ActionRowBuilder,
 	ButtonBuilder,
 	ContainerBuilder,
 	componentToJSON,
+	ModalBuilder,
 	SeparatorBuilder,
 	StringSelectMenuBuilder,
 	StringSelectMenuOptionBuilder,
 	TextDisplayBuilder,
+	TextInputBuilder,
 } from './components';
 
 describe('ButtonBuilder', () => {
@@ -125,6 +127,94 @@ describe('ActionRowBuilder', () => {
 			new ButtonBuilder().setCustomId('b').setLabel('x'),
 		);
 		expect(() => mixed.toJSON()).toThrow(RangeError);
+	});
+});
+
+describe('TextInputBuilder', () => {
+	it('builds the full text input JSON, with every optional field set', () => {
+		const input = new TextInputBuilder()
+			.setCustomId('bio')
+			.setStyle(TextInputStyles.PARAGRAPH)
+			.setLabel('Cuéntanos de ti')
+			.setMinLength(10)
+			.setMaxLength(300)
+			.setRequired(true)
+			.setValue('Hola, soy…')
+			.setPlaceholder('Escribe aquí')
+			.toJSON();
+		expect(input).toEqual({
+			type: 4,
+			custom_id: 'bio',
+			style: 2,
+			label: 'Cuéntanos de ti',
+			min_length: 10,
+			max_length: 300,
+			required: true,
+			value: 'Hola, soy…',
+			placeholder: 'Escribe aquí',
+		});
+	});
+
+	it('builds the minimal text input JSON, defaulting to SHORT and omitting absent fields', () => {
+		const input = new TextInputBuilder().setCustomId('name').setLabel('Nombre').toJSON();
+		expect(input).toEqual({type: 4, custom_id: 'name', style: 1, label: 'Nombre'});
+	});
+
+	it('has no setDisabled, rejects min_length above max_length and unknown styles', () => {
+		expect('setDisabled' in new TextInputBuilder()).toBe(false);
+		const inverted = new TextInputBuilder().setCustomId('x').setLabel('X').setMinLength(10).setMaxLength(5);
+		expect(() => inverted.toJSON()).toThrow(RangeError);
+		// The cast bypasses the style union to exercise the runtime guard.
+		expect(() => new TextInputBuilder().setStyle(99 as typeof TextInputStyles.SHORT)).toThrow(RangeError);
+		expect(() => new TextInputBuilder().setLabel('x').toJSON()).toThrow(RangeError);
+	});
+});
+
+describe('ModalBuilder', () => {
+	it('builds a modal with two rows of text inputs', () => {
+		const modal = new ModalBuilder()
+			.setCustomId('survey')
+			.setTitle('Encuesta')
+			.addComponents(
+				new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('name').setLabel('Nombre')),
+				new ActionRowBuilder().addComponents(
+					new TextInputBuilder()
+						.setCustomId('bio')
+						.setLabel('Bio')
+						.setStyle(TextInputStyles.PARAGRAPH)
+						.setRequired(false),
+				),
+			)
+			.toJSON();
+		expect(modal).toEqual({
+			custom_id: 'survey',
+			title: 'Encuesta',
+			components: [
+				{type: 1, components: [{type: 4, custom_id: 'name', style: 1, label: 'Nombre'}]},
+				{type: 1, components: [{type: 4, custom_id: 'bio', style: 2, label: 'Bio', required: false}]},
+			],
+		});
+	});
+
+	it('rejects rows without a text input and a text input sharing its row', () => {
+		const withButton = new ModalBuilder()
+			.setCustomId('m')
+			.setTitle('M')
+			.addComponents(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('b').setLabel('x')));
+		expect(() => withButton.toJSON()).toThrow(RangeError);
+		const shared = new ActionRowBuilder().addComponents(
+			new TextInputBuilder().setCustomId('a').setLabel('A'),
+			new TextInputBuilder().setCustomId('b').setLabel('B'),
+		);
+		expect(() => shared.toJSON()).toThrow(RangeError);
+		const duplicated = new ModalBuilder()
+			.setCustomId('m')
+			.setTitle('M')
+			.addComponents(
+				new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('a').setLabel('A')),
+				new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('a').setLabel('Otra A')),
+			);
+		expect(() => duplicated.toJSON()).toThrow(RangeError);
 	});
 });
 

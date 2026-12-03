@@ -1,11 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {type ComponentResolvable, componentToJSON} from '../builders/components';
+import {
+	type ComponentResolvable,
+	componentToJSON,
+	type ModalBuilder,
+	type ModalData,
+	modalToJSON,
+} from '../builders/components';
 import {type EmbedBuilder, embedToJSON} from '../builders/embed';
 import type {InteractionCallbackData} from '../rest/resources/interactions';
 import type {RichEmbedRequest} from '../types/api.generated';
 import {ComponentMessageFlags, ComponentTypes} from '../types/components';
-import {InteractionCallbackTypes, type InteractionCreatePayload, type MessageCreatePayload} from '../types/gateway';
+import {
+	InteractionCallbackTypes,
+	type InteractionCreatePayload,
+	InteractionTypes,
+	type MessageCreatePayload,
+} from '../types/gateway';
 import type {Snowflake} from '../types/index';
 import {BaseEntity} from './base';
 import {GuildMember} from './member';
@@ -50,15 +61,17 @@ export function normalizeInteractionResponse(options: InteractionReplyOptions): 
 }
 
 /**
- * A message component interaction: a user used a button or a select
- * menu on one of the bot's messages. Received through the client's
- * `interactionCreate` event.
+ * An interaction: a user used a button or a select menu on one of the
+ * bot's messages (type 3), or submitted a modal the bot opened
+ * (type 5, see `isModalSubmit` and `fields`). Received through the
+ * client's `interactionCreate` event.
  *
  * The bot answers exactly once through `reply`, `deferReply`,
- * `deferUpdate` or `update`; afterwards it can `editReply` and send
- * `followUp` messages while the interaction token lives (15 minutes).
- * The helpers call the interaction endpoints with the interaction's
- * own id and token — no bot token is involved, by design.
+ * `deferUpdate`, `update` or `showModal`; afterwards it can
+ * `editReply` and send `followUp` messages while the interaction
+ * token lives (15 minutes). The helpers call the interaction
+ * endpoints with the interaction's own id and token — no bot token
+ * is involved, by design.
  */
 export class Interaction extends BaseEntity<InteractionCreatePayload> {
 	get id(): Snowflake {
@@ -70,24 +83,55 @@ export class Interaction extends BaseEntity<InteractionCreatePayload> {
 		return this.raw.token;
 	}
 
-	/** The interaction type: always 3 (message component) in this version. */
+	/** The interaction type: 3 (message component) or 5 (modal submit). */
 	get type(): number {
 		return this.raw.type;
 	}
 
-	/** The custom_id of the component that was used. */
+	/** The custom_id of the component that was used, or of the submitted modal. */
 	get customId(): string {
 		return this.raw.data.custom_id;
 	}
 
-	/** The type of the component that was used: 2 (button) or 3 (string select). */
-	get componentType(): number {
-		return this.raw.data.component_type;
+	/**
+	 * The type of the component that was used: 2 (button) or 3 (string
+	 * select). Modal submit interactions (type 5) carry no
+	 * `component_type`, so this is `undefined` for them.
+	 */
+	get componentType(): number | undefined {
+		return 'component_type' in this.raw.data ? this.raw.data.component_type : undefined;
 	}
 
-	/** The chosen option values of a select menu interaction; empty for buttons. */
+	/**
+	 * The chosen option values of a select menu interaction; empty for
+	 * buttons and for modal submits (whose data carries no `values`).
+	 */
 	get values(): string[] {
-		return this.raw.data.values ?? [];
+		return 'values' in this.raw.data ? (this.raw.data.values ?? []) : [];
+	}
+
+	/**
+	 * The submitted text input values of a modal submit interaction,
+	 * keyed by each input's `custom_id`, in row order. Empty for
+	 * component interactions (type 3).
+	 */
+	get fields(): Map<string, string> {
+		const fields = new Map<string, string>();
+		if ('components' in this.raw.data) {
+			for (const row of this.raw.data.components) {
+				for (const component of row.components) {
+					if (component.type === ComponentTypes.TEXT_INPUT && component.value !== undefined) {
+						fields.set(component.custom_id, component.value);
+					}
+				}
+			}
+		}
+		return fields;
+	}
+
+	/** The value a modal's text input was submitted with, or `undefined` when absent. */
+	getTextInputValue(customId: string): string | undefined {
+		return this.fields.get(customId);
 	}
 
 	get channelId(): Snowflake {
@@ -130,6 +174,11 @@ export class Interaction extends BaseEntity<InteractionCreatePayload> {
 		return this.componentType === ComponentTypes.STRING_SELECT;
 	}
 
+	/** Whether this interaction is a modal submission (type 5); read its values through `fields`. */
+	isModalSubmit(): boolean {
+		return this.type === InteractionTypes.MODAL_SUBMIT;
+	}
+
 	/**
 	 * Answer with a message in the channel (callback type 4). With
 	 * `ephemeral: true` the message is only visible to the user who
@@ -168,6 +217,25 @@ export class Interaction extends BaseEntity<InteractionCreatePayload> {
 		await this.client.rest.interactions.callback(this.id, this.token, {
 			type: InteractionCallbackTypes.UPDATE_MESSAGE,
 			data: normalizeInteractionResponse(options),
+		});
+	}
+
+	/**
+	 * Answer by opening a modal (callback type 9): a form with text
+	 * inputs the client shows over the app. Like `reply`, this is the
+	 * one initial response to the interaction. When the user submits
+	 * the modal, a new interaction of type 5 arrives; read its values
+	 * through `fields` / `getTextInputValue`.
+	 *
+	 * The modal payload is normalized by `modalToJSON` (builders to
+	 * API data), NOT by `normalizeInteractionResponse`: that helper
+	 * builds message payloads, while the type 9 callback's `data` is
+	 * the modal object itself, so it is deliberately exempt from it.
+	 */
+	async showModal(modal: ModalBuilder | ModalData): Promise<void> {
+		await this.client.rest.interactions.callback(this.id, this.token, {
+			type: InteractionCallbackTypes.MODAL,
+			data: modalToJSON(modal),
 		});
 	}
 

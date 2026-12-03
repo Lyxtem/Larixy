@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {describe, expect, it, vi} from 'vitest';
-import {ActionRowBuilder, ButtonBuilder} from '../builders/components';
+import {ActionRowBuilder, ButtonBuilder, ModalBuilder, TextInputBuilder} from '../builders/components';
 import {Client} from '../client';
 import type {WebSocketLike} from '../gateway/socket';
 import type {InteractionCreatePayload} from '../types/gateway';
@@ -101,6 +101,21 @@ function interactionPayload(values?: string[]): InteractionCreatePayload {
 		channel_id: CHANNEL_ID,
 		guild_id: GUILD_ID,
 		user: {id: USER_ID, username: 'Solumeak'},
+	} as unknown as InteractionCreatePayload;
+}
+
+function modalSubmitPayload(): InteractionCreatePayload {
+	const base = interactionPayload();
+	return {
+		...base,
+		type: 5,
+		data: {
+			custom_id: 'survey',
+			components: [
+				{type: 1, components: [{type: 4, custom_id: 'name', value: 'Solumeak'}]},
+				{type: 1, components: [{type: 4, custom_id: 'bio', value: 'Probando modales'}]},
+			],
+		},
 	} as unknown as InteractionCreatePayload;
 }
 
@@ -213,6 +228,51 @@ describe('Interaction helpers', () => {
 		client.destroy();
 	});
 
+	it('showModal posts callback type 9 with the modal data and no bot auth', async () => {
+		const {client, calls} = makeClient();
+		const interaction = new Interaction(client, interactionPayload());
+		await interaction.showModal(
+			new ModalBuilder()
+				.setCustomId('survey')
+				.setTitle('Encuesta')
+				.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('name').setLabel('Nombre'))),
+		);
+		expect(calls).toHaveLength(1);
+		expect(calls[0].method).toBe('POST');
+		expect(calls[0].url).toBe(
+			`https://instance.test/api/v1/interactions/${INTERACTION_ID}/${INTERACTION_TOKEN}/callback`,
+		);
+		expect(calls[0].headers.authorization).toBeUndefined();
+		expect(calls[0].body).toEqual({
+			type: 9,
+			data: {
+				custom_id: 'survey',
+				title: 'Encuesta',
+				components: [{type: 1, components: [{type: 4, custom_id: 'name', style: 1, label: 'Nombre'}]}],
+			},
+		});
+		client.destroy();
+	});
+
+	it('showModal also accepts plain modal data', async () => {
+		const {client, calls} = makeClient();
+		const interaction = new Interaction(client, interactionPayload());
+		await interaction.showModal({
+			custom_id: 'plain',
+			title: 'Plano',
+			components: [{type: 1, components: [{type: 4, custom_id: 'x', style: 1, label: 'X'}]}],
+		});
+		expect(calls[0].body).toEqual({
+			type: 9,
+			data: {
+				custom_id: 'plain',
+				title: 'Plano',
+				components: [{type: 1, components: [{type: 4, custom_id: 'x', style: 1, label: 'X'}]}],
+			},
+		});
+		client.destroy();
+	});
+
 	it('editReply patches @original and followUp posts a followup, both returning the message', async () => {
 		const {client, calls} = makeClient();
 		const interaction = new Interaction(client, interactionPayload());
@@ -232,6 +292,46 @@ describe('Interaction helpers', () => {
 		);
 		expect(calls[1].body).toEqual({content: 'Otro mensaje', flags: 64});
 		expect(follow.id).toBe('1574000000000000099');
+		client.destroy();
+	});
+});
+
+describe('modal submit interactions (type 5)', () => {
+	it('exposes isModalSubmit, fields and getTextInputValue from the submit payload', () => {
+		const {client} = makeClient();
+		const interaction = new Interaction(client, modalSubmitPayload());
+		expect(interaction.isModalSubmit()).toBe(true);
+		expect(interaction.customId).toBe('survey');
+		expect(interaction.fields).toEqual(
+			new Map([
+				['name', 'Solumeak'],
+				['bio', 'Probando modales'],
+			]),
+		);
+		expect(interaction.getTextInputValue('name')).toBe('Solumeak');
+		expect(interaction.getTextInputValue('bio')).toBe('Probando modales');
+		expect(interaction.getTextInputValue('missing')).toBeUndefined();
+		client.destroy();
+	});
+
+	it('keeps the component accessors safe on a modal submit: no component_type, no values', () => {
+		const {client} = makeClient();
+		const interaction = new Interaction(client, modalSubmitPayload());
+		expect(interaction.componentType).toBeUndefined();
+		expect(interaction.values).toEqual([]);
+		expect(interaction.isButton()).toBe(false);
+		expect(interaction.isStringSelect()).toBe(false);
+		client.destroy();
+	});
+
+	it('keeps type 3 component interactions intact: component_type, values, empty fields', () => {
+		const {client} = makeClient();
+		const interaction = new Interaction(client, interactionPayload(['1', '2']));
+		expect(interaction.isModalSubmit()).toBe(false);
+		expect(interaction.componentType).toBe(3);
+		expect(interaction.values).toEqual(['1', '2']);
+		expect(interaction.fields.size).toBe(0);
+		expect(interaction.getTextInputValue('name')).toBeUndefined();
 		client.destroy();
 	});
 });

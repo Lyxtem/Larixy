@@ -12799,7 +12799,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Records a message component interaction by the current user and dispatches it to the application that authored the message. Bot accounts cannot create interactions.",
+				"description": "Records an interaction by the current user and dispatches it to the application that authored the message: a message component interaction (type 3) or a modal submission (type 5, validated against the pending modal session). Bot accounts cannot create interactions.",
 				"security": [{"botToken": []}, {"sessionToken": []}],
 				"requestBody": {
 					"required": true,
@@ -12845,7 +12845,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Sends the initial response to an interaction: a channel message (type 4, optionally ephemeral), a deferral (types 5 and 6), or an update of the original message (type 7). Type 9 (modal) is reserved and not implemented yet.",
+				"description": "Sends the initial response to an interaction: a channel message (type 4, optionally ephemeral), a deferral (types 5 and 6), an update of the original message (type 7), or a modal opened for the interacting user (type 9, not valid for modal submit interactions).",
 				"parameters": [
 					{
 						"name": "interaction_id",
@@ -26226,6 +26226,223 @@
 				"security": [{"sessionToken": []}]
 			}
 		},
+		"/users/@me/premium/polar/cancel": {
+			"post": {
+				"operationId": "cancel_polar_subscription",
+				"summary": "Cancel Polar subscription",
+				"tags": ["Premium"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Cancels the authenticated user's Polar premium subscription at the end of the current billing period.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/premium/polar/checkout": {
+			"post": {
+				"operationId": "create_polar_checkout_session",
+				"summary": "Create Polar checkout session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Polar checkout session for the configured premium product. The optional billing_cycle selects the monthly or yearly plan; without it the monthly plan is used, falling back to the yearly plan when no monthly plan is configured. The optional plan selects a one-time offer (the launch promo) instead of a subscription and takes precedence over billing_cycle.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": false,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatePolarCheckoutRequest"}}}
+				}
+			}
+		},
+		"/users/@me/premium/polar/gift/checkout": {
+			"post": {
+				"operationId": "create_polar_gift_checkout_session",
+				"summary": "Create Polar gift checkout session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Polar checkout session for the configured gift product of the requested duration. The paid order mints a gift code for the buyer through the Polar webhook.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatePolarGiftCheckoutRequest"}}}
+				}
+			}
+		},
+		"/users/@me/premium/polar/portal": {
+			"post": {
+				"operationId": "create_polar_customer_portal_session",
+				"summary": "Create Polar customer portal session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Polar customer portal session for the linked customer.",
+				"security": [{"sessionToken": []}]
+			}
+		},
 		"/users/@me/premium/reset": {
 			"post": {
 				"operationId": "reset_current_user_premium_state",
@@ -28601,6 +28818,50 @@
 					}
 				},
 				"description": "Handles incoming Dodo Payments webhook events for premium subscription management."
+			}
+		},
+		"/webhooks/polar": {
+			"post": {
+				"operationId": "process_polar_webhook",
+				"summary": "Process Polar webhook",
+				"tags": ["Billing"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/WebhookReceivedResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Handles incoming Polar webhook events for premium subscription management."
 			}
 		},
 		"/webhooks/streamer/kick": {
@@ -32807,6 +33068,31 @@
 				"required": ["url"],
 				"additionalProperties": false
 			},
+			"CreatePolarGiftCheckoutRequest": {
+				"type": "object",
+				"properties": {
+					"duration": {
+						"description": "Gift length to purchase through Polar; the API checks out the configured Polar product for that gift length",
+						"$ref": "#/components/schemas/PolarGiftDuration"
+					}
+				},
+				"required": ["duration"]
+			},
+			"CreatePolarCheckoutRequest": {
+				"type": "object",
+				"properties": {
+					"billing_cycle": {
+						"description": "Billing cycle of the Polar premium plan to check out; omit to check out the default plan (the monthly plan, or the yearly plan when no monthly plan is configured)",
+						"type": "string",
+						"enum": ["monthly", "yearly"]
+					},
+					"plan": {
+						"description": "One-time launch offer to check out instead of a subscription plan; when present it takes precedence over billing_cycle",
+						"type": "string",
+						"enum": ["promo"]
+					}
+				}
+			},
 			"PreloadMessagesRequest": {
 				"type": "object",
 				"properties": {
@@ -36843,6 +37129,7 @@
 						"additionalProperties": false
 					},
 					"pricing": {"$ref": "#/components/schemas/PremiumPricingState"},
+					"polar": {"$ref": "#/components/schemas/PremiumPolarState"},
 					"store": {
 						"description": "Active App Store or Google Play subscription, null when no store subscription is active",
 						"anyOf": [{"$ref": "#/components/schemas/PremiumStoreSubscriptionState"}, {"type": "null"}]
@@ -36852,7 +37139,7 @@
 						"description": "Billing platform that owns the current recurring subscription, null for gift, lifetime or no subscription. When a Stripe and a store subscription are both active, the one paid through later"
 					}
 				},
-				"required": ["actual", "effective", "billing", "pricing", "subscription_provider"],
+				"required": ["actual", "effective", "billing", "pricing", "polar", "subscription_provider"],
 				"additionalProperties": false
 			},
 			"SelfServeRefundEligibilityResponse": {
@@ -38519,50 +38806,16 @@
 				"description": "Message payload for an interaction response"
 			},
 			"InteractionCallbackRequestSchema": {
-				"type": "object",
-				"properties": {
-					"type": {
-						"anyOf": [
-							{"type": "number", "const": 4},
-							{"type": "number", "const": 5},
-							{"type": "number", "const": 6},
-							{"type": "number", "const": 7},
-							{"type": "number", "const": 9}
-						],
-						"description": "Callback type: 4 message response, 5 deferred response, 6 deferred update, 7 update the original message, 9 modal (reserved, not implemented yet)"
-					},
-					"data": {
-						"description": "Response payload for callback types 4 and 7",
-						"$ref": "#/components/schemas/InteractionCallbackDataSchema"
-					}
-				},
-				"required": ["type"]
+				"oneOf": [
+					{"$ref": "#/components/schemas/Variant0InteractionCallbackRequestSchema"},
+					{"$ref": "#/components/schemas/Variant1InteractionCallbackRequestSchema"}
+				]
 			},
 			"InteractionCreateRequestSchema": {
-				"type": "object",
-				"properties": {
-					"type": {"type": "number", "const": 3, "description": "Interaction type: 3 (message component)"},
-					"message_id": {
-						"description": "The ID of the message that carries the component",
-						"$ref": "#/components/schemas/SnowflakeStringType"
-					},
-					"channel_id": {
-						"description": "The ID of the channel the message is in",
-						"$ref": "#/components/schemas/SnowflakeStringType"
-					},
-					"custom_id": {"description": "The custom_id of the component that was interacted with", "type": "string"},
-					"component_type": {
-						"anyOf": [{"type": "number", "const": 2}, {"type": "number", "const": 3}],
-						"description": "The type of the component that was interacted with (2 button, 3 string select)"
-					},
-					"values": {
-						"description": "The selected option values for select menu interactions",
-						"maxItems": 25,
-						"type": "array",
-						"items": {"type": "string"}
-					}
-				},
-				"required": ["type", "message_id", "channel_id", "custom_id", "component_type"]
+				"oneOf": [
+					{"$ref": "#/components/schemas/InteractionComponentCreateRequestSchema"},
+					{"$ref": "#/components/schemas/InteractionModalSubmitRequestSchema"}
+				]
 			},
 			"InstanceSetupTokenCheckRequest": {
 				"type": "object",
@@ -48364,6 +48617,103 @@
 				"enum": ["active", "needs_review"],
 				"description": "Streamer config health: active, or needs_review when something the alerts rely on is gone"
 			},
+			"InteractionModalSubmitRequestSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 5, "description": "Interaction type: 5 (modal submit)"},
+					"modal_id": {
+						"description": "The ID of the pending modal session being submitted",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"custom_id": {"description": "The custom_id of the modal", "type": "string"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 5,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/InteractionModalSubmitRowSchema"},
+						"description": "Submitted rows (1 to 5)"
+					}
+				},
+				"required": ["type", "modal_id", "custom_id", "components"]
+			},
+			"InteractionComponentCreateRequestSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 3, "description": "Interaction type: 3 (message component)"},
+					"message_id": {
+						"description": "The ID of the message that carries the component",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"channel_id": {
+						"description": "The ID of the channel the message is in",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"custom_id": {"description": "The custom_id of the component that was interacted with", "type": "string"},
+					"component_type": {
+						"anyOf": [{"type": "number", "const": 2}, {"type": "number", "const": 3}],
+						"description": "The type of the component that was interacted with (2 button, 3 string select)"
+					},
+					"values": {
+						"description": "The selected option values for select menu interactions",
+						"maxItems": 25,
+						"type": "array",
+						"items": {"type": "string"}
+					}
+				},
+				"required": ["type", "message_id", "channel_id", "custom_id", "component_type"]
+			},
+			"InteractionModalSubmitRowSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 1, "description": "Component type: action row"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 1,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"type": {"type": "number", "const": 4, "description": "Component type: text input"},
+								"custom_id": {"description": "The custom_id of the text input this value belongs to", "type": "string"},
+								"value": {"description": "The submitted value (max 4000 characters)", "type": "string"}
+							},
+							"required": ["type", "custom_id", "value"]
+						},
+						"description": "Exactly one text input value per row"
+					}
+				},
+				"required": ["type", "components"]
+			},
+			"Variant1InteractionCallbackRequestSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 9, "description": "Callback type: 9 opens a modal for the user"},
+					"data": {
+						"description": "Modal definition to open",
+						"$ref": "#/components/schemas/InteractionModalCallbackDataSchema"
+					}
+				},
+				"required": ["type", "data"]
+			},
+			"Variant0InteractionCallbackRequestSchema": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"anyOf": [
+							{"type": "number", "const": 4},
+							{"type": "number", "const": 5},
+							{"type": "number", "const": 6},
+							{"type": "number", "const": 7}
+						],
+						"description": "Callback type: 4 message response, 5 deferred response, 6 deferred update, 7 update the original message"
+					},
+					"data": {
+						"description": "Response payload for callback types 4 and 7",
+						"$ref": "#/components/schemas/InteractionCallbackDataSchema"
+					}
+				},
+				"required": ["type"]
+			},
 			"InteractionCallbackDataSchema": {
 				"type": "object",
 				"properties": {
@@ -48381,6 +48731,77 @@
 					"flags": {"default": 0, "$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"}
 				},
 				"description": "Message payload for an interaction response"
+			},
+			"InteractionModalCallbackDataSchema": {
+				"type": "object",
+				"properties": {
+					"custom_id": {
+						"description": "Developer-defined identifier returned with the modal submission",
+						"type": "string"
+					},
+					"title": {"description": "Modal title (max 45 characters)", "type": "string"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 5,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/InteractionModalTextInputRowSchema"},
+						"description": "Modal rows (1 to 5), one text input each"
+					}
+				},
+				"required": ["custom_id", "title", "components"]
+			},
+			"InteractionModalTextInputRowSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 1, "description": "Component type: action row"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 1,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/MessageComponentTextInputSchema"},
+						"description": "Exactly one text input per row"
+					}
+				},
+				"required": ["type", "components"]
+			},
+			"MessageComponentTextInputSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 4, "description": "Component type: text input"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"custom_id": {
+						"description": "Developer-defined identifier the submitted value is returned under",
+						"type": "string"
+					},
+					"style": {
+						"anyOf": [{"type": "number", "const": 1}, {"type": "number", "const": 2}],
+						"description": "Text input style (1 short single-line, 2 paragraph multi-line)"
+					},
+					"label": {"description": "Label shown above the input (max 45 characters)", "type": "string"},
+					"min_length": {
+						"description": "Minimum length of the submitted value",
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 4000
+					},
+					"max_length": {
+						"description": "Maximum length of the submitted value",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 4000
+					},
+					"required": {"description": "Whether a value must be provided (default true)", "type": "boolean"},
+					"value": {"description": "Pre-filled value (max 4000 characters)", "type": "string"},
+					"placeholder": {
+						"description": "Placeholder text shown while the input is empty (max 100 characters)",
+						"type": "string"
+					}
+				},
+				"required": ["type", "custom_id", "style", "label"],
+				"additionalProperties": false
 			},
 			"GroupDmInviteResponse": {
 				"type": "object",
@@ -49131,7 +49552,7 @@
 				"type": "string",
 				"enum": ["no_refundable_purchase", "outside_refund_window", "cooldown_active", "feature_unavailable"]
 			},
-			"PremiumSubscriptionProvider": {"type": "string", "enum": ["stripe", "app_store", "google_play"]},
+			"PremiumSubscriptionProvider": {"type": "string", "enum": ["stripe", "app_store", "google_play", "polar"]},
 			"PremiumStoreSubscriptionState": {
 				"type": "object",
 				"properties": {
@@ -49190,6 +49611,59 @@
 					"will_renew",
 					"manage_url",
 					"environment"
+				],
+				"additionalProperties": false
+			},
+			"PremiumPolarState": {
+				"type": "object",
+				"properties": {
+					"available": {
+						"type": "boolean",
+						"description": "Whether the Polar integration is available on this instance"
+					},
+					"monthly": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the monthly plan is configured and subscriptions can be sold through Polar"
+					},
+					"yearly": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the yearly plan is configured and subscriptions can be sold through Polar"
+					},
+					"monthly_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of the monthly plan, null when the plan is not configured or the price could not be loaded"
+					},
+					"yearly_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of the yearly plan, null when the plan is not configured or the price could not be loaded"
+					},
+					"promo": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the one-time launch offer is configured and the offer can be sold through Polar"
+					},
+					"promo_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of the launch offer, null when the offer is not configured or the price could not be loaded"
+					},
+					"gift_1_month": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the 1 month gift is configured and gift purchases are available"
+					},
+					"gift_1_year": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the 1 year gift is configured and gift purchases are available"
+					}
+				},
+				"required": [
+					"available",
+					"monthly",
+					"yearly",
+					"monthly_price",
+					"yearly_price",
+					"promo",
+					"promo_price",
+					"gift_1_month",
+					"gift_1_year"
 				],
 				"additionalProperties": false
 			},
@@ -49457,6 +49931,25 @@
 				"type": "string",
 				"enum": ["invoice", "receipt", "donation_receipt", "credit_note", "refund_note", "stripe_invoice"],
 				"description": "What the document is. Credit and refund notes correct an earlier document. stripe_invoice is an invoice Stripe issued before Larixy issued its own documents, kept read-only as Stripe issued it"
+			},
+			"PremiumPolarPrice": {
+				"type": "object",
+				"properties": {
+					"amount_minor": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "Price amount in the currency minor unit"
+					},
+					"currency": {
+						"description": "ISO 4217 currency code the price is charged in",
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 3
+					}
+				},
+				"required": ["amount_minor", "currency"],
+				"additionalProperties": false
 			},
 			"StoreEnvironment": {"type": "string", "enum": ["production", "sandbox"]},
 			"StorePurchaseState": {
@@ -50928,6 +51421,7 @@
 				"required": ["status"],
 				"additionalProperties": false
 			},
+			"PolarGiftDuration": {"type": "string", "enum": ["1_month", "1_year"]},
 			"OwnProfileBadgeResponse": {
 				"type": "object",
 				"properties": {

@@ -35,8 +35,9 @@ export interface NativeInteractionContext {
 	readonly guildId: string | null;
 	readonly messageId: string;
 	readonly customId: string;
-	readonly componentType: number;
+	readonly componentType: number | null;
 	readonly values: Array<string> | null;
+	readonly modalValues: Record<string, string> | null;
 	respond(callback: InteractionCallbackRequest): Promise<void>;
 }
 

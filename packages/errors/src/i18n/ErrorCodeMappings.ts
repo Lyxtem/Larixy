@@ -145,7 +145,6 @@ export const ErrorCodeToI18nKey = {
 	[APIErrorCodes.BOTS_CANNOT_CREATE_INTERACTIONS]: 'interactions.bots_cannot_create',
 	[APIErrorCodes.INTERACTION_ALREADY_RESPONDED]: 'interactions.already_responded',
 	[APIErrorCodes.INTERACTION_NOT_RESPONDED]: 'interactions.not_responded',
-	[APIErrorCodes.INTERACTION_TYPE_NOT_IMPLEMENTED]: 'interactions.type_not_implemented',
 	[APIErrorCodes.MESSAGE_NOT_INTERACTIVE]: 'interactions.message_not_interactive',
 	[APIErrorCodes.INTERACTION_COMPONENT_NOT_FOUND]: 'interactions.component_not_found',
 	[APIErrorCodes.TEAM_NOT_FOUND]: 'team.not_found',
@@ -509,6 +508,10 @@ export const ErrorCodeToI18nKey = {
 		'messages.components_require_v2_flag_outside_action_rows',
 	[ValidationErrorCodes.TOO_MANY_COMPONENTS]: 'messages.too_many_components',
 	[ValidationErrorCodes.INTERACTION_SELECT_VALUE_NOT_ALLOWED]: 'interactions.select_value_not_allowed',
+	[ValidationErrorCodes.INTERACTION_MODAL_FIELD_REQUIRED]: 'interactions.modal_field_required',
+	[ValidationErrorCodes.INTERACTION_MODAL_FIELD_INVALID_LENGTH]: 'interactions.modal_field_invalid_length',
+	[ValidationErrorCodes.INTERACTION_MODAL_FIELD_NOT_ALLOWED]: 'interactions.modal_field_not_allowed',
+	[ValidationErrorCodes.INTERACTION_MODAL_NOT_ALLOWED]: 'interactions.modal_not_allowed',
 	[ValidationErrorCodes.TOO_MANY_EMBEDS]: 'embeds.too_many_embeds',
 	[ValidationErrorCodes.TOO_LARGE]: 'limits.synced_preferences_too_large',
 	[ValidationErrorCodes.CANNOT_REFERENCE_ATTACHMENTS_WITHOUT_ATTACHMENTS]:

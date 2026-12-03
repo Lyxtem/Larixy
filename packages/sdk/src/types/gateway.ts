@@ -29,7 +29,7 @@ import type {
 	UserPrivateResponse,
 	UserSettingsResponse,
 } from './api.generated';
-import type {ComponentTypes, MessageComponentTopLevel} from './components';
+import type {ComponentTypes, MessageComponentActionRow, MessageComponentTopLevel} from './components';
 import type {Snowflake} from './index';
 
 type ValueOf<T> = T[keyof T];
@@ -287,8 +287,9 @@ export type InteractionType = ValueOf<typeof InteractionTypes>;
 
 /**
  * Callback type numbers a bot answers an interaction with (mirror of
- * InteractionCallbackTypes in \@larixy/constants). Type 9 (MODAL) is
- * part of the protocol but not implemented by the API yet.
+ * InteractionCallbackTypes in \@larixy/constants). Type 9 (MODAL)
+ * opens a modal: its `data` is the modal object itself (see
+ * `Interaction.showModal`).
  */
 export const InteractionCallbackTypes = {
 	PONG: 1,
@@ -311,26 +312,51 @@ export interface MessageComponentInteractionData {
 }
 
 /**
- * INTERACTION_CREATE: a user used a component on one of the bot's
- * messages. The `token` is the credential for the interaction
- * callback endpoints — it is not the bot token — and stays valid for
- * 15 minutes. The bot answers through the REST interaction helpers
- * (see the Interaction entity), not over the gateway.
+ * The data of a modal submit interaction: the modal's `custom_id` and
+ * the submitted rows — action rows whose text inputs carry the value
+ * the user typed in their `value` field. There is no `component_type`
+ * and no `values` here; those belong to component interactions.
  */
-export interface InteractionCreatePayload {
+export interface ModalSubmitInteractionData {
+	custom_id: string;
+	components: MessageComponentActionRow[];
+}
+
+/** Fields every INTERACTION_CREATE payload carries, whatever its type. */
+interface InteractionCreatePayloadBase {
 	id: Snowflake;
 	token: string;
-	type: typeof InteractionTypes.MESSAGE_COMPONENT;
-	data: MessageComponentInteractionData;
-	/** The message that carries the component. */
+	/** The message that carries the component (or that the modal was opened from). */
 	message: MessageResponseSchema & {components?: MessageComponentTopLevel[]};
 	channel_id: Snowflake;
 	guild_id?: Snowflake;
-	/** The user who used the component. */
+	/** The user who interacted. */
 	user: UserPartialResponse;
 	/** The user's membership in the guild, when the interaction happened in one. */
 	member?: GuildMemberResponse;
 }
+
+/** INTERACTION_CREATE for a message component interaction (type 3). */
+export interface MessageComponentInteractionCreatePayload extends InteractionCreatePayloadBase {
+	type: typeof InteractionTypes.MESSAGE_COMPONENT;
+	data: MessageComponentInteractionData;
+}
+
+/** INTERACTION_CREATE for a modal submit interaction (type 5). */
+export interface ModalSubmitInteractionCreatePayload extends InteractionCreatePayloadBase {
+	type: typeof InteractionTypes.MODAL_SUBMIT;
+	data: ModalSubmitInteractionData;
+}
+
+/**
+ * INTERACTION_CREATE: a user used a component on one of the bot's
+ * messages (type 3), or submitted a modal the bot opened (type 5).
+ * The `token` is the credential for the interaction callback
+ * endpoints — it is not the bot token — and stays valid for 15
+ * minutes. The bot answers through the REST interaction helpers
+ * (see the Interaction entity), not over the gateway.
+ */
+export type InteractionCreatePayload = MessageComponentInteractionCreatePayload | ModalSubmitInteractionCreatePayload;
 
 /** MESSAGE_UPDATE always carries the full message. */
 export type MessageUpdatePayload = MessageCreatePayload;

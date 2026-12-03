@@ -14,10 +14,9 @@ export const InteractionTypes = {
 
 export type InteractionType = ValueOf<typeof InteractionTypes>;
 
-// Callback types a bot uses to answer an interaction. Type 9 (MODAL) is
-// reserved from day one: the type exists in the protocol, but answering an
-// interaction with a modal is not implemented yet (modals land in a later
-// phase) and the callback endpoint rejects it with a clear error.
+// Callback types a bot uses to answer an interaction. Type 9 (MODAL)
+// answers the interaction by opening a modal for the interacting user; it
+// is not a valid response to a modal submit interaction (type 5).
 export const InteractionCallbackTypes = {
 	PONG: 1,
 	CHANNEL_MESSAGE_WITH_SOURCE: 4,
@@ -38,6 +37,12 @@ export const INTERACTION_CREATE_EVENT = 'INTERACTION_CREATE';
 // interaction response is ephemeral: the message is never persisted to the
 // channel, so it is delivered straight to that user's sessions instead.
 export const INTERACTION_EPHEMERAL_MESSAGE_EVENT = 'INTERACTION_EPHEMERAL_MESSAGE';
+
+// Gateway event dispatched only to the interacting user's own sessions when
+// an application answers an interaction with a modal (callback type 9): the
+// modal definition travels with the event and the client renders it as a
+// dialog for that user.
+export const MODAL_CREATE_EVENT = 'MODAL_CREATE';
 
 // How long an interaction token stays valid, in seconds (15 minutes, matching
 // Discord). The interaction record, its deferred state and any ephemeral
