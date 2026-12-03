@@ -8,6 +8,7 @@ export const ComponentTypes = {
 	ACTION_ROW: 1,
 	BUTTON: 2,
 	STRING_SELECT: 3,
+	TEXT_INPUT: 4,
 	TEXT_DISPLAY: 10,
 	SEPARATOR: 14,
 	CONTAINER: 17,
@@ -43,6 +44,14 @@ export const COMPONENT_SELECT_OPTION_DESCRIPTION_MAX_LENGTH = 100;
 export const COMPONENT_SELECT_PLACEHOLDER_MAX_LENGTH = 150;
 export const COMPONENT_SELECT_MAX_VALUES_LIMIT = 25;
 export const COMPONENT_TEXT_DISPLAY_MAX_LENGTH = 4000;
+// Text inputs only ever appear inside modals (see the modal schemas in
+// packages/schema). A modal carries 1-5 action rows with exactly one text
+// input per row.
+export const COMPONENT_TEXT_INPUT_LABEL_MAX_LENGTH = 45;
+export const COMPONENT_TEXT_INPUT_PLACEHOLDER_MAX_LENGTH = 100;
+export const COMPONENT_TEXT_INPUT_VALUE_MAX_LENGTH = 4000;
+export const MODAL_TITLE_MAX_LENGTH = 45;
+export const MODAL_MAX_TEXT_INPUTS = 5;
 export const MESSAGE_TEXT_DISPLAY_TOTAL_MAX_LENGTH = 4000;
 export const ACTION_ROW_MAX_COMPONENTS = 5;
 export const MAX_ACTION_ROWS_PER_MESSAGE = 5;

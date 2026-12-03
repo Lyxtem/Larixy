@@ -13,13 +13,19 @@ import {
 	type MessageComponentSeparator,
 	type MessageComponentStringSelect,
 	type MessageComponentTextDisplay,
+	type MessageComponentTextInput,
 	type MessageComponentTopLevel,
+	type ModalData as ModalPayload,
 	type SeparatorSpacing,
+	type TextInputStyle,
+	TextInputStyles,
 } from '../types/components';
 
 export type ButtonData = MessageComponentButton;
 export type StringSelectMenuData = MessageComponentStringSelect;
 export type StringSelectMenuOptionData = MessageComponentSelectOption;
+export type TextInputData = MessageComponentTextInput;
+export type ModalData = ModalPayload;
 export type ActionRowData = MessageComponentActionRow;
 export type ContainerData = MessageComponentContainer;
 export type TextDisplayData = MessageComponentTextDisplay;
@@ -290,11 +296,118 @@ export function stringSelectMenuToJSON(menu: StringSelectMenuData | StringSelect
 	return menu instanceof StringSelectMenuBuilder ? menu.toJSON() : menu;
 }
 
-export type ActionRowComponentResolvable = ButtonData | ButtonBuilder | StringSelectMenuData | StringSelectMenuBuilder;
+/**
+ * A fluent builder for a text input: one field of a modal. The value
+ * the user types comes back in the modal submit interaction, keyed by
+ * `custom_id`. Text inputs cannot be disabled, so there is no
+ * `setDisabled` here.
+ */
+export class TextInputBuilder {
+	private data: Partial<MessageComponentTextInput> = {type: ComponentTypes.TEXT_INPUT, style: TextInputStyles.SHORT};
+
+	setCustomId(customId: string): this {
+		checkLength('Text input custom_id', customId, 1, ComponentLimits.CUSTOM_ID_MAX_LENGTH);
+		this.data.custom_id = customId;
+		return this;
+	}
+
+	setStyle(style: TextInputStyle): this {
+		if (style !== TextInputStyles.SHORT && style !== TextInputStyles.PARAGRAPH) {
+			throw new RangeError(`Text input style must be one of ${Object.values(TextInputStyles).join(', ')}`);
+		}
+		this.data.style = style;
+		return this;
+	}
+
+	setLabel(label: string): this {
+		checkLength('Text input label', label, 1, ComponentLimits.TEXT_INPUT_LABEL_MAX_LENGTH);
+		this.data.label = label;
+		return this;
+	}
+
+	setMinLength(minLength: number): this {
+		if (!Number.isInteger(minLength) || minLength < 0 || minLength > ComponentLimits.TEXT_INPUT_VALUE_MAX_LENGTH) {
+			throw new RangeError(
+				`Text input min_length must be an integer between 0 and ${ComponentLimits.TEXT_INPUT_VALUE_MAX_LENGTH}`,
+			);
+		}
+		this.data.min_length = minLength;
+		return this;
+	}
+
+	setMaxLength(maxLength: number): this {
+		if (!Number.isInteger(maxLength) || maxLength < 1 || maxLength > ComponentLimits.TEXT_INPUT_VALUE_MAX_LENGTH) {
+			throw new RangeError(
+				`Text input max_length must be an integer between 1 and ${ComponentLimits.TEXT_INPUT_VALUE_MAX_LENGTH}`,
+			);
+		}
+		this.data.max_length = maxLength;
+		return this;
+	}
+
+	setRequired(required = true): this {
+		this.data.required = required;
+		return this;
+	}
+
+	setValue(value: string): this {
+		checkLength('Text input value', value, 0, ComponentLimits.TEXT_INPUT_VALUE_MAX_LENGTH);
+		this.data.value = value;
+		return this;
+	}
+
+	setPlaceholder(placeholder: string): this {
+		checkLength('Text input placeholder', placeholder, 0, ComponentLimits.TEXT_INPUT_PLACEHOLDER_MAX_LENGTH);
+		this.data.placeholder = placeholder;
+		return this;
+	}
+
+	/** The API payload. A copy: mutating it does not affect the builder. */
+	toJSON(): MessageComponentTextInput {
+		if (!this.data.custom_id) {
+			throw new RangeError('Text inputs require a custom_id');
+		}
+		if (!this.data.label) {
+			throw new RangeError('Text inputs require a label');
+		}
+		if (
+			this.data.min_length !== undefined &&
+			this.data.max_length !== undefined &&
+			this.data.min_length > this.data.max_length
+		) {
+			throw new RangeError('Text input min_length cannot exceed max_length');
+		}
+		return {...this.data} as MessageComponentTextInput;
+	}
+
+	/** Build one text input from plain data (or return a builder as-is). */
+	static from(data: TextInputData | TextInputBuilder): TextInputBuilder {
+		if (data instanceof TextInputBuilder) {
+			return data;
+		}
+		const builder = new TextInputBuilder();
+		builder.data = {...data};
+		return builder;
+	}
+}
+
+/** Normalize a text input given as data or builder into API data. */
+export function textInputToJSON(input: TextInputData | TextInputBuilder): TextInputData {
+	return input instanceof TextInputBuilder ? input.toJSON() : input;
+}
+
+export type ActionRowComponentResolvable =
+	| ButtonData
+	| ButtonBuilder
+	| StringSelectMenuData
+	| StringSelectMenuBuilder
+	| TextInputData
+	| TextInputBuilder;
 
 /**
  * A fluent builder for an action row: up to 5 buttons, or a single
- * select menu on its own.
+ * select menu on its own, or — inside a modal — a single text input
+ * on its own.
  */
 export class ActionRowBuilder {
 	private components: ActionRowComponentResolvable[] = [];
@@ -321,14 +434,18 @@ export class ActionRowBuilder {
 			if (component instanceof ButtonBuilder) {
 				return component.toJSON();
 			}
+			if (component instanceof TextInputBuilder) {
+				return component.toJSON();
+			}
 			return component;
 		});
 		if (components.length < 1) {
 			throw new RangeError('An action row needs at least one component');
 		}
 		const hasSelect = components.some((component) => component.type === ComponentTypes.STRING_SELECT);
-		if (hasSelect && components.length > 1) {
-			throw new RangeError('An action row can contain either up to 5 buttons or a single select menu');
+		const hasTextInput = components.some((component) => component.type === ComponentTypes.TEXT_INPUT);
+		if ((hasSelect || hasTextInput) && components.length > 1) {
+			throw new RangeError('An action row can contain either up to 5 buttons or a single select menu or text input');
 		}
 		return {type: ComponentTypes.ACTION_ROW, components};
 	}
@@ -347,6 +464,91 @@ export class ActionRowBuilder {
 /** Normalize an action row given as data or builder into API data. */
 export function actionRowToJSON(row: ActionRowData | ActionRowBuilder): ActionRowData {
 	return row instanceof ActionRowBuilder ? row.toJSON() : row;
+}
+
+export type ModalComponentResolvable = ActionRowData | ActionRowBuilder;
+
+/**
+ * A fluent builder for a modal: a form the client shows over the app
+ * when the bot answers an interaction with `Interaction.showModal`.
+ * A modal holds up to 5 action rows, each with a single text input;
+ * the submitted values come back as a modal submit interaction
+ * (type 5), keyed by each input's `custom_id`.
+ */
+export class ModalBuilder {
+	private data: Partial<ModalPayload> = {};
+	private components: ModalComponentResolvable[] = [];
+
+	setCustomId(customId: string): this {
+		checkLength('Modal custom_id', customId, 1, ComponentLimits.CUSTOM_ID_MAX_LENGTH);
+		this.data.custom_id = customId;
+		return this;
+	}
+
+	setTitle(title: string): this {
+		checkLength('Modal title', title, 1, ComponentLimits.MODAL_TITLE_MAX_LENGTH);
+		this.data.title = title;
+		return this;
+	}
+
+	addComponents(...components: ModalComponentResolvable[]): this {
+		if (this.components.length + components.length > ComponentLimits.MODAL_MAX_ACTION_ROWS) {
+			throw new RangeError(`A modal can have at most ${ComponentLimits.MODAL_MAX_ACTION_ROWS} action rows`);
+		}
+		this.components.push(...components);
+		return this;
+	}
+
+	setComponents(...components: ModalComponentResolvable[]): this {
+		this.components = [];
+		return this.addComponents(...components);
+	}
+
+	/** The API payload. A copy: mutating it does not affect the builder. */
+	toJSON(): ModalPayload {
+		if (!this.data.custom_id) {
+			throw new RangeError('Modals require a custom_id');
+		}
+		if (!this.data.title) {
+			throw new RangeError('Modals require a title');
+		}
+		if (this.components.length < 1) {
+			throw new RangeError('A modal needs at least one action row');
+		}
+		const components = this.components.map(actionRowToJSON);
+		const seenCustomIds = new Set<string>();
+		for (const row of components) {
+			if (row.components.length !== 1 || !row.components.every((c) => c.type === ComponentTypes.TEXT_INPUT)) {
+				throw new RangeError('Modal action rows must each contain a single text input');
+			}
+			for (const input of row.components) {
+				if ('custom_id' in input) {
+					if (seenCustomIds.has(input.custom_id)) {
+						throw new RangeError(`Duplicate custom_id in modal components: ${input.custom_id}`);
+					}
+					seenCustomIds.add(input.custom_id);
+				}
+			}
+		}
+		return {...this.data, components} as ModalPayload;
+	}
+
+	/** Build one modal from plain data (or return a builder as-is). */
+	static from(data: ModalData | ModalBuilder): ModalBuilder {
+		if (data instanceof ModalBuilder) {
+			return data;
+		}
+		const builder = new ModalBuilder();
+		const {components, ...rest} = data;
+		builder.data = {...rest};
+		builder.components = [...(components ?? [])];
+		return builder;
+	}
+}
+
+/** Normalize a modal given as data or builder into API data. */
+export function modalToJSON(modal: ModalData | ModalBuilder): ModalData {
+	return modal instanceof ModalBuilder ? modal.toJSON() : modal;
 }
 
 /** A fluent builder for a text display: markdown content, like message text. */

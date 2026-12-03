@@ -19,6 +19,7 @@ export const ComponentTypes = {
 	ACTION_ROW: 1,
 	BUTTON: 2,
 	STRING_SELECT: 3,
+	TEXT_INPUT: 4,
 	TEXT_DISPLAY: 10,
 	SEPARATOR: 14,
 	CONTAINER: 17,
@@ -34,6 +35,13 @@ export const ButtonStyles = {
 	LINK: 5,
 } as const;
 export type ButtonStyle = ValueOf<typeof ButtonStyles>;
+
+/** Text input style numbers (mirror of TextInputStyles in \@larixy/constants). */
+export const TextInputStyles = {
+	SHORT: 1,
+	PARAGRAPH: 2,
+} as const;
+export type TextInputStyle = ValueOf<typeof TextInputStyles>;
 
 /** Separator spacing numbers (mirror of SeparatorSpacing in \@larixy/constants). */
 export const SeparatorSpacing = {
@@ -66,6 +74,11 @@ export const ComponentLimits = {
 	SELECT_MAX_VALUES_LIMIT: 25,
 	TEXT_DISPLAY_MAX_LENGTH: 4000,
 	ACTION_ROW_MAX_COMPONENTS: 5,
+	TEXT_INPUT_LABEL_MAX_LENGTH: 45,
+	TEXT_INPUT_PLACEHOLDER_MAX_LENGTH: 100,
+	TEXT_INPUT_VALUE_MAX_LENGTH: 4000,
+	MODAL_TITLE_MAX_LENGTH: 45,
+	MODAL_MAX_ACTION_ROWS: 5,
 } as const;
 
 /** A partial emoji shown on a button or a select option. */
@@ -110,11 +123,44 @@ export interface MessageComponentStringSelect {
 	disabled?: boolean;
 }
 
-/** An action row (type 1): up to 5 buttons, or a single select menu. */
+/**
+ * A text input (type 4). Only lives inside an action row of a modal:
+ * the user fills it in and its value comes back in the modal submit
+ * interaction (type 5), keyed by `custom_id`. Text inputs have no
+ * `disabled` state.
+ */
+export interface MessageComponentTextInput {
+	type: typeof ComponentTypes.TEXT_INPUT;
+	id?: number;
+	custom_id: string;
+	style: TextInputStyle;
+	label: string;
+	min_length?: number;
+	max_length?: number;
+	required?: boolean;
+	value?: string;
+	placeholder?: string;
+}
+
+/**
+ * An action row (type 1): up to 5 buttons, or a single select menu in
+ * a message; a single text input in a modal.
+ */
 export interface MessageComponentActionRow {
 	type: typeof ComponentTypes.ACTION_ROW;
 	id?: number;
-	components: Array<MessageComponentButton | MessageComponentStringSelect>;
+	components: Array<MessageComponentButton | MessageComponentStringSelect | MessageComponentTextInput>;
+}
+
+/**
+ * A modal: the payload of the type 9 interaction callback and the
+ * shape `ModalBuilder` produces. Its components are action rows that
+ * each hold a single text input.
+ */
+export interface ModalData {
+	custom_id: string;
+	title: string;
+	components: MessageComponentActionRow[];
 }
 
 /** A text display (type 10): markdown content rendered like message text. */
@@ -149,6 +195,7 @@ export type MessageComponent =
 	| MessageComponentActionRow
 	| MessageComponentButton
 	| MessageComponentStringSelect
+	| MessageComponentTextInput
 	| MessageComponentTextDisplay
 	| MessageComponentSeparator
 	| MessageComponentContainer;

@@ -3,8 +3,9 @@
 /**
  * Payload builders and permission helpers: the embed builder, the
  * message component builders (buttons, select menus and the V2
- * layout), the bigint permissions bitfield with Larixy's flag table,
- * and the OAuth2 bot invite URL.
+ * layout), the modal builders (modals and text inputs), the bigint
+ * permissions bitfield with Larixy's flag table, and the OAuth2 bot
+ * invite URL.
  */
 
 export {ALL_PERMISSIONS, PermissionFlags, PermissionsBitField} from './permissions';
@@ -18,6 +19,8 @@ export {
 	buttonToJSON,
 	ContainerBuilder,
 	containerToJSON,
+	ModalBuilder,
+	modalToJSON,
 	SeparatorBuilder,
 	separatorToJSON,
 	StringSelectMenuBuilder,
@@ -26,6 +29,8 @@ export {
 	stringSelectMenuToJSON,
 	TextDisplayBuilder,
 	textDisplayToJSON,
+	TextInputBuilder,
+	textInputToJSON,
 	componentToJSON,
 } from './components';
 export type {
@@ -35,11 +40,14 @@ export type {
 	ComponentResolvable,
 	ContainerComponentResolvable,
 	ContainerData,
+	ModalComponentResolvable,
+	ModalData,
 	SeparatorData,
 	StringSelectMenuData,
 	StringSelectMenuOptionData,
 	StringSelectMenuOptionResolvable,
 	TextDisplayData,
+	TextInputData,
 } from './components';
 export {inviteUrl} from './oauth2';
 export type {InviteUrlOptions} from './oauth2';

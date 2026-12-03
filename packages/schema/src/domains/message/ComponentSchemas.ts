@@ -15,6 +15,9 @@ import {
 	COMPONENT_SELECT_OPTION_VALUE_MAX_LENGTH,
 	COMPONENT_SELECT_PLACEHOLDER_MAX_LENGTH,
 	COMPONENT_TEXT_DISPLAY_MAX_LENGTH,
+	COMPONENT_TEXT_INPUT_LABEL_MAX_LENGTH,
+	COMPONENT_TEXT_INPUT_PLACEHOLDER_MAX_LENGTH,
+	COMPONENT_TEXT_INPUT_VALUE_MAX_LENGTH,
 	ComponentTypes,
 	MAX_ACTION_ROWS_PER_MESSAGE,
 	MAX_COMPONENTS_JSON_BYTES,
@@ -169,6 +172,61 @@ export const MessageComponentStringSelectSchema = z
 	});
 
 export type MessageComponentStringSelect = z.infer<typeof MessageComponentStringSelectSchema>;
+
+// Text inputs are modal-only components: they are deliberately NOT part of
+// the message component unions below. The object is strict so unknown keys
+// are rejected; in particular a text input can never be `disabled` (a modal
+// field the user cannot edit makes no sense), so sending `disabled` fails
+// validation instead of being silently ignored.
+export const MessageComponentTextInputSchema = z
+	.object({
+		type: z.literal(ComponentTypes.TEXT_INPUT).describe('Component type: text input'),
+		id: ComponentIdField,
+		custom_id: createStringType(COMPONENT_CUSTOM_ID_MIN_LENGTH, COMPONENT_CUSTOM_ID_MAX_LENGTH).describe(
+			'Developer-defined identifier the submitted value is returned under',
+		),
+		style: z
+			.union([z.literal(1), z.literal(2)])
+			.describe('Text input style (1 short single-line, 2 paragraph multi-line)'),
+		label: createStringType(1, COMPONENT_TEXT_INPUT_LABEL_MAX_LENGTH).describe(
+			`Label shown above the input (max ${COMPONENT_TEXT_INPUT_LABEL_MAX_LENGTH} characters)`,
+		),
+		min_length: z
+			.number()
+			.int()
+			.min(0)
+			.max(COMPONENT_TEXT_INPUT_VALUE_MAX_LENGTH)
+			.optional()
+			.describe('Minimum length of the submitted value'),
+		max_length: z
+			.number()
+			.int()
+			.min(1)
+			.max(COMPONENT_TEXT_INPUT_VALUE_MAX_LENGTH)
+			.optional()
+			.describe('Maximum length of the submitted value'),
+		required: z.boolean().optional().describe('Whether a value must be provided (default true)'),
+		value: createStringType(0, COMPONENT_TEXT_INPUT_VALUE_MAX_LENGTH)
+			.optional()
+			.describe(`Pre-filled value (max ${COMPONENT_TEXT_INPUT_VALUE_MAX_LENGTH} characters)`),
+		placeholder: createStringType(0, COMPONENT_TEXT_INPUT_PLACEHOLDER_MAX_LENGTH)
+			.optional()
+			.describe(
+				`Placeholder text shown while the input is empty (max ${COMPONENT_TEXT_INPUT_PLACEHOLDER_MAX_LENGTH} characters)`,
+			),
+	})
+	.strict()
+	.superRefine((input, ctx) => {
+		if (input.min_length !== undefined && input.max_length !== undefined && input.min_length > input.max_length) {
+			ctx.addIssue({
+				code: 'custom',
+				message: 'min_length cannot exceed max_length',
+				path: ['min_length'],
+			});
+		}
+	});
+
+export type MessageComponentTextInput = z.infer<typeof MessageComponentTextInputSchema>;
 
 export const MessageComponentActionRowSchema = z
 	.object({

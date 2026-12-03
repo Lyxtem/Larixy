@@ -21,13 +21,13 @@ import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import type {WebhookRepository} from '@app/api/webhook/WebhookRepository';
 import type {WebhookRequestService} from '@app/api/webhook/WebhookRequestService';
 import {MessageFlags} from '@larixy/constants/src/ChannelConstants';
-import {InteractionCallbackTypes} from '@larixy/constants/src/InteractionConstants';
+import {InteractionCallbackTypes, InteractionTypes} from '@larixy/constants/src/InteractionConstants';
+import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
 import {BotsCannotCreateInteractionsError} from '@larixy/errors/src/domains/interaction/BotsCannotCreateInteractionsError';
 import {InteractionAlreadyRespondedError} from '@larixy/errors/src/domains/interaction/InteractionAlreadyRespondedError';
 import {InteractionComponentNotFoundError} from '@larixy/errors/src/domains/interaction/InteractionComponentNotFoundError';
 import {InteractionNotRespondedError} from '@larixy/errors/src/domains/interaction/InteractionNotRespondedError';
-import {InteractionTypeNotImplementedError} from '@larixy/errors/src/domains/interaction/InteractionTypeNotImplementedError';
 import {MessageNotInteractiveError} from '@larixy/errors/src/domains/interaction/MessageNotInteractiveError';
 import {UnknownInteractionError} from '@larixy/errors/src/domains/interaction/UnknownInteractionError';
 import type {MessageResponse} from '@larixy/schema/src/domains/message/MessageResponseSchemas';
@@ -63,6 +63,10 @@ class FakeCache {
 		const entry = this.entries.get(key);
 		if (!entry) return -2;
 		return Math.max(0, Math.floor((entry.expiresAt - Date.now()) / 1000));
+	}
+
+	async delete(key: string): Promise<void> {
+		this.entries.delete(key);
 	}
 
 	expireNow(key: string): void {
@@ -241,6 +245,52 @@ async function createButtonInteraction(harness: Harness): Promise<{interactionId
 		requestCache,
 	});
 	return {interactionId: harness.lastInteractionId(), token: harness.lastToken()};
+}
+
+const MODAL_DEFINITION = {
+	custom_id: 'apply_form',
+	title: 'Apply',
+	components: [
+		{
+			type: 1 as const,
+			components: [
+				{type: 4 as const, custom_id: 'name', style: 1 as const, label: 'Name', min_length: 2, max_length: 10},
+			],
+		},
+		{
+			type: 1 as const,
+			components: [{type: 4 as const, custom_id: 'bio', style: 2 as const, label: 'Bio', required: false}],
+		},
+	],
+};
+
+// Creates a button interaction and answers it with a modal (callback type
+// 9), returning the ids a client would learn from the MODAL_CREATE event.
+async function openModal(harness: Harness): Promise<{interactionId: bigint; token: string; modalId: string}> {
+	const {interactionId, token} = await createButtonInteraction(harness);
+	await harness.service.handleCallback({
+		interactionId,
+		token,
+		body: {type: InteractionCallbackTypes.MODAL, data: MODAL_DEFINITION},
+		requestCache,
+	});
+	const dispatch = harness.dispatchPresence.mock.calls.find((args) => args[0]?.event === 'MODAL_CREATE')?.[0] as {
+		data: {modal_id: string};
+	};
+	if (!dispatch) throw new Error('MODAL_CREATE was not dispatched');
+	return {interactionId, token, modalId: dispatch.data.modal_id};
+}
+
+function modalSubmitData(modalId: string, values: Array<{custom_id: string; value: string}>) {
+	return {
+		type: InteractionTypes.MODAL_SUBMIT,
+		modal_id: modalId,
+		custom_id: 'apply_form',
+		components: values.map((entry) => ({
+			type: 1 as const,
+			components: [{type: 4 as const, custom_id: entry.custom_id, value: entry.value}],
+		})),
+	};
 }
 
 describe('InteractionService lifecycle', () => {
@@ -458,23 +508,160 @@ describe('InteractionService lifecycle', () => {
 		expect(harness.editMessage).toHaveBeenCalledTimes(1);
 	});
 
-	it('rejects the reserved modal callback type without consuming the interaction', async () => {
+	it('opens a modal on a type 9 callback: stores the session, marks the interaction responded and dispatches MODAL_CREATE to the user', async () => {
 		const harness = createHarness();
-		const {interactionId, token} = await createButtonInteraction(harness);
+		const {interactionId, token, modalId} = await openModal(harness);
+		const session = harness.cache.peek<{custom_id: string; user_id: string; origin_interaction_id: string}>(
+			`modal_session:${modalId}`,
+		);
+		expect(session).not.toBeNull();
+		expect(session?.custom_id).toBe('apply_form');
+		expect(session?.user_id).toBe(HUMAN_ID.toString());
+		expect(session?.origin_interaction_id).toBe(interactionId.toString());
+		const stored = harness.cache.peek<{responded: boolean; response_kind: string}>(`interaction:${interactionId}`);
+		expect(stored?.responded).toBe(true);
+		expect(stored?.response_kind).toBe('modal');
+		const dispatch = harness.dispatchPresence.mock.calls.find((args) => args[0]?.event === 'MODAL_CREATE')?.[0] as {
+			userId: UserID;
+			data: {interaction_id: string; modal_id: string; custom_id: string; title: string};
+		};
+		expect(dispatch.userId).toBe(HUMAN_ID);
+		expect(dispatch.data.interaction_id).toBe(interactionId.toString());
+		expect(dispatch.data.modal_id).toBe(modalId);
+		expect(dispatch.data.custom_id).toBe('apply_form');
+		expect(dispatch.data.title).toBe('Apply');
+		// Opening a modal creates no message, and the modal response cannot
+		// be edited through @original afterwards.
+		expect(harness.sendMessage).not.toHaveBeenCalled();
 		await expect(
-			harness.service.handleCallback({
-				interactionId,
-				token,
-				body: {type: InteractionCallbackTypes.MODAL, data: {}},
-				requestCache,
-			}),
-		).rejects.toBeInstanceOf(InteractionTypeNotImplementedError);
-		await harness.service.handleCallback({
-			interactionId,
-			token,
-			body: {type: InteractionCallbackTypes.DEFERRED_UPDATE_MESSAGE},
+			harness.service.editOriginalMessage({interactionId, token, data: {content: 'Nope'}, requestCache}),
+		).rejects.toBeInstanceOf(InteractionNotRespondedError);
+	});
+
+	it('turns a valid modal submission into a type 5 interaction dispatched to the application', async () => {
+		const harness = createHarness();
+		const {modalId} = await openModal(harness);
+		await harness.service.createModalSubmitInteraction({
+			user: humanUser(),
+			viewer: humanViewer,
+			data: modalSubmitData(modalId, [{custom_id: 'name', value: 'Lyxtem'}]),
 			requestCache,
 		});
+		const submitId = harness.lastInteractionId();
+		const stored = harness.cache.peek<{type: number; modal_values: Record<string, string> | null}>(
+			`interaction:${submitId}`,
+		);
+		expect(stored?.type).toBe(InteractionTypes.MODAL_SUBMIT);
+		expect(stored?.modal_values).toEqual({name: 'Lyxtem'});
+		const dispatch = harness.dispatchPresence.mock.calls
+			.filter((args) => args[0]?.event === 'INTERACTION_CREATE')
+			.at(-1)?.[0] as {
+			userId: UserID;
+			data: {
+				type: number;
+				data: {custom_id: string; components: Array<{components: Array<{custom_id: string; value: string}>}>};
+			};
+		};
+		expect(dispatch.userId).toBe(BOT_ID);
+		expect(dispatch.data.type).toBe(InteractionTypes.MODAL_SUBMIT);
+		expect(dispatch.data.data.custom_id).toBe('apply_form');
+		expect(dispatch.data.data.components[0]?.components[0]).toMatchObject({custom_id: 'name', value: 'Lyxtem'});
+	});
+
+	it('rejects a modal callback on a modal submit interaction', async () => {
+		const harness = createHarness();
+		const {modalId} = await openModal(harness);
+		await harness.service.createModalSubmitInteraction({
+			user: humanUser(),
+			viewer: humanViewer,
+			data: modalSubmitData(modalId, [{custom_id: 'name', value: 'Lyxtem'}]),
+			requestCache,
+		});
+		const submitId = harness.lastInteractionId();
+		const submitToken = (
+			harness.dispatchPresence.mock.calls.filter((args) => args[0]?.event === 'INTERACTION_CREATE').at(-1)?.[0]
+				.data as {token: string}
+		).token;
+		const error = await harness.service
+			.handleCallback({
+				interactionId: submitId,
+				token: submitToken,
+				body: {type: InteractionCallbackTypes.MODAL, data: MODAL_DEFINITION},
+				requestCache,
+			})
+			.catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(InputValidationError);
+		expect((error as InputValidationError).getLocalizedErrors()?.[0]?.code).toBe(
+			ValidationErrorCodes.INTERACTION_MODAL_NOT_ALLOWED,
+		);
+	});
+
+	it('rejects modal submissions for unknown sessions and for sessions owned by another user', async () => {
+		const harness = createHarness();
+		const {modalId} = await openModal(harness);
+		await expect(
+			harness.service.createModalSubmitInteraction({
+				user: humanUser(),
+				viewer: humanViewer,
+				data: modalSubmitData('424242', [{custom_id: 'name', value: 'Lyxtem'}]),
+				requestCache,
+			}),
+		).rejects.toBeInstanceOf(UnknownInteractionError);
+		const otherUser = humanUser({id: createUserID(777n)});
+		await expect(
+			harness.service.createModalSubmitInteraction({
+				user: otherUser,
+				viewer: {kind: 'user', userId: otherUser.id, bot: false, capable: true},
+				data: modalSubmitData(modalId, [{custom_id: 'name', value: 'Lyxtem'}]),
+				requestCache,
+			}),
+		).rejects.toBeInstanceOf(UnknownInteractionError);
+	});
+
+	it('validates modal submissions against the stored definition', async () => {
+		const harness = createHarness();
+		const {modalId} = await openModal(harness);
+		const submit = (values: Array<{custom_id: string; value: string}>) =>
+			harness.service
+				.createModalSubmitInteraction({user: humanUser(), viewer: humanViewer, data: modalSubmitData(modalId, values), requestCache})
+				.catch((caught: unknown) => caught);
+		const unknownField = await submit([{custom_id: 'nope', value: 'x'}]);
+		expect(unknownField).toBeInstanceOf(InputValidationError);
+		expect((unknownField as InputValidationError).getLocalizedErrors()?.[0]?.code).toBe(
+			ValidationErrorCodes.INTERACTION_MODAL_FIELD_NOT_ALLOWED,
+		);
+		const missingRequired = await submit([{custom_id: 'bio', value: 'hello'}]);
+		expect(missingRequired).toBeInstanceOf(InputValidationError);
+		expect((missingRequired as InputValidationError).getLocalizedErrors()?.[0]?.code).toBe(
+			ValidationErrorCodes.INTERACTION_MODAL_FIELD_REQUIRED,
+		);
+		const invalidLength = await submit([{custom_id: 'name', value: 'L'}]);
+		expect(invalidLength).toBeInstanceOf(InputValidationError);
+		expect((invalidLength as InputValidationError).getLocalizedErrors()?.[0]?.code).toBe(
+			ValidationErrorCodes.INTERACTION_MODAL_FIELD_INVALID_LENGTH,
+		);
+		// Failed validation does not consume the session.
+		expect(harness.cache.peek(`modal_session:${modalId}`)).not.toBeNull();
+	});
+
+	it('consumes the modal session on submit: a second submission is an unknown interaction', async () => {
+		const harness = createHarness();
+		const {modalId} = await openModal(harness);
+		await harness.service.createModalSubmitInteraction({
+			user: humanUser(),
+			viewer: humanViewer,
+			data: modalSubmitData(modalId, [{custom_id: 'name', value: 'Lyxtem'}]),
+			requestCache,
+		});
+		expect(harness.cache.peek(`modal_session:${modalId}`)).toBeNull();
+		await expect(
+			harness.service.createModalSubmitInteraction({
+				user: humanUser(),
+				viewer: humanViewer,
+				data: modalSubmitData(modalId, [{custom_id: 'name', value: 'Lyxtem'}]),
+				requestCache,
+			}),
+		).rejects.toBeInstanceOf(UnknownInteractionError);
 	});
 
 	it('requires an initial response before follow-ups, then sends them as the application', async () => {

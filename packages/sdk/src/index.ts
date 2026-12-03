@@ -47,6 +47,7 @@ export {
 	ButtonBuilder,
 	ContainerBuilder,
 	EmbedBuilder,
+	ModalBuilder,
 	PermissionsBitField,
 	PermissionFlags,
 	ALL_PERMISSIONS,
@@ -54,6 +55,7 @@ export {
 	StringSelectMenuBuilder,
 	StringSelectMenuOptionBuilder,
 	TextDisplayBuilder,
+	TextInputBuilder,
 	inviteUrl,
 } from './builders/index';
 export type {InviteUrlOptions, PermissionFlag, PermissionResolvable} from './builders/index';

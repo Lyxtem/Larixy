@@ -3,6 +3,7 @@
 import {createHash, randomBytes, timingSafeEqual} from 'node:crypto';
 import {
 	createChannelID,
+	createGuildID,
 	createMessageID,
 	createUserID,
 	createWebhookID,
@@ -31,7 +32,11 @@ import {mapUserToPartialResponse} from '@app/api/user/UserMappers';
 import type {WebhookRepository} from '@app/api/webhook/WebhookRepository';
 import type {WebhookRequestService} from '@app/api/webhook/WebhookRequestService';
 import {MessageFlags, MessageTypes} from '@larixy/constants/src/ChannelConstants';
-import {ComponentTypes, NATIVE_CUSTOM_ID_PREFIX} from '@larixy/constants/src/ComponentConstants';
+import {
+	COMPONENT_TEXT_INPUT_VALUE_MAX_LENGTH,
+	ComponentTypes,
+	NATIVE_CUSTOM_ID_PREFIX,
+} from '@larixy/constants/src/ComponentConstants';
 import {
 	INTERACTION_CREATE_EVENT,
 	INTERACTION_EPHEMERAL_MESSAGE_EVENT,
@@ -39,6 +44,7 @@ import {
 	INTERACTION_TOKEN_TTL_SECONDS,
 	InteractionCallbackTypes,
 	InteractionTypes,
+	MODAL_CREATE_EVENT,
 } from '@larixy/constants/src/InteractionConstants';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
@@ -46,7 +52,6 @@ import {BotsCannotCreateInteractionsError} from '@larixy/errors/src/domains/inte
 import {InteractionAlreadyRespondedError} from '@larixy/errors/src/domains/interaction/InteractionAlreadyRespondedError';
 import {InteractionComponentNotFoundError} from '@larixy/errors/src/domains/interaction/InteractionComponentNotFoundError';
 import {InteractionNotRespondedError} from '@larixy/errors/src/domains/interaction/InteractionNotRespondedError';
-import {InteractionTypeNotImplementedError} from '@larixy/errors/src/domains/interaction/InteractionTypeNotImplementedError';
 import {MessageNotInteractiveError} from '@larixy/errors/src/domains/interaction/MessageNotInteractiveError';
 import {UnknownInteractionError} from '@larixy/errors/src/domains/interaction/UnknownInteractionError';
 import type {LoggerInterface} from '@larixy/logger/src/LoggerInterface';
@@ -54,9 +59,16 @@ import type {
 	InteractionCallbackData,
 	InteractionCallbackRequest,
 	InteractionCreateRequest,
+	InteractionModalCallbackData,
+	InteractionModalSubmitRequest,
+	InteractionModalSubmitRow,
+	InteractionModalTextInputRow,
 	InteractionOriginalMessageUpdate,
 } from '@larixy/schema/src/domains/interaction/InteractionSchemas';
-import type {MessageComponentStringSelect} from '@larixy/schema/src/domains/message/ComponentSchemas';
+import type {
+	MessageComponentStringSelect,
+	MessageComponentTextInput,
+} from '@larixy/schema/src/domains/message/ComponentSchemas';
 import type {MessageEmbedResponse} from '@larixy/schema/src/domains/message/EmbedSchemas';
 import type {RichEmbedRequest} from '@larixy/schema/src/domains/message/MessageRequestSchemas';
 import type {MessageResponse} from '@larixy/schema/src/domains/message/MessageResponseSchemas';
@@ -77,7 +89,9 @@ function getLogger(): LoggerInterface {
 //   delivered only to the interacting user's sessions and kept on the record.
 // - 'update': the response edited the original message in place (callback
 //   type 7, or a type 6 deferral); @original addresses the original message.
-type InteractionResponseKind = 'message' | 'ephemeral' | 'update';
+// - 'modal': the response opened a modal for the interacting user (callback
+//   type 9). There is no response message, so @original cannot edit one.
+type InteractionResponseKind = 'message' | 'ephemeral' | 'update' | 'modal';
 
 // The interaction record stored in the TTL cache (Valkey) for
 // INTERACTION_TOKEN_TTL_SECONDS. Only the token HASH is ever stored; the
@@ -87,6 +101,7 @@ type InteractionResponseKind = 'message' | 'ephemeral' | 'update';
 interface StoredInteraction {
 	id: string;
 	token_hash: string;
+	type: number;
 	application_id: string;
 	webhook_id: string | null;
 	user_id: string;
@@ -94,8 +109,9 @@ interface StoredInteraction {
 	guild_id: string | null;
 	message_id: string;
 	custom_id: string;
-	component_type: number;
+	component_type: number | null;
 	values: Array<string> | null;
+	modal_values: Record<string, string> | null;
 	responded: boolean;
 	response_kind: InteractionResponseKind | null;
 	response_message_id: string | null;
@@ -118,6 +134,28 @@ export interface InteractionServiceDeps {
 
 function interactionCacheKey(interactionId: string): string {
 	return `interaction:${interactionId}`;
+}
+
+// A pending modal session, stored when an application answers an
+// interaction with a modal (callback type 9) and consumed by the modal
+// submission. It carries the modal definition the submitted values are
+// validated against, plus everything needed to turn the submission into a
+// modal submit interaction for the same application.
+interface StoredModalSession {
+	custom_id: string;
+	title: string;
+	components: Array<InteractionModalTextInputRow>;
+	application_id: string;
+	webhook_id: string | null;
+	user_id: string;
+	channel_id: string;
+	guild_id: string | null;
+	message_id: string;
+	origin_interaction_id: string;
+}
+
+function modalSessionCacheKey(modalId: string): string {
+	return `modal_session:${modalId}`;
 }
 
 function hashInteractionToken(token: string): string {
@@ -273,6 +311,7 @@ export class InteractionService {
 		const record: StoredInteraction = {
 			id: interactionId.toString(),
 			token_hash: hashInteractionToken(token),
+			type: InteractionTypes.MESSAGE_COMPONENT,
 			application_id: applicationId.toString(),
 			webhook_id: webhookId,
 			user_id: user.id.toString(),
@@ -282,6 +321,7 @@ export class InteractionService {
 			custom_id: data.custom_id,
 			component_type: data.component_type,
 			values,
+			modal_values: null,
 			responded: false,
 			response_kind: null,
 			response_message_id: null,
@@ -302,6 +342,95 @@ export class InteractionService {
 		});
 	}
 
+	// POST /interactions with a modal submission body (type 5). Validates
+	// the submitted values against the modal definition stored when the
+	// modal was opened, consumes the single-use modal session, and turns
+	// the submission into a regular interaction delivered to the
+	// application exactly like a component interaction.
+	async createModalSubmitInteraction(params: {
+		user: User;
+		viewer: ThreadViewer;
+		data: InteractionModalSubmitRequest;
+		requestCache: RequestCache;
+	}): Promise<void> {
+		const {user, viewer, data, requestCache} = params;
+		if (user.isBot) {
+			throw new BotsCannotCreateInteractionsError();
+		}
+		const sessionKey = modalSessionCacheKey(data.modal_id);
+		const session = await this.deps.cacheService.get<StoredModalSession>(sessionKey);
+		if (session === null || session.user_id !== user.id.toString() || session.custom_id !== data.custom_id) {
+			throw new UnknownInteractionError();
+		}
+		const modalValues = this.validateModalValues(session, data.components);
+		// The session is single-use: it is consumed once the values have
+		// validated, before the interaction is created.
+		await this.deps.cacheService.delete(sessionKey);
+
+		const channelId = createChannelID(BigInt(session.channel_id));
+		const messageId = createMessageID(BigInt(session.message_id));
+		// Same lookup as createInteraction: it proves the user can still
+		// view the channel and that the originating message exists.
+		const message = await this.deps.messageRequestService.getMessage({
+			userId: user.id,
+			viewer,
+			channelId,
+			messageId,
+			requestCache,
+		});
+		const webhookId = message.webhook_id ?? null;
+		const authorIsBot = message.author.bot === true;
+		const authorIsSystem = message.author.system === true;
+		if (webhookId === null && !authorIsBot && !authorIsSystem) {
+			throw new MessageNotInteractiveError();
+		}
+		const guildId: GuildID | null = session.guild_id !== null ? createGuildID(BigInt(session.guild_id)) : null;
+		const applicationId = createUserID(BigInt(session.application_id));
+
+		const interactionId = await this.deps.snowflakeService.generate();
+		const token = randomBytes(INTERACTION_TOKEN_BYTE_LENGTH).toString('base64url');
+		const record: StoredInteraction = {
+			id: interactionId.toString(),
+			token_hash: hashInteractionToken(token),
+			type: InteractionTypes.MODAL_SUBMIT,
+			application_id: session.application_id,
+			webhook_id: session.webhook_id,
+			user_id: user.id.toString(),
+			channel_id: session.channel_id,
+			guild_id: session.guild_id,
+			message_id: session.message_id,
+			custom_id: session.custom_id,
+			component_type: null,
+			values: null,
+			modal_values: modalValues,
+			responded: false,
+			response_kind: null,
+			response_message_id: null,
+			ephemeral_message: null,
+			ephemeral_followups: [],
+		};
+		await this.deps.cacheService.set(interactionCacheKey(record.id), record, INTERACTION_TOKEN_TTL_SECONDS);
+
+		if (authorIsSystem && session.custom_id.startsWith(NATIVE_CUSTOM_ID_PREFIX)) {
+			await this.dispatchToNativeHandler({record, token, requestCache});
+			return;
+		}
+		const payload = await this.buildInteractionPayload({
+			record,
+			token,
+			message,
+			user,
+			guildId,
+			requestCache,
+			submitRows: data.components,
+		});
+		await this.deps.gatewayService.dispatchPresence({
+			userId: applicationId,
+			event: INTERACTION_CREATE_EVENT,
+			data: payload,
+		});
+	}
+
 	// POST /interactions/{interaction_id}/{token}/callback. The token is the
 	// only credential: exactly one initial response is accepted per
 	// interaction.
@@ -314,10 +443,18 @@ export class InteractionService {
 		const {body, requestCache} = params;
 		const record = await this.loadInteraction(params.interactionId, params.token);
 		if (body.type === InteractionCallbackTypes.MODAL) {
-			// Reserved in the protocol from day one; modals ship in a later
-			// phase. Rejected before the responded check so a bot probing the
-			// type always gets the same clear answer.
-			throw new InteractionTypeNotImplementedError();
+			// A modal opens as the response to a component interaction. A
+			// modal submit interaction can never be answered with another
+			// modal; that rejection runs before the responded check so the
+			// answer does not depend on the interaction state.
+			if (record.type === InteractionTypes.MODAL_SUBMIT) {
+				throw InputValidationError.fromCode('type', ValidationErrorCodes.INTERACTION_MODAL_NOT_ALLOWED);
+			}
+			if (record.responded) {
+				throw new InteractionAlreadyRespondedError();
+			}
+			await this.openModal({record, data: body.data});
+			return;
 		}
 		if (record.responded) {
 			throw new InteractionAlreadyRespondedError();
@@ -383,6 +520,10 @@ export class InteractionService {
 		const {data, requestCache} = params;
 		const record = await this.loadInteraction(params.interactionId, params.token);
 		if (!record.responded || record.response_kind === null) {
+			throw new InteractionNotRespondedError();
+		}
+		if (record.response_kind === 'modal') {
+			// A modal response has no message to edit.
 			throw new InteractionNotRespondedError();
 		}
 		if (record.response_kind === 'ephemeral') {
@@ -457,6 +598,100 @@ export class InteractionService {
 		return await this.sendApplicationMessage({record, data, requestCache});
 	}
 
+	// Answers an interaction by opening a modal for the interacting user:
+	// stores the pending modal session, marks the interaction responded,
+	// and pushes the modal definition to that user's sessions only. No
+	// message is created.
+	private async openModal(params: {record: StoredInteraction; data: InteractionModalCallbackData}): Promise<void> {
+		const {record, data} = params;
+		const modalId = await this.deps.snowflakeService.generate();
+		const session: StoredModalSession = {
+			custom_id: data.custom_id,
+			title: data.title,
+			components: data.components,
+			application_id: record.application_id,
+			webhook_id: record.webhook_id,
+			user_id: record.user_id,
+			channel_id: record.channel_id,
+			guild_id: record.guild_id,
+			message_id: record.message_id,
+			origin_interaction_id: record.id,
+		};
+		await this.deps.cacheService.set(
+			modalSessionCacheKey(modalId.toString()),
+			session,
+			INTERACTION_TOKEN_TTL_SECONDS,
+		);
+		record.responded = true;
+		record.response_kind = 'modal';
+		await this.saveInteraction(record);
+		await this.deps.gatewayService.dispatchPresence({
+			userId: createUserID(BigInt(record.user_id)),
+			event: MODAL_CREATE_EVENT,
+			data: {
+				interaction_id: record.id,
+				modal_id: modalId.toString(),
+				custom_id: data.custom_id,
+				title: data.title,
+				components: data.components,
+				channel_id: record.channel_id,
+				...(record.guild_id !== null ? {guild_id: record.guild_id} : {}),
+			},
+		});
+	}
+
+	// Validates submitted modal values against the stored modal definition
+	// and flattens them into a custom_id -> value map. Unknown fields,
+	// missing required fields and out-of-range lengths are rejected with
+	// the modal validation error codes.
+	private validateModalValues(
+		session: StoredModalSession,
+		rows: Array<InteractionModalSubmitRow>,
+	): Record<string, string> {
+		const definitions = new Map<string, MessageComponentTextInput>();
+		for (const row of session.components) {
+			for (const input of row.components) {
+				definitions.set(input.custom_id, input);
+			}
+		}
+		const submitted = new Map<string, string>();
+		for (const row of rows) {
+			for (const input of row.components) {
+				if (!definitions.has(input.custom_id)) {
+					throw InputValidationError.fromCode(
+						'components',
+						ValidationErrorCodes.INTERACTION_MODAL_FIELD_NOT_ALLOWED,
+					);
+				}
+				submitted.set(input.custom_id, input.value);
+			}
+		}
+		const values: Record<string, string> = {};
+		for (const [customId, definition] of definitions) {
+			const value = submitted.get(customId);
+			const required = definition.required ?? true;
+			if (value === undefined) {
+				if (required) {
+					throw InputValidationError.fromCode(customId, ValidationErrorCodes.INTERACTION_MODAL_FIELD_REQUIRED);
+				}
+				continue;
+			}
+			if (required && value.length === 0) {
+				throw InputValidationError.fromCode(customId, ValidationErrorCodes.INTERACTION_MODAL_FIELD_REQUIRED);
+			}
+			const minLength = definition.min_length ?? 0;
+			const maxLength = definition.max_length ?? COMPONENT_TEXT_INPUT_VALUE_MAX_LENGTH;
+			if (value.length < minLength || value.length > maxLength) {
+				throw InputValidationError.fromCode(
+					customId,
+					ValidationErrorCodes.INTERACTION_MODAL_FIELD_INVALID_LENGTH,
+				);
+			}
+			values[customId] = value;
+		}
+		return values;
+	}
+
 	private validateSelectValues(component: ComponentNode, values: Array<string> | undefined): Array<string> | null {
 		if (component.type !== ComponentTypes.STRING_SELECT) {
 			return null;
@@ -483,6 +718,10 @@ export class InteractionService {
 		user: User;
 		guildId: GuildID | null;
 		requestCache: RequestCache;
+		// The submitted rows of a modal submit interaction. The record only
+		// stores the flattened value map, so the row shape of the payload
+		// comes from the submission request itself.
+		submitRows?: Array<InteractionModalSubmitRow>;
 	}): Promise<Record<string, unknown>> {
 		const {record, token, message, user, guildId, requestCache} = params;
 		let member: Record<string, unknown> | undefined;
@@ -495,12 +734,18 @@ export class InteractionService {
 		return {
 			id: record.id,
 			token,
-			type: InteractionTypes.MESSAGE_COMPONENT,
-			data: {
-				custom_id: record.custom_id,
-				component_type: record.component_type,
-				...(record.values !== null ? {values: record.values} : {}),
-			},
+			type: record.type,
+			data:
+				record.type === InteractionTypes.MODAL_SUBMIT
+					? {
+							custom_id: record.custom_id,
+							components: params.submitRows ?? [],
+						}
+					: {
+							custom_id: record.custom_id,
+							component_type: record.component_type,
+							...(record.values !== null ? {values: record.values} : {}),
+						},
 			message,
 			channel_id: record.channel_id,
 			...(record.guild_id !== null ? {guild_id: record.guild_id} : {}),
@@ -534,6 +779,7 @@ export class InteractionService {
 			customId: record.custom_id,
 			componentType: record.component_type,
 			values: record.values,
+			modalValues: record.modal_values,
 			respond: async (callback) => {
 				await this.handleCallback({interactionId: BigInt(record.id), token, body: callback, requestCache});
 			},
