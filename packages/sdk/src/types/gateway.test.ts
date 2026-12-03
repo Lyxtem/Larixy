@@ -95,7 +95,7 @@ const DOCUMENTED_EVENTS = [
 ] as const;
 
 /** Real events the app consumes that the docs do not list yet. */
-const KNOWN_UNDOCUMENTED_EVENTS = ['GUILD_HEALTH_UPDATE', 'OPERATOR_PASS_UPDATE'] as const;
+const KNOWN_UNDOCUMENTED_EVENTS = ['GUILD_HEALTH_UPDATE', 'INTERACTION_CREATE', 'OPERATOR_PASS_UPDATE'] as const;
 
 type AssertEqual<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 

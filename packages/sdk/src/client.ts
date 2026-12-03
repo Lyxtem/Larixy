@@ -4,6 +4,7 @@ import {ALL_PERMISSIONS, PermissionFlags, PermissionsBitField} from './builders/
 import {ClientCache} from './cache';
 import {Channel} from './entities/channel';
 import {Guild} from './entities/guild';
+import {Interaction} from './entities/interaction';
 import {GuildMember} from './entities/member';
 import {Message} from './entities/message';
 import {Role} from './entities/role';
@@ -73,6 +74,8 @@ export interface ClientEventMap {
 	resumed: Client;
 	messageCreate: Message;
 	messageUpdate: Message;
+	/** A user used a component on one of the bot's messages. */
+	interactionCreate: Interaction;
 	messageDelete: MessageDeleteInfo;
 	messageReactionAdd: MessageReactionPayload;
 	guildCreate: Guild;
@@ -318,6 +321,13 @@ export class Client extends TypedEmitter<ClientEventMap> {
 		});
 		gateway.on('MESSAGE_REACTION_ADD', (payload) => {
 			this.emit('messageReactionAdd', payload);
+		});
+		gateway.on('INTERACTION_CREATE', (payload) => {
+			const interaction = new Interaction(this, payload);
+			if (this.cacheEnabled && payload.user) {
+				this.cache.users.set(payload.user.id, new User(this, payload.user));
+			}
+			this.emit('interactionCreate', interaction);
 		});
 	}
 

@@ -1,37 +1,45 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import {componentToJSON, type ComponentResolvable} from '../builders/components';
 import {embedToJSON, type EmbedBuilder} from '../builders/embed';
 import type {RichEmbedRequest} from '../types/api.generated';
+import type {MessageComponentTopLevel} from '../types/components';
 import type {MessageCreatePayload} from '../types/gateway';
 import type {Snowflake} from '../types/index';
 import type {EditMessageBody, SendMessageBody} from '../rest/resources/messages';
 import {BaseEntity} from './base';
 import {User} from './user';
 
-/** What a send/reply accepts: a string, or a body with builders allowed as embeds. */
+/** What a send/reply accepts: a string, or a body with builders allowed as embeds and components. */
 export type MessageSendOptions =
 	| string
-	| (Omit<SendMessageBody, 'embeds'> & {embeds?: Array<RichEmbedRequest | EmbedBuilder>});
+	| (Omit<SendMessageBody, 'embeds' | 'components'> & {
+			embeds?: Array<RichEmbedRequest | EmbedBuilder>;
+			components?: ComponentResolvable[];
+	  });
 
 /** What an edit accepts. */
 export type MessageEditOptions =
 	| string
-	| (Omit<EditMessageBody, 'embeds'> & {embeds?: Array<RichEmbedRequest | EmbedBuilder>});
+	| (Omit<EditMessageBody, 'embeds' | 'components'> & {
+			embeds?: Array<RichEmbedRequest | EmbedBuilder>;
+			components?: ComponentResolvable[];
+	  });
 
 export function normalizeSendOptions(options: MessageSendOptions): SendMessageBody {
 	if (typeof options === 'string') {
 		return {content: options};
 	}
-	const {embeds, ...rest} = options;
-	return {...rest, embeds: embeds?.map(embedToJSON)};
+	const {embeds, components, ...rest} = options;
+	return {...rest, embeds: embeds?.map(embedToJSON), components: components?.map(componentToJSON)};
 }
 
 export function normalizeEditOptions(options: MessageEditOptions): EditMessageBody {
 	if (typeof options === 'string') {
 		return {content: options};
 	}
-	const {embeds, ...rest} = options;
-	return {...rest, embeds: embeds?.map(embedToJSON)};
+	const {embeds, components, ...rest} = options;
+	return {...rest, embeds: embeds?.map(embedToJSON), components: components?.map(componentToJSON)};
 }
 
 /** A message in a channel. */
@@ -68,6 +76,11 @@ export class Message extends BaseEntity<MessageCreatePayload> {
 
 	get embeds(): RichEmbedRequest[] {
 		return (this.raw.embeds ?? []) as RichEmbedRequest[];
+	}
+
+	/** The message's component tree (buttons, selects, layout), when it carries components. */
+	get components(): MessageComponentTopLevel[] {
+		return this.raw.components ?? [];
 	}
 
 	get createdAt(): Date {

@@ -26,12 +26,34 @@ export {
 	Channel,
 	Guild,
 	GuildMember,
+	Interaction,
 	Message,
 	Role,
 	User,
 	normalizeEditOptions,
+	normalizeInteractionResponse,
 	normalizeSendOptions,
 } from './entities/index';
-export type {MessageEditOptions, MessageSendOptions, UserRaw} from './entities/index';
-export {EmbedBuilder, PermissionsBitField, PermissionFlags, ALL_PERMISSIONS, inviteUrl} from './builders/index';
+export type {
+	InteractionReplyOptions,
+	InteractionResponseOptions,
+	InteractionUpdateOptions,
+	MessageEditOptions,
+	MessageSendOptions,
+	UserRaw,
+} from './entities/index';
+export {
+	ActionRowBuilder,
+	ButtonBuilder,
+	ContainerBuilder,
+	EmbedBuilder,
+	PermissionsBitField,
+	PermissionFlags,
+	ALL_PERMISSIONS,
+	SeparatorBuilder,
+	StringSelectMenuBuilder,
+	StringSelectMenuOptionBuilder,
+	TextDisplayBuilder,
+	inviteUrl,
+} from './builders/index';
 export type {InviteUrlOptions, PermissionFlag, PermissionResolvable} from './builders/index';

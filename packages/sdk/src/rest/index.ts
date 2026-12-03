@@ -6,8 +6,8 @@
  * API errors and the per-resource methods.
  */
 
-export {LarixyAPIError, LarixyRateLimitError} from './errors';
-export type {ApiFieldError} from './errors';
+export {InteractionErrorCodes, LarixyAPIError, LarixyRateLimitError} from './errors';
+export type {ApiFieldError, InteractionErrorCode} from './errors';
 export {RestTransport} from './transport';
 export type {RequestOptions, RestTransportOptions} from './transport';
 export {RESTClient} from './client';
@@ -19,6 +19,8 @@ export {GuildsResource} from './resources/guilds';
 export {ChannelsResource} from './resources/channels';
 export {MessagesResource} from './resources/messages';
 export type {EditMessageBody, SendMessageBody} from './resources/messages';
+export {InteractionsResource} from './resources/interactions';
+export type {InteractionCallbackBody, InteractionCallbackData, InteractionFollowupBody, InteractionOriginalEditBody} from './resources/interactions';
 export {InvitesResource} from './resources/invites';
 export {WebhooksResource} from './resources/webhooks';
 export {DiscoveryResource} from './resources/discovery';

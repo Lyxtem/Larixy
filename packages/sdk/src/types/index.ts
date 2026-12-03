@@ -18,5 +18,6 @@ declare const snowflakeBrand: unique symbol;
 export type Snowflake = string & {readonly [snowflakeBrand]: true};
 
 export * from './api.generated';
+export * from './components';
 export * from './gateway';
 export * as Operations from './operations.generated';
