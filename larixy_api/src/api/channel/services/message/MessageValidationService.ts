@@ -18,6 +18,11 @@ import {
 	SENDABLE_MESSAGE_FLAGS,
 } from '@larixy/constants/src/ChannelConstants';
 import {
+	ComponentTypes,
+	MAX_ACTION_ROWS_PER_MESSAGE,
+	NATIVE_CUSTOM_ID_PREFIX,
+} from '@larixy/constants/src/ComponentConstants';
+import {
 	MAX_ATTACHMENTS_PER_MESSAGE,
 	MAX_EMBEDS_PER_MESSAGE,
 	MAX_MESSAGE_LENGTH_NON_PREMIUM,
@@ -29,6 +34,7 @@ import {CannotEditSystemMessageError} from '@larixy/errors/src/domains/channel/C
 import {CannotSendEmptyMessageError} from '@larixy/errors/src/domains/channel/CannotSendEmptyMessageError';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
 import type {GuildResponse} from '@larixy/schema/src/domains/guild/GuildResponseSchemas';
+import {collectComponentCustomIds} from '@larixy/schema/src/domains/message/ComponentSchemas';
 import {hasVisibleContent} from '@larixy/schema/src/primitives/MessageValidators';
 
 export class MessageValidationService {
@@ -41,11 +47,13 @@ export class MessageValidationService {
 			isUpdate?: boolean;
 			guildFeatures?: Iterable<string> | null;
 			messageAuthorType?: 'webhook';
+			existingMessageFlags?: number;
 		},
 	): void {
 		const isUpdate = options?.isUpdate ?? false;
 		const hasContent = data.content != null && hasVisibleContent(data.content);
 		const hasEmbeds = Boolean(data.embeds && data.embeds.length > 0);
+		const hasComponents = Boolean(data.components && data.components.length > 0);
 		const hasAttachments = Boolean(data.attachments && data.attachments.length > 0);
 		const hasFavoriteMeme = Boolean('favorite_meme_id' in data && data.favorite_meme_id != null);
 		const hasStickers = Boolean('sticker_ids' in data && data.sticker_ids != null && data.sticker_ids.length > 0);
@@ -63,9 +71,18 @@ export class MessageValidationService {
 				guildFeatures,
 			);
 		}
-		if (!hasContent && !hasEmbeds && !hasAttachments && !hasFavoriteMeme && !hasStickers && (!isUpdate || !hasFlags)) {
+		if (
+			!hasContent &&
+			!hasEmbeds &&
+			!hasComponents &&
+			!hasAttachments &&
+			!hasFavoriteMeme &&
+			!hasStickers &&
+			(!isUpdate || !hasFlags)
+		) {
 			throw new CannotSendEmptyMessageError();
 		}
+		this.validateMessageComponents(data, user, options, hasContent, hasEmbeds, hasComponents);
 		this.validateContentLength(data.content, user, guildFeatures, options?.messageAuthorType);
 		const modCtx = {
 			userId: user ? user.id : null,
@@ -134,6 +151,82 @@ export class MessageValidationService {
 			throw InputValidationError.fromCode('attachments', ValidationErrorCodes.TOO_MANY_FILES, {
 				maxFiles: maxAttachments,
 			});
+		}
+	}
+
+	/**
+	 * Message component rules that need request context the Zod schema does not
+	 * have: who the author is (only bots, webhooks, and system accounts may send
+	 * components), the reserved native custom_id prefix, the classic vs
+	 * components V2 mode split, and the irreversibility of the V2 flag on edit.
+	 * Tree-internal rules (limits, nesting, duplicate custom_ids) are enforced
+	 * by MessageComponentsSchema in @larixy/schema.
+	 */
+	private validateMessageComponents(
+		data: MessageRequest | MessageUpdateRequest,
+		user: User | null,
+		options:
+			| {
+					isUpdate?: boolean;
+					messageAuthorType?: 'webhook';
+					existingMessageFlags?: number;
+			  }
+			| undefined,
+		hasContent: boolean,
+		hasEmbeds: boolean,
+		hasComponents: boolean,
+	): void {
+		const isUpdate = options?.isUpdate ?? false;
+		const existingIsV2 = Boolean(
+			options?.existingMessageFlags && options.existingMessageFlags & MessageFlags.IS_COMPONENTS_V2,
+		);
+		const requestedV2 = Boolean(data.flags && data.flags & MessageFlags.IS_COMPONENTS_V2);
+		if (isUpdate && existingIsV2 && data.flags !== undefined && !requestedV2) {
+			throw InputValidationError.fromCode('flags', ValidationErrorCodes.COMPONENTS_V2_FLAG_CANNOT_BE_REMOVED);
+		}
+		// On an edit that does not touch flags, the existing mode carries over.
+		const effectiveV2 = requestedV2 || (isUpdate && data.flags === undefined && existingIsV2);
+		if (!hasComponents && !requestedV2 && !existingIsV2) {
+			return;
+		}
+		if (hasComponents) {
+			const components = data.components ?? [];
+			const isWebhook = options?.messageAuthorType === 'webhook';
+			const isSystem = user?.isSystem ?? false;
+			if (!isWebhook && !isSystem && !(user?.isBot ?? false)) {
+				throw InputValidationError.fromCode('components', ValidationErrorCodes.USERS_CANNOT_SEND_MESSAGE_COMPONENTS);
+			}
+			if (!isSystem) {
+				for (const customId of collectComponentCustomIds(components)) {
+					if (customId.startsWith(NATIVE_CUSTOM_ID_PREFIX)) {
+						throw InputValidationError.fromCode(
+							'components',
+							ValidationErrorCodes.MESSAGE_COMPONENT_CUSTOM_ID_PREFIX_RESERVED,
+						);
+					}
+				}
+			}
+			if (!effectiveV2) {
+				if (components.some((component) => component.type !== ComponentTypes.ACTION_ROW)) {
+					throw InputValidationError.fromCode(
+						'components',
+						ValidationErrorCodes.COMPONENTS_REQUIRE_V2_FLAG_OUTSIDE_ACTION_ROWS,
+					);
+				}
+				if (components.length > MAX_ACTION_ROWS_PER_MESSAGE) {
+					throw InputValidationError.fromCode('components', ValidationErrorCodes.TOO_MANY_COMPONENTS, {
+						maxComponents: MAX_ACTION_ROWS_PER_MESSAGE,
+					});
+				}
+			}
+		}
+		if (effectiveV2) {
+			if (hasContent) {
+				throw InputValidationError.fromCode('content', ValidationErrorCodes.COMPONENTS_V2_CANNOT_HAVE_CONTENT);
+			}
+			if (hasEmbeds) {
+				throw InputValidationError.fromCode('embeds', ValidationErrorCodes.COMPONENTS_V2_CANNOT_HAVE_EMBEDS);
+			}
 		}
 	}
 

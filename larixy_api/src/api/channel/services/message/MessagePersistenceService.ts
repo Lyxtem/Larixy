@@ -59,6 +59,7 @@ import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
 import type {GuildMemberResponse} from '@larixy/schema/src/domains/guild/GuildMemberSchemas';
 import type {GuildResponse} from '@larixy/schema/src/domains/guild/GuildResponseSchemas';
+import type {MessageComponentTopLevel} from '@larixy/schema/src/domains/message/ComponentSchemas';
 import type {RichEmbedRequest} from '@larixy/schema/src/domains/message/MessageRequestSchemas';
 import type {AllowedMentionsRequest} from '@larixy/schema/src/domains/message/SharedMessageSchemas';
 import {hasVisibleContent} from '@larixy/schema/src/primitives/MessageValidators';
@@ -120,6 +121,7 @@ interface CreateMessageParams {
 	content: string | null | undefined;
 	flags: number;
 	embeds?: Array<RichEmbedRequest>;
+	components?: Array<MessageComponentTopLevel>;
 	attachments?: Array<AttachmentToProcess>;
 	attachmentUploadUserId?: UserID;
 	uploadChannelId?: ChannelID;
@@ -424,6 +426,7 @@ export class MessagePersistenceService {
 			mention_channels: mentionData.mentionChannelIds.length > 0 ? new Set(mentionData.mentionChannelIds) : null,
 			attachments: messageAttachments.length > 0 ? messageAttachments : null,
 			embeds: allowEmbeds ? initialEmbeds : null,
+			components: params.components && params.components.length > 0 ? params.components : null,
 			sticker_items: processedStickers.length > 0 ? processedStickers : null,
 			message_reference: params.messageReference || null,
 			message_snapshots:
@@ -625,6 +628,10 @@ export class MessagePersistenceService {
 			const preservedFlags = message.flags & ~SENDABLE_MESSAGE_FLAGS;
 			const newFlags = data.flags & SENDABLE_MESSAGE_FLAGS;
 			updatedRowData.flags = preservedFlags | newFlags;
+			hasChanges = true;
+		}
+		if (data.components !== undefined) {
+			updatedRowData.components = data.components && data.components.length > 0 ? data.components : null;
 			hasChanges = true;
 		}
 		if (data.attachments !== undefined) {

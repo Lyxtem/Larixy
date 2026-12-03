@@ -118,19 +118,26 @@ export const MessageFlags = {
 	IS_CROSSPOST: 1 << 1,
 	SUPPRESS_EMBEDS: 1 << 2,
 	SOURCE_MESSAGE_DELETED: 1 << 3,
+	EPHEMERAL: 1 << 6,
 	SUPPRESS_NOTIFICATIONS: 1 << 12,
 	VOICE_MESSAGE: 1 << 13,
+	IS_COMPONENTS_V2: 1 << 15,
 } as const;
 export const MessageFlagsDescriptions: Record<keyof typeof MessageFlags, string> = {
 	CROSSPOSTED: 'This message has been published to channels that follow this announcement channel',
 	IS_CROSSPOST: 'This message was delivered from an announcement channel this channel follows',
 	SUPPRESS_EMBEDS: 'Do not include embeds when serialising this message',
 	SOURCE_MESSAGE_DELETED: 'The published message this copy came from has been deleted',
+	EPHEMERAL: 'This message is only visible to the user who triggered the interaction',
 	SUPPRESS_NOTIFICATIONS: 'This message will not trigger push or desktop notifications',
 	VOICE_MESSAGE: 'This message is a voice message',
+	IS_COMPONENTS_V2: 'This message uses the components V2 layout; content and embeds are disabled',
 };
 export const SENDABLE_MESSAGE_FLAGS =
-	MessageFlags.SUPPRESS_EMBEDS | MessageFlags.SUPPRESS_NOTIFICATIONS | MessageFlags.VOICE_MESSAGE;
+	MessageFlags.SUPPRESS_EMBEDS |
+	MessageFlags.SUPPRESS_NOTIFICATIONS |
+	MessageFlags.VOICE_MESSAGE |
+	MessageFlags.IS_COMPONENTS_V2;
 export const MessageAttachmentFlags = {
 	IS_SPOILER: 1 << 3,
 	CONTAINS_EXPLICIT_MEDIA: 1 << 4,

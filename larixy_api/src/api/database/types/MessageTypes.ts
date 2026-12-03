@@ -11,6 +11,7 @@ import type {
 	UserID,
 	WebhookID,
 } from '@app/api/BrandedTypes';
+import type {MessageComponentTopLevel} from '@larixy/schema/src/domains/message/ComponentSchemas';
 
 export interface MessageAttachment {
 	attachment_id: AttachmentID;
@@ -141,6 +142,8 @@ export interface MessageRow {
 	mention_channels: Set<ChannelID> | null;
 	attachments: Array<MessageAttachment> | null;
 	embeds: Array<MessageEmbed> | null;
+	// Optional: rows written before message components existed simply lack the field.
+	components?: Array<MessageComponentTopLevel> | null;
 	sticker_items: Array<MessageStickerItem> | null;
 	message_reference: MessageReference | null;
 	message_snapshots: Array<MessageSnapshot> | null;
@@ -168,6 +171,7 @@ export const MESSAGE_COLUMNS = [
 	'mention_channels',
 	'attachments',
 	'embeds',
+	'components',
 	'sticker_items',
 	'message_reference',
 	'message_snapshots',
