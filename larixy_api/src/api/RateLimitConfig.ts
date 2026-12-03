@@ -9,6 +9,7 @@ import {DonationRateLimitConfigs} from '@app/api/rate_limit_configs/DonationRate
 import {GuildRateLimitConfigs} from '@app/api/rate_limit_configs/GuildRateLimitConfig';
 import {GuildVisitRateLimitConfigs} from '@app/api/rate_limit_configs/GuildVisitRateLimitConfig';
 import {IntegrationRateLimitConfigs} from '@app/api/rate_limit_configs/IntegrationRateLimitConfig';
+import {InteractionRateLimitConfigs} from '@app/api/rate_limit_configs/InteractionRateLimitConfig';
 import {InviteRateLimitConfigs} from '@app/api/rate_limit_configs/InviteRateLimitConfig';
 import {MiscRateLimitConfigs} from '@app/api/rate_limit_configs/MiscRateLimitConfig';
 import {OAuthRateLimitConfigs} from '@app/api/rate_limit_configs/OAuthRateLimitConfig';
@@ -39,6 +40,7 @@ const rateLimitSections = [
 	StreamerRateLimitConfigs,
 	TemplateRateLimitConfigs,
 	InviteRateLimitConfigs,
+	InteractionRateLimitConfigs,
 	WebhookRateLimitConfigs,
 	IntegrationRateLimitConfigs,
 	StoreBillingRateLimitConfigs,

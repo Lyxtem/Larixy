@@ -22,8 +22,6 @@ import {ConnectionService} from '@app/api/connection/ConnectionService';
 import {OAuthConnectionService} from '@app/api/connection/OAuthConnectionService';
 import {DodoRepository} from '@app/api/dodo/DodoRepository';
 import {DodoService} from '@app/api/dodo/DodoService';
-import {PolarRepository} from '@app/api/polar/PolarRepository';
-import {PolarService} from '@app/api/polar/PolarService';
 import {DonationService} from '@app/api/donation/DonationService';
 import {DonationCheckoutService} from '@app/api/donation/services/DonationCheckoutService';
 import {DonationMagicLinkService} from '@app/api/donation/services/DonationMagicLinkService';
@@ -42,6 +40,7 @@ import {LiveKitService} from '@app/api/infrastructure/LiveKitService';
 import {LiveKitWebhookService} from '@app/api/infrastructure/LiveKitWebhookService';
 import {VoiceRoomStore} from '@app/api/infrastructure/VoiceRoomStore';
 import {SingleCommunityService} from '@app/api/instance/SingleCommunityService';
+import {InteractionService} from '@app/api/interaction/InteractionService';
 import {InviteRequestService} from '@app/api/invite/InviteRequestService';
 import {JobLedgerRepository} from '@app/api/jobs/JobLedgerRepository';
 import {createGuildStackServices, type GuildStackServices} from '@app/api/middleware/GuildStackServiceFactory';
@@ -69,7 +68,6 @@ import {
 	getApplicationAnalyticsRepository,
 	getApplicationDirectoryRepository,
 	getApplicationRepository,
-	getDeveloperTeamRepository,
 	getAssetDeletionQueue,
 	getAttachmentUploadTraceRepository,
 	getAvatarService,
@@ -78,6 +76,7 @@ import {
 	getChannelRepository,
 	getConnectionRepository,
 	getContactChangeLogService,
+	getDeveloperTeamRepository,
 	getDiscriminatorService,
 	getDonationRepository,
 	getEmailChangeRepository,
@@ -95,8 +94,8 @@ import {
 	getGuildDiscoveryRepository,
 	getGuildDiscoveryService,
 	getGuildPartnerProgramService,
-	getGuildVerificationService,
 	getGuildRepository,
+	getGuildVerificationService,
 	getInstanceConfigRepository,
 	getInviteRepository,
 	getKVAccountDeletionQueue,
@@ -130,9 +129,9 @@ import {
 	getVoiceRepository,
 	getWebhookRepository,
 } from '@app/api/middleware/ServiceSingletons';
-import {ApplicationService} from '@app/api/oauth/ApplicationService';
 import {ApplicationAnalyticsService} from '@app/api/oauth/ApplicationAnalyticsService';
 import {ApplicationDirectoryService} from '@app/api/oauth/ApplicationDirectoryService';
+import {ApplicationService} from '@app/api/oauth/ApplicationService';
 import {ApplicationVerificationService} from '@app/api/oauth/ApplicationVerificationService';
 import {DeveloperTeamService} from '@app/api/oauth/DeveloperTeamService';
 import {DeveloperTeamsRequestService} from '@app/api/oauth/DeveloperTeamsRequestService';
@@ -148,11 +147,11 @@ import {getReportSearchService} from '@app/api/SearchFactory';
 import {SearchService} from '@app/api/search/SearchService';
 import type {StoreEntitlementService} from '@app/api/store_billing/StoreEntitlementService';
 import {createStoreEntitlementService} from '@app/api/store_billing/StoreEntitlementServiceFactory';
+import {StreamerWebhookService} from '@app/api/streamer/events/StreamerWebhookService';
+import {StreamerConfigRepository} from '@app/api/streamer/StreamerConfigRepository';
 import {StreamerConfigService} from '@app/api/streamer/StreamerConfigService';
 import {StreamerGuildCreationService} from '@app/api/streamer/StreamerGuildCreationService';
 import {StreamerLinkService} from '@app/api/streamer/StreamerLinkService';
-import {StreamerWebhookService} from '@app/api/streamer/events/StreamerWebhookService';
-import {StreamerConfigRepository} from '@app/api/streamer/StreamerConfigRepository';
 import {StripeService} from '@app/api/stripe/StripeService';
 import {DiscordTemplateLookupService} from '@app/api/template/DiscordTemplateLookupService';
 import type {HonoEnv} from '@app/api/types/HonoEnv';
@@ -279,7 +278,6 @@ class RequestServices implements RequestScopedServices {
 	private cachedStoreEntitlementService: StoreEntitlementService | undefined;
 	private cachedDonationService: DonationService | undefined;
 	private cachedDodoService: DodoService | undefined;
-	private cachedPolarService: PolarService | undefined;
 	private cachedOperatorPassCheckoutService: OperatorPassCheckoutService | undefined;
 	private cachedUserService: UserService | undefined;
 	private cachedUserAccountRequestService: UserAccountRequestService | undefined;
@@ -290,6 +288,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedWebhookService: WebhookService | undefined;
 	private cachedChannelFollowService: ChannelFollowService | undefined;
 	private cachedWebhookRequestService: WebhookRequestService | undefined;
+	private cachedInteractionService: InteractionService | undefined;
 
 	constructor(
 		private readonly context: ApiContext,
@@ -509,6 +508,22 @@ class RequestServices implements RequestScopedServices {
 
 	get guildVerificationService() {
 		return getGuildVerificationService();
+	}
+
+	get interactionService(): InteractionService {
+		this.cachedInteractionService ??= new InteractionService({
+			cacheService: getCacheService(),
+			gatewayService: this.gatewayService,
+			snowflakeService: getSnowflakeService(),
+			userRepository: getUserRepository(),
+			guildRepository: this.requestGuildRepository,
+			userCacheService: getUserCacheService(),
+			channelRepository: this.channelRepository,
+			messageRequestService: this.messageRequestService,
+			webhookRepository: getWebhookRepository(),
+			webhookRequestService: this.webhookRequestService,
+		});
+		return this.cachedInteractionService;
 	}
 
 	get userVerificationService() {
@@ -957,7 +972,6 @@ class RequestServices implements RequestScopedServices {
 			getStoreBillingRepository(),
 			this.storeEntitlementService,
 			this.operatorPassServices,
-			new PolarRepository(),
 		);
 		return this.cachedStripeService;
 	}
@@ -997,16 +1011,6 @@ class RequestServices implements RequestScopedServices {
 			new DodoRepository(),
 		);
 		return this.cachedDodoService;
-	}
-
-	get polarService(): PolarService {
-		this.cachedPolarService ??= new PolarService(
-			getUserRepository(),
-			this.gatewayService,
-			getInstanceConfigRepository(),
-			new PolarRepository(),
-		);
-		return this.cachedPolarService;
 	}
 
 	get operatorPassEntitlementService(): OperatorPassEntitlementService | undefined {

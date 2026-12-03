@@ -53,6 +53,8 @@ core_event_map() ->
         <<"FAVORITE_MEME_UPDATE">> => favorite_meme_update,
         <<"INVITE_CREATE">> => invite_create,
         <<"INVITE_DELETE">> => invite_delete,
+        <<"INTERACTION_CREATE">> => interaction_create,
+        <<"INTERACTION_EPHEMERAL_MESSAGE">> => interaction_ephemeral_message,
         <<"PRESENCE_UPDATE">> => presence_update,
         <<"READY">> => ready,
         <<"RECENT_MENTION_DELETE">> => recent_mention_delete,

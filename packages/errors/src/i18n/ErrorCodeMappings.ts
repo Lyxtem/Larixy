@@ -141,6 +141,13 @@ export const ErrorCodeToI18nKey = {
 	[APIErrorCodes.VERIFICATION_ACCOUNT_ALREADY_APPLIED]: 'verification_program.account_already_applied',
 	[APIErrorCodes.VERIFICATION_ACCOUNT_ALREADY_VERIFIED]: 'verification_program.account_already_verified',
 	[APIErrorCodes.VERIFICATION_REAPPLY_COOLDOWN_ACTIVE]: 'verification_program.reapply_cooldown_active',
+	[APIErrorCodes.UNKNOWN_INTERACTION]: 'interactions.unknown_interaction',
+	[APIErrorCodes.BOTS_CANNOT_CREATE_INTERACTIONS]: 'interactions.bots_cannot_create',
+	[APIErrorCodes.INTERACTION_ALREADY_RESPONDED]: 'interactions.already_responded',
+	[APIErrorCodes.INTERACTION_NOT_RESPONDED]: 'interactions.not_responded',
+	[APIErrorCodes.INTERACTION_TYPE_NOT_IMPLEMENTED]: 'interactions.type_not_implemented',
+	[APIErrorCodes.MESSAGE_NOT_INTERACTIVE]: 'interactions.message_not_interactive',
+	[APIErrorCodes.INTERACTION_COMPONENT_NOT_FOUND]: 'interactions.component_not_found',
 	[APIErrorCodes.TEAM_NOT_FOUND]: 'team.not_found',
 	[APIErrorCodes.TEAM_MEMBER_NOT_FOUND]: 'team.member_not_found',
 	[APIErrorCodes.TEAM_LIMIT_REACHED]: 'team.limit_reached',
@@ -501,6 +508,7 @@ export const ErrorCodeToI18nKey = {
 	[ValidationErrorCodes.COMPONENTS_REQUIRE_V2_FLAG_OUTSIDE_ACTION_ROWS]:
 		'messages.components_require_v2_flag_outside_action_rows',
 	[ValidationErrorCodes.TOO_MANY_COMPONENTS]: 'messages.too_many_components',
+	[ValidationErrorCodes.INTERACTION_SELECT_VALUE_NOT_ALLOWED]: 'interactions.select_value_not_allowed',
 	[ValidationErrorCodes.TOO_MANY_EMBEDS]: 'embeds.too_many_embeds',
 	[ValidationErrorCodes.TOO_LARGE]: 'limits.synced_preferences_too_large',
 	[ValidationErrorCodes.CANNOT_REFERENCE_ATTACHMENTS_WITHOUT_ATTACHMENTS]:

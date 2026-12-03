@@ -1434,6 +1434,7 @@ impl<T: Transport> MessagesShard<T> {
             mention_channels: (!mention_channels.is_empty()).then_some(mention_channels),
             users: (!users.is_empty()).then_some(users),
             embeds,
+            components: message.components.clone(),
             attachments,
             stickers,
             reactions: context.reactions.get(&message.message_id).cloned(),
@@ -3624,6 +3625,7 @@ impl From<MessageDbRow> for Message {
             embeds: row
                 .embeds
                 .map(|v| v.into_iter().map(convert_embed).collect()),
+            components: None,
             sticker_items: row
                 .sticker_items
                 .map(|v| v.into_iter().map(convert_sticker_item).collect()),
