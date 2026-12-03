@@ -26,6 +26,7 @@ import {GeolocationController} from '@app/api/geolocation/GeolocationController'
 import {GifController} from '@app/api/gif/GifController';
 import {GuildController} from '@app/api/guild/controllers/index';
 import {InstanceController} from '@app/api/instance/InstanceController';
+import {InteractionController} from '@app/api/interaction/InteractionController';
 import {InviteController} from '@app/api/invite/InviteController';
 import {DeveloperTeamsController} from '@app/api/oauth/DeveloperTeamsController';
 import {OAuth2ApplicationsController} from '@app/api/oauth/OAuth2ApplicationsController';
@@ -33,7 +34,6 @@ import {OAuth2Controller} from '@app/api/oauth/OAuth2Controller';
 import {OpenAPIController} from '@app/api/openapi/OpenAPIController';
 import {OperatorPassController} from '@app/api/operator_pass/OperatorPassController';
 import {OperatorPassInternalController} from '@app/api/operator_pass/OperatorPassInternalController';
-import {PolarController} from '@app/api/polar/PolarController';
 import {PremiumController} from '@app/api/premium/PremiumController';
 import {ReadStateController} from '@app/api/read_state/ReadStateController';
 import {ReportController} from '@app/api/report/ReportController';
@@ -77,6 +77,7 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	FavoriteGifController(routes);
 	FavoriteMemeController(routes);
 	InviteController(routes);
+	InteractionController(routes);
 	ReadStateController(routes);
 	ReportController(routes);
 	GuildController(routes);
@@ -106,6 +107,5 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	}
 	StripeController(routes);
 	DodoController(routes);
-	PolarController(routes);
 	AttachmentMediaController(routes);
 }

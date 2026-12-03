@@ -229,6 +229,8 @@ pub struct Message {
     pub attachments: Option<Vec<MessageAttachment>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub embeds: Option<Vec<MessageEmbed>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub components: Option<Vec<serde_json::Value>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sticker_items: Option<Vec<MessageStickerItem>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -473,6 +475,8 @@ pub struct ApiMessageResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub users: Option<Vec<ApiUserPartial>>,
     pub embeds: Vec<ApiMessageEmbedResponse>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub components: Option<Vec<serde_json::Value>>,
     pub attachments: Vec<ApiMessageAttachmentResponse>,
     pub stickers: Vec<ApiMessageStickerResponse>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -800,6 +804,7 @@ mod tests {
             mention_channels: None,
             users: None,
             embeds: Vec::new(),
+            components: None,
             attachments: Vec::new(),
             stickers: Vec::new(),
             reactions: None,

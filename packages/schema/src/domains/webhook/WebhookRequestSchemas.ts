@@ -13,6 +13,7 @@ import {
 	THREAD_NAME_MIN_LENGTH,
 } from '@larixy/constants/src/ThreadConstants';
 import {ClientUploadedAttachmentRequest} from '@larixy/schema/src/domains/message/AttachmentSchemas';
+import {MessageComponentsSchema} from '@larixy/schema/src/domains/message/ComponentSchemas';
 import {
 	MessageContentRequest,
 	MessageNonceRequest,
@@ -94,6 +95,9 @@ const WebhookMessageRequestBase = z
 			'Reference to another message (for replies or forwards)',
 		),
 		allowed_mentions: AllowedMentionsRequest.nullish().describe('Controls which mentions trigger notifications'),
+		components: MessageComponentsSchema.optional().describe(
+			'Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them',
+		),
 		flags: createBitflagInt32Type(
 			MessageFlags,
 			MessageFlagsDescriptions,
