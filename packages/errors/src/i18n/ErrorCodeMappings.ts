@@ -348,11 +348,6 @@ export const ErrorCodeToI18nKey = {
 	[APIErrorCodes.DODO_NO_SUBSCRIPTION]: 'dodo.no_subscription_found',
 	[APIErrorCodes.DODO_WEBHOOK_SIGNATURE_INVALID]: 'dodo.webhook_signature_invalid',
 	[APIErrorCodes.DODO_WEBHOOK_SIGNATURE_MISSING]: 'dodo.webhook_signature_missing',
-	[APIErrorCodes.POLAR_ERROR]: 'polar.error',
-	[APIErrorCodes.POLAR_NOT_AVAILABLE]: 'polar.not_available',
-	[APIErrorCodes.POLAR_NO_SUBSCRIPTION]: 'polar.no_subscription_found',
-	[APIErrorCodes.POLAR_WEBHOOK_SIGNATURE_INVALID]: 'polar.webhook_signature_invalid',
-	[APIErrorCodes.POLAR_WEBHOOK_SIGNATURE_MISSING]: 'polar.webhook_signature_missing',
 	[APIErrorCodes.DONATION_AMOUNT_INVALID]: 'donation.amount_invalid',
 	[APIErrorCodes.DONATION_MAGIC_LINK_EXPIRED]: 'donation.magic_link_expired',
 	[APIErrorCodes.DONATION_MAGIC_LINK_INVALID]: 'donation.magic_link_invalid',
@@ -498,6 +493,14 @@ export const ErrorCodeToI18nKey = {
 	[ValidationErrorCodes.VOICE_MESSAGES_REQUIRE_SINGLE_ATTACHMENT]:
 		'calls_and_voice.voice_messages_require_single_attachment',
 	[ValidationErrorCodes.MUST_START_SESSION_BEFORE_SENDING]: 'auth_and_oauth.must_start_session_before_sending_messages',
+	[ValidationErrorCodes.USERS_CANNOT_SEND_MESSAGE_COMPONENTS]: 'messages.users_cannot_send_components',
+	[ValidationErrorCodes.MESSAGE_COMPONENT_CUSTOM_ID_PREFIX_RESERVED]: 'messages.component_custom_id_prefix_reserved',
+	[ValidationErrorCodes.COMPONENTS_V2_CANNOT_HAVE_CONTENT]: 'messages.components_v2_cannot_have_content',
+	[ValidationErrorCodes.COMPONENTS_V2_CANNOT_HAVE_EMBEDS]: 'messages.components_v2_cannot_have_embeds',
+	[ValidationErrorCodes.COMPONENTS_V2_FLAG_CANNOT_BE_REMOVED]: 'messages.components_v2_flag_cannot_be_removed',
+	[ValidationErrorCodes.COMPONENTS_REQUIRE_V2_FLAG_OUTSIDE_ACTION_ROWS]:
+		'messages.components_require_v2_flag_outside_action_rows',
+	[ValidationErrorCodes.TOO_MANY_COMPONENTS]: 'messages.too_many_components',
 	[ValidationErrorCodes.TOO_MANY_EMBEDS]: 'embeds.too_many_embeds',
 	[ValidationErrorCodes.TOO_LARGE]: 'limits.synced_preferences_too_large',
 	[ValidationErrorCodes.CANNOT_REFERENCE_ATTACHMENTS_WITHOUT_ATTACHMENTS]:

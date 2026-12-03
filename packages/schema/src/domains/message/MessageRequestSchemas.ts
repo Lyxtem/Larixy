@@ -11,6 +11,7 @@ import {
 	ClientAttachmentRequest,
 	ClientUploadedAttachmentRequest,
 } from '@larixy/schema/src/domains/message/AttachmentSchemas';
+import {MessageComponentsSchema} from '@larixy/schema/src/domains/message/ComponentSchemas';
 import {AllowedMentionsRequest, MessageReferenceRequest} from '@larixy/schema/src/domains/message/SharedMessageSchemas';
 import {createQueryIntegerType, DateTimeType} from '@larixy/schema/src/primitives/QueryValidators';
 import {
@@ -347,6 +348,9 @@ export const MessageRequestSchema = z
 			'Reference to another message (for replies or forwards)',
 		),
 		allowed_mentions: AllowedMentionsRequest.nullish().describe('Controls which mentions trigger notifications'),
+		components: MessageComponentsSchema.optional().describe(
+			'Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them',
+		),
 		flags: createBitflagInt32Type(
 			MessageFlags,
 			MessageFlagsDescriptions,
@@ -376,6 +380,7 @@ export const MessageUpdateRequestSchema = MessageRequestSchema.pick({
 	content: true,
 	embeds: true,
 	allowed_mentions: true,
+	components: true,
 }).extend({
 	flags: createBitflagInt32Type(
 		MessageFlags,

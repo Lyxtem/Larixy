@@ -443,12 +443,6 @@ export const ERROR_I18N_MESSAGES = {
 	'dodo.not_available': "Payments with Dodo aren't available on this instance.",
 	'dodo.webhook_signature_invalid': 'Dodo webhook signature is invalid.',
 	'dodo.webhook_signature_missing': 'Dodo webhook signature is missing.',
-	'polar.error':
-		'{supportEmail, select, null {Payment processing encountered an error. Please try again or contact the administrators of this instance.} other {Payment processing encountered an error. Please try again or contact support.}}',
-	'polar.no_subscription_found': 'No subscription found.',
-	'polar.not_available': "Payments with Polar aren't available on this instance.",
-	'polar.webhook_signature_invalid': 'Polar webhook signature is invalid.',
-	'polar.webhook_signature_missing': 'Polar webhook signature is missing.',
 	'donation.amount_invalid': 'Donation amount is invalid.',
 	'donation.magic_link_expired': 'Magic link has expired.',
 	'donation.magic_link_invalid': 'Magic link is invalid.',
@@ -608,6 +602,17 @@ export const ERROR_I18N_MESSAGES = {
 	'messages.voice_messages_cannot_have_embeds': "Voice messages can't have embeds.",
 	'messages.voice_messages_cannot_have_favorite_memes': "Voice messages can't have saved media.",
 	'messages.voice_messages_cannot_have_stickers': "Voice messages can't have stickers.",
+	'messages.users_cannot_send_components': 'Only bots, webhooks, and system messages can include components.',
+	'messages.component_custom_id_prefix_reserved':
+		'The `larixy:` custom_id prefix is reserved for native Larixy features.',
+	'messages.components_v2_cannot_have_content': "Messages with the components V2 flag can't have text content.",
+	'messages.components_v2_cannot_have_embeds': "Messages with the components V2 flag can't have embeds.",
+	'messages.components_v2_flag_cannot_be_removed':
+		"The components V2 flag can't be removed from a message that was sent with it.",
+	'messages.components_require_v2_flag_outside_action_rows':
+		'Components other than action rows require the components V2 message flag.',
+	'messages.too_many_components':
+		'Too many components. Maximum {maxComponents, plural, one {# component} other {# components}} allowed.',
 	'mfa_and_passkeys.invalid_mfa_code': 'Invalid MFA code.',
 	'mfa_and_passkeys.invalid_webauthn_authentication_counter': 'Invalid WebAuthn authentication counter.',
 	'mfa_and_passkeys.invalid_webauthn_credential': 'Failed to verify WebAuthn credential.',

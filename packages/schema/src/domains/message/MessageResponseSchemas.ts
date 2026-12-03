@@ -9,6 +9,10 @@ import {
 import {ChannelResponse, ThreadChannelResponse} from '@larixy/schema/src/domains/channel/ChannelSchemas';
 import {ThreadMemberResponse} from '@larixy/schema/src/domains/channel/ThreadSchemas';
 import type {GuildMemberData} from '@larixy/schema/src/domains/guild/GuildMemberSchemas';
+import {
+	type MessageComponentTopLevel,
+	MessageComponentTopLevelSchema,
+} from '@larixy/schema/src/domains/message/ComponentSchemas';
 import {type MessageEmbed, MessageEmbedResponse} from '@larixy/schema/src/domains/message/EmbedSchemas';
 import {type UserPartial, UserPartialResponse} from '@larixy/schema/src/domains/user/UserResponseSchemas';
 import {MessageReferenceTypeSchema, MessageTypeSchema} from '@larixy/schema/src/primitives/MessageValidators';
@@ -150,6 +154,10 @@ const MessageBaseResponseSchema = z.object({
 			'Users referenced from non-notifying content, embed, and snapshot text, included for client-side resolution',
 		),
 	embeds: z.array(MessageEmbedResponse).nullish().describe('The embeds attached to the message'),
+	components: z
+		.array(MessageComponentTopLevelSchema)
+		.nullish()
+		.describe('The message components attached to the message'),
 	attachments: z.array(MessageAttachmentResponse).nullish().describe('The files attached to the message'),
 	stickers: z.array(MessageStickerResponse).nullish().describe('The stickers sent with the message'),
 	reactions: z.array(MessageReactionResponse).nullish().describe('The reactions on the message'),
@@ -351,6 +359,7 @@ export interface Message {
 	readonly mention_channels?: ReadonlyArray<ChannelMention>;
 	readonly users?: ReadonlyArray<UserPartial>;
 	readonly embeds?: ReadonlyArray<MessageEmbed>;
+	readonly components?: ReadonlyArray<MessageComponentTopLevel>;
 	readonly attachments?: ReadonlyArray<MessageAttachment>;
 	readonly stickers?: ReadonlyArray<MessageStickerItem>;
 	readonly reactions?: ReadonlyArray<MessageReaction>;

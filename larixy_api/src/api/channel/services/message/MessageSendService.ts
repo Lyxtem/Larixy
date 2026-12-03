@@ -857,6 +857,7 @@ export class MessageSendService {
 						content: data.content,
 						flags: this.deps.validationService.calculateMessageFlags(data),
 						embeds: data.embeds,
+						components: data.components,
 						attachments: attachmentsToProcess,
 						attachmentUploadUserId: user.id,
 						uploadChannelId,
@@ -1189,6 +1190,7 @@ export class MessageSendService {
 						content: data.content,
 						flags: this.deps.validationService.calculateMessageFlags(data),
 						embeds: data.embeds,
+						components: data.components,
 						attachments: this.attachmentsToProcess(data.attachments),
 						attachmentUploadUserId,
 						uploadChannelId: thread ? (webhook.channelId ?? undefined) : undefined,
@@ -1271,6 +1273,7 @@ export class MessageSendService {
 			isUpdate: true,
 			guildFeatures: guild?.features ?? null,
 			messageAuthorType: 'webhook',
+			existingMessageFlags: existingMessage.flags,
 		});
 		if (data.embeds) {
 			this.deps.embedAttachmentResolver.validateAttachmentReferences({
@@ -1376,6 +1379,7 @@ export class MessageSendService {
 						content: data.content,
 						flags: data.flags ? data.flags & SENDABLE_MESSAGE_FLAGS : 0,
 						embeds: data.embeds,
+						components: data.components,
 						attachments: attachmentsToProcess,
 						attachmentUploadUserId: user.id,
 						favoriteMemeAttachment,

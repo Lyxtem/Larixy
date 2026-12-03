@@ -9,6 +9,7 @@ import {MessageRef} from '@app/api/models/MessageRef';
 import {MessageSnapshot} from '@app/api/models/MessageSnapshot';
 import {StickerItem} from '@app/api/models/StickerItem';
 import type {MessageTypeValue} from '@larixy/constants/src/ChannelConstants';
+import type {MessageComponentTopLevel} from '@larixy/schema/src/domains/message/ComponentSchemas';
 
 export class Message {
 	readonly channelId: ChannelID;
@@ -29,6 +30,7 @@ export class Message {
 	readonly mentionedChannelIds: Set<ChannelID>;
 	readonly attachments: Array<Attachment>;
 	readonly embeds: Array<Embed>;
+	readonly components: Array<MessageComponentTopLevel>;
 	readonly stickers: Array<StickerItem>;
 	readonly reference: MessageRef | null;
 	readonly messageSnapshots: Array<MessageSnapshot>;
@@ -61,6 +63,7 @@ export class Message {
 				return [];
 			}
 		});
+		this.components = row.components ?? [];
 		this.stickers = (row.sticker_items ?? []).map((sticker) => new StickerItem(sticker));
 		this.reference = row.message_reference ? new MessageRef(row.message_reference) : null;
 		this.messageSnapshots = (row.message_snapshots ?? []).map((snapshot) => new MessageSnapshot(snapshot));
@@ -89,6 +92,7 @@ export class Message {
 			mention_channels: this.mentionedChannelIds.size > 0 ? this.mentionedChannelIds : null,
 			attachments: this.attachments.length > 0 ? this.attachments.map((att) => att.toMessageAttachment()) : null,
 			embeds: this.embeds.length > 0 ? this.embeds.map((embed) => embed.toMessageEmbed()) : null,
+			components: this.components.length > 0 ? this.components : null,
 			sticker_items: this.stickers.length > 0 ? this.stickers.map((sticker) => sticker.toMessageStickerItem()) : null,
 			message_reference: this.reference?.toMessageReference() ?? null,
 			message_snapshots:
