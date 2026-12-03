@@ -617,7 +617,6 @@ export const ERROR_I18N_MESSAGES = {
 	'interactions.bots_cannot_create': 'Bot accounts cannot create interactions.',
 	'interactions.already_responded': 'This interaction has already been responded to.',
 	'interactions.not_responded': 'This interaction has not been responded to yet.',
-	'interactions.type_not_implemented': 'This interaction response type is not implemented yet.',
 	'interactions.message_not_interactive': 'This message does not accept interactions.',
 	'interactions.component_not_found': 'That component no longer exists on this message.',
 	'interactions.select_value_not_allowed': 'The selected value is not one of the available options.',

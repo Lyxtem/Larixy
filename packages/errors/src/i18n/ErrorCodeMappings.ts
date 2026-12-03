@@ -145,7 +145,6 @@ export const ErrorCodeToI18nKey = {
 	[APIErrorCodes.BOTS_CANNOT_CREATE_INTERACTIONS]: 'interactions.bots_cannot_create',
 	[APIErrorCodes.INTERACTION_ALREADY_RESPONDED]: 'interactions.already_responded',
 	[APIErrorCodes.INTERACTION_NOT_RESPONDED]: 'interactions.not_responded',
-	[APIErrorCodes.INTERACTION_TYPE_NOT_IMPLEMENTED]: 'interactions.type_not_implemented',
 	[APIErrorCodes.MESSAGE_NOT_INTERACTIVE]: 'interactions.message_not_interactive',
 	[APIErrorCodes.INTERACTION_COMPONENT_NOT_FOUND]: 'interactions.component_not_found',
 	[APIErrorCodes.TEAM_NOT_FOUND]: 'team.not_found',

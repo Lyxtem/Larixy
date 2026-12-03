@@ -89,8 +89,6 @@ export const InteractionCreateRequestSchema = z.discriminatedUnion('type', [
 	InteractionModalSubmitRequestSchema,
 ]);
 
-export type InteractionCreateRequestBody = z.infer<typeof InteractionCreateRequestSchema>;
-
 // Message payload a bot can attach to an interaction response or follow-up.
 // Attachments are not accepted here: bots upload files through the regular
 // message endpoints, interaction responses carry content/embeds/components.
