@@ -2,6 +2,7 @@
 
 import type {GatewayHandlerContext} from '@app/features/gateway/events/EventRouter';
 import {InteractionModal} from '@app/features/messaging/components/modals/InteractionModal';
+import InteractionState from '@app/features/messaging/state/InteractionState';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {createElement} from 'react';
 
@@ -31,6 +32,8 @@ export interface InteractionModalCreatePayload {
 	components: ModalActionRowComponent[];
 	channel_id: string;
 	guild_id?: string;
+	/** Display name of the application (bot or webhook) that will receive the submission, when the API could resolve it. */
+	application_name?: string;
 }
 
 /**
@@ -50,5 +53,9 @@ export function handleInteractionModalCreate(
 		(row) => Array.isArray(row?.components) && row.components.some((component) => component?.type === 4),
 	);
 	if (!hasTextInput) return;
+	// Opening the modal is the interaction's visible effect: without this,
+	// InteractionState would report the interaction as failed while the
+	// user is still filling in the form.
+	InteractionState.noteModalReceived(data.channel_id);
 	ModalCommands.push(ModalCommands.modal(() => createElement(InteractionModal, {payload: data})));
 }

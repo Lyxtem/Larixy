@@ -195,7 +195,7 @@ function createHarness(message: MessageResponse = botAuthoredMessage()): Harness
 		MessageRequestService,
 		'getMessage' | 'sendMessage' | 'editMessage'
 	>;
-	const botUser = {id: BOT_ID, isBot: true} as unknown as User;
+	const botUser = {id: BOT_ID, isBot: true, username: 'testbot', globalName: null} as unknown as User;
 	const service = new InteractionService({
 		cacheService: cache as unknown as ICacheService,
 		gatewayService: {dispatchPresence} as unknown as IGatewayService,
@@ -523,13 +523,16 @@ describe('InteractionService lifecycle', () => {
 		expect(stored?.response_kind).toBe('modal');
 		const dispatch = harness.dispatchPresence.mock.calls.find((args) => args[0]?.event === 'MODAL_CREATE')?.[0] as {
 			userId: UserID;
-			data: {interaction_id: string; modal_id: string; custom_id: string; title: string};
+			data: {interaction_id: string; modal_id: string; custom_id: string; title: string; application_name?: string};
 		};
 		expect(dispatch.userId).toBe(HUMAN_ID);
 		expect(dispatch.data.interaction_id).toBe(interactionId.toString());
 		expect(dispatch.data.modal_id).toBe(modalId);
 		expect(dispatch.data.custom_id).toBe('apply_form');
 		expect(dispatch.data.title).toBe('Apply');
+		// The client shows the user who will receive the form; the API
+		// resolves the application account's name into the dispatch.
+		expect(dispatch.data.application_name).toBe('testbot');
 		// Opening a modal creates no message, and the modal response cannot
 		// be edited through @original afterwards.
 		expect(harness.sendMessage).not.toHaveBeenCalled();

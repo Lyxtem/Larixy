@@ -14,6 +14,7 @@ import {Form} from '@app/features/ui/components/form/Form';
 import {Input, Textarea} from '@app/features/ui/components/form/FormInput';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
+import {WarningIcon} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import {useCallback, useMemo, useState} from 'react';
 import {useForm} from 'react-hook-form';
@@ -68,6 +69,7 @@ export const InteractionModal = observer(({payload}: InteractionModalProps) => {
 		}));
 	}, [payload.components]);
 	const fields = useMemo(() => rows.flatMap((row) => row.inputs), [rows]);
+	const applicationName = payload.application_name;
 
 	const form = useForm<FormInputs>({
 		defaultValues: Object.fromEntries(fields.map(({input, fieldName}) => [fieldName, input.value ?? ''])),
@@ -118,6 +120,17 @@ export const InteractionModal = observer(({payload}: InteractionModalProps) => {
 					data-flx="messaging.interaction-modal.modal-header"
 				/>
 				<Modal.Content contentClassName={styles.content} data-flx="messaging.interaction-modal.modal-content">
+					{applicationName ? (
+						<div className={styles.warning} data-flx="messaging.interaction-modal.warning">
+							<WarningIcon className={styles.warningIcon} size={20} weight="fill" aria-hidden />
+							<p className={styles.warningText}>
+								<Trans comment="Security notice at the top of a modal form opened by a bot or native interaction handler, telling the user which application receives the form.">
+									This form will be sent to <strong>{applicationName}</strong>. Do not share passwords or
+									any kind of confidential information.
+								</Trans>
+							</p>
+						</div>
+					) : null}
 					{fields.map(({input, fieldName}, index) => {
 						const registration = form.register(fieldName, rulesFor(input));
 						const error = form.formState.errors[fieldName]?.message;
