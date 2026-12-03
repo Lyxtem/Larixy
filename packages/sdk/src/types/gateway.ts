@@ -29,6 +29,7 @@ import type {
 	UserPrivateResponse,
 	UserSettingsResponse,
 } from './api.generated';
+import type {ComponentTypes, MessageComponentTopLevel} from './components';
 import type {Snowflake} from './index';
 
 type ValueOf<T> = T[keyof T];
@@ -266,6 +267,69 @@ export interface MessageCreatePayload extends MessageResponseSchema {
 	channel_type: number;
 	member?: GatewayPartialMember;
 	mention_here?: boolean;
+	/**
+	 * The message's component tree, when it carries components. The
+	 * generated REST type predates components; the API does send the
+	 * field, so it is declared here by hand.
+	 */
+	components?: MessageComponentTopLevel[];
+}
+
+/** Interaction type numbers (mirror of InteractionTypes in \@larixy/constants). */
+export const InteractionTypes = {
+	PING: 1,
+	APPLICATION_COMMAND: 2,
+	MESSAGE_COMPONENT: 3,
+	APPLICATION_COMMAND_AUTOCOMPLETE: 4,
+	MODAL_SUBMIT: 5,
+} as const;
+export type InteractionType = ValueOf<typeof InteractionTypes>;
+
+/**
+ * Callback type numbers a bot answers an interaction with (mirror of
+ * InteractionCallbackTypes in \@larixy/constants). Type 9 (MODAL) is
+ * part of the protocol but not implemented by the API yet.
+ */
+export const InteractionCallbackTypes = {
+	PONG: 1,
+	CHANNEL_MESSAGE_WITH_SOURCE: 4,
+	DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE: 5,
+	DEFERRED_UPDATE_MESSAGE: 6,
+	UPDATE_MESSAGE: 7,
+	APPLICATION_COMMAND_AUTOCOMPLETE_RESULT: 8,
+	MODAL: 9,
+} as const;
+export type InteractionCallbackType = ValueOf<typeof InteractionCallbackTypes>;
+
+/** The component data of a message component interaction. */
+export interface MessageComponentInteractionData {
+	custom_id: string;
+	/** The component that was used: 2 (button) or 3 (string select). */
+	component_type: typeof ComponentTypes.BUTTON | typeof ComponentTypes.STRING_SELECT;
+	/** The chosen option values; only present for select menus. */
+	values?: string[];
+}
+
+/**
+ * INTERACTION_CREATE: a user used a component on one of the bot's
+ * messages. The `token` is the credential for the interaction
+ * callback endpoints — it is not the bot token — and stays valid for
+ * 15 minutes. The bot answers through the REST interaction helpers
+ * (see the Interaction entity), not over the gateway.
+ */
+export interface InteractionCreatePayload {
+	id: Snowflake;
+	token: string;
+	type: typeof InteractionTypes.MESSAGE_COMPONENT;
+	data: MessageComponentInteractionData;
+	/** The message that carries the component. */
+	message: MessageResponseSchema & {components?: MessageComponentTopLevel[]};
+	channel_id: Snowflake;
+	guild_id?: Snowflake;
+	/** The user who used the component. */
+	user: UserPartialResponse;
+	/** The user's membership in the guild, when the interaction happened in one. */
+	member?: GuildMemberResponse;
 }
 
 /** MESSAGE_UPDATE always carries the full message. */
@@ -541,6 +605,9 @@ export const GATEWAY_EVENTS = [
 	// Known but not documented (consumed by the app's event router):
 	'OPERATOR_PASS_UPDATE',
 	'GUILD_HEALTH_UPDATE',
+	// Dispatched by the API to the message author's sessions when a
+	// user interacts with one of its message components:
+	'INTERACTION_CREATE',
 ] as const;
 
 /** A Dispatch event name known to the SDK. */
@@ -637,4 +704,5 @@ export interface GatewayEventMap {
 	CHANNEL_MEMBER_COUNTS_UPDATE: unknown;
 	OPERATOR_PASS_UPDATE: unknown;
 	GUILD_HEALTH_UPDATE: unknown;
+	INTERACTION_CREATE: InteractionCreatePayload;
 }

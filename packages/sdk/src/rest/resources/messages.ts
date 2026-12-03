@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import type {MessageComponentTopLevel} from '../../types/components';
 import type {Snowflake} from '../../types/index';
 import type {
 	AddReactionResponse,
@@ -29,11 +30,15 @@ import type {RestTransport} from '../transport';
 import type {FileInput} from '../uploads';
 import {AttachmentUploader} from '../uploads';
 
-/** A message body that may carry in-memory files to attach. */
-export type SendMessageBody = SendMessageRequest & {files?: FileInput[]};
+/**
+ * A message body that may carry in-memory files to attach. The
+ * `components` field is declared by hand: the generated request type
+ * predates message components, but the API accepts the field.
+ */
+export type SendMessageBody = SendMessageRequest & {files?: FileInput[]; components?: MessageComponentTopLevel[]};
 
 /** An edit body that may carry in-memory files to attach. */
-export type EditMessageBody = EditMessageRequest & {files?: FileInput[]};
+export type EditMessageBody = EditMessageRequest & {files?: FileInput[]; components?: MessageComponentTopLevel[]};
 
 /** Messages, reactions and pins. */
 export class MessagesResource {

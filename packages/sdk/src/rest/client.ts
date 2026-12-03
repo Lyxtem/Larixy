@@ -6,6 +6,7 @@ import {RestTransport} from './transport';
 import {ChannelsResource} from './resources/channels';
 import {DiscoveryResource} from './resources/discovery';
 import {GuildsResource} from './resources/guilds';
+import {InteractionsResource} from './resources/interactions';
 import {InvitesResource} from './resources/invites';
 import {MessagesResource} from './resources/messages';
 import {UsersResource} from './resources/users';
@@ -24,6 +25,7 @@ export class RESTClient {
 	readonly guilds: GuildsResource;
 	readonly channels: ChannelsResource;
 	readonly messages: MessagesResource;
+	readonly interactions: InteractionsResource;
 	readonly invites: InvitesResource;
 	readonly webhooks: WebhooksResource;
 	readonly discovery: DiscoveryResource;
@@ -34,6 +36,7 @@ export class RESTClient {
 		this.guilds = new GuildsResource(this.transport);
 		this.channels = new ChannelsResource(this.transport);
 		this.messages = new MessagesResource(this.transport);
+		this.interactions = new InteractionsResource(this.transport);
 		this.invites = new InvitesResource(this.transport);
 		this.webhooks = new WebhooksResource(this.transport);
 		this.discovery = new DiscoveryResource(this.transport);

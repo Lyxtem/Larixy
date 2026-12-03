@@ -72,6 +72,32 @@ export class LarixyAPIError extends Error {
 }
 
 /**
+ * The API error codes of the interaction endpoints, as a handwritten
+ * mirror of APIErrorCodes in \@larixy/constants. The generated
+ * APIErrorCode union predates the interaction endpoints, so until the
+ * REST types are regenerated these constants keep comparisons like
+ * `error.code === InteractionErrorCodes.UNKNOWN_INTERACTION` typed;
+ * LarixyAPIError.code already accepts any string value.
+ */
+export const InteractionErrorCodes = {
+	/** The interaction id is unknown, expired (15 min TTL), or the token does not match. */
+	UNKNOWN_INTERACTION: 'UNKNOWN_INTERACTION',
+	/** The interaction already received its one initial response. */
+	INTERACTION_ALREADY_RESPONDED: 'INTERACTION_ALREADY_RESPONDED',
+	/** A follow-up or @original edit was attempted before any initial response. */
+	INTERACTION_NOT_RESPONDED: 'INTERACTION_NOT_RESPONDED',
+	/** The callback type is part of the protocol but not implemented yet (modals). */
+	INTERACTION_TYPE_NOT_IMPLEMENTED: 'INTERACTION_TYPE_NOT_IMPLEMENTED',
+	/** The message's author is not a bot, webhook or system sender, so it cannot take interactions. */
+	MESSAGE_NOT_INTERACTIVE: 'MESSAGE_NOT_INTERACTIVE',
+	/** The custom_id does not exist in the message's component tree. */
+	INTERACTION_COMPONENT_NOT_FOUND: 'INTERACTION_COMPONENT_NOT_FOUND',
+	/** Bot accounts cannot create interactions; only human users can. */
+	BOTS_CANNOT_CREATE_INTERACTIONS: 'BOTS_CANNOT_CREATE_INTERACTIONS',
+} as const;
+export type InteractionErrorCode = (typeof InteractionErrorCodes)[keyof typeof InteractionErrorCodes];
+
+/**
  * A 429 the transport could not absorb within its retry budget (or
  * with retries disabled). `retryAfter` is in seconds, from the
  * response body — the value the API actually enforces.

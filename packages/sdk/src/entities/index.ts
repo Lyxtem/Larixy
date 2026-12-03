@@ -9,3 +9,5 @@ export {Role} from './role';
 export {Channel} from './channel';
 export {Message, normalizeEditOptions, normalizeSendOptions} from './message';
 export type {MessageEditOptions, MessageSendOptions} from './message';
+export {Interaction, normalizeInteractionResponse} from './interaction';
+export type {InteractionReplyOptions, InteractionResponseOptions, InteractionUpdateOptions} from './interaction';
