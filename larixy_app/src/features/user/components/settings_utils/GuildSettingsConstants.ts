@@ -19,6 +19,7 @@ import {
 	type IconWeight,
 	LinkIcon,
 	ProhibitIcon,
+	SealCheckIcon,
 	ShieldIcon,
 	SmileyIcon,
 	StickerIcon,
@@ -99,6 +100,12 @@ const PARTNER_DESCRIPTOR = msg({
 	comment:
 		'Community settings tab for the Partner program: server analytics, the eligibility checklist and the application form.',
 });
+const VERIFIED_DESCRIPTOR = msg({
+	message: 'Verified',
+	context: 'community-settings-tab',
+	comment:
+		'Community settings tab for the verification program: the application form for the verified badge, its status and the review outcome.',
+});
 
 export type GuildSettingsTabType =
 	| 'overview'
@@ -114,7 +121,8 @@ export type GuildSettingsTabType =
 	| 'invites'
 	| 'bans'
 	| 'streamer'
-	| 'partner';
+	| 'partner'
+	| 'verification';
 export type GuildSettingsTabCategories =
 	| 'guild_settings'
 	| 'expressions'
@@ -212,6 +220,13 @@ const GUILD_SETTINGS_TABS_DESCRIPTORS: Array<GuildSettingsTabDescriptor> = [
 		category: 'community',
 		label: PARTNER_DESCRIPTOR,
 		icon: HandshakeIcon,
+		permission: Permissions.MANAGE_GUILD,
+	},
+	{
+		type: 'verification',
+		category: 'community',
+		label: VERIFIED_DESCRIPTOR,
+		icon: SealCheckIcon,
 		permission: Permissions.MANAGE_GUILD,
 	},
 	{
