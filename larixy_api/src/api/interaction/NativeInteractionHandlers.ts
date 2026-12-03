@@ -22,7 +22,7 @@ import type {InteractionCallbackRequest} from '@larixy/schema/src/domains/intera
 // support, follow-ups), so native features and bots behave identically from
 // the user's point of view.
 //
-// No native feature ships handlers yet — the streamer mode integration is
+// No native feature ships handlers yet -- the streamer mode integration is
 // the planned first consumer. An interaction whose custom_id resolves to no
 // handler is logged and left to expire with its record.
 
