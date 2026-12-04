@@ -34,6 +34,7 @@ import {OAuth2Controller} from '@app/api/oauth/OAuth2Controller';
 import {OpenAPIController} from '@app/api/openapi/OpenAPIController';
 import {OperatorPassController} from '@app/api/operator_pass/OperatorPassController';
 import {OperatorPassInternalController} from '@app/api/operator_pass/OperatorPassInternalController';
+import {PolarController} from '@app/api/polar/PolarController';
 import {PremiumController} from '@app/api/premium/PremiumController';
 import {ReadStateController} from '@app/api/read_state/ReadStateController';
 import {ReportController} from '@app/api/report/ReportController';
@@ -107,5 +108,6 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	}
 	StripeController(routes);
 	DodoController(routes);
+	PolarController(routes);
 	AttachmentMediaController(routes);
 }
