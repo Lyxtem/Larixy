@@ -449,7 +449,7 @@ export const DMChannelView = observer(({channelId}: DMChannelViewProps) => {
 			ref={voiceCallChromeRef}
 			className={clsx(
 				showCallBackground && styles.voiceActiveHeaderWrapper,
-				showCompactVoiceView && styles.voiceActiveHeaderWrapperOverlay,
+				showCompactVoiceView && !isMobileExperience && styles.voiceActiveHeaderWrapperOverlay,
 				showCompactVoiceView && isCompactCallExpanded && styles.voiceActiveHeaderWrapperExpanded,
 			)}
 			data-voice-call-header-pinned={isVoiceCallChromePinned ? 'true' : undefined}

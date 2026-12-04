@@ -557,13 +557,18 @@ const SmartIncomingCallUI: React.FC<IncomingCallUIProps> = observer(
 				<BottomSheet
 					isOpen
 					onClose={onIgnore}
-					title={callerName || dialogLabel}
+					disableDefaultHeader
+					showCloseButton={false}
 					snapPoints={[0.25, 0.6, 0.9]}
 					surface="primary"
 					data-flx="voice.incoming-call-ui.bottom-sheet"
 				>
 					<div className={styles.bottomSheetStack} data-flx="voice.incoming-call-ui.bottom-sheet-stack">
-						<Root data-flx="voice.incoming-call-ui.smart-incoming-call-ui.root">
+						<Root
+							className={styles.rootInSheet}
+							aria-label={dialogLabel}
+							data-flx="voice.incoming-call-ui.smart-incoming-call-ui.root"
+						>
 							<Card animate={false} data-flx="voice.incoming-call-ui.bottom-sheet-card">
 								{stack}
 							</Card>

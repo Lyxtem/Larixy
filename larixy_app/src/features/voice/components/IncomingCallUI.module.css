@@ -68,6 +68,11 @@
 	color: var(--ic-text-primary);
 }
 
+.rootInSheet {
+	position: relative;
+	width: 100%;
+}
+
 .card {
 	position: relative;
 	border-radius: var(--ic-radius);
