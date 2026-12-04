@@ -625,6 +625,7 @@ export class InteractionService {
 		record.responded = true;
 		record.response_kind = 'modal';
 		await this.saveInteraction(record);
+		const applicationName = await this.resolveApplicationName(record);
 		await this.deps.gatewayService.dispatchPresence({
 			userId: createUserID(BigInt(record.user_id)),
 			event: MODAL_CREATE_EVENT,
@@ -636,8 +637,30 @@ export class InteractionService {
 				components: data.components,
 				channel_id: record.channel_id,
 				...(record.guild_id !== null ? {guild_id: record.guild_id} : {}),
+				...(applicationName !== null ? {application_name: applicationName} : {}),
 			},
 		});
+	}
+
+	// Best-effort display name of the application that will receive a
+	// modal submission, so clients can tell the user who the form goes
+	// to: the webhook name for webhook-authored components, otherwise the
+	// application account's display name. Null when the account or
+	// webhook no longer exists; the modal still opens, just unnamed.
+	private async resolveApplicationName(record: StoredInteraction): Promise<string | null> {
+		if (record.webhook_id !== null) {
+			const webhook = await this.deps.webhookRepository.findUnique(
+				createWebhookID(BigInt(record.webhook_id)),
+			);
+			return webhook?.name ?? null;
+		}
+		const applicationUser = await this.deps.userRepository.findUnique(
+			createUserID(BigInt(record.application_id)),
+		);
+		if (applicationUser === null) {
+			return null;
+		}
+		return applicationUser.globalName ?? applicationUser.username;
 	}
 
 	// Validates submitted modal values against the stored modal definition

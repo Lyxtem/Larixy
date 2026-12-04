@@ -10,9 +10,10 @@ const logger = new Logger('InteractionState');
 
 /**
  * How long the app waits for a visible effect of an interaction (a new
- * message, an update of the source message or an ephemeral response) before
- * telling the user the interaction seems to have failed. The interaction
- * token itself stays valid for much longer; this is only a UX courtesy.
+ * message, an update of the source message, an ephemeral response or a
+ * modal opening) before telling the user the interaction seems to have
+ * failed. The interaction token itself stays valid for much longer; this
+ * is only a UX courtesy.
  */
 export const INTERACTION_EFFECT_TIMEOUT_MS = 5000;
 
@@ -34,8 +35,8 @@ interface PendingInteraction {
  * loading state and the user gets feedback when nothing comes back.
  *
  * Effects are reported by the gateway event handlers: a message created in
- * the same channel, an update of the source message, or an ephemeral
- * response addressed to this user.
+ * the same channel, an update of the source message, an ephemeral
+ * response addressed to this user, or a modal opened for this user.
  */
 class InteractionState {
 	pendingKeys = observable.set<string>();
@@ -48,6 +49,7 @@ class InteractionState {
 			fail: action,
 			noteMessageCreated: action,
 			noteEphemeralReceived: action,
+			noteModalReceived: action,
 			noteMessageUpdated: action,
 		});
 	}
@@ -91,6 +93,11 @@ class InteractionState {
 	}
 
 	noteEphemeralReceived(channelId: string): void {
+		this.clearChannelPending(channelId);
+	}
+
+	/** A modal opened for this user is the interaction's visible effect, just like an ephemeral response. */
+	noteModalReceived(channelId: string): void {
 		this.clearChannelPending(channelId);
 	}
 

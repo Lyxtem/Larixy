@@ -39241,6 +39241,11 @@ msgstr "Este archivo pesa más de {size}. Elige uno más pequeño."
 msgid "This file type is not supported. Supported types are {formats}."
 msgstr "Este tipo de archivo no es compatible. Los tipos compatibles son {formats}."
 
+#. Security notice at the top of a modal form opened by a bot or native interaction handler, telling the user which application receives the form.
+#: src/features/messaging/components/modals/InteractionModal.tsx
+msgid "This form will be sent to <0>{applicationName}</0>. Do not share passwords or any kind of confidential information."
+msgstr "Este formulario se enviará a <0>{applicationName}</0>. No compartas contraseñas ni ningún tipo de información confidencial."
+
 #. Shown in forum settings when the forum has no tags.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "This forum has no tags yet."
