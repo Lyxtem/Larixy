@@ -61,6 +61,7 @@ import type {OAuth2Service} from '@app/api/oauth/OAuth2Service';
 import type {OAuth2TokenRepository} from '@app/api/oauth/repositories/OAuth2TokenRepository';
 import type {OperatorPassCheckoutService} from '@app/api/operator_pass/OperatorPassCheckoutService';
 import type {OperatorPassEntitlementService} from '@app/api/operator_pass/OperatorPassEntitlementService';
+import type {PolarService} from '@app/api/polar/PolarService';
 import type {ReadStateRequestService} from '@app/api/read_state/ReadStateRequestService';
 import type {ReadStateService} from '@app/api/read_state/ReadStateService';
 import type {ReportRequestService} from '@app/api/report/ReportRequestService';
@@ -197,6 +198,7 @@ export interface HonoEnv {
 		workerService: IWorkerService<WorkerTaskName>;
 		stripeService: StripeService;
 		dodoService: DodoService;
+		polarService: PolarService;
 		storeEntitlementService: StoreEntitlementService;
 		applicationService: ApplicationService;
 		oauth2Service: OAuth2Service;
