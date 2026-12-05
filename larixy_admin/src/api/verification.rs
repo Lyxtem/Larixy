@@ -78,8 +78,8 @@ fn verification_application(
             .social_links
             .into_iter()
             .map(|link| VerificationSocialLink {
-                platform: link.platform,
-                url: link.url,
+                platform: link.platform.to_string(),
+                url: link.url.to_string(),
             })
             .collect(),
         applied_at: app.applied_at,
