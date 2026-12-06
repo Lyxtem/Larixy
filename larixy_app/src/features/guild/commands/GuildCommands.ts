@@ -24,6 +24,11 @@ import type {
 	PartnerProgramApplicationResponse,
 	PartnerProgramOverviewResponse,
 } from '@larixy/schema/src/domains/guild/GuildPartnerProgramSchemas';
+import type {
+	GuildVerificationApplicationResponse,
+	GuildVerificationStatusResponse,
+	VerificationApplicationRequest,
+} from '@larixy/schema/src/domains/verification/VerificationSchemas';
 import type {GuildVanityURLUpdateResponse} from '@larixy/schema/src/domains/guild/GuildRequestSchemas';
 import type {Guild, GuildVanityURLResponse} from '@larixy/schema/src/domains/guild/GuildResponseSchemas';
 import type {GuildRole} from '@larixy/schema/src/domains/guild/GuildRoleSchemas';
@@ -634,6 +639,43 @@ export async function withdrawPartnerProgram(guildId: string): Promise<void> {
 		logger.debug(`Withdrew partner program application for guild ${guildId}`);
 	} catch (error) {
 		logger.error(`Failed to withdraw partner program application for guild ${guildId}:`, error);
+		throw error;
+	}
+}
+
+export async function getVerificationStatus(guildId: string): Promise<GuildVerificationStatusResponse> {
+	try {
+		const response = await http.get<GuildVerificationStatusResponse>(Endpoints.GUILD_VERIFICATION(guildId));
+		logger.debug(`Fetched verification status for guild ${guildId}`);
+		return response.body;
+	} catch (error) {
+		logger.error(`Failed to fetch verification status for guild ${guildId}:`, error);
+		throw error;
+	}
+}
+
+export async function applyForVerification(
+	guildId: string,
+	params: VerificationApplicationRequest,
+): Promise<GuildVerificationApplicationResponse> {
+	try {
+		const response = await http.post<GuildVerificationApplicationResponse>(Endpoints.GUILD_VERIFICATION_APPLY(guildId), {
+			body: params,
+		});
+		logger.debug(`Applied for verification for guild ${guildId}`);
+		return response.body;
+	} catch (error) {
+		logger.error(`Failed to apply for verification for guild ${guildId}:`, error);
+		throw error;
+	}
+}
+
+export async function withdrawVerification(guildId: string): Promise<void> {
+	try {
+		await http.delete(Endpoints.GUILD_VERIFICATION(guildId));
+		logger.debug(`Withdrew verification application for guild ${guildId}`);
+	} catch (error) {
+		logger.error(`Failed to withdraw verification application for guild ${guildId}:`, error);
 		throw error;
 	}
 }
