@@ -12753,6 +12753,266 @@
 				}
 			}
 		},
+		"/interactions": {
+			"post": {
+				"operationId": "create_interaction",
+				"summary": "Create an interaction",
+				"tags": ["Interactions"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Records an interaction by the current user and dispatches it to the application that authored the message: a message component interaction (type 3) or a modal submission (type 5, validated against the pending modal session). Bot accounts cannot create interactions.",
+				"security": [{"botToken": []}, {"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/InteractionCreateRequestSchema"}}}
+				}
+			}
+		},
+		"/interactions/{interaction_id}/{token}/callback": {
+			"post": {
+				"operationId": "create_interaction_callback",
+				"summary": "Respond to an interaction",
+				"tags": ["Interactions"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Sends the initial response to an interaction: a channel message (type 4, optionally ephemeral), a deferral (types 5 and 6), an update of the original message (type 7), or a modal opened for the interacting user (type 9, not valid for modal submit interactions).",
+				"parameters": [
+					{
+						"name": "interaction_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the interaction", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the interaction"
+					},
+					{
+						"name": "token",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 128,
+							"description": "The interaction token issued when the interaction was created"
+						},
+						"description": "The interaction token issued when the interaction was created"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/InteractionCallbackRequestSchema"}}}
+				}
+			}
+		},
+		"/interactions/{interaction_id}/{token}/followups": {
+			"post": {
+				"operationId": "create_interaction_followup",
+				"summary": "Send an interaction follow-up message",
+				"tags": ["Interactions"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/MessageResponseSchema"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Sends an additional message from the application into the interaction channel. Requires the interaction to have been responded to first.",
+				"parameters": [
+					{
+						"name": "interaction_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the interaction", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the interaction"
+					},
+					{
+						"name": "token",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 128,
+							"description": "The interaction token issued when the interaction was created"
+						},
+						"description": "The interaction token issued when the interaction was created"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/InteractionFollowupRequestSchema"}}}
+				}
+			}
+		},
+		"/interactions/{interaction_id}/{token}/messages/@original": {
+			"patch": {
+				"operationId": "edit_interaction_original_message",
+				"summary": "Edit the initial interaction response",
+				"tags": ["Interactions"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/MessageResponseSchema"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Edits the message created as the initial response to an interaction, completing a deferred response when it does not exist yet.",
+				"parameters": [
+					{
+						"name": "interaction_id",
+						"in": "path",
+						"required": true,
+						"schema": {"description": "The ID of the interaction", "$ref": "#/components/schemas/SnowflakeType"},
+						"description": "The ID of the interaction"
+					},
+					{
+						"name": "token",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 128,
+							"description": "The interaction token issued when the interaction was created"
+						},
+						"description": "The interaction token issued when the interaction was created"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {"schema": {"$ref": "#/components/schemas/InteractionOriginalMessageUpdateSchema"}}
+					}
+				}
+			}
+		},
 		"/invites/{invite_code}": {
 			"get": {
 				"operationId": "get_invite",
@@ -25966,6 +26226,223 @@
 				"security": [{"sessionToken": []}]
 			}
 		},
+		"/users/@me/premium/polar/cancel": {
+			"post": {
+				"operationId": "cancel_polar_subscription",
+				"summary": "Cancel Polar subscription",
+				"tags": ["Premium"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Cancels the authenticated user's Polar premium subscription at the end of the current billing period.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/premium/polar/checkout": {
+			"post": {
+				"operationId": "create_polar_checkout_session",
+				"summary": "Create Polar checkout session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Polar checkout session for the configured premium product. The optional billing_cycle selects the monthly or yearly plan; without it the monthly plan is used, falling back to the yearly plan when no monthly plan is configured. The optional plan selects a one-time offer (the launch promo) instead of a subscription and takes precedence over billing_cycle.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": false,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatePolarCheckoutRequest"}}}
+				}
+			}
+		},
+		"/users/@me/premium/polar/gift/checkout": {
+			"post": {
+				"operationId": "create_polar_gift_checkout_session",
+				"summary": "Create Polar gift checkout session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Polar checkout session for the configured gift product of the requested duration. The paid order mints a gift code for the buyer through the Polar webhook.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatePolarGiftCheckoutRequest"}}}
+				}
+			}
+		},
+		"/users/@me/premium/polar/portal": {
+			"post": {
+				"operationId": "create_polar_customer_portal_session",
+				"summary": "Create Polar customer portal session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Polar customer portal session for the linked customer.",
+				"security": [{"sessionToken": []}]
+			}
+		},
 		"/users/@me/premium/reset": {
 			"post": {
 				"operationId": "reset_current_user_premium_state",
@@ -28343,6 +28820,50 @@
 				"description": "Handles incoming Dodo Payments webhook events for premium subscription management."
 			}
 		},
+		"/webhooks/polar": {
+			"post": {
+				"operationId": "process_polar_webhook",
+				"summary": "Process Polar webhook",
+				"tags": ["Billing"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/WebhookReceivedResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Handles incoming Polar webhook events for premium subscription management."
+			}
+		},
 		"/webhooks/streamer/kick": {
 			"post": {
 				"operationId": "process_streamer_kick_webhook",
@@ -29617,6 +30138,13 @@
 							{"type": "null"}
 						]
 					},
+					"components": {
+						"description": "The message components attached to the message",
+						"anyOf": [
+							{"type": "array", "items": {"$ref": "#/components/schemas/MessageComponentTopLevelSchema"}},
+							{"type": "null"}
+						]
+					},
 					"attachments": {
 						"description": "The files attached to the message",
 						"anyOf": [
@@ -29781,6 +30309,13 @@
 										"description": "The embeds attached to the message",
 										"anyOf": [
 											{"type": "array", "items": {"$ref": "#/components/schemas/MessageEmbedResponse"}},
+											{"type": "null"}
+										]
+									},
+									"components": {
+										"description": "The message components attached to the message",
+										"anyOf": [
+											{"type": "array", "items": {"$ref": "#/components/schemas/MessageComponentTopLevelSchema"}},
 											{"type": "null"}
 										]
 									},
@@ -30560,6 +31095,10 @@
 						"description": "Controls which mentions trigger notifications",
 						"anyOf": [{"$ref": "#/components/schemas/AllowedMentionsRequest"}, {"type": "null"}]
 					},
+					"components": {
+						"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+						"$ref": "#/components/schemas/MessageComponentsSchema"
+					},
 					"flags": {"default": 0, "$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"},
 					"nonce": {"$ref": "#/components/schemas/MessageNonceRequest"},
 					"favorite_meme_id": {
@@ -30658,6 +31197,10 @@
 					"allowed_mentions": {
 						"description": "Controls which mentions trigger notifications",
 						"anyOf": [{"$ref": "#/components/schemas/AllowedMentionsRequest"}, {"type": "null"}]
+					},
+					"components": {
+						"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+						"$ref": "#/components/schemas/MessageComponentsSchema"
 					},
 					"flags": {"default": 0, "$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"},
 					"nonce": {"$ref": "#/components/schemas/MessageNonceRequest"},
@@ -32524,6 +33067,31 @@
 				"properties": {"url": {"type": "string", "description": "The URL to redirect to"}},
 				"required": ["url"],
 				"additionalProperties": false
+			},
+			"CreatePolarGiftCheckoutRequest": {
+				"type": "object",
+				"properties": {
+					"duration": {
+						"description": "Gift length to purchase through Polar; the API checks out the configured Polar product for that gift length",
+						"$ref": "#/components/schemas/PolarGiftDuration"
+					}
+				},
+				"required": ["duration"]
+			},
+			"CreatePolarCheckoutRequest": {
+				"type": "object",
+				"properties": {
+					"billing_cycle": {
+						"description": "Billing cycle of the Polar premium plan to check out; omit to check out the default plan (the monthly plan, or the yearly plan when no monthly plan is configured)",
+						"type": "string",
+						"enum": ["monthly", "yearly"]
+					},
+					"plan": {
+						"description": "One-time launch offer to check out instead of a subscription plan; when present it takes precedence over billing_cycle",
+						"type": "string",
+						"enum": ["promo"]
+					}
+				}
 			},
 			"PreloadMessagesRequest": {
 				"type": "object",
@@ -36561,6 +37129,7 @@
 						"additionalProperties": false
 					},
 					"pricing": {"$ref": "#/components/schemas/PremiumPricingState"},
+					"polar": {"$ref": "#/components/schemas/PremiumPolarState"},
 					"store": {
 						"description": "Active App Store or Google Play subscription, null when no store subscription is active",
 						"anyOf": [{"$ref": "#/components/schemas/PremiumStoreSubscriptionState"}, {"type": "null"}]
@@ -36570,7 +37139,7 @@
 						"description": "Billing platform that owns the current recurring subscription, null for gift, lifetime or no subscription. When a Stripe and a store subscription are both active, the one paid through later"
 					}
 				},
-				"required": ["actual", "effective", "billing", "pricing", "subscription_provider"],
+				"required": ["actual", "effective", "billing", "pricing", "polar", "subscription_provider"],
 				"additionalProperties": false
 			},
 			"SelfServeRefundEligibilityResponse": {
@@ -38198,6 +38767,54 @@
 				"anyOf": [
 					{"$ref": "#/components/schemas/GuildInviteResponse"},
 					{"$ref": "#/components/schemas/GroupDmInviteResponse"}
+				]
+			},
+			"InteractionOriginalMessageUpdateSchema": {
+				"type": "object",
+				"properties": {
+					"content": {"anyOf": [{"$ref": "#/components/schemas/MessageContentRequest"}, {"type": "null"}]},
+					"embeds": {
+						"maxItems": 100,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/RichEmbedRequest"},
+						"description": "Array of embed objects to include in the message"
+					},
+					"components": {
+						"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+						"$ref": "#/components/schemas/MessageComponentsSchema"
+					},
+					"flags": {"$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"}
+				},
+				"description": "Edits for the initial interaction response"
+			},
+			"InteractionFollowupRequestSchema": {
+				"type": "object",
+				"properties": {
+					"content": {"anyOf": [{"$ref": "#/components/schemas/MessageContentRequest"}, {"type": "null"}]},
+					"embeds": {
+						"maxItems": 100,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/RichEmbedRequest"},
+						"description": "Array of embed objects to include in the message"
+					},
+					"components": {
+						"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+						"$ref": "#/components/schemas/MessageComponentsSchema"
+					},
+					"flags": {"default": 0, "$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"}
+				},
+				"description": "Message payload for an interaction response"
+			},
+			"InteractionCallbackRequestSchema": {
+				"oneOf": [
+					{"$ref": "#/components/schemas/Variant0InteractionCallbackRequestSchema"},
+					{"$ref": "#/components/schemas/Variant1InteractionCallbackRequestSchema"}
+				]
+			},
+			"InteractionCreateRequestSchema": {
+				"oneOf": [
+					{"$ref": "#/components/schemas/InteractionComponentCreateRequestSchema"},
+					{"$ref": "#/components/schemas/InteractionModalSubmitRequestSchema"}
 				]
 			},
 			"InstanceSetupTokenCheckRequest": {
@@ -40733,6 +41350,10 @@
 						"description": "Controls which mentions trigger notifications",
 						"anyOf": [{"$ref": "#/components/schemas/AllowedMentionsRequest"}, {"type": "null"}]
 					},
+					"components": {
+						"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+						"$ref": "#/components/schemas/MessageComponentsSchema"
+					},
 					"flags": {"$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"},
 					"attachments": {
 						"description": "Array of attachment objects to keep or add",
@@ -40846,6 +41467,10 @@
 					"allowed_mentions": {
 						"description": "Controls which mentions trigger notifications",
 						"anyOf": [{"$ref": "#/components/schemas/AllowedMentionsRequest"}, {"type": "null"}]
+					},
+					"components": {
+						"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+						"$ref": "#/components/schemas/MessageComponentsSchema"
 					},
 					"flags": {"default": 0, "$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"},
 					"nonce": {"$ref": "#/components/schemas/MessageNonceRequest"},
@@ -44785,12 +45410,27 @@
 						"description": "The published message this copy came from has been deleted"
 					},
 					{
+						"name": "EPHEMERAL",
+						"value": "64",
+						"description": "This message is only visible to the user who triggered the interaction"
+					},
+					{
 						"name": "SUPPRESS_NOTIFICATIONS",
 						"value": "4096",
 						"description": "This message will not trigger push or desktop notifications"
 					},
-					{"name": "VOICE_MESSAGE", "value": "8192", "description": "This message is a voice message"}
+					{"name": "VOICE_MESSAGE", "value": "8192", "description": "This message is a voice message"},
+					{
+						"name": "IS_COMPONENTS_V2",
+						"value": "32768",
+						"description": "This message uses the components V2 layout; content and embeds are disabled"
+					}
 				]
+			},
+			"MessageComponentsSchema": {
+				"maxItems": 40,
+				"type": "array",
+				"items": {"$ref": "#/components/schemas/MessageComponentTopLevelSchemaInput"}
 			},
 			"AllowedMentionsRequest": {
 				"type": "object",
@@ -45061,6 +45701,182 @@
 				"x-enumDescriptions": ["Default reference (reply)", "Forwarded message reference"],
 				"enum": [0, 1]
 			},
+			"MessageComponentTopLevelSchemaInput": {
+				"oneOf": [
+					{"$ref": "#/components/schemas/MessageComponentActionRowSchemaInput"},
+					{"$ref": "#/components/schemas/MessageComponentTextDisplaySchemaInput"},
+					{"$ref": "#/components/schemas/MessageComponentSeparatorSchemaInput"},
+					{"$ref": "#/components/schemas/MessageComponentContainerSchemaInput"}
+				]
+			},
+			"MessageComponentContainerSchemaInput": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 17, "description": "Component type: container"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"accent_color": {
+						"description": "Accent color shown on the container border",
+						"anyOf": [{"$ref": "#/components/schemas/ColorType"}, {"type": "null"}]
+					},
+					"spoiler": {"description": "Whether the container content is hidden behind a spoiler", "type": "boolean"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 40,
+						"type": "array",
+						"items": {
+							"oneOf": [
+								{"$ref": "#/components/schemas/MessageComponentActionRowSchemaInput"},
+								{"$ref": "#/components/schemas/MessageComponentTextDisplaySchemaInput"},
+								{"$ref": "#/components/schemas/MessageComponentSeparatorSchemaInput"}
+							]
+						},
+						"description": "Child components (containers cannot contain other containers)"
+					}
+				},
+				"required": ["type", "components"]
+			},
+			"MessageComponentSeparatorSchemaInput": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 14, "description": "Component type: separator"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"divider": {"description": "Whether a visual divider line is shown (default true)", "type": "boolean"},
+					"spacing": {
+						"description": "Separator spacing (1 small, 2 large)",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 2
+					}
+				},
+				"required": ["type"]
+			},
+			"MessageComponentTextDisplaySchemaInput": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 10, "description": "Component type: text display"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"content": {"description": "Markdown text content (max 4000 characters)", "type": "string"}
+				},
+				"required": ["type", "content"]
+			},
+			"MessageComponentActionRowSchemaInput": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 1, "description": "Component type: action row"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"components": {
+						"minItems": 1,
+						"maxItems": 5,
+						"type": "array",
+						"items": {
+							"oneOf": [
+								{"$ref": "#/components/schemas/MessageComponentButtonSchemaInput"},
+								{"$ref": "#/components/schemas/MessageComponentStringSelectSchemaInput"}
+							]
+						},
+						"description": "Child components: up to 5 buttons or a single select"
+					}
+				},
+				"required": ["type", "components"]
+			},
+			"MessageComponentStringSelectSchemaInput": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 3, "description": "Component type: string select"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"custom_id": {"description": "Developer-defined identifier returned in the interaction", "type": "string"},
+					"options": {
+						"minItems": 1,
+						"maxItems": 25,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/MessageComponentSelectOptionSchemaInput"},
+						"description": "Selectable options (max 25)"
+					},
+					"placeholder": {
+						"description": "Placeholder text when nothing is selected (max 150 characters)",
+						"type": "string"
+					},
+					"min_values": {
+						"description": "Minimum number of values to select (default 1)",
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 25
+					},
+					"max_values": {
+						"description": "Maximum number of values to select (default 1)",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 25
+					},
+					"disabled": {"description": "Whether the select is disabled", "type": "boolean"}
+				},
+				"required": ["type", "custom_id", "options"]
+			},
+			"MessageComponentButtonSchemaInput": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 2, "description": "Component type: button"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"style": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 5,
+						"description": "Button style (1 Primary, 2 Secondary, 3 Success, 4 Danger, 5 Link)"
+					},
+					"label": {"description": "Button label (max 80 characters)", "type": "string"},
+					"emoji": {
+						"description": "Partial emoji shown on the button",
+						"$ref": "#/components/schemas/ComponentEmojiSchemaInput"
+					},
+					"custom_id": {
+						"description": "Developer-defined identifier returned in the interaction (required for non-link buttons)",
+						"type": "string"
+					},
+					"url": {"description": "URL opened when clicked (link buttons only)", "type": "string"},
+					"disabled": {"description": "Whether the button is disabled", "type": "boolean"}
+				},
+				"required": ["type", "style"]
+			},
+			"ComponentEmojiSchemaInput": {
+				"type": "object",
+				"properties": {
+					"id": {"description": "The custom emoji ID", "$ref": "#/components/schemas/SnowflakeStringType"},
+					"name": {"description": "The emoji name or unicode emoji character", "type": "string"},
+					"animated": {"description": "Whether the emoji is animated", "type": "boolean"}
+				}
+			},
+			"MessageComponentSelectOptionSchemaInput": {
+				"type": "object",
+				"properties": {
+					"label": {"description": "Option label (max 100 characters)", "type": "string"},
+					"value": {"description": "Option value returned in the interaction (max 100 characters)", "type": "string"},
+					"description": {"description": "Option description (max 100 characters)", "type": "string"},
+					"emoji": {
+						"description": "Partial emoji shown on the option",
+						"$ref": "#/components/schemas/ComponentEmojiSchemaInput"
+					},
+					"default": {"description": "Whether the option is selected by default", "type": "boolean"}
+				},
+				"required": ["label", "value"]
+			},
 			"ChannelPinResponse": {
 				"type": "object",
 				"properties": {
@@ -45137,6 +45953,13 @@
 								"description": "The embeds attached to the message",
 								"anyOf": [
 									{"type": "array", "items": {"$ref": "#/components/schemas/MessageEmbedResponse"}},
+									{"type": "null"}
+								]
+							},
+							"components": {
+								"description": "The message components attached to the message",
+								"anyOf": [
+									{"type": "array", "items": {"$ref": "#/components/schemas/MessageComponentTopLevelSchema"}},
 									{"type": "null"}
 								]
 							},
@@ -45378,6 +46201,14 @@
 				},
 				"required": ["id", "filename", "size", "flags"],
 				"additionalProperties": false
+			},
+			"MessageComponentTopLevelSchema": {
+				"oneOf": [
+					{"$ref": "#/components/schemas/MessageComponentActionRowSchema"},
+					{"$ref": "#/components/schemas/MessageComponentTextDisplaySchema"},
+					{"$ref": "#/components/schemas/MessageComponentSeparatorSchema"},
+					{"$ref": "#/components/schemas/MessageComponentContainerSchema"}
+				]
 			},
 			"MessageEmbedResponse": {
 				"type": "object",
@@ -45685,6 +46516,220 @@
 					{"name": "IS_ANIMATED", "value": "32", "description": "Embed media is animated"}
 				]
 			},
+			"MessageComponentContainerSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 17, "description": "Component type: container"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"accent_color": {
+						"description": "Accent color shown on the container border",
+						"anyOf": [{"$ref": "#/components/schemas/ColorType"}, {"type": "null"}]
+					},
+					"spoiler": {"description": "Whether the container content is hidden behind a spoiler", "type": "boolean"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 40,
+						"type": "array",
+						"items": {
+							"oneOf": [
+								{"$ref": "#/components/schemas/MessageComponentActionRowSchema"},
+								{"$ref": "#/components/schemas/MessageComponentTextDisplaySchema"},
+								{"$ref": "#/components/schemas/MessageComponentSeparatorSchema"}
+							]
+						},
+						"description": "Child components (containers cannot contain other containers)"
+					}
+				},
+				"required": ["type", "components"],
+				"additionalProperties": false
+			},
+			"MessageComponentSeparatorSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 14, "description": "Component type: separator"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"divider": {"description": "Whether a visual divider line is shown (default true)", "type": "boolean"},
+					"spacing": {
+						"description": "Separator spacing (1 small, 2 large)",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 2
+					}
+				},
+				"required": ["type"],
+				"additionalProperties": false
+			},
+			"MessageComponentTextDisplaySchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 10, "description": "Component type: text display"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"content": {
+						"description": "Markdown text content (max 4000 characters)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4000
+					}
+				},
+				"required": ["type", "content"],
+				"additionalProperties": false
+			},
+			"MessageComponentActionRowSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 1, "description": "Component type: action row"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"components": {
+						"minItems": 1,
+						"maxItems": 5,
+						"type": "array",
+						"items": {
+							"oneOf": [
+								{"$ref": "#/components/schemas/MessageComponentButtonSchema"},
+								{"$ref": "#/components/schemas/MessageComponentStringSelectSchema"}
+							]
+						},
+						"description": "Child components: up to 5 buttons or a single select"
+					}
+				},
+				"required": ["type", "components"],
+				"additionalProperties": false
+			},
+			"MessageComponentStringSelectSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 3, "description": "Component type: string select"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"custom_id": {
+						"description": "Developer-defined identifier returned in the interaction",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"options": {
+						"minItems": 1,
+						"maxItems": 25,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/MessageComponentSelectOptionSchema"},
+						"description": "Selectable options (max 25)"
+					},
+					"placeholder": {
+						"description": "Placeholder text when nothing is selected (max 150 characters)",
+						"type": "string",
+						"maxLength": 150
+					},
+					"min_values": {
+						"description": "Minimum number of values to select (default 1)",
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 25
+					},
+					"max_values": {
+						"description": "Maximum number of values to select (default 1)",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 25
+					},
+					"disabled": {"description": "Whether the select is disabled", "type": "boolean"}
+				},
+				"required": ["type", "custom_id", "options"],
+				"additionalProperties": false
+			},
+			"MessageComponentButtonSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 2, "description": "Component type: button"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"style": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 5,
+						"description": "Button style (1 Primary, 2 Secondary, 3 Success, 4 Danger, 5 Link)"
+					},
+					"label": {"description": "Button label (max 80 characters)", "type": "string", "maxLength": 80},
+					"emoji": {
+						"description": "Partial emoji shown on the button",
+						"$ref": "#/components/schemas/ComponentEmojiSchema"
+					},
+					"custom_id": {
+						"description": "Developer-defined identifier returned in the interaction (required for non-link buttons)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"url": {
+						"description": "URL opened when clicked (link buttons only)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 512
+					},
+					"disabled": {"description": "Whether the button is disabled", "type": "boolean"}
+				},
+				"required": ["type", "style"],
+				"additionalProperties": false
+			},
+			"ComponentEmojiSchema": {
+				"type": "object",
+				"properties": {
+					"id": {"description": "The custom emoji ID", "$ref": "#/components/schemas/SnowflakeStringType"},
+					"name": {
+						"description": "The emoji name or unicode emoji character",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"animated": {"description": "Whether the emoji is animated", "type": "boolean"}
+				},
+				"additionalProperties": false
+			},
+			"MessageComponentSelectOptionSchema": {
+				"type": "object",
+				"properties": {
+					"label": {
+						"description": "Option label (max 100 characters)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"value": {
+						"description": "Option value returned in the interaction (max 100 characters)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"description": {
+						"description": "Option description (max 100 characters)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"emoji": {
+						"description": "Partial emoji shown on the option",
+						"$ref": "#/components/schemas/ComponentEmojiSchema"
+					},
+					"default": {"description": "Whether the option is selected by default", "type": "boolean"}
+				},
+				"required": ["label", "value"],
+				"additionalProperties": false
+			},
 			"ClientAttachmentReferenceRequest": {
 				"type": "object",
 				"properties": {
@@ -45985,6 +47030,10 @@
 								"description": "Controls which mentions trigger notifications",
 								"anyOf": [{"$ref": "#/components/schemas/AllowedMentionsRequest"}, {"type": "null"}]
 							},
+							"components": {
+								"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+								"$ref": "#/components/schemas/MessageComponentsSchema"
+							},
 							"flags": {
 								"default": 0,
 								"$ref": "#/components/schemas/MessageFlags",
@@ -46057,6 +47106,10 @@
 					"allowed_mentions": {
 						"description": "Controls which mentions trigger notifications",
 						"anyOf": [{"$ref": "#/components/schemas/AllowedMentionsRequest"}, {"type": "null"}]
+					},
+					"components": {
+						"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+						"$ref": "#/components/schemas/MessageComponentsSchema"
 					},
 					"flags": {"default": 0, "$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"},
 					"sticker_ids": {
@@ -47564,6 +48617,192 @@
 				"enum": ["active", "needs_review"],
 				"description": "Streamer config health: active, or needs_review when something the alerts rely on is gone"
 			},
+			"InteractionModalSubmitRequestSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 5, "description": "Interaction type: 5 (modal submit)"},
+					"modal_id": {
+						"description": "The ID of the pending modal session being submitted",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"custom_id": {"description": "The custom_id of the modal", "type": "string"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 5,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/InteractionModalSubmitRowSchema"},
+						"description": "Submitted rows (1 to 5)"
+					}
+				},
+				"required": ["type", "modal_id", "custom_id", "components"]
+			},
+			"InteractionComponentCreateRequestSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 3, "description": "Interaction type: 3 (message component)"},
+					"message_id": {
+						"description": "The ID of the message that carries the component",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"channel_id": {
+						"description": "The ID of the channel the message is in",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"custom_id": {"description": "The custom_id of the component that was interacted with", "type": "string"},
+					"component_type": {
+						"anyOf": [{"type": "number", "const": 2}, {"type": "number", "const": 3}],
+						"description": "The type of the component that was interacted with (2 button, 3 string select)"
+					},
+					"values": {
+						"description": "The selected option values for select menu interactions",
+						"maxItems": 25,
+						"type": "array",
+						"items": {"type": "string"}
+					}
+				},
+				"required": ["type", "message_id", "channel_id", "custom_id", "component_type"]
+			},
+			"InteractionModalSubmitRowSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 1, "description": "Component type: action row"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 1,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"type": {"type": "number", "const": 4, "description": "Component type: text input"},
+								"custom_id": {"description": "The custom_id of the text input this value belongs to", "type": "string"},
+								"value": {"description": "The submitted value (max 4000 characters)", "type": "string"}
+							},
+							"required": ["type", "custom_id", "value"]
+						},
+						"description": "Exactly one text input value per row"
+					}
+				},
+				"required": ["type", "components"]
+			},
+			"Variant1InteractionCallbackRequestSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 9, "description": "Callback type: 9 opens a modal for the user"},
+					"data": {
+						"description": "Modal definition to open",
+						"$ref": "#/components/schemas/InteractionModalCallbackDataSchema"
+					}
+				},
+				"required": ["type", "data"]
+			},
+			"Variant0InteractionCallbackRequestSchema": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"anyOf": [
+							{"type": "number", "const": 4},
+							{"type": "number", "const": 5},
+							{"type": "number", "const": 6},
+							{"type": "number", "const": 7}
+						],
+						"description": "Callback type: 4 message response, 5 deferred response, 6 deferred update, 7 update the original message"
+					},
+					"data": {
+						"description": "Response payload for callback types 4 and 7",
+						"$ref": "#/components/schemas/InteractionCallbackDataSchema"
+					}
+				},
+				"required": ["type"]
+			},
+			"InteractionCallbackDataSchema": {
+				"type": "object",
+				"properties": {
+					"content": {"anyOf": [{"$ref": "#/components/schemas/MessageContentRequest"}, {"type": "null"}]},
+					"embeds": {
+						"maxItems": 100,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/RichEmbedRequest"},
+						"description": "Array of embed objects to include in the message"
+					},
+					"components": {
+						"description": "Message components (action rows, buttons, selects, containers). Only bots, webhooks, and system messages can send them",
+						"$ref": "#/components/schemas/MessageComponentsSchema"
+					},
+					"flags": {"default": 0, "$ref": "#/components/schemas/MessageFlags", "description": "Message flags bitfield"}
+				},
+				"description": "Message payload for an interaction response"
+			},
+			"InteractionModalCallbackDataSchema": {
+				"type": "object",
+				"properties": {
+					"custom_id": {
+						"description": "Developer-defined identifier returned with the modal submission",
+						"type": "string"
+					},
+					"title": {"description": "Modal title (max 45 characters)", "type": "string"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 5,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/InteractionModalTextInputRowSchema"},
+						"description": "Modal rows (1 to 5), one text input each"
+					}
+				},
+				"required": ["custom_id", "title", "components"]
+			},
+			"InteractionModalTextInputRowSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 1, "description": "Component type: action row"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 1,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/MessageComponentTextInputSchema"},
+						"description": "Exactly one text input per row"
+					}
+				},
+				"required": ["type", "components"]
+			},
+			"MessageComponentTextInputSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "const": 4, "description": "Component type: text input"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"$ref": "#/components/schemas/Int32Type"
+					},
+					"custom_id": {
+						"description": "Developer-defined identifier the submitted value is returned under",
+						"type": "string"
+					},
+					"style": {
+						"anyOf": [{"type": "number", "const": 1}, {"type": "number", "const": 2}],
+						"description": "Text input style (1 short single-line, 2 paragraph multi-line)"
+					},
+					"label": {"description": "Label shown above the input (max 45 characters)", "type": "string"},
+					"min_length": {
+						"description": "Minimum length of the submitted value",
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 4000
+					},
+					"max_length": {
+						"description": "Maximum length of the submitted value",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 4000
+					},
+					"required": {"description": "Whether a value must be provided (default true)", "type": "boolean"},
+					"value": {"description": "Pre-filled value (max 4000 characters)", "type": "string"},
+					"placeholder": {
+						"description": "Placeholder text shown while the input is empty (max 100 characters)",
+						"type": "string"
+					}
+				},
+				"required": ["type", "custom_id", "style", "label"],
+				"additionalProperties": false
+			},
 			"GroupDmInviteResponse": {
 				"type": "object",
 				"properties": {
@@ -48313,7 +49552,7 @@
 				"type": "string",
 				"enum": ["no_refundable_purchase", "outside_refund_window", "cooldown_active", "feature_unavailable"]
 			},
-			"PremiumSubscriptionProvider": {"type": "string", "enum": ["stripe", "app_store", "google_play"]},
+			"PremiumSubscriptionProvider": {"type": "string", "enum": ["stripe", "app_store", "google_play", "polar"]},
 			"PremiumStoreSubscriptionState": {
 				"type": "object",
 				"properties": {
@@ -48372,6 +49611,59 @@
 					"will_renew",
 					"manage_url",
 					"environment"
+				],
+				"additionalProperties": false
+			},
+			"PremiumPolarState": {
+				"type": "object",
+				"properties": {
+					"available": {
+						"type": "boolean",
+						"description": "Whether the Polar integration is available on this instance"
+					},
+					"monthly": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the monthly plan is configured and subscriptions can be sold through Polar"
+					},
+					"yearly": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the yearly plan is configured and subscriptions can be sold through Polar"
+					},
+					"monthly_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of the monthly plan, null when the plan is not configured or the price could not be loaded"
+					},
+					"yearly_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of the yearly plan, null when the plan is not configured or the price could not be loaded"
+					},
+					"promo": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the one-time launch offer is configured and the offer can be sold through Polar"
+					},
+					"promo_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of the launch offer, null when the offer is not configured or the price could not be loaded"
+					},
+					"gift_1_month": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the 1 month gift is configured and gift purchases are available"
+					},
+					"gift_1_year": {
+						"type": "boolean",
+						"description": "Whether a Polar product for the 1 year gift is configured and gift purchases are available"
+					}
+				},
+				"required": [
+					"available",
+					"monthly",
+					"yearly",
+					"monthly_price",
+					"yearly_price",
+					"promo",
+					"promo_price",
+					"gift_1_month",
+					"gift_1_year"
 				],
 				"additionalProperties": false
 			},
@@ -48639,6 +49931,25 @@
 				"type": "string",
 				"enum": ["invoice", "receipt", "donation_receipt", "credit_note", "refund_note", "stripe_invoice"],
 				"description": "What the document is. Credit and refund notes correct an earlier document. stripe_invoice is an invoice Stripe issued before Larixy issued its own documents, kept read-only as Stripe issued it"
+			},
+			"PremiumPolarPrice": {
+				"type": "object",
+				"properties": {
+					"amount_minor": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991,
+						"description": "Price amount in the currency minor unit"
+					},
+					"currency": {
+						"description": "ISO 4217 currency code the price is charged in",
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 3
+					}
+				},
+				"required": ["amount_minor", "currency"],
+				"additionalProperties": false
 			},
 			"StoreEnvironment": {"type": "string", "enum": ["production", "sandbox"]},
 			"StorePurchaseState": {
@@ -49357,6 +50668,13 @@
 									"description": "The embeds attached to the message",
 									"anyOf": [
 										{"type": "array", "items": {"$ref": "#/components/schemas/MessageEmbedResponse"}},
+										{"type": "null"}
+									]
+								},
+								"components": {
+									"description": "The message components attached to the message",
+									"anyOf": [
+										{"type": "array", "items": {"$ref": "#/components/schemas/MessageComponentTopLevelSchema"}},
 										{"type": "null"}
 									]
 								},
@@ -50103,6 +51421,7 @@
 				"required": ["status"],
 				"additionalProperties": false
 			},
+			"PolarGiftDuration": {"type": "string", "enum": ["1_month", "1_year"]},
 			"OwnProfileBadgeResponse": {
 				"type": "object",
 				"properties": {
@@ -50770,6 +52089,7 @@
 					"PLAY_INTEGRITY_DEVICE_NOT_TRUSTED",
 					"PLAY_INTEGRITY_UNAVAILABLE",
 					"BOTS_CANNOT_CREATE_GUILDS",
+					"BOTS_CANNOT_CREATE_INTERACTIONS",
 					"BOTS_CANNOT_SEND_FRIEND_REQUESTS",
 					"BOT_ALREADY_IN_GUILD",
 					"BOT_IS_PRIVATE",
@@ -50831,6 +52151,11 @@
 					"VERIFICATION_ACCOUNT_ALREADY_APPLIED",
 					"VERIFICATION_ACCOUNT_ALREADY_VERIFIED",
 					"VERIFICATION_REAPPLY_COOLDOWN_ACTIVE",
+					"UNKNOWN_INTERACTION",
+					"INTERACTION_ALREADY_RESPONDED",
+					"INTERACTION_NOT_RESPONDED",
+					"MESSAGE_NOT_INTERACTIVE",
+					"INTERACTION_COMPONENT_NOT_FOUND",
 					"TEAM_NOT_FOUND",
 					"TEAM_MEMBER_NOT_FOUND",
 					"TEAM_LIMIT_REACHED",
@@ -51023,6 +52348,11 @@
 					"DODO_NO_SUBSCRIPTION",
 					"DODO_WEBHOOK_SIGNATURE_INVALID",
 					"DODO_WEBHOOK_SIGNATURE_MISSING",
+					"POLAR_ERROR",
+					"POLAR_NOT_AVAILABLE",
+					"POLAR_NO_SUBSCRIPTION",
+					"POLAR_WEBHOOK_SIGNATURE_INVALID",
+					"POLAR_WEBHOOK_SIGNATURE_MISSING",
 					"DIRECT_MESSAGES_DISABLED",
 					"FRIENDS_DISABLED",
 					"PERSONAL_NOTES_DISABLED",
@@ -51196,6 +52526,7 @@
 					"This device didn't pass the Google Play device check, so the app can't send your age range from it.",
 					"We couldn't connect to Google Play to get your age range. Try again later.",
 					"Bots can't create communities.",
+					"Bot accounts cannot create interactions.",
 					"Bots can't send friend requests.",
 					"This bot is already in the community.",
 					"This bot is private.",
@@ -51257,6 +52588,11 @@
 					"This account already has a pending verification application.",
 					"This account is already verified.",
 					"Verification was recently rejected. Please wait before applying again.",
+					"Unknown interaction. It may have expired; interactions last 15 minutes.",
+					"This interaction has already been responded to.",
+					"This interaction has not been responded to yet.",
+					"This message does not accept interactions.",
+					"That component no longer exists on this message.",
 					"The team wasn't found.",
 					"The team member wasn't found.",
 					"You can't belong to more than {limit, plural, one {# team} other {# teams}}.",
@@ -51449,6 +52785,11 @@
 					"No subscription found.",
 					"Dodo webhook signature is invalid.",
 					"Dodo webhook signature is missing.",
+					"{supportEmail, select, null {Payment processing encountered an error. Please try again or contact the administrators of this instance.} other {Payment processing encountered an error. Please try again or contact support.}}",
+					"Payments with Polar aren't available on this instance.",
+					"No subscription found.",
+					"Polar webhook signature is invalid.",
+					"Polar webhook signature is missing.",
 					"Direct messages are disabled on this instance.",
 					"Friend requests are disabled on this instance.",
 					"Personal notes are turned off on this instance.",
@@ -51664,6 +53005,7 @@
 		{"name": "Partner Program"},
 		{"name": "Stickers"},
 		{"name": "Verification"},
+		{"name": "Interactions"},
 		{"name": "Operator Pass"},
 		{"name": "Debug"},
 		{"name": "Voice"}

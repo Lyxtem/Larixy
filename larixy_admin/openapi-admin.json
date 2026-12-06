@@ -19027,13 +19027,41 @@
 								],
 								"additionalProperties": false
 							},
+							"polar": {
+								"type": "object",
+								"properties": {
+									"enabled": {"type": "boolean"},
+									"test_mode": {"type": "boolean"},
+									"access_token_set": {"type": "boolean"},
+									"webhook_secret_set": {"type": "boolean"},
+									"monthly_product_id": {"nullable": true, "type": "string"},
+									"yearly_product_id": {"nullable": true, "type": "string"},
+									"promo_product_id": {"nullable": true, "type": "string"},
+									"gift_1_month_product_id": {"nullable": true, "type": "string"},
+									"gift_1_year_product_id": {"nullable": true, "type": "string"},
+									"effective_available": {"type": "boolean"}
+								},
+								"required": [
+									"enabled",
+									"test_mode",
+									"access_token_set",
+									"webhook_secret_set",
+									"monthly_product_id",
+									"yearly_product_id",
+									"promo_product_id",
+									"gift_1_month_product_id",
+									"gift_1_year_product_id",
+									"effective_available"
+								],
+								"additionalProperties": false
+							},
 							"connection_providers": {
 								"type": "array",
 								"items": {"$ref": "#/components/schemas/ConnectionProviderConfigResponse"},
 								"description": "Profile connection providers. Always empty outside self-hosted instances"
 							}
 						},
-						"required": ["gif", "youtube", "streamer", "email", "bluesky", "dodo", "connection_providers"],
+						"required": ["gif", "youtube", "streamer", "email", "bluesky", "dodo", "polar", "connection_providers"],
 						"additionalProperties": false
 					},
 					"media": {
@@ -19636,6 +19664,21 @@
 									"api_key": {"nullable": true, "type": "string", "maxLength": 4096},
 									"webhook_secret": {"nullable": true, "type": "string", "maxLength": 4096},
 									"product_id": {"nullable": true, "type": "string", "maxLength": 256}
+								}
+							},
+							"polar": {
+								"nullable": true,
+								"type": "object",
+								"properties": {
+									"enabled": {"nullable": true, "type": "boolean"},
+									"test_mode": {"nullable": true, "type": "boolean"},
+									"access_token": {"nullable": true, "type": "string", "maxLength": 4096},
+									"webhook_secret": {"nullable": true, "type": "string", "maxLength": 4096},
+									"monthly_product_id": {"nullable": true, "type": "string", "maxLength": 256},
+									"yearly_product_id": {"nullable": true, "type": "string", "maxLength": 256},
+									"promo_product_id": {"nullable": true, "type": "string", "maxLength": 256},
+									"gift_1_month_product_id": {"nullable": true, "type": "string", "maxLength": 256},
+									"gift_1_year_product_id": {"nullable": true, "type": "string", "maxLength": 256}
 								}
 							},
 							"connection_providers": {
@@ -22919,6 +22962,12 @@
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/MessageEmbedResponse"}
 					},
+					"components": {
+						"description": "The message components attached to the message",
+						"nullable": true,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/MessageComponentTopLevelSchema"}
+					},
 					"attachments": {
 						"description": "The files attached to the message",
 						"nullable": true,
@@ -23068,6 +23117,12 @@
 								"nullable": true,
 								"type": "array",
 								"items": {"$ref": "#/components/schemas/MessageEmbedResponse"}
+							},
+							"components": {
+								"description": "The message components attached to the message",
+								"nullable": true,
+								"type": "array",
+								"items": {"$ref": "#/components/schemas/MessageComponentTopLevelSchema"}
 							},
 							"attachments": {
 								"description": "The files attached to the message",
@@ -23934,6 +23989,14 @@
 				"required": ["id", "filename", "size", "flags"],
 				"additionalProperties": false
 			},
+			"MessageComponentTopLevelSchema": {
+				"oneOf": [
+					{"$ref": "#/components/schemas/MessageComponentActionRowSchema"},
+					{"$ref": "#/components/schemas/MessageComponentTextDisplaySchema"},
+					{"$ref": "#/components/schemas/MessageComponentSeparatorSchema"},
+					{"$ref": "#/components/schemas/MessageComponentContainerSchema"}
+				]
+			},
 			"UserPartialResponse": {
 				"type": "object",
 				"properties": {
@@ -24005,11 +24068,21 @@
 						"description": "The published message this copy came from has been deleted"
 					},
 					{
+						"name": "EPHEMERAL",
+						"value": "64",
+						"description": "This message is only visible to the user who triggered the interaction"
+					},
+					{
 						"name": "SUPPRESS_NOTIFICATIONS",
 						"value": "4096",
 						"description": "This message will not trigger push or desktop notifications"
 					},
-					{"name": "VOICE_MESSAGE", "value": "8192", "description": "This message is a voice message"}
+					{"name": "VOICE_MESSAGE", "value": "8192", "description": "This message is a voice message"},
+					{
+						"name": "IS_COMPONENTS_V2",
+						"value": "32768",
+						"description": "This message uses the components V2 layout; content and embeds are disabled"
+					}
 				]
 			},
 			"MessageType": {
@@ -24079,6 +24152,222 @@
 					{"name": "VERIFIED", "value": "256", "description": "User is verified"}
 				]
 			},
+			"MessageComponentContainerSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "enum": [17], "description": "Component type: container"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
+					},
+					"accent_color": {
+						"description": "Accent color shown on the container border",
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/ColorType"}]
+					},
+					"spoiler": {"description": "Whether the container content is hidden behind a spoiler", "type": "boolean"},
+					"components": {
+						"minItems": 1,
+						"maxItems": 40,
+						"type": "array",
+						"items": {
+							"oneOf": [
+								{"$ref": "#/components/schemas/MessageComponentActionRowSchema"},
+								{"$ref": "#/components/schemas/MessageComponentTextDisplaySchema"},
+								{"$ref": "#/components/schemas/MessageComponentSeparatorSchema"}
+							]
+						},
+						"description": "Child components (containers cannot contain other containers)"
+					}
+				},
+				"required": ["type", "components"],
+				"additionalProperties": false
+			},
+			"MessageComponentSeparatorSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "enum": [14], "description": "Component type: separator"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
+					},
+					"divider": {"description": "Whether a visual divider line is shown (default true)", "type": "boolean"},
+					"spacing": {
+						"description": "Separator spacing (1 small, 2 large)",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 2
+					}
+				},
+				"required": ["type"],
+				"additionalProperties": false
+			},
+			"MessageComponentTextDisplaySchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "enum": [10], "description": "Component type: text display"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
+					},
+					"content": {
+						"description": "Markdown text content (max 4000 characters)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4000
+					}
+				},
+				"required": ["type", "content"],
+				"additionalProperties": false
+			},
+			"MessageComponentActionRowSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "enum": [1], "description": "Component type: action row"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
+					},
+					"components": {
+						"minItems": 1,
+						"maxItems": 5,
+						"type": "array",
+						"items": {
+							"oneOf": [
+								{"$ref": "#/components/schemas/MessageComponentButtonSchema"},
+								{"$ref": "#/components/schemas/MessageComponentStringSelectSchema"}
+							]
+						},
+						"description": "Child components: up to 5 buttons or a single select"
+					}
+				},
+				"required": ["type", "components"],
+				"additionalProperties": false
+			},
+			"MessageComponentStringSelectSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "enum": [3], "description": "Component type: string select"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
+					},
+					"custom_id": {
+						"description": "Developer-defined identifier returned in the interaction",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"options": {
+						"minItems": 1,
+						"maxItems": 25,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/MessageComponentSelectOptionSchema"},
+						"description": "Selectable options (max 25)"
+					},
+					"placeholder": {
+						"description": "Placeholder text when nothing is selected (max 150 characters)",
+						"type": "string",
+						"maxLength": 150
+					},
+					"min_values": {
+						"description": "Minimum number of values to select (default 1)",
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 25
+					},
+					"max_values": {
+						"description": "Maximum number of values to select (default 1)",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 25
+					},
+					"disabled": {"description": "Whether the select is disabled", "type": "boolean"}
+				},
+				"required": ["type", "custom_id", "options"],
+				"additionalProperties": false
+			},
+			"MessageComponentButtonSchema": {
+				"type": "object",
+				"properties": {
+					"type": {"type": "number", "enum": [2], "description": "Component type: button"},
+					"id": {
+						"description": "Optional component identifier, unique within the message",
+						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
+					},
+					"style": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 5,
+						"description": "Button style (1 Primary, 2 Secondary, 3 Success, 4 Danger, 5 Link)"
+					},
+					"label": {"description": "Button label (max 80 characters)", "type": "string", "maxLength": 80},
+					"emoji": {
+						"description": "Partial emoji shown on the button",
+						"allOf": [{"$ref": "#/components/schemas/ComponentEmojiSchema"}]
+					},
+					"custom_id": {
+						"description": "Developer-defined identifier returned in the interaction (required for non-link buttons)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"url": {
+						"description": "URL opened when clicked (link buttons only)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 512
+					},
+					"disabled": {"description": "Whether the button is disabled", "type": "boolean"}
+				},
+				"required": ["type", "style"],
+				"additionalProperties": false
+			},
+			"ComponentEmojiSchema": {
+				"type": "object",
+				"properties": {
+					"id": {"description": "The custom emoji ID", "allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]},
+					"name": {
+						"description": "The emoji name or unicode emoji character",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"animated": {"description": "Whether the emoji is animated", "type": "boolean"}
+				},
+				"additionalProperties": false
+			},
+			"MessageComponentSelectOptionSchema": {
+				"type": "object",
+				"properties": {
+					"label": {
+						"description": "Option label (max 100 characters)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"value": {
+						"description": "Option value returned in the interaction (max 100 characters)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"description": {
+						"description": "Option description (max 100 characters)",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"emoji": {
+						"description": "Partial emoji shown on the option",
+						"allOf": [{"$ref": "#/components/schemas/ComponentEmojiSchema"}]
+					},
+					"default": {"description": "Whether the option is selected by default", "type": "boolean"}
+				},
+				"required": ["label", "value"],
+				"additionalProperties": false
+			},
+			"ColorType": {"type": "integer", "minimum": 0, "maximum": 16777215},
 			"MessageAttachmentFlags": {
 				"type": "integer",
 				"minimum": 0,
@@ -28329,6 +28618,7 @@
 					"PLAY_INTEGRITY_DEVICE_NOT_TRUSTED",
 					"PLAY_INTEGRITY_UNAVAILABLE",
 					"BOTS_CANNOT_CREATE_GUILDS",
+					"BOTS_CANNOT_CREATE_INTERACTIONS",
 					"BOTS_CANNOT_SEND_FRIEND_REQUESTS",
 					"BOT_ALREADY_IN_GUILD",
 					"BOT_IS_PRIVATE",
@@ -28390,6 +28680,11 @@
 					"VERIFICATION_ACCOUNT_ALREADY_APPLIED",
 					"VERIFICATION_ACCOUNT_ALREADY_VERIFIED",
 					"VERIFICATION_REAPPLY_COOLDOWN_ACTIVE",
+					"UNKNOWN_INTERACTION",
+					"INTERACTION_ALREADY_RESPONDED",
+					"INTERACTION_NOT_RESPONDED",
+					"MESSAGE_NOT_INTERACTIVE",
+					"INTERACTION_COMPONENT_NOT_FOUND",
 					"TEAM_NOT_FOUND",
 					"TEAM_MEMBER_NOT_FOUND",
 					"TEAM_LIMIT_REACHED",
@@ -28582,6 +28877,11 @@
 					"DODO_NO_SUBSCRIPTION",
 					"DODO_WEBHOOK_SIGNATURE_INVALID",
 					"DODO_WEBHOOK_SIGNATURE_MISSING",
+					"POLAR_ERROR",
+					"POLAR_NOT_AVAILABLE",
+					"POLAR_NO_SUBSCRIPTION",
+					"POLAR_WEBHOOK_SIGNATURE_INVALID",
+					"POLAR_WEBHOOK_SIGNATURE_MISSING",
 					"DIRECT_MESSAGES_DISABLED",
 					"FRIENDS_DISABLED",
 					"PERSONAL_NOTES_DISABLED",
@@ -28755,6 +29055,7 @@
 					"This device didn't pass the Google Play device check, so the app can't send your age range from it.",
 					"We couldn't connect to Google Play to get your age range. Try again later.",
 					"Bots can't create communities.",
+					"Bot accounts cannot create interactions.",
 					"Bots can't send friend requests.",
 					"This bot is already in the community.",
 					"This bot is private.",
@@ -28816,6 +29117,11 @@
 					"This account already has a pending verification application.",
 					"This account is already verified.",
 					"Verification was recently rejected. Please wait before applying again.",
+					"Unknown interaction. It may have expired; interactions last 15 minutes.",
+					"This interaction has already been responded to.",
+					"This interaction has not been responded to yet.",
+					"This message does not accept interactions.",
+					"That component no longer exists on this message.",
 					"The team wasn't found.",
 					"The team member wasn't found.",
 					"You can't belong to more than {limit, plural, one {# team} other {# teams}}.",
@@ -29008,6 +29314,11 @@
 					"No subscription found.",
 					"Dodo webhook signature is invalid.",
 					"Dodo webhook signature is missing.",
+					"{supportEmail, select, null {Payment processing encountered an error. Please try again or contact the administrators of this instance.} other {Payment processing encountered an error. Please try again or contact support.}}",
+					"Payments with Polar aren't available on this instance.",
+					"No subscription found.",
+					"Polar webhook signature is invalid.",
+					"Polar webhook signature is missing.",
 					"Direct messages are disabled on this instance.",
 					"Friend requests are disabled on this instance.",
 					"Personal notes are turned off on this instance.",
