@@ -43,6 +43,7 @@ pub mod user_detail;
 pub mod user_detail_tabs;
 pub mod user_peek;
 pub mod users_list;
+pub mod verification;
 pub mod voice_regions;
 pub mod voice_servers;
 pub mod voice_servers_forms;
