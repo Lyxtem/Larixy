@@ -19,6 +19,7 @@ import {
 	MessageUpdateRequestSchema,
 } from '@larixy/schema/src/domains/message/MessageRequestSchemas';
 import {createStringType, SnowflakeStringType, SnowflakeType} from '@larixy/schema/src/primitives/SchemaPrimitives';
+import {schemaMetadata} from '@larixy/schema/src/SchemaMetadata';
 import {z} from 'zod';
 
 // Body of POST /interactions for a message component interaction: a user
@@ -84,10 +85,22 @@ export type InteractionModalSubmitRequest = z.infer<typeof InteractionModalSubmi
 
 // Full body of POST /interactions: either a message component interaction
 // (type 3) or a modal submission (type 5), discriminated by `type`.
-export const InteractionCreateRequestSchema = z.discriminatedUnion('type', [
-	InteractionComponentCreateRequestSchema,
-	InteractionModalSubmitRequestSchema,
-]);
+//
+// `preserveEmptyValues` is registered on the union itself, not on the modal
+// submit branch or on the text input `value` below: the Validator's
+// empty-value conversion only ever consults the metadata of the schema it is
+// handed (this union) — it unwraps optional/nullable wrappers and descends
+// through plain objects and arrays, but it cannot see through a
+// discriminated union, so a registration on any inner node is never visited
+// for this route. The preservation is safe for the whole body: every other
+// string field in both branches requires a minimum length of 1 (or is a
+// snowflake), so an empty string there still fails validation — the only
+// field that legitimately accepts an empty string is the modal submit text
+// input value (minimum length 0), which the conversion otherwise rewrote to
+// `null` and got the submission rejected with a 400 before dispatch.
+export const InteractionCreateRequestSchema = z
+	.discriminatedUnion('type', [InteractionComponentCreateRequestSchema, InteractionModalSubmitRequestSchema])
+	.register(schemaMetadata, {preserveEmptyValues: true});
 
 // Message payload a bot can attach to an interaction response or follow-up.
 // Attachments are not accepted here: bots upload files through the regular
