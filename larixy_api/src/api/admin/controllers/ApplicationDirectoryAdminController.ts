@@ -12,13 +12,9 @@ import {ApplicationIdParam} from '@larixy/schema/src/domains/common/CommonParamS
 import {
 	DirectoryListingListResponse,
 	DirectoryListingResponse,
+	DirectoryReviewQuery,
 	DirectoryReviewRequest,
 } from '@larixy/schema/src/domains/developer/ApplicationDirectorySchemas';
-import {z} from 'zod';
-
-const DirectoryReviewQuery = z.object({
-	status: z.enum(['draft', 'pending', 'approved', 'rejected', 'unlisted']).default('pending'),
-});
 
 export function ApplicationDirectoryAdminController(app: HonoApp) {
 	app.get(

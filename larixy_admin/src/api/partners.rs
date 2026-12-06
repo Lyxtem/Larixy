@@ -92,8 +92,8 @@ fn partner_application(
             .social_links
             .into_iter()
             .map(|link| PartnerSocialLink {
-                platform: link.platform,
-                url: link.url,
+                platform: link.platform.to_string(),
+                url: link.url.to_string(),
             })
             .collect(),
         why_partner: app.why_partner,

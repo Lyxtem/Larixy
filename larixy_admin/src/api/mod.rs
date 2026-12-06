@@ -30,4 +30,5 @@ pub mod system;
 pub mod system_dm;
 pub mod types;
 pub mod users;
+pub mod verification;
 pub mod voice;
