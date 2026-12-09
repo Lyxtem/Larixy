@@ -6,6 +6,7 @@ import { type RehypePlugin, unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import node from '@astrojs/node';
 import starlight from '@astrojs/starlight';
+import starlightLlmsTxt from 'starlight-llms-txt';
 import { defineConfig } from 'astro/config';
 import type { Root, RootContent } from 'hast';
 import { jetBrainsMonoFont, notoSansFont, radioCanadaBigFont } from './src/fonts/Fonts';
@@ -154,6 +155,7 @@ export default defineConfig({
 				replacesTitle: true,
 				src: path.join(staticDirectory, 'marketing/branding/logo-color.svg'),
 			},
+			plugins: [starlightLlmsTxt()],
 			sidebar: [
 				{
 					label: 'Reference',
