@@ -205,6 +205,7 @@ export default defineConfig({
 					items: [
 						'http-api/channels',
 						'http-api/messages',
+						'http-api/interactions',
 						'http-api/threads',
 						'http-api/thread-members',
 						'http-api/forums',
@@ -351,3 +352,4 @@ export default defineConfig({
 		},
 	},
 });
+

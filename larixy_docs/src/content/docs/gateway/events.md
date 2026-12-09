@@ -120,6 +120,9 @@ The session that made a change receives the Dispatch like any other session. The
 | [Typing Start](#typing-start) | A visible user begins typing in a channel |
 | [Channel Pins Update](#channel-pins-update) | A channel's most recent pin time changes |
 | [Channel Pins ACK](#channel-pins-ack) | The current user acknowledges a channel's pins |
+| [Interaction Create](#interaction-create) | A user used a component on one of the application's messages, or submitted a modal |
+| [Modal Create](#modal-create) | The current user opened a modal; delivered to their sessions only |
+| [Interaction Ephemeral Message](#interaction-ephemeral-message) | An ephemeral interaction response for the current user; delivered to their sessions only |
 | [Voice State Update](#voice-state-update) | A guild or call participant's voice state changes |
 | [Voice Server Update](#voice-server-update) | The session receives or replaces its own voice grant |
 | [Voice Signal](#voice-signal) | A signaling message from another peer-to-peer connection |
@@ -825,6 +828,31 @@ The current user marked a channel's pins as seen.
 | channel_id | snowflake | Channel whose pins were acknowledged |
 | timestamp | ISO8601 timestamp | Time the acknowledgement recorded |
 
+## Interactions
+
+### <span id="interaction-create"></span>INTERACTION_CREATE
+
+A user used a [component](/http-api/messages/#message-components) on a message written by the receiving account, or submitted a modal it opened. The payload is the [interaction object](/http-api/interactions/#interaction-object): the answer goes through the [interaction callback](/http-api/interactions/#interaction-callback) with the payload's `id` and `token`, not over the gateway.
+
+### <span id="modal-create"></span>MODAL_CREATE
+
+The current user was shown a modal. The event goes only to that user's sessions; applications never receive it, because the modal's submission comes back to them as an [Interaction Create](#interaction-create) of type 5.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| interaction_id | snowflake | The interaction the modal answers |
+| modal_id | snowflake | The modal session, sent back when the form is submitted |
+| custom_id | string | The modal's `custom_id` |
+| title | string | The modal's title |
+| components | array[object] | The modal's rows of text inputs |
+| channel_id | snowflake | The channel the modal was opened in |
+| guild_id? | snowflake | The guild the channel belongs to |
+| application_name? | string | The name of the application or webhook that opened the modal, when it can be resolved |
+
+### <span id="interaction-ephemeral-message"></span>INTERACTION_EPHEMERAL_MESSAGE
+
+An ephemeral [interaction response](/http-api/interactions/#ephemeral-responses) for the current user. Ephemeral messages are never stored in the channel, so instead of Message Create the message is delivered through this event, only to the sessions of the user who interacted. The payload is the [message object](/http-api/messages/#message-object).
+
 ## Voice and calls
 
 ### <span id="voice-state-update"></span>VOICE_STATE_UPDATE
@@ -1011,3 +1039,4 @@ The answer to [Request Channel Member Counts](/gateway/commands/#request-channel
 | channel_id | snowflake | Channel the counts are for |
 | member_count | integer | Members who can view the channel |
 | online_count | integer | Online members who can view the channel |
+
