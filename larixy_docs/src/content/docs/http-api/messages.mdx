@@ -48,6 +48,7 @@ Routes that need `MANAGE_MESSAGES` also follow the guild's [MFA level](/http-api
 | call? | [message call](#message-call-object) object | The call a `CALL` message records |
 | referenced_message?<sup>4</sup> | ?[message](#message-object) object | The message a reply points to |
 | thread? | [thread](/http-api/threads/#thread-object) object | The thread started from this message |
+| components? | array[[component](#message-components) object] | The message's interactive components, absent when it has none |
 
 <sup>1</sup> For a webhook message, Larixy builds the author from the webhook, with `bot` set to true
 
@@ -81,7 +82,8 @@ Routes that need `MANAGE_MESSAGES` also follow the guild's [MFA level](/http-api
   "mention_roles": [],
   "embeds": [],
   "attachments": [],
-  "stickers": []
+  "stickers": [],
+  "components": []
 }
 ```
 
@@ -116,8 +118,202 @@ You can only edit, pin or reply to `DEFAULT` and `REPLY` messages. [Thread messa
 | 1 &lt;&lt; 8 | FAILED_TO_MENTION_SOME_ROLES_IN_THREAD | Some members of a mentioned role weren't added to the thread |
 | 1 &lt;&lt; 12 | SUPPRESS_NOTIFICATIONS | The message sends no mention notifications |
 | 1 &lt;&lt; 13 | VOICE_MESSAGE | The message is a voice message |
+| 1 &lt;&lt; 6 | EPHEMERAL | Only the user who interacted can see the message; it is never stored. Set by Larixy on [interaction responses](/http-api/interactions/#ephemeral-responses) |
+| 1 &lt;&lt; 15 | IS_COMPONENTS_V2 | The message uses the [Components V2](#components-v2-layout) layout: components carry the message, with no text content or embeds |
 
-You can set `SUPPRESS_EMBEDS`, `SUPPRESS_NOTIFICATIONS` and `VOICE_MESSAGE`. Larixy ignores any other bit you send and sets the rest itself.
+You can set `SUPPRESS_EMBEDS`, `SUPPRESS_NOTIFICATIONS` and `VOICE_MESSAGE`, and `IS_COMPONENTS_V2` when you send components. You can't set `EPHEMERAL` on a normal message; it only exists on interaction responses. Larixy ignores any other bit you send and sets the rest itself.
+
+## Message components
+
+Components are the interactive and layout pieces of a message: buttons and select menus a user can use, and, in the V2 layout, text and grouping pieces that replace the message text itself. Components live in the message's `components` array, are returned with the message, and can be replaced by [editing the message](#edit-message).
+
+Only bots, webhooks and system messages can carry components. A user account that sends components fails validation with `USERS_CANNOT_SEND_MESSAGE_COMPONENTS`. Using a component creates an [interaction](/http-api/interactions/).
+
+Every component is an object with a `type`, and can carry an `id`: an integer that only has to be unique inside the message, so a client can refer to the component later.
+
+### Component types
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 1 | ACTION_ROW | A row of buttons, or a single select menu |
+| 2 | BUTTON | A clickable button |
+| 3 | STRING_SELECT | A select menu with text options |
+| 4 | TEXT_INPUT | A text field; only inside [modals](/http-api/interactions/#modals) |
+| 10 | TEXT_DISPLAY | A block of message text (V2 layout only) |
+| 14 | SEPARATOR | A visual divider (V2 layout only) |
+| 17 | CONTAINER | A group of components with an accent color (V2 layout only) |
+
+There are no user, role, channel or mentionable select menus, and no section, thumbnail, media gallery or file components.
+
+### Action row object
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | `1` |
+| id? | integer | The component's ID within the message |
+| components | array[object] | Up to 5 [buttons](#button-object), or a single [string select](#string-select-object); the two can't be mixed |
+
+### Button object
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | `2` |
+| id? | integer | The component's ID within the message |
+| style | integer | [Button style](#button-styles) |
+| label? | string | The button's text, up to 80 characters; a button needs a label or an emoji |
+| emoji? | [component emoji](#component-emoji-object) object | An emoji shown on the button |
+| custom_id? | string | The button's identifier, 1 to 100 characters; required unless the button is a link button |
+| url? | string | The link target, up to 512 characters; only on link buttons (style `5`), which can't have a `custom_id` |
+| disabled? | boolean | Whether the button can't be used |
+
+#### Button styles
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 1 | PRIMARY | The default button style |
+| 2 | SECONDARY | A muted button style |
+| 3 | SUCCESS | The success button style |
+| 4 | DANGER | The destructive-action button style |
+| 5 | LINK | A button that opens its `url` instead of creating an interaction |
+
+#### Component emoji object
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id? | snowflake | The custom emoji's ID |
+| name? | string | A Unicode emoji, or the custom emoji's name; 1 to 64 characters |
+| animated? | boolean | Whether the custom emoji is animated |
+
+### String select object
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | `3` |
+| id? | integer | The component's ID within the message |
+| custom_id | string | The menu's identifier, 1 to 100 characters |
+| options | array[[select option](#select-option-object) object] | 1 to 25 options |
+| placeholder? | string | Text shown when nothing is chosen, up to 150 characters |
+| min_values? | integer | Fewest options the user must choose, 0 to 25; defaults to 1 |
+| max_values? | integer | Most options the user can choose, 1 to 25; defaults to 1 and can't exceed the number of options |
+| disabled? | boolean | Whether the menu can't be used |
+
+#### Select option object
+
+| Field | Type | Description |
+| --- | --- | --- |
+| label | string | The option's text, up to 100 characters |
+| value | string | The value sent with the interaction, up to 100 characters |
+| description? | string | Text under the label, up to 100 characters |
+| emoji? | [component emoji](#component-emoji-object) object | An emoji shown with the option |
+| default? | boolean | Whether the option starts out chosen |
+
+### Text display object
+
+A block of text in the V2 layout. It renders like message content.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | `10` |
+| id? | integer | The component's ID within the message |
+| content | string | The text, up to 4,000 characters |
+
+### Separator object
+
+A divider between components in the V2 layout.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | `14` |
+| id? | integer | The component's ID within the message |
+| divider? | boolean | Whether a line is drawn; defaults to `true` |
+| spacing? | integer | `1` for small spacing, `2` for large |
+
+### Container object
+
+A group of components shown together, optionally with an accent color.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | `17` |
+| id? | integer | The component's ID within the message |
+| accent_color? | ?integer | The container's accent color |
+| spoiler? | boolean | Whether the container starts out hidden behind a spoiler |
+| components | array[object] | 1 to 40 [action rows](#action-row-object), [text displays](#text-display-object) and [separators](#separator-object); containers can't contain containers |
+
+### Text input object
+
+A text field. Text inputs only exist inside [modals](/http-api/interactions/#modals), never on a message.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | `4` |
+| id? | integer | The component's ID within the modal |
+| custom_id | string | The field's identifier, 1 to 100 characters; the submitted value is keyed by it |
+| style | integer | `1` for a single-line field, `2` for a paragraph field |
+| label | string | The field's label, up to 45 characters |
+| min_length? | integer | Shortest accepted value, 0 to 4,000 |
+| max_length? | integer | Longest accepted value, 1 to 4,000 |
+| required? | boolean | Whether the field must be filled; defaults to `true` |
+| value? | string | A pre-filled value, up to 4,000 characters |
+| placeholder? | string | Hint text, up to 100 characters |
+
+### Component limits and validation
+
+- A message can carry at most 40 components in total, counting nested ones, nested at most 3 levels deep.
+- The components of a message serialize to at most 32 KiB of JSON.
+- A `custom_id` can appear only once in a message, and the `larixy:` prefix is reserved for Larixy's own system messages: a bot or webhook that uses it fails with `MESSAGE_COMPONENT_CUSTOM_ID_PREFIX_RESERVED`.
+- A text display holds up to 4,000 characters, and all of a message's text displays together hold at most 4,000.
+- A broken component tree fails the whole request with `INVALID_FORM_BODY`, with one error per field; a tree over the component count fails with `TOO_MANY_COMPONENTS`.
+
+### Components V2 layout
+
+By default a message uses the classic layout: text content and embeds, plus up to 5 top-level action rows of components. Anything richer outside an action row fails with `COMPONENTS_REQUIRE_V2_FLAG_OUTSIDE_ACTION_ROWS`.
+
+With the `IS_COMPONENTS_V2` flag (`1 << 15`, 32768) the components carry the message: containers, text displays and separators can sit at the top level, and the message can't also have visible text content (`COMPONENTS_V2_CANNOT_HAVE_CONTENT`) or embeds (`COMPONENTS_V2_CANNOT_HAVE_EMBEDS`).
+
+Editing a message can change its components, but the V2 flag can't be removed once set: an edit that clears it fails with `COMPONENTS_V2_FLAG_CANNOT_BE_REMOVED`.
+
+### Example
+
+```json
+{
+  "content": "",
+  "flags": 32768,
+  "components": [
+    {
+      "type": 17,
+      "accent_color": 5793266,
+      "components": [
+        {
+          "type": 10,
+          "content": "Voting closes at midnight. Pick a winner:"
+        },
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 3,
+              "custom_id": "poll:vote",
+              "placeholder": "Choose an entry",
+              "options": [
+                {"label": "Ada", "value": "ada"},
+                {"label": "Grace", "value": "grace"}
+              ]
+            }
+          ]
+        },
+        {
+          "type": 1,
+          "components": [
+            {"type": 2, "style": 1, "custom_id": "poll:close", "label": "Close poll"},
+            {"type": 2, "style": 5, "label": "Rules", "url": "https://larixy.xyz"}
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
 
 ## Message attachment object
 
@@ -1468,3 +1664,4 @@ Setting `manual` to true marks the messages after `message_id` unread.
 | 204 | empty | The message was acknowledged |
 
 The rate limit is 100 requests per 10 seconds, on the `channel:message:ack::channel_id` bucket.
+

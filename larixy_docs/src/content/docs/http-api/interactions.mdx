@@ -1,0 +1,201 @@
+---
+# SPDX-License-Identifier: AGPL-3.0-or-later
+title: Interactions
+description: Interaction objects, the callback endpoint, response types, follow-ups and modals.
+---
+
+import RouteHeader from '@/components/RouteHeader.astro';
+
+An interaction is how a user uses a [component](/http-api/messages/#message-components) on a message: clicking a button, choosing from a select menu, or submitting a [modal](#modals). Only messages written by a bot, a webhook or the system can be interacted with; using a component on anyone else's message fails with `MESSAGE_NOT_INTERACTIVE`.
+
+The flow has three steps:
+
+1. The user's client calls [Create interaction](#create-interaction) with the message, the component's `custom_id` and, for a select menu, the chosen values.
+2. Larixy validates the use against the message's stored components and sends [Interaction Create](/gateway/events/#interaction-create) to the sessions of the account that wrote the message. The payload carries a one-time `token`.
+3. The application answers through the [callback endpoint](#interaction-callback), using the interaction's ID and token — not its bot token. It gets exactly one initial response; afterwards it can edit that response and send follow-ups while the token lives.
+
+An interaction and its token live for 15 minutes. There is no shorter deadline: the initial response can arrive at any point in those 15 minutes, although users expect an answer quickly. Only the token's SHA-256 hash is stored, so a leaked interaction record is not a usable credential.
+
+## Interaction object
+
+### Structure
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | snowflake | The ID of the interaction |
+| token | string | The credential for the [callback](#interaction-callback), [edit](#edit-original-message) and [follow-up](#create-follow-up-message) endpoints |
+| type | integer | [Interaction type](#interaction-types) |
+| data | [interaction data](#interaction-data-object) object | What the user used or submitted |
+| message | [message](/http-api/messages/#message-object) object | The message that carries the component, or that the modal was opened from |
+| channel_id | snowflake | The channel the interaction happened in |
+| guild_id? | snowflake | The guild the channel belongs to |
+| user | [partial user](/http-api/users/#partial-user-object) object | The user who interacted |
+| member? | [guild member](/http-api/guild-members/#guild-member-object) object | The user's member object, in a guild channel |
+
+### Example
+
+```json
+{
+  "id": "1501320000000000099",
+  "token": "kN8…",
+  "type": 3,
+  "data": {
+    "custom_id": "poll:vote",
+    "component_type": 2
+  },
+  "message": {
+    "id": "1501320000000000000",
+    "channel_id": "1501314428688998182"
+  },
+  "channel_id": "1501314428688998182",
+  "guild_id": "1501314428688998000",
+  "user": {
+    "id": "1501314428688990000",
+    "username": "ada",
+    "discriminator": "0001"
+  }
+}
+```
+
+## Interaction types
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 1 | PING | Defined, but not dispatched |
+| 2 | APPLICATION_COMMAND | Defined, but not dispatched: Larixy has no bot application commands yet |
+| 3 | MESSAGE_COMPONENT | A user used a button or a select menu |
+| 4 | APPLICATION_COMMAND_AUTOCOMPLETE | Defined, but not dispatched |
+| 5 | MODAL_SUBMIT | A user submitted a modal |
+
+Applications only ever receive types 3 and 5.
+
+## Interaction data object
+
+The `data` object depends on the interaction type.
+
+### Message component data
+
+| Field | Type | Description |
+| --- | --- | --- |
+| custom_id | string | The `custom_id` of the component that was used |
+| component_type | integer | The type of the component: `2` for a button, `3` for a string select |
+| values? | array[string] | The values a select menu was submitted with |
+
+### Modal submit data
+
+| Field | Type | Description |
+| --- | --- | --- |
+| custom_id | string | The `custom_id` of the modal that was submitted |
+| components | array[[action row](/http-api/messages/#action-row-object) object] | The modal's rows, each holding one text input with its submitted `value` |
+
+## Create interaction
+
+<RouteHeader method="POST" path="/v1/interactions" />
+
+Called by the user's own client when they use a component; applications never call this route. It needs a user session, and bot accounts can't create interactions (`BOTS_CANNOT_CREATE_INTERACTIONS`). Creating interactions is rate limited to 30 per 10 seconds per user.
+
+Larixy checks the use before dispatching anything: the message must exist and be visible to the user, the `custom_id` must name a component in the message's stored tree with a matching type that isn't disabled (`INTERACTION_COMPONENT_NOT_FOUND`), and select `values` must come from the component's options, between its `min_values` and `max_values` (`INTERACTION_SELECT_VALUE_NOT_ALLOWED`).
+
+Returns `204 No Content`. The interaction itself is delivered over the gateway as [Interaction Create](/gateway/events/#interaction-create).
+
+### JSON body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | `3` for a component use, `5` for a modal submission |
+| message_id | snowflake | The message that carries the component (type 3) |
+| channel_id | snowflake | The channel the message is in |
+| custom_id | string | The component's `custom_id` (type 3) or the modal's `custom_id` (type 5) |
+| component_type | integer | `2` or `3` (type 3) |
+| values? | array[string] | The chosen option values, at most 25 (type 3, select menus) |
+| modal_id? | snowflake | The modal session being submitted (type 5) |
+| components? | array[object] | The submitted rows, 1 to 5, each an action row with one text input carrying a `value` of up to 4,000 characters (type 5) |
+
+Components on ephemeral messages can't be used: ephemeral messages are never stored, so there is no stored message to attach the interaction to.
+
+A component whose `custom_id` starts with the reserved `larixy:` prefix on a system message is handled inside Larixy itself and is never dispatched to an application.
+
+## Interaction callback
+
+<RouteHeader method="POST" path="/v1/interactions/{interaction_id}/{interaction_token}/callback" />
+
+The application's one initial response to an interaction. The token in the path is the credential: no session or bot token is involved, and an unknown ID, an expired interaction and a wrong token are indistinguishable, all returning 404 `UNKNOWN_INTERACTION`. Callbacks are rate limited to 30 per 10 seconds per interaction.
+
+Returns `204 No Content`. A second initial response fails with `INTERACTION_ALREADY_RESPONDED`.
+
+### JSON body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| type | integer | [Interaction callback type](#interaction-callback-types) |
+| data? | object | The response payload; its shape depends on `type` |
+
+### Interaction callback types
+
+| Value | Name | Description |
+| --- | --- | --- |
+| 4 | CHANNEL_MESSAGE_WITH_SOURCE | Answer with a message in the channel |
+| 5 | DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE | Acknowledge now; the answer is created by the first [edit of the original message](#edit-original-message) |
+| 6 | DEFERRED_UPDATE_MESSAGE | Acknowledge now without touching the original message; a later edit replaces it |
+| 7 | UPDATE_MESSAGE | Answer by editing the message that carries the component |
+| 9 | MODAL | Answer by opening a [modal](#modals) |
+
+Types 4 to 7 take a message payload as `data`: `content`, `embeds`, `components` and `flags`, with the same rules as [sending a message](/http-api/messages/#create-message), except that attachments aren't supported in interaction responses. Type 9 takes a [modal object](#modal-object) instead, and can't answer a modal submit interaction (`INTERACTION_MODAL_NOT_ALLOWED`).
+
+### Ephemeral responses
+
+Set the `EPHEMERAL` message flag (`1 << 6`, 64) in a type 4 response or in a follow-up to answer only the user who interacted. An ephemeral message is never stored in the channel: it is delivered to that user's sessions as [Interaction Ephemeral Message](/gateway/events/#interaction-ephemeral-message) and kept only on the interaction record, where it can still be edited through [@original](#edit-original-message).
+
+A deferred response (type 5) carries no payload, so it can't start out ephemeral.
+
+## Edit original message
+
+<RouteHeader method="PATCH" path="/v1/interactions/{interaction_id}/{interaction_token}/messages/@original" />
+
+Edits the interaction's initial response and returns the message. For a type 4 response it edits the message that was sent; after a deferral (type 5 or 6) the first edit creates the response, or replaces the original message for type 6; after a type 7 response it edits the original message again.
+
+The body accepts `content`, `embeds`, `components` and `flags`, as in [editing a message](/http-api/messages/#edit-message). Calling it before any initial response, or after a modal response, fails with `INTERACTION_NOT_RESPONDED`.
+
+## Create follow-up message
+
+<RouteHeader method="POST" path="/v1/interactions/{interaction_id}/{interaction_token}/followups" />
+
+Sends an additional message from the application into the interaction's channel and returns it. A follow-up needs an initial response first (`INTERACTION_NOT_RESPONDED` otherwise). The body is the same message payload as a type 4 callback, and a follow-up can be ephemeral. Follow-ups are rate limited to 30 per 10 seconds per interaction.
+
+## Modals
+
+A modal is a form the client shows over the app: a title and up to five text inputs. An application opens one by answering a component interaction with callback type 9. Larixy stores a modal session for the interacting user, valid for 15 minutes, and delivers [Modal Create](/gateway/events/#modal-create) to that user's sessions only.
+
+When the user submits the form, the client calls [Create interaction](#create-interaction) with type 5 and the modal's ID. Larixy checks the submission against the stored modal definition: an unknown field fails with `INTERACTION_MODAL_FIELD_NOT_ALLOWED`, a missing or empty required field with `INTERACTION_MODAL_FIELD_REQUIRED`, and a value outside an input's length limits with `INTERACTION_MODAL_FIELD_INVALID_LENGTH`. The session is single-use: once a submission validates, the modal can't be submitted again.
+
+The submission then becomes an ordinary interaction of type 5, delivered as [Interaction Create](/gateway/events/#interaction-create) with the submitted values in `data.components`. Answer it like any other interaction, except that it can't be answered with another modal.
+
+An optional input left empty is submitted with an empty string value, and the submission succeeds: the field is present in `data.components` with `value` set to `""`. Only required inputs reject an empty value.
+
+### Modal object
+
+| Field | Type | Description |
+| --- | --- | --- |
+| custom_id | string | The modal's identifier, 1 to 100 characters, echoed back on submission |
+| title | string | The form's title, up to 45 characters |
+| components | array[[action row](/http-api/messages/#action-row-object) object] | 1 to 5 action rows, each holding exactly one [text input](/http-api/messages/#text-input-object) |
+
+## Interaction errors
+
+Interaction routes use the standard [error shape](/http-api/errors/). The codes specific to interactions are:
+
+| Code | HTTP status | Meaning |
+| --- | --- | --- |
+| UNKNOWN_INTERACTION | 404 | The interaction doesn't exist, has expired, or the token is wrong |
+| INTERACTION_ALREADY_RESPONDED | 400 | The interaction already has its initial response |
+| INTERACTION_NOT_RESPONDED | 400 | A follow-up or an @original edit arrived before any initial response, or after a modal response |
+| MESSAGE_NOT_INTERACTIVE | 400 | The message wasn't written by a bot, a webhook or the system |
+| BOTS_CANNOT_CREATE_INTERACTIONS | 400 | A bot account tried to create an interaction |
+| INTERACTION_COMPONENT_NOT_FOUND | 400 | The `custom_id` names no enabled component of that type in the message |
+| INTERACTION_SELECT_VALUE_NOT_ALLOWED | 400 | A select value isn't one of the component's options, or the count is outside `min_values`/`max_values` |
+| INTERACTION_MODAL_FIELD_REQUIRED | 400 | A required modal input was left empty |
+| INTERACTION_MODAL_FIELD_INVALID_LENGTH | 400 | A modal value is outside its input's `min_length`/`max_length` |
+| INTERACTION_MODAL_FIELD_NOT_ALLOWED | 400 | The submission carries a field the modal doesn't define |
+| INTERACTION_MODAL_NOT_ALLOWED | 400 | A modal submit interaction was answered with a modal |
+
+Malformed bodies, including component trees that break the [component limits](/http-api/messages/#component-limits-and-validation), fail with the usual `INVALID_FORM_BODY` validation error listing each field.

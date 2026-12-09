@@ -47,6 +47,7 @@ Limits such as attachment counts differ between instances, and [instance discove
 | [Streams](/http-api/streams/) | Stream keys, regions, previews |
 | [Entrance sounds](/http-api/entrance-sounds/) | The entrance sound collection and playback |
 | [Messages](/http-api/messages/) | Messages, attachments, embeds, history, pins, reactions, typing |
+| [Interactions](/http-api/interactions/) | Interactions, callbacks, follow-ups and modals |
 | [Guilds](/http-api/guilds/) | Guild objects and lifecycle |
 | [Guild channels](/http-api/guild-channels/) | Listing, creating and positioning guild channels |
 | [Guild members](/http-api/guild-members/) | Members, profiles, voice moderation, roles |
@@ -173,3 +174,4 @@ A 400 `INVALID_FORM_BODY` response has one validation error object in `errors` f
   ]
 }
 ```
+
