@@ -18,6 +18,7 @@
 		"astro": "catalog:",
 		"send": "catalog:",
 		"sharp": "catalog:",
+		"starlight-llms-txt": "catalog:",
 		"tsx": "catalog:",
 		"@larixy/constants": "workspace:*"
 	},
