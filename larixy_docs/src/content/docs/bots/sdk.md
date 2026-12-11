@@ -16,7 +16,7 @@ description: Reference for @larixy/sdk — the bot client, events, entities, RES
 
 It runs on Node.js 20 or newer with no runtime dependencies: REST uses the global `fetch`, and the gateway uses the global `WebSocket` where one exists (Node.js 21+). On Node.js 20, pass a `webSocket` factory — for example from the `ws` package — in the client options. IDs are [snowflakes](/snowflakes/), typed as branded strings, and permissions are `bigint` bitfields serialized as decimal strings, exactly as the API sends them.
 
-While the SDK is being validated it is distributed through GitHub Packages; see [Your first bot](/bots/your-first-bot/) for the registry setup. The [guide](/bots/your-first-bot/) is the fastest way to a running bot; this page is the reference.
+While the SDK is being validated it is distributed through GitHub Packages; see [Your first bot](/bots/your-first-bot/) for the registry setup. The [guide](/bots/your-first-bot/) is the fastest way to a running bot; this page is the reference. Building in another language? See the [Python SDK reference](/bots/sdk-python/) and the [JavaScript SDK reference](/bots/sdk-javascript/).
 
 ## The bot client
 
@@ -211,4 +211,5 @@ permissions.toString(); // the decimal string the API expects
 ## Types
 
 `@larixy/sdk/types` exports the API's types: component schemas generated from the instance's OpenAPI document, per-operation request and response types under the `Operations` namespace, and the handwritten gateway types — payloads, opcodes, close codes and the `GatewayEventMap` that ties every event name to its payload. Snowflakes are branded strings, so a channel ID cannot be passed where a user ID belongs by accident.
+
 

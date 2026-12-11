@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "larixy"
+version = "0.1.0"
+description = "The official Python SDK for the Larixy API and gateway (async-first)."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "Larixy" }]
+keywords = ["larixy", "bot", "chat", "gateway", "sdk"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Communications :: Chat",
+]
+dependencies = [
+    "httpx>=0.27",
+    "websockets>=12.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://larixy.xyz"
+Documentation = "https://docs.larixy.xyz/bots/sdk/"
+Repository = "https://github.com/Lyxtem/Larixy"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/larixy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
