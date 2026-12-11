@@ -1272,7 +1272,7 @@ msgstr "{count, plural, one {# nouveau message} other {# nouveaux messages}}"
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgctxt "forum-card-footer"
 msgid "{count, plural, one {# new} other {# new}}"
-msgstr ""
+msgstr "{count, plural, one {# nouveau} other {# nouveaux}}"
 
 #. Heading of the list of Operator Passes in the Operator Pass settings, and the count of passes an account has. Operator Pass is a product name, keep it as is.
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
@@ -2280,7 +2280,7 @@ msgstr "{resultCount, plural, one {# résultat} many {# résultats} other {# ré
 #. OAuth authorize page error shown when the authorization link asks for a scope this app does not offer. Preserve {scope}, it is the technical scope name inserted by code.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
 msgid "{scope} is not a supported scope."
-msgstr ""
+msgstr "{scope} n’est pas un scope pris en charge."
 
 #. AFK timeout label for a stored custom duration shown in the idle settings section.
 #. Generic duration label for a whole number of seconds.
@@ -2470,7 +2470,7 @@ msgstr "{username} a créé un fil de discussion : {threadName}"
 #. Screen reader value for the chat font size and group spacing sliders, shown on screen as 16px.
 #: src/features/user/components/modals/tabs/appearance_tab/ScalingTab.tsx
 msgid "{value} pixels"
-msgstr ""
+msgstr "{value} pixels"
 
 #. Size of the chosen branding image in the setup wizard. Width and height are numbers.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
@@ -2509,7 +2509,7 @@ msgstr "@mention"
 #. Price suffix for the monthly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "/month"
-msgstr ""
+msgstr "/mois"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
@@ -2519,7 +2519,7 @@ msgstr "/tts"
 #. Price suffix for the yearly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "/year"
-msgstr ""
+msgstr "/an"
 
 #. Settings search synonym for the Operator Pass settings tab. #operators is a channel name, keep it as is.
 #: src/features/user/components/settings_utils/search_index/OperatorPassIndex.ts
@@ -2669,7 +2669,7 @@ msgstr "1 an"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "1. Create an application and copy its bot token from the Bot module."
-msgstr ""
+msgstr "1. Crée une application et copie le jeton de son bot depuis le module Bot."
 
 #. Timeout duration option for moderating a member.
 #: src/features/moderation/components/modals/TimeoutMemberOptions.ts
@@ -2742,7 +2742,7 @@ msgstr "2 semaines"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "2. Install the SDK: the official TypeScript SDK covers REST and the gateway with typed events."
-msgstr ""
+msgstr "2. Installe le SDK : le SDK TypeScript officiel couvre REST et la passerelle avec des événements typés."
 
 #. Thread auto archive duration option.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -2796,7 +2796,7 @@ msgstr "3 mois"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "3. Use the Installation module to generate an invite link and add the bot to a server."
-msgstr ""
+msgstr "3. Utilise le module Installation pour générer un lien d’invitation et ajouter le bot à un serveur."
 
 #. Fixed duration label for a 30-minute interval. Used as a standalone label in duration text or option lists.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -2810,7 +2810,7 @@ msgstr "32 px, 2 membres"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "4. Reach 100 servers to become verified, then submit the application to the public Directory."
-msgstr ""
+msgstr "4. Atteins 100 serveurs pour être vérifié, puis soumets l’application à l’Annuaire public."
 
 #: src/features/app/components/pages/NotFoundPage.tsx
 msgid "404: page not found"
@@ -2981,6 +2981,11 @@ msgstr "un sondage"
 msgid "A profile that stands out"
 msgstr "Un profil qui sort du lot"
 
+#. Inline validation error on the verification application form when the public name field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "A public name is required."
+msgstr "Un nom public est requis."
+
 #. OAuth authorize page error shown when the bot scope requires a redirect_uri that is missing. Technical message; keep "redirect_uri" and "bot" untranslated.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
 msgid "A redirect_uri is required when the bot scope is not the only scope."
@@ -2998,7 +3003,7 @@ msgstr "un contenu intégré enrichi ou un aperçu de lien (pas un fichier envoy
 #. Partner checklist item: the server has a rules channel.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "A rules channel is set up"
-msgstr ""
+msgstr "Un salon de règles est configuré"
 
 #. Plutonium page comparison row label for per-community profiles.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -3041,6 +3046,7 @@ msgid "A11y"
 msgstr "A11y"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
 msgid "About"
 msgstr "À propos"
@@ -3062,9 +3068,19 @@ msgstr "À propos de moi"
 msgid "About me is too long"
 msgstr "Votre biographie est trop longue"
 
+#. Inline validation error on the verification application form when the about text is too short. {verificationAboutMinLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "About must be at least {verificationAboutMinLength} characters."
+msgstr "La description doit contenir au moins {verificationAboutMinLength} caractères."
+
+#. Inline validation error on the verification application form when the about text is too long. {verificationAboutMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "About must be no more than {verificationAboutMaxLength} characters."
+msgstr "La description ne doit pas dépasser {verificationAboutMaxLength} caractères."
+
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "About US$3.33 per month"
-msgstr ""
+msgstr "Environ 3,33 US$ par mois"
 
 #. Short label in the inputs tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.tsx
@@ -3073,7 +3089,7 @@ msgstr "À propos de vous"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "About your community"
-msgstr ""
+msgstr "À propos de ta communauté"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -3447,7 +3463,7 @@ msgstr "Ajouter une description (facultatif)"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Add a developer by their user ID. They join immediately with the role you pick."
-msgstr ""
+msgstr "Ajoute un développeur grâce à son identifiant utilisateur. Il rejoint immédiatement avec le rôle que tu choisis."
 
 #. Empty-state hint in the friends list when the user has no friends yet.
 #: src/features/relationship/utils/FriendsListUtils.tsx
@@ -3460,8 +3476,9 @@ msgid "Add a keybind"
 msgstr "Ajouter un raccourci"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Add a link"
-msgstr ""
+msgstr "Ajouter un lien"
 
 #. Body of the optional, dismissible offer to add a passkey.
 #: src/features/auth/components/modals/AuthenticatorOfferModal.tsx
@@ -3803,6 +3820,11 @@ msgstr "Ajouter une autre instance"
 msgid "Add another reaction"
 msgstr "Ajouter une autre réaction"
 
+#. Error modal title shown when a verification application is sent without any social link.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Add at least one link"
+msgstr "Ajoute au moins un lien"
+
 #. OAuth authorization destination step title. The user chooses where a bot will be added.
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthCommunityStep.tsx
 msgid "Add bot to a destination"
@@ -3894,7 +3916,7 @@ msgstr "Ajouter un raccourci"
 #. Button that validates and links a new streaming channel in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Add link"
-msgstr ""
+msgstr "Ajouter un lien"
 
 #. Title of the native file picker that selects local theme files to add.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -3906,7 +3928,7 @@ msgstr "Ajouter des fichiers locaux"
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Add member"
-msgstr ""
+msgstr "Ajouter un membre"
 
 #. Title of the second step of the channel create modal when the channel is private.
 #: src/features/channel/components/modals/ChannelCreateModal.tsx
@@ -3966,7 +3988,7 @@ msgstr "Ajouter une redirection"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Add redirect URI"
-msgstr ""
+msgstr "Ajouter une URI de redirection"
 
 #. Button or menu action label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
@@ -4020,7 +4042,7 @@ msgstr "Ajouter des tags"
 
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Add the channels where you stream. When you go live, Larixy announces it in this community automatically."
-msgstr ""
+msgstr "Ajoute les chaînes sur lesquelles tu streames. Quand tu passes en direct, Larixy l’annonce automatiquement dans cette communauté."
 
 #. Row description for "Import library" in Settings > Themes.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -4201,7 +4223,7 @@ msgstr "Ajuster le volume général de toutes les notifications sonores"
 #. Team role label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Admin"
-msgstr ""
+msgstr "Admin"
 
 #. Permission name: grants all permissions and bypasses restrictions.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -4280,7 +4302,7 @@ msgstr "Alaska"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Albanian"
-msgstr ""
+msgstr "Albanais"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
@@ -4305,7 +4327,7 @@ msgstr "Alertes et encadrés"
 #. Label of the channel picker in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Alerts channel"
-msgstr ""
+msgstr "Salon d’alertes"
 
 #. Label in the guild invite splash settings field.
 #. Label in the invite page preview modal.
@@ -4359,7 +4381,7 @@ msgstr "Toutes les actions"
 #. Back link in the developer portal sidebar.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "All applications"
-msgstr ""
+msgstr "Toutes les applications"
 
 #. Message search scope menu item. Searches across every joined community.
 #. Short label in the entrance sound section. Keep it concise.
@@ -4613,7 +4635,7 @@ msgstr "Autoriser les utilisateurs à envoyer des demandes d'ami à ce bot pour 
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Allow users to send this bot friend requests."
-msgstr ""
+msgstr "Autoriser les utilisateurs à envoyer des demandes d’ami à ce bot."
 
 #: src/features/connection/components/modals/EditConnectionModal.tsx
 msgid "Allow your friends to see this connection"
@@ -4902,7 +4924,7 @@ msgstr "un fichier vidéo envoyé"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Analytics"
-msgstr ""
+msgstr "Analytique"
 
 #: src/features/guild/components/modals/GuildOwnershipWarningModal.tsx
 msgid "and {remainingCount} more"
@@ -5173,7 +5195,7 @@ msgstr "Tout le monde"
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Anyone can add this bot to their server. Turn it off to keep the bot private to you and your teams."
-msgstr ""
+msgstr "Tout le monde peut ajouter ce bot à son serveur. Désactive cette option pour garder le bot privé, pour toi et tes équipes."
 
 #. Privacy > Communication: select option allowing anyone to add the user to group chats.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/CommunicationTab.tsx
@@ -5291,7 +5313,7 @@ msgstr "Accès à l’application révoqué"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Application deleted"
-msgstr ""
+msgstr "Application supprimée"
 
 #. Settings content title shown while a developer application detail page is loading.
 #. Settings content title shown while a developer application detail page is loading.
@@ -5338,7 +5360,7 @@ msgstr "Candidature à « Explorer » retirée"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Application transferred"
-msgstr ""
+msgstr "Application transférée"
 
 #. Short label in the application detail. Keep it concise.
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
@@ -5348,7 +5370,7 @@ msgstr "Application mise à jour avec succès"
 #. Suffix for a team application count in the developer portal. The count is shown before this word.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "applications"
-msgstr ""
+msgstr "applications"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tab label in the screen-share picker. Lists shareable app windows.
@@ -5362,6 +5384,10 @@ msgstr "Applications"
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Applications & bots"
 msgstr "Applications et bots"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Applied"
+msgstr "Candidature envoyée"
 
 #. Short label in the entrance sound section. Keep it concise.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -5388,7 +5414,11 @@ msgstr "Appliquer les modifications"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Apply for Partner"
-msgstr ""
+msgstr "Demander le statut Partner"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Apply for verification"
+msgstr "Demander la vérification"
 
 #. Completion in the quick CSS editor that inserts an @media rule.
 #: src/features/theme_settings/editor/CssCompletions.ts
@@ -5418,16 +5448,18 @@ msgstr "Approuvez cette application depuis l'application {productName} que vous 
 #. Directory listing status in the developer portal.
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The community has been approved and is listed.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Approved"
 msgstr "Approuvé"
 
 #. Section subtitle in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Approved applications anyone can discover and install."
-msgstr ""
+msgstr "Applications approuvées que tout le monde peut découvrir et installer."
 
 #. Short label in the Explore page sidebar. Keep it concise.
 #: src/features/discovery/discovery/DiscoverySidebar.tsx
@@ -5466,7 +5498,7 @@ msgstr "Voulez-vous vraiment supprimer <0>{0}</0> ?"
 #. placeholder {0}: application.name
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Are you sure you want to delete <0>{0}</0>? This action cannot be undone. All associated data, including the bot user, will be permanently deleted."
-msgstr ""
+msgstr "Es-tu sûr de vouloir supprimer <0>{0}</0> ? Cette action est irréversible. Toutes les données associées, y compris l’utilisateur bot, seront définitivement supprimées."
 
 #. Destructive confirmation for deleting a channel category.
 #. Destructive confirmation for deleting a channel.
@@ -5613,7 +5645,7 @@ msgstr "Technologies d'assistance"
 #. Partner checklist item: minimum member count. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "At least {required} members"
-msgstr ""
+msgstr "Au moins {required} membres"
 
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
 msgid "At least one channel must have \"{viewChannelPermissionLabel}\" permission enabled for {EVERYONE_MENTION} in order for the vanity URL to work. Currently, no channels are viewable to {EVERYONE_MENTION}."
@@ -5622,12 +5654,16 @@ msgstr "Pour que l’URL personnalisée fonctionne, au moins un salon doit accor
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "At least one install context must stay enabled."
-msgstr ""
+msgstr "Au moins un contexte d’installation doit rester activé."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "At least one link is required: the channel, profile or page where your audience can be checked."
+msgstr "Au moins un lien est requis : la chaîne, le profil ou la page où ton audience peut être vérifiée."
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "At least one tag"
-msgstr ""
+msgstr "Au moins une étiquette"
 
 #. Error shown when the user sends a new media channel post without an image or video attachment.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -5722,6 +5758,20 @@ msgstr "Pièces jointes"
 #: src/features/app/components/setup/SetupAttachmentsStep.tsx
 msgid "Attachments stay until someone deletes them."
 msgstr "Les pièces jointes restent jusqu'à ce que quelqu'un les supprime."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience"
+msgstr "Audience"
+
+#. Inline validation error on the verification application form when the audience text is too short. {verificationAudienceMinLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience must be at least {verificationAudienceMinLength} characters."
+msgstr "L’audience doit contenir au moins {verificationAudienceMinLength} caractères."
+
+#. Inline validation error on the verification application form when the audience text is too long. {verificationAudienceMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience must be no more than {verificationAudienceMaxLength} characters."
+msgstr "L’audience ne doit pas dépasser {verificationAudienceMaxLength} caractères."
 
 #. Generic tab / section / category label for audio content or settings.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -5929,7 +5979,7 @@ msgstr "Échec de l'autorisation. Réessayez."
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Authorization URL generator"
-msgstr ""
+msgstr "Générateur d’URL d’autorisation"
 
 #. OAuth authorization primary button. Grants the selected OAuth access.
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthAuthorizeActions.tsx
@@ -6389,7 +6439,7 @@ msgstr "Nombre pour le badge et le mur : {count}"
 #. Desktop setting toggle label on Linux. Controls whether unread messages without mentions put a badge on the app icon in the taskbar or dock.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Badge the app icon for unread messages"
-msgstr ""
+msgstr "Afficher un badge sur l’icône de l’application pour les messages non lus"
 
 #. Title of the profile settings section that lists the badges you hold and lets you hide each one.
 #. Title of the window that lists every badge of a person or community.
@@ -6454,7 +6504,7 @@ msgstr "Bande passante"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Bangla"
-msgstr ""
+msgstr "Bengali"
 
 #: src/features/moderation/components/modals/BanMemberModal.tsx
 msgid "Banned {targetUserTag} from the community"
@@ -6545,7 +6595,7 @@ msgstr "Avant le"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Belarusian"
-msgstr ""
+msgstr "Biélorusse"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -6630,7 +6680,7 @@ msgstr "Débit binaire"
 #. Tray icon color option for a black monochrome tray icon, for light taskbars and panels.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Black"
-msgstr ""
+msgstr "Noir"
 
 #. Generic destructive action label that blocks a user.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -6878,7 +6928,7 @@ msgstr "Invitation de bot (pas de redirection externe)"
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Bot is public"
-msgstr ""
+msgstr "Le bot est public"
 
 #. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -7074,7 +7124,7 @@ msgstr "Créez une archive téléchargeable de vos données de compte, y compris
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Build a link that starts the authorization flow with the scopes and permissions you pick."
-msgstr ""
+msgstr "Crée un lien qui lance le processus d’autorisation avec les scopes et les permissions que tu choisis."
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
@@ -7084,7 +7134,7 @@ msgstr "Créer une URL d’autorisation avec des portées, des redirections et d
 #. Subtitle of the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Build bots and integrations for Larixy communities. Pick an application to manage it, or create a new one."
-msgstr ""
+msgstr "Crée des bots et des intégrations pour les communautés Larixy. Choisis une application pour la gérer, ou crées-en une nouvelle."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -7579,7 +7629,7 @@ msgstr "Annulé. Le fichier partiel a été supprimé."
 #. Status line in the Polar billing section for a subscription set to cancel; date is when Premium ends.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Cancels on {date}. You keep Premium until then."
-msgstr ""
+msgstr "Annulation le {date}. Tu conserves Premium jusque-là."
 
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionDescription.tsx
 msgid "Cancels on <0>{cancelDate}</0>. <1/> remain active until then."
@@ -7634,7 +7684,7 @@ msgstr "Commandes d'alignement des cartes"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Catalan"
-msgstr ""
+msgstr "Catalan"
 
 #. Heading above the category filter list in the Explore search sidebar.
 #: src/features/discovery/discovery/DiscoverySearchFilters.tsx
@@ -8150,7 +8200,7 @@ msgstr "A modifié la région vocale de {oldRegion} à {newRegion}"
 #. Toast shown after saving in the developer portal.
 #: src/features/developers/components/DeveloperShared.tsx
 msgid "Changes saved"
-msgstr ""
+msgstr "Modifications enregistrées"
 
 #. Shown at the bottom of the quick CSS editor window while it edits quick CSS.
 #: src/features/theme_settings/components/QuickCssFiles.tsx
@@ -8255,7 +8305,7 @@ msgstr "Sections des détails du salon"
 #. Confirmation under a streaming channel link after it validated. {channelName} is the resolved channel name on the platform.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Channel found: {channelName}"
-msgstr ""
+msgstr "Chaîne trouvée : {channelName}"
 
 #. Toast confirming the channel ID was copied to the clipboard.
 #. Toast confirming the channel ID was copied to the clipboard.
@@ -8279,7 +8329,7 @@ msgstr "lien de salon"
 #. Label of the input where a new streaming channel link is pasted in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Channel link"
-msgstr ""
+msgstr "Lien de la chaîne"
 
 #. Toast confirming the channel link was copied to the clipboard.
 #: src/features/ui/action_menu/items/ChannelMenuData.tsx
@@ -8444,7 +8494,7 @@ msgstr "Raccourcis de discussion"
 #. Button that validates a streaming channel link in the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Check"
-msgstr ""
+msgstr "Vérifier"
 
 #. Button on Linux that checks again whether the desktop offers system-wide shortcuts, for example after the desktop service started. Keep it short.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
@@ -8742,7 +8792,7 @@ msgstr "Choisissez comment le fil de discussion se déplace après l’envoi d�
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Choose how dates, times and numbers are written"
-msgstr ""
+msgstr "Choisis comment les dates, les heures et les nombres sont écrits"
 
 #. Settings section description. One-line summary of what the settings section controls.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -8785,7 +8835,7 @@ msgstr "Choisissez la catégorie qui décrit le mieux votre communauté. Vous po
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Choose the order of day, month and year in dates"
-msgstr ""
+msgstr "Choisis l’ordre du jour, du mois et de l’année dans les dates"
 
 #. Button on the details step of the DSA report form, shown when the server no longer accepts the chosen reason. Reloads the questions and returns to the reason step.
 #: src/features/moderation/components/report/ReportStepDetails.tsx
@@ -8941,7 +8991,7 @@ msgstr "Récupérer le cadeau"
 #. Plutonium page launch offer banner button that starts the one-time offer checkout.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Claim the offer"
-msgstr ""
+msgstr "Réclamer l’offre"
 
 #. Short label in the authentication claim account modal. Keep the tone plain and specific.
 #. Title of the error modal shown when an unclaimed account tries to start a DM.
@@ -9228,7 +9278,7 @@ msgstr "Client"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Client ID"
-msgstr ""
+msgstr "Identifiant client"
 
 #. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -9853,7 +9903,7 @@ msgstr "Communauté temporairement indisponible"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Community type"
-msgstr ""
+msgstr "Type de communauté"
 
 #. Accessible label for the unread badges level radio group in the community notification settings modal.
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
@@ -9923,7 +9973,7 @@ msgstr "Terminé"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Completeness checklist"
-msgstr ""
+msgstr "Liste de vérification d’exhaustivité"
 
 #: src/features/auth/components/pages/SignInLinkPage.tsx
 #: src/features/auth/components/pages/SsoCallbackPage.tsx
@@ -11078,7 +11128,7 @@ msgstr "Copier l'ID du fil"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Copy URL"
-msgstr ""
+msgstr "Copier l’URL"
 
 #. Developer-mode action that copies a user snowflake/ID to the clipboard.
 #: src/features/app/components/floating/UserAreaPopout.tsx
@@ -11178,7 +11228,7 @@ msgstr "Impossible d'accepter la demande d'ami. Veuillez réessayer."
 #. Error modal title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't add member"
-msgstr ""
+msgstr "Impossible d’ajouter le membre"
 
 #. Error modal title shown when a custom Explore tag cannot be added.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
@@ -11188,7 +11238,7 @@ msgstr "Impossible d’ajouter le tag"
 #. Error toast when a streaming channel link could not be validated or added.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Couldn't add that link. Check the URL and try again."
-msgstr ""
+msgstr "Impossible d’ajouter ce lien. Vérifie l’URL et réessaie."
 
 #. Body of the generic fallback error modal shown when adding a friend to a group DM fails.
 #: src/features/channel/components/alerts/GroupDmRecipientErrorModalUtils.tsx
@@ -11332,7 +11382,7 @@ msgstr "Impossible de créer le rôle"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "Couldn't create team"
-msgstr ""
+msgstr "Impossible de créer l’équipe"
 
 #. Toast shown when building the recovery kit PDF fails.
 #: src/features/auth/components/modals/RecoveryKitModal.tsx
@@ -11431,7 +11481,7 @@ msgstr "Impossible de générer un lien d’invitation. Veuillez réessayer."
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Couldn't generate the URL"
-msgstr ""
+msgstr "Impossible de générer l’URL"
 
 #. Title of the error modal shown when ignoring an incoming friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -11513,7 +11563,7 @@ msgstr "Impossible de charger la proposition. Réessayez plus tard."
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Couldn't load the Partner program right now. Try again in a moment."
-msgstr ""
+msgstr "Impossible de charger le programme Partner pour le moment. Réessaie dans un instant."
 
 #. Error in the Operator Pass checkout dialog when the price could not be loaded.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
@@ -11547,7 +11597,11 @@ msgstr "Impossible de charger cette partie de l'application. Vérifiez votre con
 
 #: src/features/user/components/settings_utils/ChannelSettingsTabStates.tsx
 msgid "Couldn't load this tab. Check your connection and try again."
-msgstr ""
+msgstr "Impossible de charger cet onglet. Vérifie ta connexion et réessaie."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Couldn't load verification right now. Try again in a moment."
+msgstr "Impossible de charger la vérification pour le moment. Réessaie dans un instant."
 
 #. Error modal title shown when the voice regions for a channel fail to load in channel settings.
 #: src/features/channel/components/alerts/VoiceRegionsLoadFailedModal.tsx
@@ -11614,7 +11668,7 @@ msgstr "Impossible de régénérer le secret"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Couldn't regenerate token"
-msgstr ""
+msgstr "Impossible de régénérer le jeton"
 
 #. Title of the generic fallback error modal shown when rejoining the Visionary community fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCommunityActions.tsx
@@ -11639,7 +11693,7 @@ msgstr "Impossible de retirer ce membre du groupe"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Couldn't remove the listing"
-msgstr ""
+msgstr "Impossible de retirer la fiche"
 
 #. Toast error shown when removing the current account from the device fails.
 #: src/features/auth/utils/AccountSwitcherModalUtils.tsx
@@ -11699,7 +11753,7 @@ msgstr "Impossible d'exécuter cette commande : {detail}"
 #: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't save changes"
-msgstr ""
+msgstr "Impossible d’enregistrer les modifications"
 
 #. Title of the error dialog shown when saving the channel overview settings failed.
 #: src/features/channel/components/modals/channel_tabs/ChannelOverviewTab.tsx
@@ -11714,7 +11768,7 @@ msgstr "Impossible d'enregistrer le son d'entrée"
 #. Error toast when a streamer setting could not be saved.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Couldn't save the streamer settings. Try again."
-msgstr ""
+msgstr "Impossible d’enregistrer les paramètres du streamer. Réessaie."
 
 #. Toast shown when saving a forum tag fails. detail is the server error.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -11747,9 +11801,11 @@ msgid "Couldn't send invite. Try again."
 msgstr "Impossible d'envoyer l'invitation. Veuillez réessayer."
 
 #. Error modal title shown when a Partner program application cannot be sent.
+#. Error modal title shown when a verification application cannot be sent.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Couldn't send the application"
-msgstr ""
+msgstr "Impossible d’envoyer la candidature"
 
 #. Body of the generic fallback friend-request error modal.
 #. Generic error toast when sending a friend request fails with no recognized API error code.
@@ -11818,7 +11874,7 @@ msgstr "Impossible d'arrêter la sonnerie"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Couldn't submit the listing"
-msgstr ""
+msgstr "Impossible de soumettre la fiche"
 
 #. Toast error shown when switching to a different saved account fails.
 #: src/features/auth/utils/AccountSwitcherModalUtils.tsx
@@ -11833,7 +11889,7 @@ msgstr "Impossible de retirer la proposition. Le pass a peut-être déjà été 
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Couldn't transfer application"
-msgstr ""
+msgstr "Impossible de transférer l’application"
 
 #. Toast when turning on the Operator Pass that comes with Visionary failed.
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
@@ -11908,7 +11964,7 @@ msgstr "Impossible de mettre à jour la publication : {detail}"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't update the team"
-msgstr ""
+msgstr "Impossible de mettre à jour l’équipe"
 
 #. Error toast when the previews setting could not be saved.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/GuildVisitsSection.tsx
@@ -11951,9 +12007,11 @@ msgid "Couldn't verify with passkey. Try again."
 msgstr "Impossible de vérifier avec la clé d'accès. Veuillez réessayer."
 
 #. Error modal title shown when withdrawing a Partner program application fails.
+#. Error modal title shown when withdrawing a verification application fails.
 #. Error modal title shown when withdrawing an application to Explore fails.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Couldn't withdraw application"
 msgstr "Impossible de retirer la candidature"
 
@@ -12194,7 +12252,7 @@ msgstr "Créer un tag"
 #. Modal title in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "Create team"
-msgstr ""
+msgstr "Créer une équipe"
 
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
 msgid "Create the group DM with the remaining {addableCount, plural, one {# recipient} other {# recipients}} and skip the others?"
@@ -12270,6 +12328,15 @@ msgstr "Créé :"
 msgid "Created: {0}"
 msgstr "Créé le : {0}"
 
+#. Entity type option in the verification application form: an individual public creator.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Creator"
+msgstr "Créateur"
+
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Creator code (optional). A valid code gives you 10% off your first Premium purchase."
+msgstr "Code créateur (facultatif). Un code valide te donne 10 % de réduction sur ton premier achat Premium."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Credentials"
@@ -12278,7 +12345,7 @@ msgstr "Identifiants"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Credentials, redirect URIs and the authorization URL generator for user flows."
-msgstr ""
+msgstr "Identifiants, URI de redirection et générateur d’URL d’autorisation pour les parcours utilisateurs."
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -12852,12 +12919,12 @@ msgstr "Date et heure"
 #. Title of the language settings section that picks a fixed order for numeric dates. Also a settings search entry label.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Date format"
-msgstr ""
+msgstr "Format de date"
 
 #. Accessible label for the date format choices in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Date format selection"
-msgstr ""
+msgstr "Sélection du format de date"
 
 #. Short label in the authentication auth minimal register form core. Keep the tone plain and specific.
 #. Short label in the authentication auth register form core. Keep the tone plain and specific.
@@ -12875,7 +12942,7 @@ msgstr "Options de date"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Date order"
-msgstr ""
+msgstr "Ordre de la date"
 
 #. Accessible label for the date picker dialog.
 #: src/features/ui/components/form/DateTimePickerField.tsx
@@ -12892,7 +12959,7 @@ msgstr "Date de publication"
 #. Help text under the regional format picker in the language settings.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Dates, times and numbers follow this format. Prices stay in the currency of your billing country."
-msgstr ""
+msgstr "Les dates, les heures et les nombres suivent ce format. Les prix restent dans la devise de ton pays de facturation."
 
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
@@ -12902,7 +12969,7 @@ msgstr "Jour"
 #. Date format option that writes day/month/year. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Day first"
-msgstr ""
+msgstr "Jour en premier"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -13052,12 +13119,12 @@ msgstr "Par défaut"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default authorization"
-msgstr ""
+msgstr "Autorisation par défaut"
 
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default bot permissions"
-msgstr ""
+msgstr "Permissions du bot par défaut"
 
 #. Fallback label for the system default camera in the screen-share devices tab.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -13092,7 +13159,7 @@ msgstr "Valeur par défaut dans les thèmes clairs {value}"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default install settings: where the application can be added and what it asks for by default."
-msgstr ""
+msgstr "Paramètres d’installation par défaut : où l’application peut être ajoutée et ce qu’elle demande par défaut."
 
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #. Short heading in the keyboard shortcuts cheatsheet.
@@ -13142,7 +13209,7 @@ msgstr "Recherche d'image inversée par défaut"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default scopes"
-msgstr ""
+msgstr "Scopes par défaut"
 
 #. Short label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
@@ -13434,7 +13501,7 @@ msgstr "Supprimer le tag"
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Delete team"
-msgstr ""
+msgstr "Supprimer l’équipe"
 
 #. Confirm dialog body before deleting an empty channel category.
 #: src/features/ui/action_menu/items/CategoryMenuData.tsx
@@ -13454,7 +13521,7 @@ msgstr "Supprimer le thème ?"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Delete this application"
-msgstr ""
+msgstr "Supprimer cette application"
 
 #. Error message in the channel invites tab. Keep the tone plain and specific.
 #: src/features/channel/components/modals/channel_tabs/ChannelInvitesTab.tsx
@@ -13474,7 +13541,7 @@ msgstr "Supprimer ce message ? Impossible d'annuler. Ce message sera également 
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Delete this team?"
-msgstr ""
+msgstr "Supprimer cette équipe ?"
 
 #. Destructive moderator action that deletes a thread and all its messages.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -13566,12 +13633,12 @@ msgstr "Supprime le CSS rapide du thème de l'application de bureau, ainsi que t
 #. Text in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Deleting removes the application, its bot user, its credentials and its directory listing. Servers keep their data, but the bot stops working immediately. This cannot be undone."
-msgstr ""
+msgstr "La suppression retire l’application, son utilisateur bot, ses identifiants et sa fiche dans l’annuaire. Les serveurs conservent leurs données, mais le bot cesse de fonctionner immédiatement. Cette action est irréversible."
 
 #. Text in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Deleting the team removes it for every member. Applications owned by the team return to the team owner as personal applications."
-msgstr ""
+msgstr "Supprimer l’équipe la retire pour chaque membre. Les applications appartenant à l’équipe reviennent au propriétaire de l’équipe en tant qu’applications personnelles."
 
 #. Required checkbox in the Operator Pass checkout dialog when buying one pass. The buyer asks for the certificate PDF to be delivered right after payment, before the statutory withdrawal period ends, and confirms that the right of withdrawal is lost on delivery. Consumer law text, translate faithfully and keep every condition. Withdraw means the consumer right of withdrawal, never taking money out.
 #: src/features/premium/components/operator_pass/checkout/CheckoutAgreeStage.tsx
@@ -13683,7 +13750,7 @@ msgstr "La description ne doit pas dépasser {discoveryDescriptionMaxLength} car
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Description written"
-msgstr ""
+msgstr "Description rédigée"
 
 #. Developer settings tab showing UI component examples.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -13834,7 +13901,7 @@ msgstr "Développeur"
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Developer badge granted to the owner"
-msgstr ""
+msgstr "Badge développeur accordé au propriétaire"
 
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -13851,7 +13918,7 @@ msgstr "Option développeur"
 #: src/features/developers/components/DeveloperPortalPage.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "Developer Portal"
-msgstr ""
+msgstr "Portail développeur"
 
 #: src/features/channel/components/channel_header_components/developer_tools/StateSummaryMenu.tsx
 msgid "Developer state"
@@ -14056,7 +14123,7 @@ msgstr "Envoi direct actif"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Directory"
-msgstr ""
+msgstr "Annuaire"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short footer action in the screen-share picker that disables screen-share preview frame uploads.
@@ -14807,7 +14874,7 @@ msgstr "Téléchargements"
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Draft"
-msgstr ""
+msgstr "Brouillon"
 
 #. Short heading in the keyboard shortcuts cheatsheet.
 #. Short label in the keybinds tab. Keep it concise.
@@ -16387,7 +16454,7 @@ msgstr "Chaque pass de cette commande encore sur votre compte prend fin maintena
 #. Text in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Every team member can work on this application according to their role."
-msgstr ""
+msgstr "Chaque membre de l’équipe peut travailler sur cette application selon son rôle."
 
 #. Profile timezone privacy option label. Allows anyone who can view the full profile to see local time.
 #: src/features/connection/components/modals/EditConnectionModal.tsx
@@ -17240,7 +17307,7 @@ msgstr "Les fichiers seront envoyés immédiatement, sans aperçu."
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Filipino"
-msgstr ""
+msgstr "Philippin"
 
 #. Short label in the authentication submit tooltip. Preserve {fieldList}; it is inserted by code. Keep the tone plain and specific.
 #: src/features/auth/flow/SubmitTooltip.tsx
@@ -17582,6 +17649,10 @@ msgstr "Canal suivi {currentName}"
 #: src/features/guild/components/modals/guild_tabs/GuildWebhooksTab.tsx
 msgid "Followed channels"
 msgstr "Canaux suivis"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Follower and subscriber counts, and where our team can confirm them."
+msgstr "Nombre d’abonnés et d’abonnements, et où notre équipe peut les confirmer."
 
 #. Pressed state of the follow button under the first message of a forum post.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -18180,7 +18251,7 @@ msgstr "Manette de jeu"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Game studio"
-msgstr ""
+msgstr "Studio de jeux"
 
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "gamepad-button-name"
@@ -18284,7 +18355,7 @@ msgstr "Jeux vidéo"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Gaming community"
-msgstr ""
+msgstr "Communauté de jeux"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -18311,7 +18382,7 @@ msgstr "Général"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "General information"
-msgstr ""
+msgstr "Informations générales"
 
 #. Short label in the add friends to group modal. Keep it concise.
 #: src/features/relationship/components/modals/AddFriendsToGroupModal.tsx
@@ -18325,12 +18396,12 @@ msgstr "Générer un nouveau code"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Generate URL"
-msgstr ""
+msgstr "Générer l’URL"
 
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Generated live from the saved install settings. Share it anywhere."
-msgstr ""
+msgstr "Généré en direct à partir des paramètres d’installation enregistrés. Partage-le partout."
 
 #: src/features/auth/flow/HandoffCodeDisplay.tsx
 msgid "Generating code…"
@@ -18375,12 +18446,12 @@ msgstr "Obtenez {premiumProductName} pour personnaliser votre tag ou le conserve
 #. Plutonium page launch offer banner title used when the offer price could not be loaded. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Get 3 months of {premiumProductName}"
-msgstr ""
+msgstr "Obtiens 3 mois de {premiumProductName}"
 
 #. Plutonium page launch offer banner title. premiumProductName is the paid tier name and price is the formatted one-time price of the offer.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Get 3 months of {premiumProductName} for {price}"
-msgstr ""
+msgstr "Obtiens 3 mois de {premiumProductName} pour {price}"
 
 #. Title of the first step of the Operator Pass checkout dialog, where the buyer picks how many passes and the names on the certificate. Operator Pass is a product name and stays untranslated.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
@@ -18424,7 +18495,7 @@ msgstr "Recevez des notifications lorsque vous recevez des messages. Vous devrez
 
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page."
-msgstr ""
+msgstr "Obtiens Premium facturé via Polar. Tu termines ton achat sur la page de paiement sécurisée de Polar."
 
 #. Button on the first setup wizard screen.
 #: src/features/app/components/setup/SelfHostedSetupWizardGate.tsx
@@ -18454,7 +18525,7 @@ msgstr "Obtenir l'abonnement annuel"
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Getting started"
-msgstr ""
+msgstr "Premiers pas"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Type label for GIF media.
@@ -19280,7 +19351,7 @@ msgstr "Masquer la date d'achat de {premiumProductName}"
 #. Context menu item on the Plutonium button in the direct messages list. Hides the button. productName is the premium product name, Plutonium on larixy.xyz.
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
 msgid "Hide {productName} button"
-msgstr ""
+msgstr "Masquer le bouton {productName}"
 
 #. Accessible label for the button that collapses the other accounts section in the inbox.
 #: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
@@ -19573,7 +19644,12 @@ msgstr "Que diriez-vous de :"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "How it works"
-msgstr ""
+msgstr "Comment ça marche"
+
+#. Placeholder of the audience textarea in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "How large is the audience, and where can our team verify it?"
+msgstr "Quelle est la taille de l’audience, et où notre équipe peut-elle la vérifier ?"
 
 #. Helper text under the ban duration dropdown in the destructive ban-member modal.
 #: src/features/moderation/components/modals/BanMemberModal.tsx
@@ -19638,7 +19714,7 @@ msgstr "Comment les gens se connecteront-ils ?"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "How your application appears in the directory once approved."
-msgstr ""
+msgstr "Comment ton application apparaît dans l’annuaire une fois approuvée."
 
 #. Accessible label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -19711,9 +19787,11 @@ msgid "I am a tooltip"
 msgstr "Je suis une infobulle"
 
 #. Confirmation switch in the Partner application form.
+#. Confirmation switch in the verification application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "I am the server owner (or its official representative) and this information is accurate."
-msgstr ""
+msgstr "Je suis le propriétaire du serveur (ou son représentant officiel) et ces informations sont exactes."
 
 #: src/features/guild/components/modals/GuildDeleteModal.tsx
 msgid "I changed my mind"
@@ -20544,7 +20622,7 @@ msgstr "Insérer un emoji"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Install contexts"
-msgstr ""
+msgstr "Contextes d’installation"
 
 #. Second install step on other devices. Refers to the install option in the browser menu.
 #: src/features/app/domain_migration/DomainMovedStepsModal.tsx
@@ -20566,7 +20644,7 @@ msgstr "Installer la nouvelle application"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Installation"
-msgstr ""
+msgstr "Installation"
 
 #. Desktop updater modal body. The currentVersion placeholder is the installed app version.
 #: src/features/updater/commands/UpdaterModalCommands.tsx
@@ -21000,7 +21078,7 @@ msgstr "Irlande"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Irreversible actions for this application."
-msgstr ""
+msgstr "Actions irréversibles pour cette application."
 
 #. Setup wizard title for choosing between many communities and a single community.
 #: src/features/app/components/setup/SetupPolicySteps.tsx
@@ -21012,7 +21090,7 @@ msgstr "Cette instance est-elle pour une seule communauté ou plusieurs ?"
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "ISO 8601"
-msgstr ""
+msgstr "ISO 8601"
 
 #. Line in the dialog for an Operator Pass someone passed on to you. It is the pass.
 #: src/features/premium/components/operator_pass/OperatorPassOfferModal.tsx
@@ -21226,7 +21304,7 @@ msgstr "A rejoint {productName}"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Joined this week"
-msgstr ""
+msgstr "Rejoints cette semaine"
 
 #. Generic short action label that scrolls/navigates to a specific message.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -21557,7 +21635,7 @@ msgstr "Expulser un membre de cette communauté."
 #. Label of the Kick link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Kick channel link"
-msgstr ""
+msgstr "Lien de la chaîne Kick"
 
 #. Moderation action label that removes a member from a community without banning.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -21697,7 +21775,7 @@ msgstr "Larixy ne chargera pas {count, plural, one {# fichier} other {# fichiers
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Last 30 days"
-msgstr ""
+msgstr "30 derniers jours"
 
 #. placeholder {0}: DateUtils.getRelativeDateString(user.passwordLastChangedAt, i18n)
 #: src/features/user/components/modals/tabs/account_security_tab/AccountTab.tsx
@@ -21711,7 +21789,7 @@ msgstr "Dernière modification : jamais"
 #. Label in the notifications, shown before the exact error of the most recent native push registration attempt.
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
 msgid "Last push registration error"
-msgstr ""
+msgstr "Dernière erreur d’enregistrement des notifications push"
 
 #: src/features/user/components/modals/tabs/DevicesTab.tsx
 msgid "Last used"
@@ -21746,7 +21824,7 @@ msgstr "Lettonie"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Latvian"
-msgstr ""
+msgstr "Letton"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -21776,7 +21854,7 @@ msgstr "Ouvrir le lecteur multimédia"
 #. Eyebrow label over the Plutonium page launch offer banner.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Launch offer"
-msgstr ""
+msgstr "Offre de lancement"
 
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for stacking order tokens.
 #: src/features/theme_settings/utils/TokenGroups.ts
@@ -21857,7 +21935,7 @@ msgstr "Quitter discrètement"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Leave the Partner program"
-msgstr ""
+msgstr "Quitter le programme Partner"
 
 #. Note under the SMTP username and password fields in the setup wizard. SMTP relays on a private network often need no sign-in.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
@@ -22243,7 +22321,7 @@ msgstr "Comptes liés"
 #. Heading of the linked channels list in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Linked channels"
-msgstr ""
+msgstr "Chaînes liées"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -22266,13 +22344,14 @@ msgid "Linked to a file"
 msgstr "Lié à un fichier"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Links"
 msgstr "Liens"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Links (optional)"
-msgstr ""
+msgstr "Liens (facultatif)"
 
 #. User settings tab label shown on Linux desktop builds.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -22287,7 +22366,7 @@ msgstr "Linux (par défaut)"
 #. Desktop setting description under the Linux unread app icon badge toggle.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count."
-msgstr ""
+msgstr "Les barres des tâches Linux ne peuvent afficher qu’un nombre, donc les messages non lus sans mention s’affichent comme 1. Les mentions affichent toujours leur nombre."
 
 #. Forum layout name shown inside an activity log row.
 #. Forum layout option that shows posts as rows.
@@ -22308,7 +22387,7 @@ msgstr "Présente dans « Explorer »"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Listing status"
-msgstr ""
+msgstr "Statut de la fiche"
 
 #. Short label in the markdown tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab.tsx
@@ -22344,12 +22423,12 @@ msgstr "Publié"
 #. Switch label in the streamer settings section. Turns the automatic live announcements on or off.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Live alerts"
-msgstr ""
+msgstr "Alertes de direct"
 
 #. Warning in the streamer settings section when the streamer config needs review.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Live alerts are paused: something they rely on is missing. Pick an alerts channel below and make sure the Avisos role still exists."
-msgstr ""
+msgstr "Les alertes de direct sont en pause : un élément dont elles dépendent est manquant. Choisis un salon d’alertes ci-dessous et assure-toi que le rôle Avisos existe toujours."
 
 #. Setting in "Editor settings" of the quick CSS editor. When on, the app changes as you type.
 #: src/features/theme_settings/components/QuickCssEditorSettings.tsx
@@ -22986,7 +23065,7 @@ msgstr "Respecter la casse"
 #. Tray icon color option. The app picks white or black from the taskbar or panel color.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Match the taskbar"
-msgstr ""
+msgstr "Correspondre à la barre des tâches"
 
 #: src/features/channel/components/MatureContentChannelGate.tsx
 msgid "Mature category"
@@ -23225,7 +23304,7 @@ msgstr "Actions pour le membre {displayName}"
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Member added"
-msgstr ""
+msgstr "Membre ajouté"
 
 #. Audit log entry label. A member was banned from the community.
 #: src/features/app/config/AuditLogConstants.ts
@@ -23275,7 +23354,7 @@ msgstr "Membre introuvable"
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Member removed"
-msgstr ""
+msgstr "Membre retiré"
 
 #. Audit log entry label. The roles assigned to a member were changed.
 #: src/features/app/config/AuditLogConstants.ts
@@ -23346,7 +23425,7 @@ msgstr "Les membres sont visibles une fois que vous avez rejoint la communauté.
 #. Stat hint in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Members of those servers, counted once per server."
-msgstr ""
+msgstr "Membres de ces serveurs, comptés une fois par serveur."
 
 #. Help text of the moderated switch in the forum tag editor.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -23356,7 +23435,7 @@ msgstr "Les membres qui peuvent gérer les publications peuvent l'ajouter ou le 
 #. Help text under the mention switch in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Members who took the Avisos role get pinged when the alert is posted."
-msgstr ""
+msgstr "Les membres ayant pris le rôle Avisos sont mentionnés quand l’alerte est publiée."
 
 #. Channel pins empty-state body shown to community members. Pin permission name is interpolated.
 #: src/features/app/components/shared/ChannelPinsContent.tsx
@@ -23430,7 +23509,7 @@ msgstr "Préférence de mention"
 #. Switch label in the streamer settings section. When on, live alerts ping the Avisos role.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Mention the Avisos role"
-msgstr ""
+msgstr "Mentionner le rôle Avisos"
 
 #. Label next to the mention toggle in the reply bar.
 #: src/features/channel/components/ChannelReplyBar.tsx
@@ -24084,7 +24163,7 @@ msgstr "Mois"
 #. Date format option that writes month/day/year. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Month first"
-msgstr ""
+msgstr "Mois en premier"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/premium/components/PolarPremiumSection.tsx
@@ -24108,7 +24187,7 @@ msgstr "Cadeau d’un mois"
 #. Name of the monthly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Monthly plan"
-msgstr ""
+msgstr "Formule mensuelle"
 
 #. Button in the quick CSS editor that opens a menu with more actions, such as importing and downloading CSS.
 #. Generic label for a button that reveals additional actions.
@@ -24301,7 +24380,7 @@ msgstr "Déplacer la ligne vers le haut ou le bas quand le curseur n'est pas sur
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Move this application to a team you administer, or back to your personal account."
-msgstr ""
+msgstr "Déplace cette application vers une équipe que tu administres, ou ramène-la sur ton compte personnel."
 
 #. Favorites menu submenu label that moves the favorited channel into another favorites category.
 #: src/features/ui/action_menu/FavoritesChannelContextMenu.tsx
@@ -24398,12 +24477,12 @@ msgstr "Note de musique"
 #. Validation error shown under a text input in an interaction modal that is shorter than its minimum length.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Must be at least {minLength} characters"
-msgstr ""
+msgstr "Doit contenir au moins {minLength} caractères"
 
 #. Validation error shown under a text input in an interaction modal that is longer than its maximum length.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Must be at most {maxLength} characters"
-msgstr ""
+msgstr "Ne doit pas dépasser {maxLength} caractères"
 
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
 #. Column header in the notification overrides table. Short label for the per-channel mute toggle. Standalone verb used as a column label.
@@ -24675,7 +24754,7 @@ msgstr "Mon application"
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "My applications"
-msgstr ""
+msgstr "Mes applications"
 
 #. Short label in the branding section. Keep it concise.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/BrandingSection.tsx
@@ -24730,12 +24809,12 @@ msgstr "Mon moteur de recherche"
 #. Placeholder in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "My studio"
-msgstr ""
+msgstr "Mon studio"
 
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "My teams"
-msgstr ""
+msgstr "Mes équipes"
 
 #. Button shown while messaging is paused on the current account, and the title of the help dialog it opens. The email describing the quick step asks the user to send a text message from their phone. This is for users who could not send that text, and also for users who sent it and nothing happened. The translation should cover both. Also used as the subject of the support email.
 #: src/features/user/utils/MessagingPausedHelpEmail.ts
@@ -24982,7 +25061,7 @@ msgstr "Nouveau"
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgctxt "forum-card-footer"
 msgid "New"
-msgstr ""
+msgstr "Nouveau"
 
 #. Small badge on a new or recently added app navigation item.
 #: src/features/app/components/layout/GuildsLayout.tsx
@@ -25005,7 +25084,7 @@ msgstr "Les nouveaux comptes attendront votre approbation dans le panneau d'admi
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "New application"
-msgstr ""
+msgstr "Nouvelle application"
 
 #. Body text in the authentication new device monitoring. Keep the tone plain and specific.
 #: src/features/auth/state/NewDeviceMonitoring.tsx
@@ -25071,7 +25150,7 @@ msgstr "New Jersey"
 #. Partner checklist item: regular growth activity. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "New members joined in at least {required} of the last 4 weeks"
-msgstr ""
+msgstr "De nouveaux membres ont rejoint pendant au moins {required} des 4 dernières semaines"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tooltip on the new message button at the top of the DM list.
@@ -25103,7 +25182,7 @@ msgstr "Nouveau microphone"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "New owner"
-msgstr ""
+msgstr "Nouveau propriétaire"
 
 #. Generic field label for the password the user is choosing.
 #. Label for the new password field on the account recovery page.
@@ -25140,7 +25219,7 @@ msgstr "Nouveau rôle"
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "New servers (7 days)"
-msgstr ""
+msgstr "Nouveaux serveurs (7 jours)"
 
 #. Section title for recently added settings in the Advanced settings tab.
 #: src/features/user/components/modals/tabs/AdvancedSettingsTab.tsx
@@ -25157,7 +25236,7 @@ msgstr "Les nouveaux paramètres restent affichés ici pendant 30 jours."
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "New team"
-msgstr ""
+msgstr "Nouvelle équipe"
 
 #. Title of the pane used to start a new thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -25290,7 +25369,7 @@ msgstr "Aucun salon AFK"
 #. Empty option of the alerts channel picker in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "No alerts channel"
-msgstr ""
+msgstr "Aucun salon d’alertes"
 
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "No application windows found"
@@ -25299,7 +25378,7 @@ msgstr "Aucune fenêtre d'application trouvée"
 #. Empty state in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "No applications are owned by this team yet. Transfer one from its Teams module."
-msgstr ""
+msgstr "Aucune application n’appartient encore à cette équipe. Transfères-en une depuis son module Équipes."
 
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationsList.tsx
 msgid "No applications yet"
@@ -25308,7 +25387,7 @@ msgstr "Aucune application pour l'instant"
 #. Empty state in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No applications yet. Create your first one to get a bot token and start building."
-msgstr ""
+msgstr "Aucune application pour le moment. Crée ta première pour obtenir un jeton de bot et commencer à développer."
 
 #. Empty state in the "Assets" section in Settings > Themes.
 #: src/features/theme_settings/components/AssetsSection.tsx
@@ -25411,7 +25490,7 @@ msgstr "Aucun salon trouvé"
 #. Empty state of the linked channels list in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "No channels linked yet."
-msgstr ""
+msgstr "Aucune chaîne liée pour le moment."
 
 #. Empty-state hint in Explore shown under the heading when no communities are listed at all.
 #: src/features/discovery/discovery/DiscoveryEmptyState.tsx
@@ -25452,7 +25531,7 @@ msgstr "Aucun raccourci personnalisé pour l'instant."
 #. Empty state in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "No data yet. The first snapshot is taken tonight; check back tomorrow."
-msgstr ""
+msgstr "Aucune donnée pour le moment. Le premier instantané est pris ce soir ; reviens demain."
 
 #. Empty-state text in the Explore community card.
 #. Empty-state text shown in the Explore community preview modal when a community has no description.
@@ -25505,7 +25584,7 @@ msgstr "Aucun GIF favori pour l'instant"
 #. Text in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "No forms, no ID documents, no review queue. When your bot is a member of enough real servers, verification is granted automatically and stays even if the count later dips."
-msgstr ""
+msgstr "Pas de formulaires, pas de pièces d’identité, pas de file d’attente d’examen. Quand ton bot est membre de suffisamment de vrais serveurs, la vérification est accordée automatiquement et reste même si le nombre baisse ensuite."
 
 #. Short label in the shared app friend selector.
 #: src/features/app/components/shared/FriendSelector.tsx
@@ -25559,7 +25638,7 @@ msgstr "Aucun rôle affiché séparément. Activez « Afficher ce rôle séparé
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No intent review, no verification cap"
-msgstr ""
+msgstr "Aucun examen des intents, aucun plafond de vérification"
 
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildInviteSplashUploadField.tsx
 msgid "No invite background"
@@ -25854,7 +25933,7 @@ msgstr "Aucun salon système"
 #. Empty state for the teams section in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No teams yet. A team lets you share applications with other people and split roles."
-msgstr ""
+msgstr "Aucune équipe pour le moment. Une équipe te permet de partager des applications avec d’autres personnes et de répartir les rôles."
 
 #. Screen-reader fragment indicating the message has no text body. Lowercase because it appears inside a longer sentence.
 #: src/features/channel/components/ChannelMessage.tsx
@@ -26067,12 +26146,12 @@ msgstr "Non disponible"
 #. Partner checklist note shown when a metric cannot be measured yet, for example retention with very few new members.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Not enough data yet"
-msgstr ""
+msgstr "Pas encore assez de données"
 
 #. Stat value in the developer portal when no snapshot from 7 days ago exists.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Not enough history yet"
-msgstr ""
+msgstr "Pas encore assez d’historique"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Not enough members"
@@ -26149,7 +26228,7 @@ msgstr "Non affichée dans Explorer"
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Not submitted yet. Complete the checklist and submit when you are ready."
-msgstr ""
+msgstr "Pas encore soumis. Complète la liste de vérification et soumets quand tu es prêt."
 
 #. Reason spoken by screen readers when a slash-command argument is not true or false.
 #: src/features/lexical/composer/nodes/SlashSlotNode.ts
@@ -26326,7 +26405,7 @@ msgstr "Nombre"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Number format"
-msgstr ""
+msgstr "Format des nombres"
 
 #. Label of the control that sets how many Operator Passes to buy. All of them go to your own account.
 #: src/features/premium/components/operator_pass/checkout/CheckoutChooseStage.tsx
@@ -26343,7 +26422,7 @@ msgstr "Pavé numérique {keyName}"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "OAuth2"
-msgstr ""
+msgstr "OAuth2"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
@@ -26574,12 +26653,12 @@ msgstr "Mot de passe à usage unique"
 #. Gift purchase dialog price label for a gift bought through Polar. The exact price is set on the Polar product and shown at checkout, so the dialog shows this instead of an amount.
 #: src/features/premium/components/modals/GiftPlutoniumModal.tsx
 msgid "One-time payment"
-msgstr ""
+msgstr "Paiement unique"
 
 #. Plutonium page launch offer banner body. Stresses that the offer is a single payment that never renews on its own.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "One-time payment, no subscription and no automatic renewal. When the 3 months end, you decide whether to subscribe."
-msgstr ""
+msgstr "Paiement unique, sans abonnement ni renouvellement automatique. Quand les 3 mois se terminent, tu décides si tu t’abonnes."
 
 #. Community tooltip stat label shown next to a loading skeleton while the online count is loading.
 #: src/features/app/components/layout/sidebar_nav/GuildListItemTooltip.tsx
@@ -26660,12 +26739,12 @@ msgstr "Seuls les modérateurs peuvent utiliser cette étiquette"
 #. Notice in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Only owners and admins can manage members."
-msgstr ""
+msgstr "Seuls les propriétaires et les admins peuvent gérer les membres."
 
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Only owners and admins can transfer this application."
-msgstr ""
+msgstr "Seuls les propriétaires et les admins peuvent transférer cette application."
 
 #. Registration mode option where only people with a registration link can sign up.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -26748,7 +26827,7 @@ msgstr "Seuls les membres et les rôles que vous choisissez, ainsi que les admin
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Only the owner or a team admin can delete this application."
-msgstr ""
+msgstr "Seul le propriétaire ou un admin d’équipe peut supprimer cette application."
 
 #. Dropdown option that switches the community filter into include-only mode.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -26757,12 +26836,16 @@ msgstr "Seulement ceux sélectionnés"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Only the server owner can apply for the Partner program."
-msgstr ""
+msgstr "Seul le propriétaire du serveur peut demander le programme Partner."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Only the server owner can apply for verification."
+msgstr "Seul le propriétaire du serveur peut demander la vérification."
 
 #. Notice in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Only the team owner can delete the team."
-msgstr ""
+msgstr "Seul le propriétaire de l’équipe peut supprimer l’équipe."
 
 #. Warning in Settings > Themes and in the modal that applies a shared theme. Trusting a site lets quick CSS and themes load images from it, and CSS can make the browser load different images depending on what the app shows.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -26777,7 +26860,7 @@ msgstr "Seuls les membres Visionary peuvent rejoindre cette communauté. Votre a
 #. Text in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Only you can manage this application. Transfer it to a team to share access with other developers."
-msgstr ""
+msgstr "Toi seul peux gérer cette application. Transfère-la à une équipe pour partager l’accès avec d’autres développeurs."
 
 #: src/features/channel/components/MessageAttachments.tsx
 #: src/features/channel/components/UserMessage.tsx
@@ -27237,7 +27320,7 @@ msgstr "Ouvrir le centre logiciel"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Open source project"
-msgstr ""
+msgstr "Projet open source"
 
 #. Action that opens the sticker URL in an external browser.
 #: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
@@ -27275,12 +27358,12 @@ msgstr "Ouvrez Réglages Système → Confidentialité et sécurité → Enregis
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Open team settings"
-msgstr ""
+msgstr "Ouvrir les paramètres de l’équipe"
 
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Open Teams module"
-msgstr ""
+msgstr "Ouvrir le module Équipes"
 
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
 msgid "Open template JSON"
@@ -27309,7 +27392,7 @@ msgstr "Ouvrir le menu contextuel"
 #. Link label that opens the full developer portal from the applications settings tab.
 #: src/features/user/components/modals/tabs/applications_tab/index.tsx
 msgid "Open the Developer Portal"
-msgstr ""
+msgstr "Ouvrir le Portail développeur"
 
 #. Tip explaining the keyboard shortcut for opening the shortcuts list.
 #: src/features/input/components/modals/KeyboardModeIntroModal.tsx
@@ -27583,6 +27666,11 @@ msgctxt "us-state"
 msgid "Oregon"
 msgstr "Oregon"
 
+#. Entity type option in the verification application form: a company, team or organization.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Organization"
+msgstr "Organisation"
+
 #. Error message in the channel and chat reply preview.
 #: src/features/channel/components/ReplyPreview.tsx
 msgid "Original message failed to load"
@@ -27618,8 +27706,10 @@ msgstr "Banni à l'origine le {date}"
 #. Catch-all category dropdown option in the "Explore" tab in community settings.
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for tokens that fit no other group.
 #. Community type option in the Partner program application form.
+#. Entity type option in the verification application form: anything that does not fit the other types.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Other"
 msgstr "Autre"
@@ -27673,7 +27763,7 @@ msgstr "Notre <0>politique de confidentialité</0> explique comment nous traiton
 #. Heading of the promise card in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Our promise to developers"
-msgstr ""
+msgstr "Notre promesse aux développeurs"
 
 #. Field label in the voice connection status popout. Shows WebRTC estimated available outgoing bandwidth.
 #: src/features/voice/components/voice_connection_status/shared.ts
@@ -27771,7 +27861,7 @@ msgstr "Vue d’ensemble"
 #: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Owner"
-msgstr ""
+msgstr "Propriétaire"
 
 #: src/features/guild/components/alerts/GroupOwnershipTransferFailedModal.tsx
 msgid "Ownership could not be transferred to <0>{username}</0> at this time."
@@ -27863,25 +27953,25 @@ msgstr "Participants : {names}"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner"
-msgstr ""
+msgstr "Partner"
 
 #. Community settings tab for the Partner program: server analytics, the eligibility checklist and the application form.
 #: src/features/user/components/settings_utils/GuildSettingsConstants.ts
 msgctxt "community-settings-tab"
 msgid "Partner"
-msgstr ""
+msgstr "Partner"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner application sent"
-msgstr ""
+msgstr "Candidature Partner envoyée"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner application withdrawn"
-msgstr ""
+msgstr "Candidature Partner retirée"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner servers get the Partner badge, a vanity URL and a place in Explore. Keep your community active, meet every requirement below, and apply right here."
-msgstr ""
+msgstr "Les serveurs Partner reçoivent le badge Partner, une URL personnalisée et une place dans Explore. Garde ta communauté active, remplis toutes les conditions ci-dessous et fais ta demande ici même."
 
 #. Short label in the community badge. Keep it concise.
 #: src/features/guild/components/GuildBadge.tsx
@@ -28197,10 +28287,12 @@ msgstr "Paiements indisponibles"
 
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application is awaiting staff review.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #. Tab label in the DM friends view showing pending friend requests.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Pending"
 msgstr "En attente"
 
@@ -28212,7 +28304,7 @@ msgstr "Les demandes d'ami en attente s'affichent ici."
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Pending review"
-msgstr ""
+msgstr "Examen en attente"
 
 #. US state name, shown next to the country name in the mature content gate.
 #: src/features/user/utils/UserGeo.ts
@@ -28451,14 +28543,14 @@ msgstr "Personne que vous signalez"
 #. Label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Personal account"
-msgstr ""
+msgstr "Compte personnel"
 
 #. Label shown in the developer portal detail header.
 #. Label shown on application cards owned by the user.
 #: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Personal application"
-msgstr ""
+msgstr "Application personnelle"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -28480,7 +28572,7 @@ msgstr "Les notes personnelles étaient déjà vides"
 #. Label in the accent color picker. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/my_profile_tab/AccentColorPicker.tsx
 msgid "Personaliza los colores en degradado de tu perfil estilo Discord"
-msgstr ""
+msgstr "Personnalise les couleurs en dégradé de ton profil style Discord"
 
 #. Keyboard shortcut keycap label for Page Down. Keep the abbreviation compact.
 #: src/features/ui/keybind_hint/KeybindHint.tsx
@@ -28605,7 +28697,7 @@ msgstr "Choisissez les types de conversations à nettoyer."
 #. Description under the automatic tray icon color option.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Pick white or black from the color of your taskbar or panel."
-msgstr ""
+msgstr "Choisis le blanc ou le noir selon la couleur de ta barre des tâches ou de ton panneau."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -28821,7 +28913,7 @@ msgstr "Périphériques de lecture"
 #. Label shown before the media error name when video playback fails in the player.
 #: src/features/voice/components/media_player/components/VideoPlayer.tsx
 msgid "Playback error"
-msgstr ""
+msgstr "Erreur de lecture"
 
 #. Section / menu header above the playback rate options in the media player.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -28862,7 +28954,7 @@ msgstr "Veuillez patienter un instant et réessayer de renommer."
 #. Settings search entry description. One-line summary of what the setting controls. Plutonium is the product name.
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
 msgid "Plutonium button in the direct messages list"
-msgstr ""
+msgstr "Bouton Plutonium dans la liste des messages directs"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -28872,7 +28964,7 @@ msgstr "Pologne"
 #. Heading of the settings section that sells and manages the Premium subscription billed through Polar.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Polar billing"
-msgstr ""
+msgstr "Facturation Polar"
 
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -28932,7 +29024,7 @@ msgstr "Portugais (Brésil)"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Portuguese (Portugal)"
-msgstr ""
+msgstr "Portugais (Portugal)"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -28957,7 +29049,7 @@ msgstr "Lien du post copié"
 #. Help text under the live alerts switch in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Post one message in the alerts channel when a linked channel goes live."
-msgstr ""
+msgstr "Publier un message dans le salon d’alertes quand une chaîne liée passe en direct."
 
 #. Label and placeholder of the title input in the new forum post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -29061,7 +29153,7 @@ msgstr "Bannière de période de grâce Premium"
 #. Status line in the Polar billing section for premium that is not a Polar subscription; date is when it ends.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Premium is active until {date}."
-msgstr ""
+msgstr "Premium est actif jusqu’au {date}."
 
 #. Developer control label for the premium-onboarding banner.
 #: src/features/devtools/components/NagbarControls.ts
@@ -29076,7 +29168,7 @@ msgstr "Avantages premium désactivés"
 #. Generic plan name in the Polar billing section when the billing cycle is not known.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Premium plan"
-msgstr ""
+msgstr "Formule Premium"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
@@ -29369,12 +29461,12 @@ msgstr "Politique de confidentialité"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Privacy Policy URL"
-msgstr ""
+msgstr "URL de la politique de confidentialité"
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Privacy Policy URL set"
-msgstr ""
+msgstr "URL de la politique de confidentialité définie"
 
 #. Generic section heading / button label for the privacy settings area.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -29384,7 +29476,7 @@ msgstr "Paramètres de confidentialité"
 #. Chip shown on application cards with a private bot.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Private bot"
-msgstr ""
+msgstr "Bot privé"
 
 #. Switch in the channel create modal that limits who can view the new channel.
 #: src/features/channel/components/modals/ChannelCreateModal.tsx
@@ -29478,7 +29570,7 @@ msgstr "Avertissement sur les données de profil"
 #. Plutonium page comparison row label for two-color profile gradients.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Profile gradient colors"
-msgstr ""
+msgstr "Couleurs en dégradé du profil"
 
 #. Profile settings row title for choosing whether profile viewers can see the user local time.
 #: src/features/user/components/modals/tabs/my_profile_tab/TimezoneProfileSettings.tsx
@@ -29537,7 +29629,12 @@ msgstr "Profil mis à jour"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Progress"
-msgstr ""
+msgstr "Progression"
+
+#. Entity type option in the verification application form: a public project.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Project"
+msgstr "Projet"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
@@ -29595,12 +29692,21 @@ msgstr "Communauté publique"
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Public directory"
-msgstr ""
+msgstr "Annuaire public"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Public name"
+msgstr "Nom public"
+
+#. Inline validation error on the verification application form when the public name is too long. {verificationEntityNameMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Public name must be no more than {verificationEntityNameMaxLength} characters."
+msgstr "Le nom public ne doit pas dépasser {verificationEntityNameMaxLength} caractères."
 
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Public preview"
-msgstr ""
+msgstr "Aperçu public"
 
 #. Confirm button on the alert shown before publishing a message from an announcement channel.
 #. Link-style button in the prompt under a new announcement channel message. Publishes the message to the communities that follow the channel.
@@ -29626,7 +29732,7 @@ msgstr "Publié"
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Published, generous API limits"
-msgstr ""
+msgstr "Limites d’API publiques et généreuses"
 
 #. Field label in the voice connection status popout. Shows technical WebRTC publisher ICE transport details.
 #: src/features/voice/components/voice_connection_status/shared.ts
@@ -29975,7 +30081,7 @@ msgstr "Vitesse"
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Rate limits are public and observable in every response header, so you can plan around them."
-msgstr ""
+msgstr "Les limites de débit sont publiques et observables dans chaque en-tête de réponse, tu peux donc t’organiser en conséquence."
 
 #: src/features/user/components/modals/tabs/EmbedDebuggerTab.tsx
 msgid "Raw embed JSON"
@@ -29994,7 +30100,7 @@ msgstr "Réenregistrer"
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Reach the server threshold"
-msgstr ""
+msgstr "Atteindre le seuil de serveurs"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
@@ -30064,7 +30170,7 @@ msgstr "Lire les messages envoyés dans ce salon avant son ouverture. Sans cette
 #. Team role label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Read only"
-msgstr ""
+msgstr "Lecture seule"
 
 #. Permission description in the role/permission editor for the View Activity Log permission. Refers to the per-community audit/activity log.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -30114,6 +30220,7 @@ msgstr "Raison (facultative)."
 #. placeholder {0}: application.review_reason
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Reason: {0}"
 msgstr "Raison : {0}"
 
@@ -30451,17 +30558,17 @@ msgstr "La régénération invalidera le jeton actuel. Mettez à jour tout code 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Region"
-msgstr ""
+msgstr "Région"
 
 #. Title of the language settings section that picks how dates, times and numbers are written, separately from the interface language. Also a settings search entry label.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Regional format"
-msgstr ""
+msgstr "Format régional"
 
 #. Description of the automatic choice in the time format and date format settings. {format} is an example time or date written in the chosen regional format. Preserve {format}.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Regional format: {format}"
-msgstr ""
+msgstr "Format régional : {format}"
 
 #. Generic authentication action label for opening or submitting account registration.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -30504,9 +30611,11 @@ msgstr "Refuser"
 #. Directory listing status in the developer portal.
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application was declined by staff.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Rejected"
 msgstr "Rejeté"
 
@@ -30615,6 +30724,7 @@ msgstr "Mémoriser la taille et la position de la fenêtre"
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/ui/action_menu/GroupDMContextMenu.tsx
 #: src/features/ui/action_menu/UserContextMenu.tsx
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
@@ -30657,7 +30767,7 @@ msgstr "Supprimer {userName} de vos amis ?"
 
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Remove <0>{username}</0> from this team? They lose access to its applications immediately."
-msgstr ""
+msgstr "Retirer <0>{username}</0> de cette équipe ? Cette personne perdra immédiatement l’accès à ses applications."
 
 #. Button in the sensitive content settings that opens a confirmation to delete the stored age range.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
@@ -30737,7 +30847,7 @@ msgstr "Retirer du dictionnaire"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Remove from directory"
-msgstr ""
+msgstr "Retirer de l’annuaire"
 
 #. Action label that unpins the current channel, DM, or attachment from the favorites list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -30792,7 +30902,7 @@ msgstr "Supprimer l'icône"
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Remove member?"
-msgstr ""
+msgstr "Retirer le membre ?"
 
 #. Permission description in the role/permission editor for the Kick Members permission. Note that a kick is not permanent, unlike a ban.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -30926,7 +31036,7 @@ msgstr "Supprimé des médias enregistrés"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Removed from the directory"
-msgstr ""
+msgstr "Retiré de l’annuaire"
 
 #. Activity log detail line under a community settings update, shown when the community stopped having an AFK channel, the voice channel idle members are moved to. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -31143,7 +31253,7 @@ msgstr "Afficher tous vos messages comme un type de message inconnu."
 #. Status line in the Polar billing section; date is the next renewal date of the subscription.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Renews on {date}."
-msgstr ""
+msgstr "Renouvellement le {date}."
 
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "Renews on <0>{renewalDate}.</0>"
@@ -31384,7 +31494,7 @@ msgstr "Exiger une clé d'accès comme deuxième facteur"
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Require code grant for the bot"
-msgstr ""
+msgstr "Exiger l’octroi par code pour le bot"
 
 #. Short label for an advanced voice-channel navigation preference.
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedAppearanceControls.tsx
@@ -31441,7 +31551,7 @@ msgstr "Valeur obligatoire manquante"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Requirements"
-msgstr ""
+msgstr "Conditions requises"
 
 #. Helper text for the "Medium" member verification level option on an instance where people sign in with a username and no email.
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
@@ -31863,7 +31973,7 @@ msgstr "Aperçus générés et contenus intégrés enrichis, hors fichiers envoy
 #. Sidebar section label in the developer portal.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "Resources"
-msgstr ""
+msgstr "Ressources"
 
 #. Warning text in the mention preference tab. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/notifications_tab/MentionPreferenceTab.tsx
@@ -32048,7 +32158,7 @@ msgstr "Vérifiez qui peut vous envoyer des messages"
 #. Label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Reviewer feedback"
-msgstr ""
+msgstr "Retour de l’examinateur"
 
 #. Short label in the group invites modal. Keep it concise.
 #: src/features/channel/components/modals/GroupInvitesModal.tsx
@@ -32335,7 +32445,7 @@ msgstr "Sécurité"
 #. Regional format option that writes dates, times and numbers the way the interface language does. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Same as language"
-msgstr ""
+msgstr "Identique à la langue"
 
 #. Profile timezone difference text. The target user's timezone currently matches the viewer's timezone.
 #: src/features/user/components/popouts/UserProfileShared.tsx
@@ -32546,7 +32656,7 @@ msgstr "Portées"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Scopes and permissions pre-selected when someone uses your invite link."
-msgstr ""
+msgstr "Scopes et permissions présélectionnés quand quelqu’un utilise ton lien d’invitation."
 
 #. Section heading for screen-reader related accessibility settings.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -32773,7 +32883,7 @@ msgstr "Aperçu lors du déplacement dans la vidéo"
 #. Sidebar link in the developer portal.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "SDK guide"
-msgstr ""
+msgstr "Guide du SDK"
 
 #. Button or menu action label in the channel and chat picker search input. Keep it concise.
 #. Button or menu action label in the inputs tab. Keep it concise.
@@ -32892,7 +33002,7 @@ msgstr "Rechercher des salons, des personnes ou des communautés"
 #. Placeholder in the regional format picker in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Search formats…"
-msgstr ""
+msgstr "Rechercher des formats…"
 
 #. Generic search-input placeholder for filtering the current friends list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -33342,7 +33452,7 @@ msgstr "Sélectionnez un compte pour continuer ou ajoutez-en un autre."
 
 #: src/features/channel/components/message_components/MessageComponentSelect.tsx
 msgid "Select an option"
-msgstr ""
+msgstr "Sélectionner une option"
 
 #. Button or menu action label in the selections tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
@@ -33376,7 +33486,7 @@ msgstr "Sélectionnez-en une pour ajouter une règle pour elle dans votre CSS."
 #. Accessible label for the regional format picker in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Select regional format"
-msgstr ""
+msgstr "Sélectionner le format régional"
 
 #. Button or menu action label in the o auth builder section. Keep it concise. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
@@ -33798,35 +33908,35 @@ msgstr "Fournir le fichier de jeton"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Server age (days)"
-msgstr ""
+msgstr "Âge du serveur (jours)"
 
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Server install"
-msgstr ""
+msgstr "Installation sur un serveur"
 
 #. Partner checklist item: minimum server age in days. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Server is at least {required} days old"
-msgstr ""
+msgstr "Le serveur a au moins {required} jours"
 
 #. Suffix for a server count in the developer portal. The count is shown before this word.
 #. Suffix for a server count in the developer portal. The count is shown before this word.
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "servers"
-msgstr ""
+msgstr "serveurs"
 
 #. Chart legend in the developer portal.
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Servers"
-msgstr ""
+msgstr "Serveurs"
 
 #. Suffix in the developer portal. The remaining count is shown before this text.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "servers to go"
-msgstr ""
+msgstr "serveurs restants"
 
 #. Developer / debug surface — keep terse and technical. Label in the developer Nagbar controls panel for the service incident banner.
 #: src/features/devtools/components/NagbarControls.ts
@@ -34261,7 +34371,7 @@ msgstr "A défini la région vocale sur automatique"
 #. Status line in the Polar billing section for a subscription set to cancel when the end date is not known.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Set to cancel at the end of the current billing period."
-msgstr ""
+msgstr "Configuré pour s’annuler à la fin de la période de facturation en cours."
 
 #. Button that asks the Linux desktop to register system-wide shortcuts for the app. Keep it short.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -34401,7 +34511,7 @@ msgstr "Partager et sauvegarder"
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Share applications with your team and hand ownership over without sharing a password."
-msgstr ""
+msgstr "Partage des applications avec ton équipe et transmets la propriété sans partager de mot de passe."
 
 #. Switch label in the web stream setup modal.
 #: src/features/voice/components/modals/screen_share_picker_modal/WebStreamSetupModal.tsx
@@ -35009,7 +35119,7 @@ msgstr "Afficher les curseurs de volume des participants par appareil dans les m
 #. Toggle label and settings search entry for showing the Plutonium button in the direct messages list. Plutonium is the product name.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Show Plutonium button"
-msgstr ""
+msgstr "Afficher le bouton Plutonium"
 
 #. Row in the quick CSS editor shortcuts dialog.
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
@@ -35158,7 +35268,7 @@ msgstr "Affiché dans les aperçus d’invitation du chat."
 #. Field hint in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Shown next to your application name everywhere. Square images work best."
-msgstr ""
+msgstr "Affiché à côté du nom de ton application partout. Les images carrées fonctionnent le mieux."
 
 #. Help text of the default reaction setting in forum settings.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -35596,7 +35706,7 @@ msgstr "Curseurs"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Slovak"
-msgstr ""
+msgstr "Slovaque"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -35611,7 +35721,7 @@ msgstr "Slovénie"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Slovenian"
-msgstr ""
+msgstr "Slovène"
 
 #. Modal body shown when an action is blocked by rate limiting. Keep plain.
 #: src/features/app/components/alerts/RateLimitedConfirmModal.tsx
@@ -36543,6 +36653,7 @@ msgstr "Panneau d’état"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Status:"
 msgstr "Statut :"
 
@@ -36965,12 +37076,12 @@ msgstr "Volume de la diffusion"
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 #: src/features/user/components/settings_utils/GuildSettingsConstants.ts
 msgid "Streamer"
-msgstr ""
+msgstr "Streamer"
 
 #. Explanation in the streamer settings section when streamer mode is not active on the server yet.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Streamer mode is not active on this server yet. Turn it on to link your channels and get automatic live alerts."
-msgstr ""
+msgstr "Le mode streamer n’est pas encore actif sur ce serveur. Active-le pour lier tes chaînes et recevoir des alertes de direct automatiques."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/profile/VoiceActivityCard.tsx
@@ -37038,12 +37149,12 @@ msgstr "Sous-menu"
 #. Submit button on a modal form opened by a bot or native interaction handler.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Submit"
-msgstr ""
+msgstr "Envoyer"
 
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submit again"
-msgstr ""
+msgstr "Envoyer à nouveau"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Submit application"
@@ -37057,12 +37168,12 @@ msgstr "Envoyer un commentaire"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submit for review"
-msgstr ""
+msgstr "Soumettre pour examen"
 
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submitted for review"
-msgstr ""
+msgstr "Soumis pour examen"
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Submitting"
@@ -37520,7 +37631,7 @@ msgstr "Les MP système ne peuvent pas héberger d'appels vocaux"
 #. Regional format option that uses the date, time and number settings of the device or browser. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "System format"
-msgstr ""
+msgstr "Format du système"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -37698,29 +37809,29 @@ msgstr "Turquoise"
 #: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Team application"
-msgstr ""
+msgstr "Application d’équipe"
 
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team applications"
-msgstr ""
+msgstr "Applications d’équipe"
 
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team deleted"
-msgstr ""
+msgstr "Équipe supprimée"
 
 #. Field label in the developer portal.
 #. Field label in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team name"
-msgstr ""
+msgstr "Nom de l’équipe"
 
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team settings"
-msgstr ""
+msgstr "Paramètres de l’équipe"
 
 #. Developer portal module name.
 #. Developer portal module title.
@@ -37728,22 +37839,32 @@ msgstr ""
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Teams"
-msgstr ""
+msgstr "Équipes"
 
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Teams included"
-msgstr ""
+msgstr "Équipes incluses"
 
 #. Overlay label covering the whole voice call view while every participant is moved to a new voice region in place. Trailing ellipsis indicates in-progress.
 #: src/features/voice/components/VoiceRegionTeleportOverlay.tsx
 msgid "Teleporting you to another voice region..."
 msgstr "Transfert vers une autre région vocale en cours..."
 
+#. Inline validation error on the verification application form when the audience field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Tell us about the audience and where it can be checked."
+msgstr "Parle-nous de l’audience et de l’endroit où elle peut être vérifiée."
+
 #. Placeholder of the why-partner textarea in the Partner application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Tell us what Partner would change for your community."
-msgstr ""
+msgstr "Dis-nous ce que Partner changerait pour ta communauté."
+
+#. Inline validation error on the verification application form when the about field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Tell us who this is and why they are publicly relevant."
+msgstr "Dis-nous qui c’est et pourquoi cette personne ou ce projet est publiquement pertinent."
 
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
 msgid "Template"
@@ -37806,12 +37927,12 @@ msgstr "Conditions d'utilisation"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Terms of Service URL"
-msgstr ""
+msgstr "URL des conditions d’utilisation"
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Terms of Service URL set"
-msgstr ""
+msgstr "URL des conditions d’utilisation définie"
 
 #. Settings search entry description for the developer embed debugger.
 #: src/features/user/components/settings_utils/search_index/EmbedDebuggerIndex.ts
@@ -38088,7 +38209,7 @@ msgstr "L'application a planté. Nous recherchons des mises à jour qui pourraie
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "The application can be added to servers as a bot or integration."
-msgstr ""
+msgstr "L’application peut être ajoutée à des serveurs en tant que bot ou intégration."
 
 #. Text under the heading The Operator badge on a slide in the Operator Pass checkout dialog. The quoted example is the text on the badge, translate it the way the app shows it in your language. Operator badge is a name, keep Operator in English. Never add a word that says how long the badge lasts.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
@@ -38121,12 +38242,12 @@ msgstr "Le bot a été ajouté."
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "The bot scope must go through the full authorization code flow instead of a simplified invite."
-msgstr ""
+msgstr "Le scope bot doit passer par le processus complet de code d’autorisation au lieu d’une invitation simplifiée."
 
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "The bot user attached to this application: its profile, its behavior and its token."
-msgstr ""
+msgstr "L’utilisateur bot associé à cette application : son profil, son comportement et son jeton."
 
 #. Status shown when a device preview has not released the camera before the bounded handoff deadline.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -38164,7 +38285,7 @@ msgstr "Impossible de télécharger la mise à jour de l’application de bureau
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "The developer badge is granted to the owner when the application verifies."
-msgstr ""
+msgstr "Le badge développeur est accordé au propriétaire quand l’application est vérifiée."
 
 #. Activity log detail line under a deleted emoji, shown only when someone other than the person who deleted it had uploaded it. {user} is the user who uploaded the emoji, shown as a clickable user chip.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
@@ -38310,6 +38431,11 @@ msgstr "Le nom affiché pour la personne qui a envoyé un message."
 msgid "The name was reverted to what it was before. Please try again in a moment."
 msgstr "Le nom a été restauré à sa valeur précédente. Veuillez réessayer dans un instant."
 
+#. Placeholder of the public name input in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "The name your audience knows"
+msgstr "Le nom que ton audience connaît"
+
 #: src/features/channel/components/modals/ChannelDuplicateModal.tsx
 msgid "The new channel will reuse the permissions from <0>{channelLabel}</0>."
 msgstr "Le nouveau salon réutilisera les permissions de <0>{channelLabel}</0>."
@@ -38346,7 +38472,7 @@ msgstr "La permission spécifique refusait {permissions}"
 #. Partner checklist item: owner account standing.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "The owner account is in good standing, with a verified email"
-msgstr ""
+msgstr "Le compte du propriétaire est en règle, avec un e-mail vérifié"
 
 #: src/features/app/components/pages/NotFoundPage.tsx
 msgid "The page you're looking for doesn't exist or has been moved."
@@ -38390,12 +38516,12 @@ msgstr "L'URI de redirection fournie doit utiliser HTTP ou HTTPS."
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "The public directory is where people discover bots. Listings are reviewed by the Larixy team before they go public."
-msgstr ""
+msgstr "L’annuaire public est l’endroit où l’on découvre les bots. Les fiches sont examinées par l’équipe Larixy avant d’être rendues publiques."
 
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "The public identity of your application: how it looks in invites, the directory and authorization screens."
-msgstr ""
+msgstr "L’identité publique de ton application : son apparence dans les invitations, l’annuaire et les écrans d’autorisation."
 
 #. Error under the "Quote on the wall" field when the quote looks like a link, a web address such as example.com, an email address, an @mention or a community invite.
 #: src/features/premium/components/operator_pass/OperatorPassWallQuoteField.tsx
@@ -38410,7 +38536,7 @@ msgstr "Le formulaire de signalement a changé. Veuillez recommencer."
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "The review did not pass this time. Fix the feedback below and submit again."
-msgstr ""
+msgstr "L’examen n’a pas abouti cette fois. Corrige les points ci-dessous et soumets à nouveau."
 
 #. Activity log detail line under a deleted role, listing the permissions the role gave its members before it was deleted. The role is the subject. {permissions} is a list of permission names that the app joins with commas and the word for "and" in your language. When the list is long it ends with a count of the permissions not named, such as "3 more permissions". Use the same word for role as the rest of the app.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogRoleMessages.ts
@@ -38621,7 +38747,7 @@ msgstr "Thème non disponible"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Themed community"
-msgstr ""
+msgstr "Communauté thématique"
 
 #. Short label in the Explore page sidebar. Keep it concise.
 #. Tab in the quick CSS editor that lists saved themes.
@@ -38819,22 +38945,22 @@ msgstr "Cette application"
 #. Text in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "This application belongs to a team. Manage members and ownership from the Teams module."
-msgstr ""
+msgstr "Cette application appartient à une équipe. Gère les membres et la propriété depuis le module Équipes."
 
 #. Text in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "This application belongs to your personal account. Transfer it to a team from the Teams module."
-msgstr ""
+msgstr "Cette application appartient à ton compte personnel. Transfère-la à une équipe depuis le module Équipes."
 
 #. Empty state in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "This application has no bot user."
-msgstr ""
+msgstr "Cette application n’a pas d’utilisateur bot."
 
 #. Text in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "This application is verified. The verified badge shows next to it in the directory, and the owner holds the developer badge."
-msgstr ""
+msgstr "Cette application est vérifiée. Le badge vérifié s’affiche à côté d’elle dans l’annuaire, et le propriétaire détient le badge développeur."
 
 #. Error message in the channel and chat attachment.
 #: src/features/channel/components/embeds/attachments/Attachment.tsx
@@ -38844,7 +38970,7 @@ msgstr "Cette pièce jointe a expiré"
 #. Placeholder shown in the media viewer when an attachment has no playable source URL, even after a refresh attempt.
 #: src/features/messaging/components/modals/MediaViewerModal.tsx
 msgid "This attachment is no longer available"
-msgstr ""
+msgstr "Cette pièce jointe n’est plus disponible"
 
 #. Problem shown in the quick CSS editor on an opening curly brace of a CSS block that has no closing curly brace.
 #: src/features/theme_settings/editor/CssLint.ts
@@ -39217,7 +39343,7 @@ msgstr "Ce champ comporte une erreur"
 #. Validation error shown under a required text input in an interaction modal that was left empty.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "This field is required"
-msgstr ""
+msgstr "Ce champ est requis"
 
 #. Error text for animated emoji or SVG uploads that exceed the file size limit. {fileSize} and {maxSize} are formatted file sizes.
 #: src/features/guild/components/modals/guild_tabs/GuildEmojiTab.tsx
@@ -39244,7 +39370,7 @@ msgstr "Ce type de fichier n'est pas pris en charge. Les types pris en charge so
 #. Security notice at the top of a modal form opened by a bot or native interaction handler, telling the user which application receives the form.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "This form will be sent to <0>{applicationName}</0>. Do not share passwords or any kind of confidential information."
-msgstr ""
+msgstr "Ce formulaire sera envoyé à <0>{applicationName}</0>. Ne partage pas de mots de passe ni d’informations confidentielles."
 
 #. Shown in forum settings when the forum has no tags.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -39381,7 +39507,7 @@ msgstr "Cette instance a été mise à jour depuis une version de Larixy qui uti
 #. Error message shown when a message component interaction produces no visible response in time.
 #: src/features/messaging/state/InteractionState.ts
 msgid "This interaction failed"
-msgstr ""
+msgstr "Cette interaction a échoué"
 
 #. Helper text shown on an invite embed while streaming privacy is active.
 #: src/features/channel/components/InviteEmbed.tsx
@@ -39761,7 +39887,11 @@ msgstr "Ce lien de réinitialisation a expiré. Les liens de réinitialisation s
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "This server is a Partner. The badge is on the server and on its owner's profile."
-msgstr ""
+msgstr "Ce serveur est Partner. Le badge se trouve sur le serveur et sur le profil de son propriétaire."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "This server is verified. The verified badge is active on this server."
+msgstr "Ce serveur est vérifié. Le badge vérifié est actif sur ce serveur."
 
 #. Body of the first setup wizard screen. An instance is one installation of Larixy run by the person reading this.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -40079,7 +40209,7 @@ msgstr "Aperçu de la miniature"
 #. Label of the TikTok link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "TikTok channel link"
-msgstr ""
+msgstr "Lien de la chaîne TikTok"
 
 #. Form field label for a time value.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -40362,7 +40492,7 @@ msgstr "Jeton"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Toki Pona"
-msgstr ""
+msgstr "Toki Pona"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -40457,7 +40587,7 @@ msgstr "Paramètres de suivi"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Transfer application"
-msgstr ""
+msgstr "Transférer l’application"
 
 #. Title of the community ownership transfer section in community settings and of its confirmation modal.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -40484,7 +40614,7 @@ msgstr "Transférer la propriété ({secondsRemaining})"
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Transfer this application?"
-msgstr ""
+msgstr "Transférer cette application ?"
 
 #. Activity log detail line under a community settings update, shown when the community got a new owner. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person. {user} is the new owner, shown as a clickable user chip.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -40550,7 +40680,7 @@ msgstr "Sous Linux, les modifications de l’icône de la zone de notification s
 #. Desktop settings section title on Windows and Linux for choosing the color of the monochrome system tray icon.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Tray icon color"
-msgstr ""
+msgstr "Couleur de l’icône de la zone de notification"
 
 #. Short label in the channel and chat gif picker grid. Keep it concise.
 #. Short label in the channel and chat gif picker header. Keep it concise.
@@ -40865,7 +40995,7 @@ msgstr "Désactivez la confidentialité de la diffusion avant de consulter les i
 #. Section description shown when the colored tray icon is on, so the monochrome color choice has no effect.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Turn off the colored tray icon to choose a color here."
-msgstr ""
+msgstr "Désactive l’icône colorée de la zone de notification pour choisir une couleur ici."
 
 #. Button that turns on the Operator Pass that comes with Visionary, in profile settings and at the bottom of its dialog. Nothing is bought.
 #. Nagbar button that applies quick CSS and saved themes again.
@@ -40913,7 +41043,7 @@ msgstr "Activer le CSS personnalisé"
 #. Button that activates streamer mode on an existing server in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Turn on streamer mode"
-msgstr ""
+msgstr "Activer le mode streamer"
 
 #. Label for the main streaming privacy settings toggle.
 #: src/features/user/components/modals/tabs/appearance_tab/StreamerModeTab.tsx
@@ -41021,7 +41151,7 @@ msgstr "Format 24 heures"
 #. Label of the Twitch link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Twitch channel link"
-msgstr ""
+msgstr "Lien de la chaîne Twitch"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -41056,7 +41186,7 @@ msgstr "Authentification à deux facteurs activée"
 #. Partner checklist item: the moderation 2FA requirement is turned on.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Two-factor authentication is required for moderators"
-msgstr ""
+msgstr "L’authentification à deux facteurs est requise pour les modérateurs"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -41068,6 +41198,10 @@ msgstr "Codes de secours de l’authentification à deux facteurs"
 msgid "Two-factor backup codes"
 msgstr "Codes de secours à deux facteurs"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Type"
+msgstr "Type"
+
 #. Helper text under the role color input. Lists accepted color formats; the token names "hex", "rgb()", "hsl()" are CSS-standard and should not be translated.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleEditor.tsx
 #: src/features/ui/components/form/ColorPickerField.tsx
@@ -41077,7 +41211,7 @@ msgstr "Saisissez une couleur (hex, rgb(), hsl() ou nom) ou utilisez le sélecte
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Type the application name to confirm"
-msgstr ""
+msgstr "Saisis le nom de l’application pour confirmer"
 
 #. Label in the inputs tab.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.tsx
@@ -41293,7 +41427,7 @@ msgstr "Réactiver le son"
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Under review by the Larixy team. You will see the decision here."
-msgstr ""
+msgstr "En cours d’examen par l’équipe Larixy. Tu verras la décision ici."
 
 #. Selection formatting toolbar button.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -41562,7 +41696,7 @@ msgstr "Détacher"
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Unlisted"
-msgstr ""
+msgstr "Non répertorié"
 
 #: src/features/channel/components/EmojiPicker.tsx
 #: src/features/channel/components/MobileEmojiPicker.tsx
@@ -41960,7 +42094,7 @@ msgstr "Jusqu'à 4K à 60 FPS"
 #. Field hint in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Up to 5 tags. They help people find your application in the directory."
-msgstr ""
+msgstr "Jusqu’à 5 étiquettes. Elles aident les gens à trouver ton application dans l’annuaire."
 
 #. Plutonium page comparison value for free video quality. Keep 720p and FPS as written.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -42686,7 +42820,7 @@ msgstr "Utilisé par défaut, sauf si un son spécifique est défini pour la com
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Used by your server-side code to exchange authorization codes. Never ship it in a client."
-msgstr ""
+msgstr "Utilisé par ton code côté serveur pour échanger des codes d’autorisation. Ne le mets jamais dans un client."
 
 #. Description text in the entrance sound section.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -42748,7 +42882,7 @@ msgstr "Débogage utilisateur"
 #. Field label in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "User ID"
-msgstr ""
+msgstr "Identifiant utilisateur"
 
 #. Field label on the details step of the DSA report form (user report). Optional Larixy user snowflake ID. "ID" is conventional.
 #: src/features/moderation/components/report/ReportStepDetails.tsx
@@ -42768,7 +42902,7 @@ msgstr "ID utilisateur copié dans le presse-papiers"
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "User install"
-msgstr ""
+msgstr "Installation utilisateur"
 
 #. Notification sound setting label. Sound played when another user joins the voice channel.
 #: src/features/notification/utils/SoundLabels.ts
@@ -42909,13 +43043,13 @@ msgstr "Utilisateurs"
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Users can install the application on their own account and use it anywhere."
-msgstr ""
+msgstr "Les utilisateurs peuvent installer l’application sur leur propre compte et l’utiliser partout."
 
 #. Chart legend in the developer portal.
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Users reached"
-msgstr ""
+msgstr "Utilisateurs atteints"
 
 #: src/features/invite/components/InviteListItem.tsx
 msgid "Uses"
@@ -43044,6 +43178,14 @@ msgstr "Vérification"
 msgid "Verification & membership barriers"
 msgstr "Vérification et barrières d'adhésion"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification application sent"
+msgstr "Candidature de vérification envoyée"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification application withdrawn"
+msgstr "Candidature de vérification retirée"
+
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
 msgid "Verification barrier"
@@ -43052,7 +43194,7 @@ msgstr "Barrière de vérification"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Verification by activity, not by documents. Grow your bot and the badge follows."
-msgstr ""
+msgstr "La vérification par l’activité, pas par les documents. Fais grandir ton bot et le badge suivra."
 
 #. Generic form-field label for a one-time verification code.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -43079,14 +43221,30 @@ msgstr "Vérification expirée"
 msgid "Verification failed"
 msgstr "Échec de la vérification"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification is for people and projects with a public presence and a real audience outside Larixy. Our team reviews every application by hand. It can't be bought, and it isn't earned with server activity."
+msgstr "La vérification s’adresse aux personnes et aux projets ayant une présence publique et une vraie audience en dehors de Larixy. Notre équipe examine chaque candidature à la main. Elle ne s’achète pas et ne s’obtient pas grâce à l’activité du serveur."
+
+#. Error modal message shown when a verification application is sent without any social link.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification needs at least one link where our team can check your public audience."
+msgstr "La vérification nécessite au moins un lien où notre équipe peut vérifier ton audience publique."
+
 #. Badge label in the developer portal.
 #. Badge label in the developer portal.
 #. Badge label in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/developers/components/modules/VerificationModule.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Verified"
-msgstr ""
+msgstr "Vérifié"
+
+#. Community settings tab for the verification program: the application form for the verified badge, its status and the review outcome.
+#: src/features/user/components/settings_utils/GuildSettingsConstants.ts
+msgctxt "community-settings-tab"
+msgid "Verified"
+msgstr "Vérifié"
 
 #. Label in the community badge.
 #: src/features/guild/components/GuildBadge.tsx
@@ -43106,7 +43264,7 @@ msgstr "Communauté vérifiée"
 #. Label in the developer portal. The date follows this text.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Verified on"
-msgstr ""
+msgstr "Vérifié le"
 
 #. Generic primary action label that confirms a code, identity check, or account verification step.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -44035,7 +44193,7 @@ msgstr "Nous n'avons pas trouvé ce modèle {theOtherPlatform}. Vérifiez le lie
 #. Error under a streaming channel link when the platform could not resolve it.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "We couldn't find that channel. Check the link and try again."
-msgstr ""
+msgstr "Nous n’avons pas trouvé cette chaîne. Vérifie le lien et réessaie."
 
 #. Error message in the message forward failed modal.
 #: src/features/messaging/components/modals/ForwardModal.tsx
@@ -44360,13 +44518,20 @@ msgid "Webhooks updated"
 msgstr "Webhooks mis à jour"
 
 #. Native Help submenu item that opens the Larixy marketing website.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Website"
 msgstr "Site web"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Website (optional)"
-msgstr ""
+msgstr "Site web (facultatif)"
+
+#. Inline validation error on the verification application form when the website is too long. {verificationWebsiteMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Website must be no more than {verificationWebsiteMaxLength} characters."
+msgstr "Le site web ne doit pas dépasser {verificationWebsiteMaxLength} caractères."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
@@ -44375,12 +44540,12 @@ msgstr "Aperçus des sites web"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Week 1 retention"
-msgstr ""
+msgstr "Rétention de la semaine 1"
 
 #. Partner checklist item: minimum share of new members still active after their first week. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Week 1 retention of at least {required}%"
-msgstr ""
+msgstr "Rétention de la semaine 1 d’au moins {required} %"
 
 #. Hidden heading of the first setup wizard screen, read by screen readers while the greeting rotates.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -44507,7 +44672,7 @@ msgstr "Tout ce qui accompagne le pass est décrit dans les <0>conditions de l�
 #. Placeholder in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "What does your application do?"
-msgstr ""
+msgstr "Que fait ton application ?"
 
 #. Heading on the account restriction screen above what the team did and what it means.
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
@@ -44517,12 +44682,12 @@ msgstr "Ce qui s'est passé"
 #. Placeholder of the about textarea in the Partner application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "What is your community about, and who is it for?"
-msgstr ""
+msgstr "De quoi parle ta communauté, et à qui s’adresse-t-elle ?"
 
 #. Question above the community type options in the create-community flow. Only shown to accounts in the streamer mode experiment.
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
 msgid "What kind of community is this?"
-msgstr ""
+msgstr "Quel type de communauté est-ce ?"
 
 #. Display-name field placeholder in account registration forms.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -44639,12 +44804,12 @@ msgstr "Quand une nouveauté de {productName} est prête à être testée, nous 
 #. Heading of the links step in the create-community flow when the streamer type is chosen.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Where do you stream?"
-msgstr ""
+msgstr "Où streames-tu ?"
 
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Where users land after authorizing. HTTPS is required, except for loopback addresses during development."
-msgstr ""
+msgstr "Où les utilisateurs arrivent après autorisation. HTTPS est requis, sauf pour les adresses de bouclage pendant le développement."
 
 #. Empty state body in the friends list when the user has no friends. Tone can be friendly and playful.
 #: src/features/channel/components/friends/views/FriendsList.tsx
@@ -44654,11 +44819,11 @@ msgstr "Là où nous allons, il nous faut plus d'amis."
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Where your bot lives. Counts update once a day."
-msgstr ""
+msgstr "Où vit ton bot. Les nombres sont mis à jour une fois par jour."
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Where your community already lives: YouTube, Twitch, Kick, X, GitHub…"
-msgstr ""
+msgstr "Où ta communauté vit déjà : YouTube, Twitch, Kick, X, GitHub…"
 
 #. Heading of the communities step in the data-request carousel modal.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -44687,7 +44852,7 @@ msgstr "Tant que ce badge est masqué, {labsName} vous affiche sans le rôle Ope
 #. Tray icon color option for a white monochrome tray icon, for dark taskbars and panels.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "White"
-msgstr ""
+msgstr "Blanc"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
@@ -44734,6 +44899,15 @@ msgstr "Qui peut vous envoyer des messages ?"
 msgid "Who can see your full profile"
 msgstr "Qui peut voir votre profil complet"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Who is behind this server, and what makes them publicly relevant?"
+msgstr "Qui se cache derrière ce serveur, et qu’est-ce qui le rend publiquement pertinent ?"
+
+#. Placeholder of the about textarea in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Who is behind this server, and why are they publicly relevant?"
+msgstr "Qui se cache derrière ce serveur, et pourquoi est-il publiquement pertinent ?"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Who is typing"
@@ -44742,7 +44916,7 @@ msgstr "Qui est en train d'écrire"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Who owns this application and who can work on it. Teams share access without sharing accounts."
-msgstr ""
+msgstr "Qui possède cette application et qui peut travailler dessus. Les équipes partagent l’accès sans partager de comptes."
 
 #. Setup wizard title for the sender address and name of outgoing email.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
@@ -44769,7 +44943,7 @@ msgstr "Pourquoi"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Why do you want to be a Partner?"
-msgstr ""
+msgstr "Pourquoi veux-tu devenir Partner ?"
 
 #. Link after the date of birth text that opens the help article about why the app asks for a date of birth.
 #: src/features/auth/components/date_of_birth/DateOfBirthGate.tsx
@@ -44922,8 +45096,9 @@ msgid "Withdraw"
 msgstr "Retirer"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Withdraw application"
-msgstr ""
+msgstr "Retirer la candidature"
 
 #. Title of the dialog that withdraws from a paid Operator Pass purchase. "Withdraw" means using the consumer right of withdrawal on an Operator Pass purchase for a full refund, before the certificate is delivered or, where the law keeps the right after delivery such as in Brazil, within the days it gives. Never a word for taking money out.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
@@ -45032,7 +45207,7 @@ msgstr "Cadeau d’un an"
 #. Name of the yearly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Yearly plan"
-msgstr ""
+msgstr "Formule annuelle"
 
 #: src/features/app/components/dialogs/components/plutonium/ScheduledSubscriptionChangeDescription.tsx
 msgid "Yearly upgrade scheduled for <0>{pendingChangeDate}</0>."
@@ -45186,6 +45361,11 @@ msgstr "Vous pouvez également modifier ce paramètre pour chaque communauté en
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/MessageHistoryThresholdContent.tsx
 msgid "You can also create per-category or per-channel permission overrides to grant <0>{EVERYONE_MENTION}</0> full access to rules or announcement channels, for example."
 msgstr "Vous pouvez aussi définir des permissions spécifiques par catégorie ou par salon pour accorder à <0>{EVERYONE_MENTION}</0> un accès complet aux salons de règles ou d’annonces, par exemple."
+
+#. placeholder {0}: getFormattedShortDate(reapplyDate)
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "You can apply again from {0}."
+msgstr "Tu pourras faire une nouvelle demande à partir du {0}."
 
 #: src/features/auth/components/modals/AccountDeleteModal.tsx
 msgid "You can cancel the deletion process within 14 days"
@@ -45648,7 +45828,7 @@ msgstr "Vous avez bloqué {username}. Débloquez cette personne pour lui envoyer
 #. Note in the Polar billing section for lifetime Premium users, who never pay through Polar.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "You have lifetime Premium. There is nothing to pay or manage here."
-msgstr ""
+msgstr "Tu as Premium à vie. Il n’y a rien à payer ni à gérer ici."
 
 #. Short label in the shared app friend selector.
 #: src/features/app/components/shared/FriendSelector.tsx
@@ -45658,7 +45838,7 @@ msgstr "Vous n'avez pas encore d'amis"
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "You have no teams yet. Create one from the portal home to transfer this application."
-msgstr ""
+msgstr "Tu n’as pas encore d’équipe. Crées-en une depuis l’accueil du portail pour transférer cette application."
 
 #. Title of the error modal shown when a self-serve refund is blocked by the cooldown period.
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
@@ -45818,7 +45998,7 @@ msgstr "Vous avez payé {paid}. Nous conservons la part correspondant à la pér
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "You removed this application from the directory. Submit again to relist it."
-msgstr ""
+msgstr "Tu as retiré cette application de l’annuaire. Soumets-la à nouveau pour la répertorier."
 
 #. Status in the setup wizard once the administrator has a recovery kit.
 #: src/features/app/components/setup/SetupRecoveryKitStep.tsx
@@ -46288,11 +46468,15 @@ msgstr "Votre candidature est en attente d’examen. Vous pouvez encore modifier
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Your application is public in the directory."
-msgstr ""
+msgstr "Ton application est publique dans l’annuaire."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Your application is under review. Our team checks every application by hand — this can take a few days."
+msgstr "Ton application est en cours d’examen. Notre équipe vérifie chaque candidature à la main, cela peut prendre quelques jours."
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Your application is with our team. We'll review it by hand — this can take a few days."
-msgstr ""
+msgstr "Ton application est entre les mains de notre équipe. Nous l’examinerons à la main, cela peut prendre quelques jours."
 
 #. Sentence in the Operator Pass withdrawal dialogs, shown instead of the usual one when the withdrawal ends the last Operator Pass on the account and you have Visionary. The badge is the Operator badge on the profile and the wall listing is the spot on the Operators' wall. #operators is the channel name in Larixy Labs and Visionary is a plan name, keep both as is. Visionary keeps access to #operators under section 13 of the Operator Pass terms.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
@@ -46322,7 +46506,7 @@ msgstr "Impossible de charger vos badges."
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Your bot works in every server from day one. Verification comes from real activity: 100 servers, no documents."
-msgstr ""
+msgstr "Ton bot fonctionne dans chaque serveur dès le premier jour. La vérification vient de l’activité réelle : 100 serveurs, aucun document."
 
 #. Toast on the web app when the browser blocks the quick CSS editor window from opening.
 #: src/features/theme_settings/components/QuickCssEditorHost.tsx
@@ -46395,6 +46579,14 @@ msgstr "Votre communauté doit compter au moins {minMemberCount, plural, one {# 
 #: src/features/premium/utils/OperatorPassRecognitionMessages.ts
 msgid "Your count includes the passes on your account and the passes you bought and passed on. Paused or ended passes don't count, and you need at least one pass on your account for the badge and the wall."
 msgstr "Votre nombre comprend les pass sur votre compte et les pass que vous avez achetés puis transmis. Les pass en pause ou terminés ne comptent pas, et il vous faut au moins un pass sur votre compte pour le badge et le mur."
+
+#. placeholder {0}: creatorSummary.code
+#. placeholder {1}: (creatorSummary.pending_cents / 100).toFixed(2)
+#. placeholder {2}: creatorSummary.attributed_purchases
+#. placeholder {3}: (creatorSummary.total_cents / 100).toFixed(2)
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Your creator code is {0}. Pending balance: US${1} from {2} attributed purchases. Total earned: US${3}. Payouts are manual once your balance reaches US$20."
+msgstr "Ton code créateur est {0}. Solde en attente : {1} US$ provenant de {2} achats attribués. Total gagné : {3} US$. Les paiements sont manuels dès que ton solde atteint 20 US$."
 
 #. Body of the confirmation shown before replacing an existing account recovery kit.
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
@@ -46478,7 +46670,7 @@ msgstr "Votre son d’entrée par défaut pour toutes les communautés et les co
 #. Shown in the invite modal when every friend is already a member of this community.
 #: src/features/invite/components/modals/InviteModal.tsx
 msgid "Your friends are already in this community."
-msgstr ""
+msgstr "Tes amis sont déjà dans cette communauté."
 
 #. Empty state title in the friends list Online tab when no friends are online. Tone can be friendly.
 #: src/features/channel/components/friends/views/FriendsList.tsx
@@ -46763,7 +46955,7 @@ msgstr "Votre signalement n'a pas pu être envoyé. Réessayez."
 #. Label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Your role"
-msgstr ""
+msgstr "Ton rôle"
 
 #. Notice in the developer portal.
 #. Notice in the developer portal.
@@ -46776,7 +46968,7 @@ msgstr ""
 #: src/features/developers/components/modules/InstallModule.tsx
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Your role in the owning team is read-only, so you cannot change these settings."
-msgstr ""
+msgstr "Ton rôle dans l’équipe propriétaire est en lecture seule, tu ne peux donc pas modifier ces paramètres."
 
 #. Video settings note shown when the saved screen share quality is above what this account can send. Resolutions are short labels such as 1440p or Source and rates are whole numbers. FPS is a technical token.
 #: src/features/user/components/modals/tabs/UserVideoTab.tsx
@@ -46861,7 +47053,7 @@ msgstr "Votre abonnement passera au nouveau tarif le {effectiveDate}."
 
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Your subscription stays active until the end of the current billing period. After that, Premium ends and is not renewed."
-msgstr ""
+msgstr "Ton abonnement reste actif jusqu’à la fin de la période de facturation en cours. Ensuite, Premium prend fin et n’est pas renouvelé."
 
 #. Plutonium subscription card line shown to a subscriber on a legacy price whose subscription is already set to cancel. {cancelDate} is a date and {listPriceNewLabel} is a currency amount, both already formatted and localized by code; never write a date or an amount into the translation.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
@@ -46896,7 +47088,7 @@ msgstr "Vos thèmes"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Your token is the key to your bot. Keep it secret: anyone with it controls the bot. Regenerating invalidates the old token immediately."
-msgstr ""
+msgstr "Ton jeton est la clé de ton bot. Garde-le secret : quiconque le possède contrôle le bot. La régénération invalide immédiatement l’ancien jeton."
 
 #. Tooltip on the disabled Change username button when the sign-in provider sets usernames. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/my_profile_tab/MyProfileTabUsernameSection.tsx
@@ -46932,7 +47124,7 @@ msgstr "Votre Visionary vous donne #operators dès que vous rejoignez {labsName}
 #. Label of the YouTube link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "YouTube channel link"
-msgstr ""
+msgstr "Lien de la chaîne YouTube"
 
 #. Label for the YouTube Data API key field. YouTube Data API is a product name.
 #: src/features/app/components/setup/SetupServicesStep.tsx
