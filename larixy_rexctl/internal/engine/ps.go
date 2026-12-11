@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Lyxtem/larixy/larixy_rexctl/internal/stack"
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/distribution/reference"
 	"github.com/docker/compose/v5/pkg/api"
-	"github.com/Lyxtem/larixy/larixy_rexctl/internal/stack"
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/volume"
 	"github.com/moby/moby/client"
