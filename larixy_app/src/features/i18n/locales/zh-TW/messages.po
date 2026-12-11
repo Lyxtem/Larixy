@@ -1272,7 +1272,7 @@ msgstr "{count, plural, one {# 則新訊息} other {# 則新訊息}}"
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgctxt "forum-card-footer"
 msgid "{count, plural, one {# new} other {# new}}"
-msgstr ""
+msgstr "{count, plural, one {# 個新} other {# 個新}}"
 
 #. Heading of the list of Operator Passes in the Operator Pass settings, and the count of passes an account has. Operator Pass is a product name, keep it as is.
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
@@ -2280,7 +2280,7 @@ msgstr "{resultCount, plural, other {# 個結果}}"
 #. OAuth authorize page error shown when the authorization link asks for a scope this app does not offer. Preserve {scope}, it is the technical scope name inserted by code.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
 msgid "{scope} is not a supported scope."
-msgstr ""
+msgstr "{scope} 不是受支援的範圍。"
 
 #. AFK timeout label for a stored custom duration shown in the idle settings section.
 #. Generic duration label for a whole number of seconds.
@@ -2470,7 +2470,7 @@ msgstr "{username} 在討論串中發起了「{threadName}」"
 #. Screen reader value for the chat font size and group spacing sliders, shown on screen as 16px.
 #: src/features/user/components/modals/tabs/appearance_tab/ScalingTab.tsx
 msgid "{value} pixels"
-msgstr ""
+msgstr "{value} 像素"
 
 #. Size of the chosen branding image in the setup wizard. Width and height are numbers.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
@@ -2509,7 +2509,7 @@ msgstr "@mention"
 #. Price suffix for the monthly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "/month"
-msgstr ""
+msgstr "/月"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
@@ -2519,7 +2519,7 @@ msgstr "/tts"
 #. Price suffix for the yearly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "/year"
-msgstr ""
+msgstr "/年"
 
 #. Settings search synonym for the Operator Pass settings tab. #operators is a channel name, keep it as is.
 #: src/features/user/components/settings_utils/search_index/OperatorPassIndex.ts
@@ -2669,7 +2669,7 @@ msgstr "1 年"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "1. Create an application and copy its bot token from the Bot module."
-msgstr ""
+msgstr "1. 建立一個應用程式，並從 Bot 模組複製其機器人權杖。"
 
 #. Timeout duration option for moderating a member.
 #: src/features/moderation/components/modals/TimeoutMemberOptions.ts
@@ -2742,7 +2742,7 @@ msgstr "2 週"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "2. Install the SDK: the official TypeScript SDK covers REST and the gateway with typed events."
-msgstr ""
+msgstr "2. 安裝 SDK：官方 TypeScript SDK 涵蓋 REST 與閘道，並提供型別化事件。"
 
 #. Thread auto archive duration option.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -2796,7 +2796,7 @@ msgstr "3 個月"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "3. Use the Installation module to generate an invite link and add the bot to a server."
-msgstr ""
+msgstr "3. 使用「安裝」模組產生邀請連結，並將機器人加入伺服器。"
 
 #. Fixed duration label for a 30-minute interval. Used as a standalone label in duration text or option lists.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -2810,7 +2810,7 @@ msgstr "32px，2 位成員"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "4. Reach 100 servers to become verified, then submit the application to the public Directory."
-msgstr ""
+msgstr "4. 達到 100 個伺服器即可獲得驗證，然後將應用程式提交至公開目錄。"
 
 #: src/features/app/components/pages/NotFoundPage.tsx
 msgid "404: page not found"
@@ -2981,6 +2981,11 @@ msgstr "投票"
 msgid "A profile that stands out"
 msgstr "一個脫穎而出的個人檔案"
 
+#. Inline validation error on the verification application form when the public name field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "A public name is required."
+msgstr "需要填寫公開名稱。"
+
 #. OAuth authorize page error shown when the bot scope requires a redirect_uri that is missing. Technical message; keep "redirect_uri" and "bot" untranslated.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
 msgid "A redirect_uri is required when the bot scope is not the only scope."
@@ -2998,7 +3003,7 @@ msgstr "豐富的嵌入內容或連結預覽（非上傳檔案）"
 #. Partner checklist item: the server has a rules channel.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "A rules channel is set up"
-msgstr ""
+msgstr "已設定規則頻道"
 
 #. Plutonium page comparison row label for per-community profiles.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -3041,6 +3046,7 @@ msgid "A11y"
 msgstr "A11y"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
 msgid "About"
 msgstr "關於"
@@ -3062,9 +3068,19 @@ msgstr "關於我"
 msgid "About me is too long"
 msgstr "「關於我」太長"
 
+#. Inline validation error on the verification application form when the about text is too short. {verificationAboutMinLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "About must be at least {verificationAboutMinLength} characters."
+msgstr "「關於」至少需要 {verificationAboutMinLength} 個字元。"
+
+#. Inline validation error on the verification application form when the about text is too long. {verificationAboutMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "About must be no more than {verificationAboutMaxLength} characters."
+msgstr "「關於」不得超過 {verificationAboutMaxLength} 個字元。"
+
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "About US$3.33 per month"
-msgstr ""
+msgstr "約每月 US$3.33"
 
 #. Short label in the inputs tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.tsx
@@ -3073,7 +3089,7 @@ msgstr "關於您"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "About your community"
-msgstr ""
+msgstr "關於你的社群"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -3447,7 +3463,7 @@ msgstr "新增說明（選填）"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Add a developer by their user ID. They join immediately with the role you pick."
-msgstr ""
+msgstr "透過使用者 ID 新增開發者。他們會立即以你選擇的角色加入。"
 
 #. Empty-state hint in the friends list when the user has no friends yet.
 #: src/features/relationship/utils/FriendsListUtils.tsx
@@ -3460,8 +3476,9 @@ msgid "Add a keybind"
 msgstr "新增快速鍵"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Add a link"
-msgstr ""
+msgstr "新增連結"
 
 #. Body of the optional, dismissible offer to add a passkey.
 #: src/features/auth/components/modals/AuthenticatorOfferModal.tsx
@@ -3803,6 +3820,11 @@ msgstr "新增其他伺服器"
 msgid "Add another reaction"
 msgstr "新增其他反應"
 
+#. Error modal title shown when a verification application is sent without any social link.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Add at least one link"
+msgstr "至少新增一個連結"
+
 #. OAuth authorization destination step title. The user chooses where a bot will be added.
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthCommunityStep.tsx
 msgid "Add bot to a destination"
@@ -3894,7 +3916,7 @@ msgstr "新增快速鍵"
 #. Button that validates and links a new streaming channel in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Add link"
-msgstr ""
+msgstr "新增連結"
 
 #. Title of the native file picker that selects local theme files to add.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -3906,7 +3928,7 @@ msgstr "新增本機檔案"
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Add member"
-msgstr ""
+msgstr "新增成員"
 
 #. Title of the second step of the channel create modal when the channel is private.
 #: src/features/channel/components/modals/ChannelCreateModal.tsx
@@ -3966,7 +3988,7 @@ msgstr "新增重新導向"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Add redirect URI"
-msgstr ""
+msgstr "新增重新導向 URI"
 
 #. Button or menu action label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
@@ -4020,7 +4042,7 @@ msgstr "新增標籤"
 
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Add the channels where you stream. When you go live, Larixy announces it in this community automatically."
-msgstr ""
+msgstr "新增你開實況的頻道。當你開播時，Larixy 會自動在此社群發布通知。"
 
 #. Row description for "Import library" in Settings > Themes.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -4201,7 +4223,7 @@ msgstr "調整所有通知音效的主音量"
 #. Team role label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Admin"
-msgstr ""
+msgstr "管理員"
 
 #. Permission name: grants all permissions and bypasses restrictions.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -4280,7 +4302,7 @@ msgstr "阿拉斯加州"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Albanian"
-msgstr ""
+msgstr "阿爾巴尼亞語"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
@@ -4305,7 +4327,7 @@ msgstr "快訊與標註"
 #. Label of the channel picker in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Alerts channel"
-msgstr ""
+msgstr "提醒頻道"
 
 #. Label in the guild invite splash settings field.
 #. Label in the invite page preview modal.
@@ -4359,7 +4381,7 @@ msgstr "所有動作"
 #. Back link in the developer portal sidebar.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "All applications"
-msgstr ""
+msgstr "所有應用程式"
 
 #. Message search scope menu item. Searches across every joined community.
 #. Short label in the entrance sound section. Keep it concise.
@@ -4613,7 +4635,7 @@ msgstr "允許使用者傳送好友邀請給此機器人，以便手動核准。
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Allow users to send this bot friend requests."
-msgstr ""
+msgstr "允許使用者向此機器人傳送好友邀請。"
 
 #: src/features/connection/components/modals/EditConnectionModal.tsx
 msgid "Allow your friends to see this connection"
@@ -4902,7 +4924,7 @@ msgstr "已上傳的影片檔案"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Analytics"
-msgstr ""
+msgstr "分析數據"
 
 #: src/features/guild/components/modals/GuildOwnershipWarningModal.tsx
 msgid "and {remainingCount} more"
@@ -5173,7 +5195,7 @@ msgstr "任何人"
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Anyone can add this bot to their server. Turn it off to keep the bot private to you and your teams."
-msgstr ""
+msgstr "任何人都可以將此機器人加入自己的伺服器。關閉後，機器人僅供你與你的團隊使用。"
 
 #. Privacy > Communication: select option allowing anyone to add the user to group chats.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/CommunicationTab.tsx
@@ -5291,7 +5313,7 @@ msgstr "已撤銷應用程式存取權限"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Application deleted"
-msgstr ""
+msgstr "應用程式已刪除"
 
 #. Settings content title shown while a developer application detail page is loading.
 #. Settings content title shown while a developer application detail page is loading.
@@ -5338,7 +5360,7 @@ msgstr "已撤回列入探索的申請"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Application transferred"
-msgstr ""
+msgstr "應用程式已轉移"
 
 #. Short label in the application detail. Keep it concise.
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
@@ -5348,7 +5370,7 @@ msgstr "應用程式已成功更新"
 #. Suffix for a team application count in the developer portal. The count is shown before this word.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "applications"
-msgstr ""
+msgstr "個應用程式"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tab label in the screen-share picker. Lists shareable app windows.
@@ -5362,6 +5384,10 @@ msgstr "應用程式"
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Applications & bots"
 msgstr "應用程式與機器人"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Applied"
+msgstr "已申請"
 
 #. Short label in the entrance sound section. Keep it concise.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -5388,7 +5414,11 @@ msgstr "套用變更"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Apply for Partner"
-msgstr ""
+msgstr "申請 Partner"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Apply for verification"
+msgstr "申請驗證"
 
 #. Completion in the quick CSS editor that inserts an @media rule.
 #: src/features/theme_settings/editor/CssCompletions.ts
@@ -5418,16 +5448,18 @@ msgstr "從您正在使用的 {productName} 應用程式核准此應用程式。
 #. Directory listing status in the developer portal.
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The community has been approved and is listed.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Approved"
 msgstr "已核准"
 
 #. Section subtitle in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Approved applications anyone can discover and install."
-msgstr ""
+msgstr "已獲核准、任何人都能探索並安裝的應用程式。"
 
 #. Short label in the Explore page sidebar. Keep it concise.
 #: src/features/discovery/discovery/DiscoverySidebar.tsx
@@ -5466,7 +5498,7 @@ msgstr "確定要刪除「<0>{0}</0>」嗎？"
 #. placeholder {0}: application.name
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Are you sure you want to delete <0>{0}</0>? This action cannot be undone. All associated data, including the bot user, will be permanently deleted."
-msgstr ""
+msgstr "確定要刪除 <0>{0}</0> 嗎？此操作無法復原。所有相關資料（包括機器人使用者）都將被永久刪除。"
 
 #. Destructive confirmation for deleting a channel category.
 #. Destructive confirmation for deleting a channel.
@@ -5613,7 +5645,7 @@ msgstr "輔助技術"
 #. Partner checklist item: minimum member count. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "At least {required} members"
-msgstr ""
+msgstr "至少 {required} 名成員"
 
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
 msgid "At least one channel must have \"{viewChannelPermissionLabel}\" permission enabled for {EVERYONE_MENTION} in order for the vanity URL to work. Currently, no channels are viewable to {EVERYONE_MENTION}."
@@ -5622,12 +5654,16 @@ msgstr "至少要有一個頻道對{EVERYONE_MENTION}啟用「{viewChannelPermis
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "At least one install context must stay enabled."
-msgstr ""
+msgstr "至少須保持一種安裝情境為啟用狀態。"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "At least one link is required: the channel, profile or page where your audience can be checked."
+msgstr "至少需要一個連結：可查核你受眾的頻道、個人檔案或頁面。"
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "At least one tag"
-msgstr ""
+msgstr "至少一個標籤"
 
 #. Error shown when the user sends a new media channel post without an image or video attachment.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -5722,6 +5758,20 @@ msgstr "附件"
 #: src/features/app/components/setup/SetupAttachmentsStep.tsx
 msgid "Attachments stay until someone deletes them."
 msgstr "附件會一直保留，直到有人刪除。"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience"
+msgstr "受眾"
+
+#. Inline validation error on the verification application form when the audience text is too short. {verificationAudienceMinLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience must be at least {verificationAudienceMinLength} characters."
+msgstr "受眾說明至少需要 {verificationAudienceMinLength} 個字元。"
+
+#. Inline validation error on the verification application form when the audience text is too long. {verificationAudienceMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience must be no more than {verificationAudienceMaxLength} characters."
+msgstr "受眾說明不得超過 {verificationAudienceMaxLength} 個字元。"
 
 #. Generic tab / section / category label for audio content or settings.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -5929,7 +5979,7 @@ msgstr "授權失敗。請再試一次。"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Authorization URL generator"
-msgstr ""
+msgstr "授權 URL 產生器"
 
 #. OAuth authorization primary button. Grants the selected OAuth access.
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthAuthorizeActions.tsx
@@ -6389,7 +6439,7 @@ msgstr "徽章和牆上的數量：{count}"
 #. Desktop setting toggle label on Linux. Controls whether unread messages without mentions put a badge on the app icon in the taskbar or dock.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Badge the app icon for unread messages"
-msgstr ""
+msgstr "在應用程式圖示上以徽章顯示未讀訊息"
 
 #. Title of the profile settings section that lists the badges you hold and lets you hide each one.
 #. Title of the window that lists every badge of a person or community.
@@ -6454,7 +6504,7 @@ msgstr "頻寬"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Bangla"
-msgstr ""
+msgstr "孟加拉語"
 
 #: src/features/moderation/components/modals/BanMemberModal.tsx
 msgid "Banned {targetUserTag} from the community"
@@ -6545,7 +6595,7 @@ msgstr "此日期之前"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Belarusian"
-msgstr ""
+msgstr "白俄羅斯語"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -6630,7 +6680,7 @@ msgstr "位元率"
 #. Tray icon color option for a black monochrome tray icon, for light taskbars and panels.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Black"
-msgstr ""
+msgstr "黑色"
 
 #. Generic destructive action label that blocks a user.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -6878,7 +6928,7 @@ msgstr "機器人邀請（無外部重新導向）"
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Bot is public"
-msgstr ""
+msgstr "機器人為公開狀態"
 
 #. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -7074,7 +7124,7 @@ msgstr "建立可下載的帳號資料封存檔，包含訊息和附件網址。
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Build a link that starts the authorization flow with the scopes and permissions you pick."
-msgstr ""
+msgstr "建立一個連結，以你選擇的範圍與權限啟動授權流程。"
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
@@ -7084,7 +7134,7 @@ msgstr "使用範圍、重新導向和機器人權限來建立授權網址"
 #. Subtitle of the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Build bots and integrations for Larixy communities. Pick an application to manage it, or create a new one."
-msgstr ""
+msgstr "為 Larixy 社群打造機器人與整合功能。選擇一個應用程式來管理，或建立新的應用程式。"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -7579,7 +7629,7 @@ msgstr "已取消。未下載完成的檔案已刪除。"
 #. Status line in the Polar billing section for a subscription set to cancel; date is when Premium ends.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Cancels on {date}. You keep Premium until then."
-msgstr ""
+msgstr "將於 {date} 取消。在此之前，你可繼續使用 Premium。"
 
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionDescription.tsx
 msgid "Cancels on <0>{cancelDate}</0>. <1/> remain active until then."
@@ -7634,7 +7684,7 @@ msgstr "卡片對齊控制項"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Catalan"
-msgstr ""
+msgstr "加泰隆尼亞語"
 
 #. Heading above the category filter list in the Explore search sidebar.
 #: src/features/discovery/discovery/DiscoverySearchFilters.tsx
@@ -8150,7 +8200,7 @@ msgstr "將語音區域從 {oldRegion} 變更為 {newRegion}"
 #. Toast shown after saving in the developer portal.
 #: src/features/developers/components/DeveloperShared.tsx
 msgid "Changes saved"
-msgstr ""
+msgstr "變更已儲存"
 
 #. Shown at the bottom of the quick CSS editor window while it edits quick CSS.
 #: src/features/theme_settings/components/QuickCssFiles.tsx
@@ -8255,7 +8305,7 @@ msgstr "頻道詳細資訊區塊"
 #. Confirmation under a streaming channel link after it validated. {channelName} is the resolved channel name on the platform.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Channel found: {channelName}"
-msgstr ""
+msgstr "已找到頻道：{channelName}"
 
 #. Toast confirming the channel ID was copied to the clipboard.
 #. Toast confirming the channel ID was copied to the clipboard.
@@ -8279,7 +8329,7 @@ msgstr "頻道連結"
 #. Label of the input where a new streaming channel link is pasted in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Channel link"
-msgstr ""
+msgstr "頻道連結"
 
 #. Toast confirming the channel link was copied to the clipboard.
 #: src/features/ui/action_menu/items/ChannelMenuData.tsx
@@ -8444,7 +8494,7 @@ msgstr "聊天快速鍵"
 #. Button that validates a streaming channel link in the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Check"
-msgstr ""
+msgstr "檢查"
 
 #. Button on Linux that checks again whether the desktop offers system-wide shortcuts, for example after the desktop service started. Keep it short.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
@@ -8742,7 +8792,7 @@ msgstr "選擇在您傳送訊息後，聊天視窗如何移動"
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Choose how dates, times and numbers are written"
-msgstr ""
+msgstr "選擇日期、時間與數字的書寫方式"
 
 #. Settings section description. One-line summary of what the settings section controls.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -8785,7 +8835,7 @@ msgstr "選擇最符合您社群的類別。您可以隨時變更。"
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Choose the order of day, month and year in dates"
-msgstr ""
+msgstr "選擇日期中日、月、年的順序"
 
 #. Button on the details step of the DSA report form, shown when the server no longer accepts the chosen reason. Reloads the questions and returns to the reason step.
 #: src/features/moderation/components/report/ReportStepDetails.tsx
@@ -8941,7 +8991,7 @@ msgstr "領取禮物"
 #. Plutonium page launch offer banner button that starts the one-time offer checkout.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Claim the offer"
-msgstr ""
+msgstr "領取優惠"
 
 #. Short label in the authentication claim account modal. Keep the tone plain and specific.
 #. Title of the error modal shown when an unclaimed account tries to start a DM.
@@ -9228,7 +9278,7 @@ msgstr "用戶端"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Client ID"
-msgstr ""
+msgstr "用戶端 ID"
 
 #. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -9853,7 +9903,7 @@ msgstr "社群暫時無法使用"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Community type"
-msgstr ""
+msgstr "社群類型"
 
 #. Accessible label for the unread badges level radio group in the community notification settings modal.
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
@@ -9923,7 +9973,7 @@ msgstr "已完成"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Completeness checklist"
-msgstr ""
+msgstr "完整度檢查清單"
 
 #: src/features/auth/components/pages/SignInLinkPage.tsx
 #: src/features/auth/components/pages/SsoCallbackPage.tsx
@@ -11078,7 +11128,7 @@ msgstr "複製執行緒 ID"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Copy URL"
-msgstr ""
+msgstr "複製 URL"
 
 #. Developer-mode action that copies a user snowflake/ID to the clipboard.
 #: src/features/app/components/floating/UserAreaPopout.tsx
@@ -11178,7 +11228,7 @@ msgstr "無法接受好友邀請。請再試一次。"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't add member"
-msgstr ""
+msgstr "無法新增成員"
 
 #. Error modal title shown when a custom Explore tag cannot be added.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
@@ -11188,7 +11238,7 @@ msgstr "無法新增標籤"
 #. Error toast when a streaming channel link could not be validated or added.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Couldn't add that link. Check the URL and try again."
-msgstr ""
+msgstr "無法新增該連結。請檢查 URL 後再試一次。"
 
 #. Body of the generic fallback error modal shown when adding a friend to a group DM fails.
 #: src/features/channel/components/alerts/GroupDmRecipientErrorModalUtils.tsx
@@ -11332,7 +11382,7 @@ msgstr "無法建立身分組"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "Couldn't create team"
-msgstr ""
+msgstr "無法建立團隊"
 
 #. Toast shown when building the recovery kit PDF fails.
 #: src/features/auth/components/modals/RecoveryKitModal.tsx
@@ -11431,7 +11481,7 @@ msgstr "無法產生邀請連結。請再試一次。"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Couldn't generate the URL"
-msgstr ""
+msgstr "無法產生 URL"
 
 #. Title of the error modal shown when ignoring an incoming friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -11513,7 +11563,7 @@ msgstr "無法載入轉交請求。請稍後再試。"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Couldn't load the Partner program right now. Try again in a moment."
-msgstr ""
+msgstr "目前無法載入 Partner 計畫。請稍後再試。"
 
 #. Error in the Operator Pass checkout dialog when the price could not be loaded.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
@@ -11547,7 +11597,11 @@ msgstr "無法載入此應用程式部分。請檢查您的連線並再試一次
 
 #: src/features/user/components/settings_utils/ChannelSettingsTabStates.tsx
 msgid "Couldn't load this tab. Check your connection and try again."
-msgstr ""
+msgstr "無法載入此分頁。請檢查連線後再試一次。"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Couldn't load verification right now. Try again in a moment."
+msgstr "目前無法載入驗證資訊。請稍後再試。"
 
 #. Error modal title shown when the voice regions for a channel fail to load in channel settings.
 #: src/features/channel/components/alerts/VoiceRegionsLoadFailedModal.tsx
@@ -11614,7 +11668,7 @@ msgstr "無法重新產生密鑰"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Couldn't regenerate token"
-msgstr ""
+msgstr "無法重新產生權杖"
 
 #. Title of the generic fallback error modal shown when rejoining the Visionary community fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCommunityActions.tsx
@@ -11639,7 +11693,7 @@ msgstr "無法從群組中移除"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Couldn't remove the listing"
-msgstr ""
+msgstr "無法移除該上架項目"
 
 #. Toast error shown when removing the current account from the device fails.
 #: src/features/auth/utils/AccountSwitcherModalUtils.tsx
@@ -11699,7 +11753,7 @@ msgstr "無法執行該指令：{detail}"
 #: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't save changes"
-msgstr ""
+msgstr "無法儲存變更"
 
 #. Title of the error dialog shown when saving the channel overview settings failed.
 #: src/features/channel/components/modals/channel_tabs/ChannelOverviewTab.tsx
@@ -11714,7 +11768,7 @@ msgstr "無法儲存進場音效"
 #. Error toast when a streamer setting could not be saved.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Couldn't save the streamer settings. Try again."
-msgstr ""
+msgstr "無法儲存實況主設定。請再試一次。"
 
 #. Toast shown when saving a forum tag fails. detail is the server error.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -11747,9 +11801,11 @@ msgid "Couldn't send invite. Try again."
 msgstr "無法傳送邀請。請再試一次。"
 
 #. Error modal title shown when a Partner program application cannot be sent.
+#. Error modal title shown when a verification application cannot be sent.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Couldn't send the application"
-msgstr ""
+msgstr "無法送出申請"
 
 #. Body of the generic fallback friend-request error modal.
 #. Generic error toast when sending a friend request fails with no recognized API error code.
@@ -11818,7 +11874,7 @@ msgstr "無法停止響鈴"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Couldn't submit the listing"
-msgstr ""
+msgstr "無法提交上架項目"
 
 #. Toast error shown when switching to a different saved account fails.
 #: src/features/auth/utils/AccountSwitcherModalUtils.tsx
@@ -11833,7 +11889,7 @@ msgstr "無法收回轉交。通行證可能已經轉出。"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Couldn't transfer application"
-msgstr ""
+msgstr "無法轉移應用程式"
 
 #. Toast when turning on the Operator Pass that comes with Visionary failed.
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
@@ -11908,7 +11964,7 @@ msgstr "無法更新貼文：{detail}"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't update the team"
-msgstr ""
+msgstr "無法更新團隊"
 
 #. Error toast when the previews setting could not be saved.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/GuildVisitsSection.tsx
@@ -11951,9 +12007,11 @@ msgid "Couldn't verify with passkey. Try again."
 msgstr "無法使用通行金鑰驗證。請再試一次。"
 
 #. Error modal title shown when withdrawing a Partner program application fails.
+#. Error modal title shown when withdrawing a verification application fails.
 #. Error modal title shown when withdrawing an application to Explore fails.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Couldn't withdraw application"
 msgstr "無法撤回申請"
 
@@ -12194,7 +12252,7 @@ msgstr "建立標籤"
 #. Modal title in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "Create team"
-msgstr ""
+msgstr "建立團隊"
 
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
 msgid "Create the group DM with the remaining {addableCount, plural, one {# recipient} other {# recipients}} and skip the others?"
@@ -12270,6 +12328,15 @@ msgstr "建立時間："
 msgid "Created: {0}"
 msgstr "建立於：{0}"
 
+#. Entity type option in the verification application form: an individual public creator.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Creator"
+msgstr "創作者"
+
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Creator code (optional). A valid code gives you 10% off your first Premium purchase."
+msgstr "創作者代碼（選填）。有效代碼可讓你首次購買 Premium 時享有 10% 折扣。"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Credentials"
@@ -12278,7 +12345,7 @@ msgstr "登入憑證"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Credentials, redirect URIs and the authorization URL generator for user flows."
-msgstr ""
+msgstr "用於使用者流程的憑證、重新導向 URI 與授權 URL 產生器。"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -12852,12 +12919,12 @@ msgstr "日期和時間"
 #. Title of the language settings section that picks a fixed order for numeric dates. Also a settings search entry label.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Date format"
-msgstr ""
+msgstr "日期格式"
 
 #. Accessible label for the date format choices in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Date format selection"
-msgstr ""
+msgstr "日期格式選擇"
 
 #. Short label in the authentication auth minimal register form core. Keep the tone plain and specific.
 #. Short label in the authentication auth register form core. Keep the tone plain and specific.
@@ -12875,7 +12942,7 @@ msgstr "日期選項"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Date order"
-msgstr ""
+msgstr "日期順序"
 
 #. Accessible label for the date picker dialog.
 #: src/features/ui/components/form/DateTimePickerField.tsx
@@ -12892,7 +12959,7 @@ msgstr "發布日期"
 #. Help text under the regional format picker in the language settings.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Dates, times and numbers follow this format. Prices stay in the currency of your billing country."
-msgstr ""
+msgstr "日期、時間與數字將遵循此格式。價格仍以你帳單所在國家/地區的貨幣顯示。"
 
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
@@ -12902,7 +12969,7 @@ msgstr "日"
 #. Date format option that writes day/month/year. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Day first"
-msgstr ""
+msgstr "日在前"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -13052,12 +13119,12 @@ msgstr "預設"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default authorization"
-msgstr ""
+msgstr "預設授權"
 
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default bot permissions"
-msgstr ""
+msgstr "預設機器人權限"
 
 #. Fallback label for the system default camera in the screen-share devices tab.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -13092,7 +13159,7 @@ msgstr "淺色主題預設值 {value}"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default install settings: where the application can be added and what it asks for by default."
-msgstr ""
+msgstr "預設安裝設定：應用程式可加入的位置，以及預設要求的權限。"
 
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #. Short heading in the keyboard shortcuts cheatsheet.
@@ -13142,7 +13209,7 @@ msgstr "預設以圖搜圖"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default scopes"
-msgstr ""
+msgstr "預設範圍"
 
 #. Short label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
@@ -13434,7 +13501,7 @@ msgstr "刪除標籤"
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Delete team"
-msgstr ""
+msgstr "刪除團隊"
 
 #. Confirm dialog body before deleting an empty channel category.
 #: src/features/ui/action_menu/items/CategoryMenuData.tsx
@@ -13454,7 +13521,7 @@ msgstr "刪除主題？"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Delete this application"
-msgstr ""
+msgstr "刪除此應用程式"
 
 #. Error message in the channel invites tab. Keep the tone plain and specific.
 #: src/features/channel/components/modals/channel_tabs/ChannelInvitesTab.tsx
@@ -13474,7 +13541,7 @@ msgstr "刪除此訊息？無法復原。此訊息也會從所有追蹤此頻道
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Delete this team?"
-msgstr ""
+msgstr "刪除此團隊？"
 
 #. Destructive moderator action that deletes a thread and all its messages.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -13566,12 +13633,12 @@ msgstr "刪除桌面應用程式主題的快速 CSS，以及此裝置上的所�
 #. Text in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Deleting removes the application, its bot user, its credentials and its directory listing. Servers keep their data, but the bot stops working immediately. This cannot be undone."
-msgstr ""
+msgstr "刪除將移除該應用程式、其機器人使用者、憑證與目錄上架項目。伺服器會保留其資料，但機器人將立即停止運作。此操作無法復原。"
 
 #. Text in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Deleting the team removes it for every member. Applications owned by the team return to the team owner as personal applications."
-msgstr ""
+msgstr "刪除團隊後，所有成員都將失去該團隊。團隊擁有的應用程式將作為個人應用程式歸還團隊擁有者。"
 
 #. Required checkbox in the Operator Pass checkout dialog when buying one pass. The buyer asks for the certificate PDF to be delivered right after payment, before the statutory withdrawal period ends, and confirms that the right of withdrawal is lost on delivery. Consumer law text, translate faithfully and keep every condition. Withdraw means the consumer right of withdrawal, never taking money out.
 #: src/features/premium/components/operator_pass/checkout/CheckoutAgreeStage.tsx
@@ -13683,7 +13750,7 @@ msgstr "說明不得超過 {discoveryDescriptionMaxLength} 個字元。"
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Description written"
-msgstr ""
+msgstr "已填寫說明"
 
 #. Developer settings tab showing UI component examples.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -13834,7 +13901,7 @@ msgstr "開發人員"
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Developer badge granted to the owner"
-msgstr ""
+msgstr "已授予擁有者開發者徽章"
 
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -13851,7 +13918,7 @@ msgstr "開發人員選項"
 #: src/features/developers/components/DeveloperPortalPage.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "Developer Portal"
-msgstr ""
+msgstr "開發者入口網站"
 
 #: src/features/channel/components/channel_header_components/developer_tools/StateSummaryMenu.tsx
 msgid "Developer state"
@@ -14056,7 +14123,7 @@ msgstr "直接上傳已啟用"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Directory"
-msgstr ""
+msgstr "目錄"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short footer action in the screen-share picker that disables screen-share preview frame uploads.
@@ -14807,7 +14874,7 @@ msgstr "下載"
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Draft"
-msgstr ""
+msgstr "草稿"
 
 #. Short heading in the keyboard shortcuts cheatsheet.
 #. Short label in the keybinds tab. Keep it concise.
@@ -16387,7 +16454,7 @@ msgstr "此訂單中仍在您帳號裡的每張通行證現在終止，我們的
 #. Text in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Every team member can work on this application according to their role."
-msgstr ""
+msgstr "每位團隊成員都可以依自己的角色處理此應用程式。"
 
 #. Profile timezone privacy option label. Allows anyone who can view the full profile to see local time.
 #: src/features/connection/components/modals/EditConnectionModal.tsx
@@ -17240,7 +17307,7 @@ msgstr "檔案將會直接傳送，不提供預覽。"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Filipino"
-msgstr ""
+msgstr "菲律賓語"
 
 #. Short label in the authentication submit tooltip. Preserve {fieldList}; it is inserted by code. Keep the tone plain and specific.
 #: src/features/auth/flow/SubmitTooltip.tsx
@@ -17582,6 +17649,10 @@ msgstr "已關注頻道 {currentName}"
 #: src/features/guild/components/modals/guild_tabs/GuildWebhooksTab.tsx
 msgid "Followed channels"
 msgstr "追蹤的頻道"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Follower and subscriber counts, and where our team can confirm them."
+msgstr "追蹤者與訂閱者人數，以及我們團隊可確認這些資料的管道。"
 
 #. Pressed state of the follow button under the first message of a forum post.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -18180,7 +18251,7 @@ msgstr "遊戲控制器"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Game studio"
-msgstr ""
+msgstr "遊戲工作室"
 
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "gamepad-button-name"
@@ -18284,7 +18355,7 @@ msgstr "遊戲"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Gaming community"
-msgstr ""
+msgstr "遊戲社群"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -18311,7 +18382,7 @@ msgstr "一般"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "General information"
-msgstr ""
+msgstr "一般資訊"
 
 #. Short label in the add friends to group modal. Keep it concise.
 #: src/features/relationship/components/modals/AddFriendsToGroupModal.tsx
@@ -18325,12 +18396,12 @@ msgstr "產生新代碼"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Generate URL"
-msgstr ""
+msgstr "產生 URL"
 
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Generated live from the saved install settings. Share it anywhere."
-msgstr ""
+msgstr "依已儲存的安裝設定即時產生。可在任何地方分享。"
 
 #: src/features/auth/flow/HandoffCodeDisplay.tsx
 msgid "Generating code…"
@@ -18375,12 +18446,12 @@ msgstr "取得 {premiumProductName} 即可自訂您的標籤，或在變更使�
 #. Plutonium page launch offer banner title used when the offer price could not be loaded. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Get 3 months of {premiumProductName}"
-msgstr ""
+msgstr "取得 3 個月的 {premiumProductName}"
 
 #. Plutonium page launch offer banner title. premiumProductName is the paid tier name and price is the formatted one-time price of the offer.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Get 3 months of {premiumProductName} for {price}"
-msgstr ""
+msgstr "以 {price} 取得 3 個月的 {premiumProductName}"
 
 #. Title of the first step of the Operator Pass checkout dialog, where the buyer picks how many passes and the names on the certificate. Operator Pass is a product name and stays untranslated.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
@@ -18424,7 +18495,7 @@ msgstr "收到訊息時通知您。您可能需要在瀏覽器設定中允許通
 
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page."
-msgstr ""
+msgstr "透過 Polar 購買 Premium 並付款。你將在 Polar 的安全結帳頁面完成購買。"
 
 #. Button on the first setup wizard screen.
 #: src/features/app/components/setup/SelfHostedSetupWizardGate.tsx
@@ -18454,7 +18525,7 @@ msgstr "取得年訂閱"
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Getting started"
-msgstr ""
+msgstr "開始使用"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Type label for GIF media.
@@ -19280,7 +19351,7 @@ msgstr "隱藏 {premiumProductName} 購買日期"
 #. Context menu item on the Plutonium button in the direct messages list. Hides the button. productName is the premium product name, Plutonium on larixy.xyz.
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
 msgid "Hide {productName} button"
-msgstr ""
+msgstr "隱藏 {productName} 按鈕"
 
 #. Accessible label for the button that collapses the other accounts section in the inbox.
 #: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
@@ -19573,7 +19644,12 @@ msgstr "試試這個："
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "How it works"
-msgstr ""
+msgstr "運作方式"
+
+#. Placeholder of the audience textarea in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "How large is the audience, and where can our team verify it?"
+msgstr "你的受眾規模有多大？我們團隊可以在哪裡查核？"
 
 #. Helper text under the ban duration dropdown in the destructive ban-member modal.
 #: src/features/moderation/components/modals/BanMemberModal.tsx
@@ -19638,7 +19714,7 @@ msgstr "大家要怎麼登入？"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "How your application appears in the directory once approved."
-msgstr ""
+msgstr "你的應用程式獲核准後在目錄中的呈現方式。"
 
 #. Accessible label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -19711,9 +19787,11 @@ msgid "I am a tooltip"
 msgstr "這是一個工具提示"
 
 #. Confirmation switch in the Partner application form.
+#. Confirmation switch in the verification application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "I am the server owner (or its official representative) and this information is accurate."
-msgstr ""
+msgstr "我是伺服器擁有者（或其官方代表），且所提供資訊正確無誤。"
 
 #: src/features/guild/components/modals/GuildDeleteModal.tsx
 msgid "I changed my mind"
@@ -20544,7 +20622,7 @@ msgstr "插入表情符號"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Install contexts"
-msgstr ""
+msgstr "安裝情境"
 
 #. Second install step on other devices. Refers to the install option in the browser menu.
 #: src/features/app/domain_migration/DomainMovedStepsModal.tsx
@@ -20566,7 +20644,7 @@ msgstr "安裝新版應用程式"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Installation"
-msgstr ""
+msgstr "安裝"
 
 #. Desktop updater modal body. The currentVersion placeholder is the installed app version.
 #: src/features/updater/commands/UpdaterModalCommands.tsx
@@ -21000,7 +21078,7 @@ msgstr "愛爾蘭"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Irreversible actions for this application."
-msgstr ""
+msgstr "此應用程式的不可逆操作。"
 
 #. Setup wizard title for choosing between many communities and a single community.
 #: src/features/app/components/setup/SetupPolicySteps.tsx
@@ -21012,7 +21090,7 @@ msgstr "這個實例是給一個社群使用，還是給多個社群使用？"
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "ISO 8601"
-msgstr ""
+msgstr "ISO 8601"
 
 #. Line in the dialog for an Operator Pass someone passed on to you. It is the pass.
 #: src/features/premium/components/operator_pass/OperatorPassOfferModal.tsx
@@ -21226,7 +21304,7 @@ msgstr "已加入 {productName}"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Joined this week"
-msgstr ""
+msgstr "本週加入"
 
 #. Generic short action label that scrolls/navigates to a specific message.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -21557,7 +21635,7 @@ msgstr "將成員從此社群踢出。"
 #. Label of the Kick link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Kick channel link"
-msgstr ""
+msgstr "Kick 頻道連結"
 
 #. Moderation action label that removes a member from a community without banning.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -21697,7 +21775,7 @@ msgstr "Larixy 不會載入此主題連結到其他網站上的 {count, plural, 
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Last 30 days"
-msgstr ""
+msgstr "最近 30 天"
 
 #. placeholder {0}: DateUtils.getRelativeDateString(user.passwordLastChangedAt, i18n)
 #: src/features/user/components/modals/tabs/account_security_tab/AccountTab.tsx
@@ -21711,7 +21789,7 @@ msgstr "上次變更：從未"
 #. Label in the notifications, shown before the exact error of the most recent native push registration attempt.
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
 msgid "Last push registration error"
-msgstr ""
+msgstr "上次推播註冊錯誤"
 
 #: src/features/user/components/modals/tabs/DevicesTab.tsx
 msgid "Last used"
@@ -21746,7 +21824,7 @@ msgstr "拉脫維亞"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Latvian"
-msgstr ""
+msgstr "拉脫維亞語"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -21776,7 +21854,7 @@ msgstr "啟動媒體播放器"
 #. Eyebrow label over the Plutonium page launch offer banner.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Launch offer"
-msgstr ""
+msgstr "上市優惠"
 
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for stacking order tokens.
 #: src/features/theme_settings/utils/TokenGroups.ts
@@ -21857,7 +21935,7 @@ msgstr "安靜離開"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Leave the Partner program"
-msgstr ""
+msgstr "退出 Partner 計畫"
 
 #. Note under the SMTP username and password fields in the setup wizard. SMTP relays on a private network often need no sign-in.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
@@ -22243,7 +22321,7 @@ msgstr "已連結帳號"
 #. Heading of the linked channels list in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Linked channels"
-msgstr ""
+msgstr "已連結頻道"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -22266,13 +22344,14 @@ msgid "Linked to a file"
 msgstr "連結至檔案"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Links"
 msgstr "連結"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Links (optional)"
-msgstr ""
+msgstr "連結（選填）"
 
 #. User settings tab label shown on Linux desktop builds.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -22287,7 +22366,7 @@ msgstr "Linux 預設值"
 #. Desktop setting description under the Linux unread app icon badge toggle.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count."
-msgstr ""
+msgstr "Linux 工作列只能顯示一個數字，因此無提及的未讀訊息會顯示為 1。提及一律顯示其數量。"
 
 #. Forum layout name shown inside an activity log row.
 #. Forum layout option that shows posts as rows.
@@ -22308,7 +22387,7 @@ msgstr "已列在探索中"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Listing status"
-msgstr ""
+msgstr "上架狀態"
 
 #. Short label in the markdown tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab.tsx
@@ -22344,12 +22423,12 @@ msgstr "已公開"
 #. Switch label in the streamer settings section. Turns the automatic live announcements on or off.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Live alerts"
-msgstr ""
+msgstr "開播提醒"
 
 #. Warning in the streamer settings section when the streamer config needs review.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Live alerts are paused: something they rely on is missing. Pick an alerts channel below and make sure the Avisos role still exists."
-msgstr ""
+msgstr "開播提醒已暫停：其依賴的某項內容缺失。請在下方選擇提醒頻道，並確保 Avisos 角色仍然存在。"
 
 #. Setting in "Editor settings" of the quick CSS editor. When on, the app changes as you type.
 #: src/features/theme_settings/components/QuickCssEditorSettings.tsx
@@ -22986,7 +23065,7 @@ msgstr "區分大小寫"
 #. Tray icon color option. The app picks white or black from the taskbar or panel color.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Match the taskbar"
-msgstr ""
+msgstr "與工作列相符"
 
 #: src/features/channel/components/MatureContentChannelGate.tsx
 msgid "Mature category"
@@ -23225,7 +23304,7 @@ msgstr "{displayName} 的成員動作"
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Member added"
-msgstr ""
+msgstr "成員已新增"
 
 #. Audit log entry label. A member was banned from the community.
 #: src/features/app/config/AuditLogConstants.ts
@@ -23275,7 +23354,7 @@ msgstr "找不到成員"
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Member removed"
-msgstr ""
+msgstr "成員已移除"
 
 #. Audit log entry label. The roles assigned to a member were changed.
 #: src/features/app/config/AuditLogConstants.ts
@@ -23346,7 +23425,7 @@ msgstr "加入後即可查看成員。"
 #. Stat hint in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Members of those servers, counted once per server."
-msgstr ""
+msgstr "這些伺服器的成員，每個伺服器只計一次。"
 
 #. Help text of the moderated switch in the forum tag editor.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -23356,7 +23435,7 @@ msgstr "可管理貼文的成員可以新增或移除它。"
 #. Help text under the mention switch in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Members who took the Avisos role get pinged when the alert is posted."
-msgstr ""
+msgstr "擁有 Avisos 角色的成員會在提醒發布時收到提及通知。"
 
 #. Channel pins empty-state body shown to community members. Pin permission name is interpolated.
 #: src/features/app/components/shared/ChannelPinsContent.tsx
@@ -23430,7 +23509,7 @@ msgstr "提及偏好設定"
 #. Switch label in the streamer settings section. When on, live alerts ping the Avisos role.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Mention the Avisos role"
-msgstr ""
+msgstr "提及 Avisos 角色"
 
 #. Label next to the mention toggle in the reply bar.
 #: src/features/channel/components/ChannelReplyBar.tsx
@@ -24084,7 +24163,7 @@ msgstr "月"
 #. Date format option that writes month/day/year. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Month first"
-msgstr ""
+msgstr "月在前"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/premium/components/PolarPremiumSection.tsx
@@ -24108,7 +24187,7 @@ msgstr "每月禮物"
 #. Name of the monthly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Monthly plan"
-msgstr ""
+msgstr "月繳方案"
 
 #. Button in the quick CSS editor that opens a menu with more actions, such as importing and downloading CSS.
 #. Generic label for a button that reveals additional actions.
@@ -24301,7 +24380,7 @@ msgstr "游標不在數字上時上下移動該行"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Move this application to a team you administer, or back to your personal account."
-msgstr ""
+msgstr "將此應用程式移至你管理的團隊，或移回你的個人帳號。"
 
 #. Favorites menu submenu label that moves the favorited channel into another favorites category.
 #: src/features/ui/action_menu/FavoritesChannelContextMenu.tsx
@@ -24398,12 +24477,12 @@ msgstr "音符"
 #. Validation error shown under a text input in an interaction modal that is shorter than its minimum length.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Must be at least {minLength} characters"
-msgstr ""
+msgstr "至少需要 {minLength} 個字元"
 
 #. Validation error shown under a text input in an interaction modal that is longer than its maximum length.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Must be at most {maxLength} characters"
-msgstr ""
+msgstr "最多 {maxLength} 個字元"
 
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
 #. Column header in the notification overrides table. Short label for the per-channel mute toggle. Standalone verb used as a column label.
@@ -24675,7 +24754,7 @@ msgstr "我的應用程式"
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "My applications"
-msgstr ""
+msgstr "我的應用程式"
 
 #. Short label in the branding section. Keep it concise.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/BrandingSection.tsx
@@ -24730,12 +24809,12 @@ msgstr "我的搜尋引擎"
 #. Placeholder in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "My studio"
-msgstr ""
+msgstr "我的工作室"
 
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "My teams"
-msgstr ""
+msgstr "我的團隊"
 
 #. Button shown while messaging is paused on the current account, and the title of the help dialog it opens. The email describing the quick step asks the user to send a text message from their phone. This is for users who could not send that text, and also for users who sent it and nothing happened. The translation should cover both. Also used as the subject of the support email.
 #: src/features/user/utils/MessagingPausedHelpEmail.ts
@@ -24982,7 +25061,7 @@ msgstr "新訊息"
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgctxt "forum-card-footer"
 msgid "New"
-msgstr ""
+msgstr "新"
 
 #. Small badge on a new or recently added app navigation item.
 #: src/features/app/components/layout/GuildsLayout.tsx
@@ -25005,7 +25084,7 @@ msgstr "新帳號會在管理面板中等待您核准。"
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "New application"
-msgstr ""
+msgstr "新增應用程式"
 
 #. Body text in the authentication new device monitoring. Keep the tone plain and specific.
 #: src/features/auth/state/NewDeviceMonitoring.tsx
@@ -25071,7 +25150,7 @@ msgstr "紐澤西州"
 #. Partner checklist item: regular growth activity. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "New members joined in at least {required} of the last 4 weeks"
-msgstr ""
+msgstr "在最近 4 週中至少 {required} 週有新成員加入"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tooltip on the new message button at the top of the DM list.
@@ -25103,7 +25182,7 @@ msgstr "新的麥克風"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "New owner"
-msgstr ""
+msgstr "新擁有者"
 
 #. Generic field label for the password the user is choosing.
 #. Label for the new password field on the account recovery page.
@@ -25140,7 +25219,7 @@ msgstr "新身分組"
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "New servers (7 days)"
-msgstr ""
+msgstr "新增伺服器（7 天）"
 
 #. Section title for recently added settings in the Advanced settings tab.
 #: src/features/user/components/modals/tabs/AdvancedSettingsTab.tsx
@@ -25157,7 +25236,7 @@ msgstr "新設定將在此處保留 30 天。"
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "New team"
-msgstr ""
+msgstr "新增團隊"
 
 #. Title of the pane used to start a new thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -25290,7 +25369,7 @@ msgstr "沒有閒置頻道"
 #. Empty option of the alerts channel picker in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "No alerts channel"
-msgstr ""
+msgstr "未設定提醒頻道"
 
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "No application windows found"
@@ -25299,7 +25378,7 @@ msgstr "找不到應用程式視窗"
 #. Empty state in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "No applications are owned by this team yet. Transfer one from its Teams module."
-msgstr ""
+msgstr "此團隊尚不擁有任何應用程式。請從應用程式的「團隊」模組轉移一個過來。"
 
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationsList.tsx
 msgid "No applications yet"
@@ -25308,7 +25387,7 @@ msgstr "還沒有任何應用程式"
 #. Empty state in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No applications yet. Create your first one to get a bot token and start building."
-msgstr ""
+msgstr "你還沒有應用程式。建立第一個應用程式，取得機器人權杖並開始打造。"
 
 #. Empty state in the "Assets" section in Settings > Themes.
 #: src/features/theme_settings/components/AssetsSection.tsx
@@ -25411,7 +25490,7 @@ msgstr "找不到任何頻道"
 #. Empty state of the linked channels list in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "No channels linked yet."
-msgstr ""
+msgstr "尚未連結任何頻道。"
 
 #. Empty-state hint in Explore shown under the heading when no communities are listed at all.
 #: src/features/discovery/discovery/DiscoveryEmptyState.tsx
@@ -25452,7 +25531,7 @@ msgstr "尚未設定自訂快速鍵。"
 #. Empty state in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "No data yet. The first snapshot is taken tonight; check back tomorrow."
-msgstr ""
+msgstr "尚無資料。第一份快照將在今晚產生；請明天再來查看。"
 
 #. Empty-state text in the Explore community card.
 #. Empty-state text shown in the Explore community preview modal when a community has no description.
@@ -25505,7 +25584,7 @@ msgstr "還沒有任何最愛 GIF"
 #. Text in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "No forms, no ID documents, no review queue. When your bot is a member of enough real servers, verification is granted automatically and stays even if the count later dips."
-msgstr ""
+msgstr "無需表單、無需身分證件、無需審核佇列。當你的機器人加入足夠多的真實伺服器時，驗證將自動授予；即使之後數量下降，驗證也會保留。"
 
 #. Short label in the shared app friend selector.
 #: src/features/app/components/shared/FriendSelector.tsx
@@ -25559,7 +25638,7 @@ msgstr "沒有置頂的身分組。在身分組上啟用「將此身分組單獨
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No intent review, no verification cap"
-msgstr ""
+msgstr "無意圖審核，無驗證上限"
 
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildInviteSplashUploadField.tsx
 msgid "No invite background"
@@ -25854,7 +25933,7 @@ msgstr "沒有系統頻道"
 #. Empty state for the teams section in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No teams yet. A team lets you share applications with other people and split roles."
-msgstr ""
+msgstr "你還沒有團隊。團隊可讓你與他人共用應用程式並劃分角色。"
 
 #. Screen-reader fragment indicating the message has no text body. Lowercase because it appears inside a longer sentence.
 #: src/features/channel/components/ChannelMessage.tsx
@@ -26067,12 +26146,12 @@ msgstr "不適用"
 #. Partner checklist note shown when a metric cannot be measured yet, for example retention with very few new members.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Not enough data yet"
-msgstr ""
+msgstr "資料尚不足"
 
 #. Stat value in the developer portal when no snapshot from 7 days ago exists.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Not enough history yet"
-msgstr ""
+msgstr "歷史資料尚不足"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Not enough members"
@@ -26149,7 +26228,7 @@ msgstr "不會在探索中顯示"
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Not submitted yet. Complete the checklist and submit when you are ready."
-msgstr ""
+msgstr "尚未提交。完成檢查清單後，在準備好時提交。"
 
 #. Reason spoken by screen readers when a slash-command argument is not true or false.
 #: src/features/lexical/composer/nodes/SlashSlotNode.ts
@@ -26326,7 +26405,7 @@ msgstr "數字"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Number format"
-msgstr ""
+msgstr "數字格式"
 
 #. Label of the control that sets how many Operator Passes to buy. All of them go to your own account.
 #: src/features/premium/components/operator_pass/checkout/CheckoutChooseStage.tsx
@@ -26343,7 +26422,7 @@ msgstr "數字鍵盤 {keyName}"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "OAuth2"
-msgstr ""
+msgstr "OAuth2"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
@@ -26574,12 +26653,12 @@ msgstr "一次性密碼"
 #. Gift purchase dialog price label for a gift bought through Polar. The exact price is set on the Polar product and shown at checkout, so the dialog shows this instead of an amount.
 #: src/features/premium/components/modals/GiftPlutoniumModal.tsx
 msgid "One-time payment"
-msgstr ""
+msgstr "一次性付款"
 
 #. Plutonium page launch offer banner body. Stresses that the offer is a single payment that never renews on its own.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "One-time payment, no subscription and no automatic renewal. When the 3 months end, you decide whether to subscribe."
-msgstr ""
+msgstr "一次性付款，無訂閱、無自動續訂。3 個月結束後，由你決定是否訂閱。"
 
 #. Community tooltip stat label shown next to a loading skeleton while the online count is loading.
 #: src/features/app/components/layout/sidebar_nav/GuildListItemTooltip.tsx
@@ -26660,12 +26739,12 @@ msgstr "僅限版主使用此標籤"
 #. Notice in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Only owners and admins can manage members."
-msgstr ""
+msgstr "只有擁有者與管理員可以管理成員。"
 
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Only owners and admins can transfer this application."
-msgstr ""
+msgstr "只有擁有者與管理員可以轉移此應用程式。"
 
 #. Registration mode option where only people with a registration link can sign up.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -26748,7 +26827,7 @@ msgstr "只有你選擇的成員和角色，以及管理員，才能檢視此頻
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Only the owner or a team admin can delete this application."
-msgstr ""
+msgstr "只有擁有者或團隊管理員可以刪除此應用程式。"
 
 #. Dropdown option that switches the community filter into include-only mode.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -26757,12 +26836,16 @@ msgstr "僅限選取的社群"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Only the server owner can apply for the Partner program."
-msgstr ""
+msgstr "只有伺服器擁有者可以申請 Partner 計畫。"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Only the server owner can apply for verification."
+msgstr "只有伺服器擁有者可以申請驗證。"
 
 #. Notice in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Only the team owner can delete the team."
-msgstr ""
+msgstr "只有團隊擁有者可以刪除團隊。"
 
 #. Warning in Settings > Themes and in the modal that applies a shared theme. Trusting a site lets quick CSS and themes load images from it, and CSS can make the browser load different images depending on what the app shows.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -26777,7 +26860,7 @@ msgstr "只有 Visionary 會員才能加入此社群。您的權限可能已在�
 #. Text in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Only you can manage this application. Transfer it to a team to share access with other developers."
-msgstr ""
+msgstr "只有你可以管理此應用程式。將其轉移至團隊，即可與其他開發者共用存取權限。"
 
 #: src/features/channel/components/MessageAttachments.tsx
 #: src/features/channel/components/UserMessage.tsx
@@ -27237,7 +27320,7 @@ msgstr "開啟軟體中心"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Open source project"
-msgstr ""
+msgstr "開源專案"
 
 #. Action that opens the sticker URL in an external browser.
 #: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
@@ -27275,12 +27358,12 @@ msgstr "開啟「系統設定」>「隱私權與安全性」>「螢幕錄影」�
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Open team settings"
-msgstr ""
+msgstr "開啟團隊設定"
 
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Open Teams module"
-msgstr ""
+msgstr "開啟「團隊」模組"
 
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
 msgid "Open template JSON"
@@ -27309,7 +27392,7 @@ msgstr "開啟操作選單"
 #. Link label that opens the full developer portal from the applications settings tab.
 #: src/features/user/components/modals/tabs/applications_tab/index.tsx
 msgid "Open the Developer Portal"
-msgstr ""
+msgstr "開啟開發者入口網站"
 
 #. Tip explaining the keyboard shortcut for opening the shortcuts list.
 #: src/features/input/components/modals/KeyboardModeIntroModal.tsx
@@ -27583,6 +27666,11 @@ msgctxt "us-state"
 msgid "Oregon"
 msgstr "奧勒岡州"
 
+#. Entity type option in the verification application form: a company, team or organization.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Organization"
+msgstr "組織"
+
 #. Error message in the channel and chat reply preview.
 #: src/features/channel/components/ReplyPreview.tsx
 msgid "Original message failed to load"
@@ -27618,8 +27706,10 @@ msgstr "原始停權日期為 {date}"
 #. Catch-all category dropdown option in the "Explore" tab in community settings.
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for tokens that fit no other group.
 #. Community type option in the Partner program application form.
+#. Entity type option in the verification application form: anything that does not fit the other types.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Other"
 msgstr "其他"
@@ -27673,7 +27763,7 @@ msgstr "我們的<0>隱私權政策</0>說明我們如何處理您的資料。"
 #. Heading of the promise card in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Our promise to developers"
-msgstr ""
+msgstr "我們對開發者的承諾"
 
 #. Field label in the voice connection status popout. Shows WebRTC estimated available outgoing bandwidth.
 #: src/features/voice/components/voice_connection_status/shared.ts
@@ -27771,7 +27861,7 @@ msgstr "總覽"
 #: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Owner"
-msgstr ""
+msgstr "擁有者"
 
 #: src/features/guild/components/alerts/GroupOwnershipTransferFailedModal.tsx
 msgid "Ownership could not be transferred to <0>{username}</0> at this time."
@@ -27863,25 +27953,25 @@ msgstr "參與者：{names}"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner"
-msgstr ""
+msgstr "Partner"
 
 #. Community settings tab for the Partner program: server analytics, the eligibility checklist and the application form.
 #: src/features/user/components/settings_utils/GuildSettingsConstants.ts
 msgctxt "community-settings-tab"
 msgid "Partner"
-msgstr ""
+msgstr "Partner"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner application sent"
-msgstr ""
+msgstr "Partner 申請已送出"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner application withdrawn"
-msgstr ""
+msgstr "Partner 申請已撤回"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner servers get the Partner badge, a vanity URL and a place in Explore. Keep your community active, meet every requirement below, and apply right here."
-msgstr ""
+msgstr "Partner 伺服器將獲得 Partner 徽章、自訂 URL 與在「探索」中的展示位置。保持社群活躍，符合以下所有要求，並在此申請。"
 
 #. Short label in the community badge. Keep it concise.
 #: src/features/guild/components/GuildBadge.tsx
@@ -28197,10 +28287,12 @@ msgstr "無法使用付款功能"
 
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application is awaiting staff review.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #. Tab label in the DM friends view showing pending friend requests.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Pending"
 msgstr "待處理"
 
@@ -28212,7 +28304,7 @@ msgstr "待處理的好友邀請會顯示在這裡。"
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Pending review"
-msgstr ""
+msgstr "等待審核"
 
 #. US state name, shown next to the country name in the mature content gate.
 #: src/features/user/utils/UserGeo.ts
@@ -28451,14 +28543,14 @@ msgstr "您要檢舉的對象"
 #. Label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Personal account"
-msgstr ""
+msgstr "個人帳號"
 
 #. Label shown in the developer portal detail header.
 #. Label shown on application cards owned by the user.
 #: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Personal application"
-msgstr ""
+msgstr "個人應用程式"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -28480,7 +28572,7 @@ msgstr "個人筆記已經是空的了"
 #. Label in the accent color picker. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/my_profile_tab/AccentColorPicker.tsx
 msgid "Personaliza los colores en degradado de tu perfil estilo Discord"
-msgstr ""
+msgstr "自訂你的 Discord 風格個人檔案漸層色彩"
 
 #. Keyboard shortcut keycap label for Page Down. Keep the abbreviation compact.
 #: src/features/ui/keybind_hint/KeybindHint.tsx
@@ -28605,7 +28697,7 @@ msgstr "選擇要清理哪些類型的對話。"
 #. Description under the automatic tray icon color option.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Pick white or black from the color of your taskbar or panel."
-msgstr ""
+msgstr "依你的工作列或面板顏色選擇白色或黑色。"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -28821,7 +28913,7 @@ msgstr "播放裝置"
 #. Label shown before the media error name when video playback fails in the player.
 #: src/features/voice/components/media_player/components/VideoPlayer.tsx
 msgid "Playback error"
-msgstr ""
+msgstr "播放錯誤"
 
 #. Section / menu header above the playback rate options in the media player.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -28862,7 +28954,7 @@ msgstr "請稍候片刻，然後再試著重新命名。"
 #. Settings search entry description. One-line summary of what the setting controls. Plutonium is the product name.
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
 msgid "Plutonium button in the direct messages list"
-msgstr ""
+msgstr "私訊列表中的 Plutonium 按鈕"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -28872,7 +28964,7 @@ msgstr "波蘭"
 #. Heading of the settings section that sells and manages the Premium subscription billed through Polar.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Polar billing"
-msgstr ""
+msgstr "Polar 計費"
 
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -28932,7 +29024,7 @@ msgstr "葡萄牙文（巴西）"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Portuguese (Portugal)"
-msgstr ""
+msgstr "葡萄牙語（葡萄牙）"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -28957,7 +29049,7 @@ msgstr "貼文連結已複製"
 #. Help text under the live alerts switch in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Post one message in the alerts channel when a linked channel goes live."
-msgstr ""
+msgstr "當連結頻道開播時，在提醒頻道發布一則訊息。"
 
 #. Label and placeholder of the title input in the new forum post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -29061,7 +29153,7 @@ msgstr "進階方案寬限期提示列"
 #. Status line in the Polar billing section for premium that is not a Polar subscription; date is when it ends.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Premium is active until {date}."
-msgstr ""
+msgstr "Premium 有效期至 {date}。"
 
 #. Developer control label for the premium-onboarding banner.
 #: src/features/devtools/components/NagbarControls.ts
@@ -29076,7 +29168,7 @@ msgstr "進階方案福利已停用"
 #. Generic plan name in the Polar billing section when the billing cycle is not known.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Premium plan"
-msgstr ""
+msgstr "Premium 方案"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
@@ -29369,12 +29461,12 @@ msgstr "隱私權政策"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Privacy Policy URL"
-msgstr ""
+msgstr "隱私權政策 URL"
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Privacy Policy URL set"
-msgstr ""
+msgstr "已設定隱私權政策 URL"
 
 #. Generic section heading / button label for the privacy settings area.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -29384,7 +29476,7 @@ msgstr "隱私設定"
 #. Chip shown on application cards with a private bot.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Private bot"
-msgstr ""
+msgstr "私人機器人"
 
 #. Switch in the channel create modal that limits who can view the new channel.
 #: src/features/channel/components/modals/ChannelCreateModal.tsx
@@ -29478,7 +29570,7 @@ msgstr "個人檔案資料警告"
 #. Plutonium page comparison row label for two-color profile gradients.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Profile gradient colors"
-msgstr ""
+msgstr "個人檔案漸層色彩"
 
 #. Profile settings row title for choosing whether profile viewers can see the user local time.
 #: src/features/user/components/modals/tabs/my_profile_tab/TimezoneProfileSettings.tsx
@@ -29537,7 +29629,12 @@ msgstr "個人檔案已更新"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Progress"
-msgstr ""
+msgstr "進度"
+
+#. Entity type option in the verification application form: a public project.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Project"
+msgstr "專案"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
@@ -29595,12 +29692,21 @@ msgstr "公開社群"
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Public directory"
-msgstr ""
+msgstr "公開目錄"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Public name"
+msgstr "公開名稱"
+
+#. Inline validation error on the verification application form when the public name is too long. {verificationEntityNameMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Public name must be no more than {verificationEntityNameMaxLength} characters."
+msgstr "公開名稱不得超過 {verificationEntityNameMaxLength} 個字元。"
 
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Public preview"
-msgstr ""
+msgstr "公開預覽"
 
 #. Confirm button on the alert shown before publishing a message from an announcement channel.
 #. Link-style button in the prompt under a new announcement channel message. Publishes the message to the communities that follow the channel.
@@ -29626,7 +29732,7 @@ msgstr "已發佈"
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Published, generous API limits"
-msgstr ""
+msgstr "公開且寬裕的 API 限制"
 
 #. Field label in the voice connection status popout. Shows technical WebRTC publisher ICE transport details.
 #: src/features/voice/components/voice_connection_status/shared.ts
@@ -29975,7 +30081,7 @@ msgstr "語速"
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Rate limits are public and observable in every response header, so you can plan around them."
-msgstr ""
+msgstr "速率限制公開透明，可在每個回應標頭中查看，方便你提前規劃。"
 
 #: src/features/user/components/modals/tabs/EmbedDebuggerTab.tsx
 msgid "Raw embed JSON"
@@ -29994,7 +30100,7 @@ msgstr "重新錄音"
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Reach the server threshold"
-msgstr ""
+msgstr "達到伺服器數量門檻"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
@@ -30064,7 +30170,7 @@ msgstr "讀取成員開啟此頻道前就已傳送到這裡的訊息。沒有此
 #. Team role label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Read only"
-msgstr ""
+msgstr "唯讀"
 
 #. Permission description in the role/permission editor for the View Activity Log permission. Refers to the per-community audit/activity log.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -30114,6 +30220,7 @@ msgstr "原因（選填）。"
 #. placeholder {0}: application.review_reason
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Reason: {0}"
 msgstr "原因：{0}"
 
@@ -30451,17 +30558,17 @@ msgstr "重新產生會讓目前的權杖失效。請更新所有使用舊值的
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Region"
-msgstr ""
+msgstr "區域"
 
 #. Title of the language settings section that picks how dates, times and numbers are written, separately from the interface language. Also a settings search entry label.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Regional format"
-msgstr ""
+msgstr "地區格式"
 
 #. Description of the automatic choice in the time format and date format settings. {format} is an example time or date written in the chosen regional format. Preserve {format}.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Regional format: {format}"
-msgstr ""
+msgstr "地區格式：{format}"
 
 #. Generic authentication action label for opening or submitting account registration.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -30504,9 +30611,11 @@ msgstr "拒絕"
 #. Directory listing status in the developer portal.
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application was declined by staff.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Rejected"
 msgstr "已拒絕"
 
@@ -30615,6 +30724,7 @@ msgstr "記住視窗大小和位置"
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/ui/action_menu/GroupDMContextMenu.tsx
 #: src/features/ui/action_menu/UserContextMenu.tsx
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
@@ -30657,7 +30767,7 @@ msgstr "要將 {userName} 從您的好友中移除嗎？"
 
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Remove <0>{username}</0> from this team? They lose access to its applications immediately."
-msgstr ""
+msgstr "將 <0>{username}</0> 從此團隊移除？他們將立即失去對其應用程式的存取權限。"
 
 #. Button in the sensitive content settings that opens a confirmation to delete the stored age range.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
@@ -30737,7 +30847,7 @@ msgstr "從字典中移除"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Remove from directory"
-msgstr ""
+msgstr "從目錄中移除"
 
 #. Action label that unpins the current channel, DM, or attachment from the favorites list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -30792,7 +30902,7 @@ msgstr "移除圖示"
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Remove member?"
-msgstr ""
+msgstr "移除成員？"
 
 #. Permission description in the role/permission editor for the Kick Members permission. Note that a kick is not permanent, unlike a ban.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -30926,7 +31036,7 @@ msgstr "已從已儲存的媒體中移除"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Removed from the directory"
-msgstr ""
+msgstr "已從目錄中移除"
 
 #. Activity log detail line under a community settings update, shown when the community stopped having an AFK channel, the voice channel idle members are moved to. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -31143,7 +31253,7 @@ msgstr "將所有訊息顯示為不明訊息類型。"
 #. Status line in the Polar billing section; date is the next renewal date of the subscription.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Renews on {date}."
-msgstr ""
+msgstr "將於 {date} 續訂。"
 
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "Renews on <0>{renewalDate}.</0>"
@@ -31384,7 +31494,7 @@ msgstr "要求以通行金鑰作為第二道驗證"
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Require code grant for the bot"
-msgstr ""
+msgstr "要求機器人使用授權碼授權"
 
 #. Short label for an advanced voice-channel navigation preference.
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedAppearanceControls.tsx
@@ -31441,7 +31551,7 @@ msgstr "缺少必填值"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Requirements"
-msgstr ""
+msgstr "要求"
 
 #. Helper text for the "Medium" member verification level option on an instance where people sign in with a username and no email.
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
@@ -31863,7 +31973,7 @@ msgstr "已解析的預覽與豐富嵌入內容，而非上傳的檔案"
 #. Sidebar section label in the developer portal.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "Resources"
-msgstr ""
+msgstr "資源"
 
 #. Warning text in the mention preference tab. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/notifications_tab/MentionPreferenceTab.tsx
@@ -32048,7 +32158,7 @@ msgstr "檢查誰可以傳送訊息給你"
 #. Label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Reviewer feedback"
-msgstr ""
+msgstr "審核人員回饋"
 
 #. Short label in the group invites modal. Keep it concise.
 #: src/features/channel/components/modals/GroupInvitesModal.tsx
@@ -32335,7 +32445,7 @@ msgstr "安全性"
 #. Regional format option that writes dates, times and numbers the way the interface language does. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Same as language"
-msgstr ""
+msgstr "與語言相同"
 
 #. Profile timezone difference text. The target user's timezone currently matches the viewer's timezone.
 #: src/features/user/components/popouts/UserProfileShared.tsx
@@ -32546,7 +32656,7 @@ msgstr "權限"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Scopes and permissions pre-selected when someone uses your invite link."
-msgstr ""
+msgstr "有人使用你的邀請連結時預先選定的範圍與權限。"
 
 #. Section heading for screen-reader related accessibility settings.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -32773,7 +32883,7 @@ msgstr "拖曳預覽"
 #. Sidebar link in the developer portal.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "SDK guide"
-msgstr ""
+msgstr "SDK 指南"
 
 #. Button or menu action label in the channel and chat picker search input. Keep it concise.
 #. Button or menu action label in the inputs tab. Keep it concise.
@@ -32892,7 +33002,7 @@ msgstr "搜尋頻道、使用者或社群"
 #. Placeholder in the regional format picker in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Search formats…"
-msgstr ""
+msgstr "搜尋格式…"
 
 #. Generic search-input placeholder for filtering the current friends list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -33342,7 +33452,7 @@ msgstr "請選擇一個帳號以繼續，或新增其他帳號。"
 
 #: src/features/channel/components/message_components/MessageComponentSelect.tsx
 msgid "Select an option"
-msgstr ""
+msgstr "選擇一個選項"
 
 #. Button or menu action label in the selections tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
@@ -33376,7 +33486,7 @@ msgstr "選擇一個以為它新增規則到你的 CSS。"
 #. Accessible label for the regional format picker in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Select regional format"
-msgstr ""
+msgstr "選擇地區格式"
 
 #. Button or menu action label in the o auth builder section. Keep it concise. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
@@ -33798,35 +33908,35 @@ msgstr "提供權杖檔案"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Server age (days)"
-msgstr ""
+msgstr "伺服器存在天數"
 
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Server install"
-msgstr ""
+msgstr "伺服器安裝"
 
 #. Partner checklist item: minimum server age in days. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Server is at least {required} days old"
-msgstr ""
+msgstr "伺服器至少已存在 {required} 天"
 
 #. Suffix for a server count in the developer portal. The count is shown before this word.
 #. Suffix for a server count in the developer portal. The count is shown before this word.
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "servers"
-msgstr ""
+msgstr "個伺服器"
 
 #. Chart legend in the developer portal.
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Servers"
-msgstr ""
+msgstr "伺服器"
 
 #. Suffix in the developer portal. The remaining count is shown before this text.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "servers to go"
-msgstr ""
+msgstr "個伺服器待達成"
 
 #. Developer / debug surface — keep terse and technical. Label in the developer Nagbar controls panel for the service incident banner.
 #: src/features/devtools/components/NagbarControls.ts
@@ -34261,7 +34371,7 @@ msgstr "將語音區域設為自動"
 #. Status line in the Polar billing section for a subscription set to cancel when the end date is not known.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Set to cancel at the end of the current billing period."
-msgstr ""
+msgstr "已設定在目前計費週期結束時取消。"
 
 #. Button that asks the Linux desktop to register system-wide shortcuts for the app. Keep it short.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -34401,7 +34511,7 @@ msgstr "分享與備份"
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Share applications with your team and hand ownership over without sharing a password."
-msgstr ""
+msgstr "與團隊共用應用程式，並在不共用密碼的情況下移交擁有權。"
 
 #. Switch label in the web stream setup modal.
 #: src/features/voice/components/modals/screen_share_picker_modal/WebStreamSetupModal.tsx
@@ -35009,7 +35119,7 @@ msgstr "在語音選單中顯示個別裝置的參與者音量滑桿"
 #. Toggle label and settings search entry for showing the Plutonium button in the direct messages list. Plutonium is the product name.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Show Plutonium button"
-msgstr ""
+msgstr "顯示 Plutonium 按鈕"
 
 #. Row in the quick CSS editor shortcuts dialog.
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
@@ -35158,7 +35268,7 @@ msgstr "會顯示在聊天的邀請嵌入內容中。"
 #. Field hint in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Shown next to your application name everywhere. Square images work best."
-msgstr ""
+msgstr "將在各處顯示於你的應用程式名稱旁。正方形圖片效果最佳。"
 
 #. Help text of the default reaction setting in forum settings.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -35596,7 +35706,7 @@ msgstr "滑桿"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Slovak"
-msgstr ""
+msgstr "斯洛伐克語"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -35611,7 +35721,7 @@ msgstr "斯洛維尼亞"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Slovenian"
-msgstr ""
+msgstr "斯洛維尼亞語"
 
 #. Modal body shown when an action is blocked by rate limiting. Keep plain.
 #: src/features/app/components/alerts/RateLimitedConfirmModal.tsx
@@ -36543,6 +36653,7 @@ msgstr "狀態面板"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Status:"
 msgstr "狀態："
 
@@ -36965,12 +37076,12 @@ msgstr "直播音量"
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 #: src/features/user/components/settings_utils/GuildSettingsConstants.ts
 msgid "Streamer"
-msgstr ""
+msgstr "實況主"
 
 #. Explanation in the streamer settings section when streamer mode is not active on the server yet.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Streamer mode is not active on this server yet. Turn it on to link your channels and get automatic live alerts."
-msgstr ""
+msgstr "此伺服器尚未啟用實況主模式。啟用後即可連結你的頻道並取得自動開播提醒。"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/profile/VoiceActivityCard.tsx
@@ -37038,12 +37149,12 @@ msgstr "子選單"
 #. Submit button on a modal form opened by a bot or native interaction handler.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Submit"
-msgstr ""
+msgstr "提交"
 
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submit again"
-msgstr ""
+msgstr "再次提交"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Submit application"
@@ -37057,12 +37168,12 @@ msgstr "提交意見回饋"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submit for review"
-msgstr ""
+msgstr "提交審核"
 
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submitted for review"
-msgstr ""
+msgstr "已提交審核"
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Submitting"
@@ -37520,7 +37631,7 @@ msgstr "系統私訊無法進行語音通話"
 #. Regional format option that uses the date, time and number settings of the device or browser. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "System format"
-msgstr ""
+msgstr "系統格式"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -37698,29 +37809,29 @@ msgstr "青綠色"
 #: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Team application"
-msgstr ""
+msgstr "團隊應用程式"
 
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team applications"
-msgstr ""
+msgstr "團隊應用程式"
 
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team deleted"
-msgstr ""
+msgstr "團隊已刪除"
 
 #. Field label in the developer portal.
 #. Field label in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team name"
-msgstr ""
+msgstr "團隊名稱"
 
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team settings"
-msgstr ""
+msgstr "團隊設定"
 
 #. Developer portal module name.
 #. Developer portal module title.
@@ -37728,22 +37839,32 @@ msgstr ""
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Teams"
-msgstr ""
+msgstr "團隊"
 
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Teams included"
-msgstr ""
+msgstr "包含團隊"
 
 #. Overlay label covering the whole voice call view while every participant is moved to a new voice region in place. Trailing ellipsis indicates in-progress.
 #: src/features/voice/components/VoiceRegionTeleportOverlay.tsx
 msgid "Teleporting you to another voice region..."
 msgstr "正在將您傳送至另一個語音區域..."
 
+#. Inline validation error on the verification application form when the audience field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Tell us about the audience and where it can be checked."
+msgstr "請介紹你的受眾，以及可以在哪裡查核。"
+
 #. Placeholder of the why-partner textarea in the Partner application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Tell us what Partner would change for your community."
-msgstr ""
+msgstr "請說明 Partner 會為你的社群帶來什麼改變。"
+
+#. Inline validation error on the verification application form when the about field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Tell us who this is and why they are publicly relevant."
+msgstr "請說明此人/專案的身分，以及他們為何具有公眾影響力。"
 
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
 msgid "Template"
@@ -37806,12 +37927,12 @@ msgstr "服務條款"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Terms of Service URL"
-msgstr ""
+msgstr "服務條款 URL"
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Terms of Service URL set"
-msgstr ""
+msgstr "已設定服務條款 URL"
 
 #. Settings search entry description for the developer embed debugger.
 #: src/features/user/components/settings_utils/search_index/EmbedDebuggerIndex.ts
@@ -38088,7 +38209,7 @@ msgstr "應用程式當機了。正在檢查更新，或許能解決這個問題
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "The application can be added to servers as a bot or integration."
-msgstr ""
+msgstr "此應用程式可作為機器人或整合功能加入伺服器。"
 
 #. Text under the heading The Operator badge on a slide in the Operator Pass checkout dialog. The quoted example is the text on the badge, translate it the way the app shows it in your language. Operator badge is a name, keep Operator in English. Never add a word that says how long the badge lasts.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
@@ -38121,12 +38242,12 @@ msgstr "已新增機器人。"
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "The bot scope must go through the full authorization code flow instead of a simplified invite."
-msgstr ""
+msgstr "bot 範圍必須走完整的授權碼流程，而非簡化的邀請流程。"
 
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "The bot user attached to this application: its profile, its behavior and its token."
-msgstr ""
+msgstr "與此應用程式相關聯的機器人使用者：其個人檔案、行為與權杖。"
 
 #. Status shown when a device preview has not released the camera before the bounded handoff deadline.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -38164,7 +38285,7 @@ msgstr "無法下載桌面版更新。請在網路連線穩定後，從更新按
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "The developer badge is granted to the owner when the application verifies."
-msgstr ""
+msgstr "應用程式獲得驗證時，開發者徽章將授予其擁有者。"
 
 #. Activity log detail line under a deleted emoji, shown only when someone other than the person who deleted it had uploaded it. {user} is the user who uploaded the emoji, shown as a clickable user chip.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
@@ -38310,6 +38431,11 @@ msgstr "發送訊息者顯示的名稱。"
 msgid "The name was reverted to what it was before. Please try again in a moment."
 msgstr "名稱已還原。請稍後再試一次。"
 
+#. Placeholder of the public name input in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "The name your audience knows"
+msgstr "你的受眾所熟知的名稱"
+
 #: src/features/channel/components/modals/ChannelDuplicateModal.tsx
 msgid "The new channel will reuse the permissions from <0>{channelLabel}</0>."
 msgstr "新頻道將會重複使用<0>{channelLabel}</0>的權限設定。"
@@ -38346,7 +38472,7 @@ msgstr "該覆寫曾拒絕 {permissions}"
 #. Partner checklist item: owner account standing.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "The owner account is in good standing, with a verified email"
-msgstr ""
+msgstr "擁有者帳號狀態良好，且電子郵件已驗證"
 
 #: src/features/app/components/pages/NotFoundPage.tsx
 msgid "The page you're looking for doesn't exist or has been moved."
@@ -38390,12 +38516,12 @@ msgstr "提供的 redirect_uri 必須使用 HTTP 或 HTTPS。"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "The public directory is where people discover bots. Listings are reviewed by the Larixy team before they go public."
-msgstr ""
+msgstr "公開目錄是人們探索機器人的地方。上架項目在公開前會經 Larixy 團隊審核。"
 
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "The public identity of your application: how it looks in invites, the directory and authorization screens."
-msgstr ""
+msgstr "你的應用程式的公開身分：它在邀請、目錄與授權畫面中的呈現方式。"
 
 #. Error under the "Quote on the wall" field when the quote looks like a link, a web address such as example.com, an email address, an @mention or a community invite.
 #: src/features/premium/components/operator_pass/OperatorPassWallQuoteField.tsx
@@ -38410,7 +38536,7 @@ msgstr "檢舉表單已變更。請重新開始。"
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "The review did not pass this time. Fix the feedback below and submit again."
-msgstr ""
+msgstr "本次審核未通過。請依下方回饋修正後再次提交。"
 
 #. Activity log detail line under a deleted role, listing the permissions the role gave its members before it was deleted. The role is the subject. {permissions} is a list of permission names that the app joins with commas and the word for "and" in your language. When the list is long it ends with a count of the permissions not named, such as "3 more permissions". Use the same word for role as the rest of the app.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogRoleMessages.ts
@@ -38621,7 +38747,7 @@ msgstr "主題無法使用"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Themed community"
-msgstr ""
+msgstr "主題社群"
 
 #. Short label in the Explore page sidebar. Keep it concise.
 #. Tab in the quick CSS editor that lists saved themes.
@@ -38819,22 +38945,22 @@ msgstr "這個應用程式"
 #. Text in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "This application belongs to a team. Manage members and ownership from the Teams module."
-msgstr ""
+msgstr "此應用程式屬於一個團隊。請從「團隊」模組管理成員與擁有權。"
 
 #. Text in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "This application belongs to your personal account. Transfer it to a team from the Teams module."
-msgstr ""
+msgstr "此應用程式屬於你的個人帳號。請從「團隊」模組將其轉移至團隊。"
 
 #. Empty state in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "This application has no bot user."
-msgstr ""
+msgstr "此應用程式沒有機器人使用者。"
 
 #. Text in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "This application is verified. The verified badge shows next to it in the directory, and the owner holds the developer badge."
-msgstr ""
+msgstr "此應用程式已獲驗證。驗證徽章會顯示在目錄中其名稱旁，擁有者持有開發者徽章。"
 
 #. Error message in the channel and chat attachment.
 #: src/features/channel/components/embeds/attachments/Attachment.tsx
@@ -38844,7 +38970,7 @@ msgstr "此附件已過期"
 #. Placeholder shown in the media viewer when an attachment has no playable source URL, even after a refresh attempt.
 #: src/features/messaging/components/modals/MediaViewerModal.tsx
 msgid "This attachment is no longer available"
-msgstr ""
+msgstr "此附件已無法使用"
 
 #. Problem shown in the quick CSS editor on an opening curly brace of a CSS block that has no closing curly brace.
 #: src/features/theme_settings/editor/CssLint.ts
@@ -39217,7 +39343,7 @@ msgstr "此欄位有錯誤"
 #. Validation error shown under a required text input in an interaction modal that was left empty.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "This field is required"
-msgstr ""
+msgstr "此欄位為必填"
 
 #. Error text for animated emoji or SVG uploads that exceed the file size limit. {fileSize} and {maxSize} are formatted file sizes.
 #: src/features/guild/components/modals/guild_tabs/GuildEmojiTab.tsx
@@ -39244,7 +39370,7 @@ msgstr "不支援此檔案類型。支援的類型為 {formats}。"
 #. Security notice at the top of a modal form opened by a bot or native interaction handler, telling the user which application receives the form.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "This form will be sent to <0>{applicationName}</0>. Do not share passwords or any kind of confidential information."
-msgstr ""
+msgstr "此表單將傳送給 <0>{applicationName}</0>。請勿分享密碼或任何機密資訊。"
 
 #. Shown in forum settings when the forum has no tags.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -39381,7 +39507,7 @@ msgstr "此實例是從使用電子郵件登入的 Larixy 版本升級而來，�
 #. Error message shown when a message component interaction produces no visible response in time.
 #: src/features/messaging/state/InteractionState.ts
 msgid "This interaction failed"
-msgstr ""
+msgstr "此互動失敗"
 
 #. Helper text shown on an invite embed while streaming privacy is active.
 #: src/features/channel/components/InviteEmbed.tsx
@@ -39761,7 +39887,11 @@ msgstr "此重設連結已過期。重設連結有效時間為 1 小時。請重
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "This server is a Partner. The badge is on the server and on its owner's profile."
-msgstr ""
+msgstr "此伺服器是 Partner。徽章會顯示在伺服器及其擁有者的個人檔案上。"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "This server is verified. The verified badge is active on this server."
+msgstr "此伺服器已獲驗證。驗證徽章已在此伺服器上啟用。"
 
 #. Body of the first setup wizard screen. An instance is one installation of Larixy run by the person reading this.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -40079,7 +40209,7 @@ msgstr "縮圖預覽"
 #. Label of the TikTok link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "TikTok channel link"
-msgstr ""
+msgstr "TikTok 頻道連結"
 
 #. Form field label for a time value.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -40362,7 +40492,7 @@ msgstr "權杖"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Toki Pona"
-msgstr ""
+msgstr "道本語"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -40457,7 +40587,7 @@ msgstr "追蹤參數"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Transfer application"
-msgstr ""
+msgstr "轉移應用程式"
 
 #. Title of the community ownership transfer section in community settings and of its confirmation modal.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -40484,7 +40614,7 @@ msgstr "轉移擁有權（{secondsRemaining}）"
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Transfer this application?"
-msgstr ""
+msgstr "轉移此應用程式？"
 
 #. Activity log detail line under a community settings update, shown when the community got a new owner. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person. {user} is the new owner, shown as a clickable user chip.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -40550,7 +40680,7 @@ msgstr "在 Linux 上，系統匣圖示的變更只有在重新啟動後才會�
 #. Desktop settings section title on Windows and Linux for choosing the color of the monochrome system tray icon.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Tray icon color"
-msgstr ""
+msgstr "系統匣圖示顏色"
 
 #. Short label in the channel and chat gif picker grid. Keep it concise.
 #. Short label in the channel and chat gif picker header. Keep it concise.
@@ -40865,7 +40995,7 @@ msgstr "請先關閉直播隱私設定，才能查看登入或帳號安全詳細
 #. Section description shown when the colored tray icon is on, so the monochrome color choice has no effect.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Turn off the colored tray icon to choose a color here."
-msgstr ""
+msgstr "關閉彩色系統匣圖示後，可在此選擇顏色。"
 
 #. Button that turns on the Operator Pass that comes with Visionary, in profile settings and at the bottom of its dialog. Nothing is bought.
 #. Nagbar button that applies quick CSS and saved themes again.
@@ -40913,7 +41043,7 @@ msgstr "開啟自訂 CSS"
 #. Button that activates streamer mode on an existing server in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Turn on streamer mode"
-msgstr ""
+msgstr "啟用實況主模式"
 
 #. Label for the main streaming privacy settings toggle.
 #: src/features/user/components/modals/tabs/appearance_tab/StreamerModeTab.tsx
@@ -41021,7 +41151,7 @@ msgstr "24 小時制"
 #. Label of the Twitch link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Twitch channel link"
-msgstr ""
+msgstr "Twitch 頻道連結"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -41056,7 +41186,7 @@ msgstr "雙重驗證已啟用"
 #. Partner checklist item: the moderation 2FA requirement is turned on.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Two-factor authentication is required for moderators"
-msgstr ""
+msgstr "版主必須啟用雙重驗證"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -41068,6 +41198,10 @@ msgstr "雙重驗證備份"
 msgid "Two-factor backup codes"
 msgstr "兩步驟驗證備份驗證碼"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Type"
+msgstr "類型"
+
 #. Helper text under the role color input. Lists accepted color formats; the token names "hex", "rgb()", "hsl()" are CSS-standard and should not be translated.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleEditor.tsx
 #: src/features/ui/components/form/ColorPickerField.tsx
@@ -41077,7 +41211,7 @@ msgstr "輸入顏色（十六進位、rgb()、hsl() 或名稱）或使用選擇�
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Type the application name to confirm"
-msgstr ""
+msgstr "輸入應用程式名稱以確認"
 
 #. Label in the inputs tab.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.tsx
@@ -41293,7 +41427,7 @@ msgstr "解除自己的耳機靜音"
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Under review by the Larixy team. You will see the decision here."
-msgstr ""
+msgstr "Larixy 團隊正在審核。結果將顯示在此處。"
 
 #. Selection formatting toolbar button.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -41562,7 +41696,7 @@ msgstr "取消連結"
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Unlisted"
-msgstr ""
+msgstr "未上架"
 
 #: src/features/channel/components/EmojiPicker.tsx
 #: src/features/channel/components/MobileEmojiPicker.tsx
@@ -41960,7 +42094,7 @@ msgstr "最高 4K 60 FPS"
 #. Field hint in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Up to 5 tags. They help people find your application in the directory."
-msgstr ""
+msgstr "最多 5 個標籤。它們有助於人們在目錄中找到你的應用程式。"
 
 #. Plutonium page comparison value for free video quality. Keep 720p and FPS as written.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -42686,7 +42820,7 @@ msgstr "除非社群或私訊音效覆寫，否則預設使用此音效。"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Used by your server-side code to exchange authorization codes. Never ship it in a client."
-msgstr ""
+msgstr "供你的伺服器端程式碼用於交換授權碼。切勿將其放入用戶端。"
 
 #. Description text in the entrance sound section.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -42748,7 +42882,7 @@ msgstr "使用者偵錯"
 #. Field label in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "User ID"
-msgstr ""
+msgstr "使用者 ID"
 
 #. Field label on the details step of the DSA report form (user report). Optional Larixy user snowflake ID. "ID" is conventional.
 #: src/features/moderation/components/report/ReportStepDetails.tsx
@@ -42768,7 +42902,7 @@ msgstr "使用者 ID 已複製到剪貼簿"
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "User install"
-msgstr ""
+msgstr "使用者安裝"
 
 #. Notification sound setting label. Sound played when another user joins the voice channel.
 #: src/features/notification/utils/SoundLabels.ts
@@ -42909,13 +43043,13 @@ msgstr "使用者"
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Users can install the application on their own account and use it anywhere."
-msgstr ""
+msgstr "使用者可將應用程式安裝到自己的帳號，並在任何地方使用。"
 
 #. Chart legend in the developer portal.
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Users reached"
-msgstr ""
+msgstr "觸及使用者數"
 
 #: src/features/invite/components/InviteListItem.tsx
 msgid "Uses"
@@ -43044,6 +43178,14 @@ msgstr "驗證"
 msgid "Verification & membership barriers"
 msgstr "驗證與成員資格門檻"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification application sent"
+msgstr "驗證申請已送出"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification application withdrawn"
+msgstr "驗證申請已撤回"
+
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
 msgid "Verification barrier"
@@ -43052,7 +43194,7 @@ msgstr "驗證門檻"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Verification by activity, not by documents. Grow your bot and the badge follows."
-msgstr ""
+msgstr "以活躍度驗證，而非憑文件。讓你的機器人成長，徽章隨之而來。"
 
 #. Generic form-field label for a one-time verification code.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -43079,14 +43221,30 @@ msgstr "驗證已過期"
 msgid "Verification failed"
 msgstr "驗證失敗"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification is for people and projects with a public presence and a real audience outside Larixy. Our team reviews every application by hand. It can't be bought, and it isn't earned with server activity."
+msgstr "驗證面向在 Larixy 之外擁有公眾影響力與真實受眾的個人與專案。我們團隊會人工審核每份申請。驗證無法購買，也不能靠伺服器活躍度取得。"
+
+#. Error modal message shown when a verification application is sent without any social link.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification needs at least one link where our team can check your public audience."
+msgstr "驗證至少需要一個連結，以便我們團隊查核你的公眾受眾。"
+
 #. Badge label in the developer portal.
 #. Badge label in the developer portal.
 #. Badge label in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/developers/components/modules/VerificationModule.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Verified"
-msgstr ""
+msgstr "已驗證"
+
+#. Community settings tab for the verification program: the application form for the verified badge, its status and the review outcome.
+#: src/features/user/components/settings_utils/GuildSettingsConstants.ts
+msgctxt "community-settings-tab"
+msgid "Verified"
+msgstr "已驗證"
 
 #. Label in the community badge.
 #: src/features/guild/components/GuildBadge.tsx
@@ -43106,7 +43264,7 @@ msgstr "已驗證社群"
 #. Label in the developer portal. The date follows this text.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Verified on"
-msgstr ""
+msgstr "驗證日期"
 
 #. Generic primary action label that confirms a code, identity check, or account verification step.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -44035,7 +44193,7 @@ msgstr "找不到該 {theOtherPlatform} 範本。請檢查連結後再試一次�
 #. Error under a streaming channel link when the platform could not resolve it.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "We couldn't find that channel. Check the link and try again."
-msgstr ""
+msgstr "找不到該頻道。請檢查連結後再試一次。"
 
 #. Error message in the message forward failed modal.
 #: src/features/messaging/components/modals/ForwardModal.tsx
@@ -44360,13 +44518,20 @@ msgid "Webhooks updated"
 msgstr "Webhook 已更新"
 
 #. Native Help submenu item that opens the Larixy marketing website.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Website"
 msgstr "網站"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Website (optional)"
-msgstr ""
+msgstr "網站（選填）"
+
+#. Inline validation error on the verification application form when the website is too long. {verificationWebsiteMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Website must be no more than {verificationWebsiteMaxLength} characters."
+msgstr "網站不得超過 {verificationWebsiteMaxLength} 個字元。"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
@@ -44375,12 +44540,12 @@ msgstr "網站預覽"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Week 1 retention"
-msgstr ""
+msgstr "第 1 週留存率"
 
 #. Partner checklist item: minimum share of new members still active after their first week. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Week 1 retention of at least {required}%"
-msgstr ""
+msgstr "第 1 週留存率至少為 {required}%"
 
 #. Hidden heading of the first setup wizard screen, read by screen readers while the greeting rotates.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -44507,7 +44672,7 @@ msgstr "通行證附帶的所有內容都寫在<0>{OPERATOR_PASS_NAME} 條款</0
 #. Placeholder in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "What does your application do?"
-msgstr ""
+msgstr "你的應用程式有什麼功能？"
 
 #. Heading on the account restriction screen above what the team did and what it means.
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
@@ -44517,12 +44682,12 @@ msgstr "發生了什麼事"
 #. Placeholder of the about textarea in the Partner application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "What is your community about, and who is it for?"
-msgstr ""
+msgstr "你的社群主題是什麼？面向哪些人？"
 
 #. Question above the community type options in the create-community flow. Only shown to accounts in the streamer mode experiment.
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
 msgid "What kind of community is this?"
-msgstr ""
+msgstr "這是什麼類型的社群？"
 
 #. Display-name field placeholder in account registration forms.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -44639,12 +44804,12 @@ msgstr "當 {productName} 有新功能可以測試時，我們可能會邀請您
 #. Heading of the links step in the create-community flow when the streamer type is chosen.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Where do you stream?"
-msgstr ""
+msgstr "你在哪裡開實況？"
 
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Where users land after authorizing. HTTPS is required, except for loopback addresses during development."
-msgstr ""
+msgstr "使用者授權後的跳轉位址。必須使用 HTTPS，開發期間的迴路位址除外。"
 
 #. Empty state body in the friends list when the user has no friends. Tone can be friendly and playful.
 #: src/features/channel/components/friends/views/FriendsList.tsx
@@ -44654,11 +44819,11 @@ msgstr "我們要去的地方，需要更多好友。"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Where your bot lives. Counts update once a day."
-msgstr ""
+msgstr "你的機器人所在之處。數量每天更新一次。"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Where your community already lives: YouTube, Twitch, Kick, X, GitHub…"
-msgstr ""
+msgstr "你的社群已經活躍的地方：YouTube、Twitch、Kick、X、GitHub…"
 
 #. Heading of the communities step in the data-request carousel modal.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -44687,7 +44852,7 @@ msgstr "在此徽章隱藏期間，{labsName} 顯示您時不帶 Operator 角色
 #. Tray icon color option for a white monochrome tray icon, for dark taskbars and panels.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "White"
-msgstr ""
+msgstr "白色"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
@@ -44734,6 +44899,15 @@ msgstr "誰可以傳送訊息給你？"
 msgid "Who can see your full profile"
 msgstr "誰能看見您的完整個人檔案"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Who is behind this server, and what makes them publicly relevant?"
+msgstr "此伺服器背後是誰？他們為何具有公眾影響力？"
+
+#. Placeholder of the about textarea in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Who is behind this server, and why are they publicly relevant?"
+msgstr "此伺服器背後是誰？為什麼他們具有公眾影響力？"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Who is typing"
@@ -44742,7 +44916,7 @@ msgstr "誰正在輸入"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Who owns this application and who can work on it. Teams share access without sharing accounts."
-msgstr ""
+msgstr "誰擁有此應用程式、誰可以處理它。團隊可共用存取權限，無需共用帳號。"
 
 #. Setup wizard title for the sender address and name of outgoing email.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
@@ -44769,7 +44943,7 @@ msgstr "原因"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Why do you want to be a Partner?"
-msgstr ""
+msgstr "你為什麼想成為 Partner？"
 
 #. Link after the date of birth text that opens the help article about why the app asks for a date of birth.
 #: src/features/auth/components/date_of_birth/DateOfBirthGate.tsx
@@ -44922,8 +45096,9 @@ msgid "Withdraw"
 msgstr "撤回"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Withdraw application"
-msgstr ""
+msgstr "撤回申請"
 
 #. Title of the dialog that withdraws from a paid Operator Pass purchase. "Withdraw" means using the consumer right of withdrawal on an Operator Pass purchase for a full refund, before the certificate is delivered or, where the law keeps the right after delivery such as in Brazil, within the days it gives. Never a word for taking money out.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
@@ -45032,7 +45207,7 @@ msgstr "每年禮物"
 #. Name of the yearly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Yearly plan"
-msgstr ""
+msgstr "年繳方案"
 
 #: src/features/app/components/dialogs/components/plutonium/ScheduledSubscriptionChangeDescription.tsx
 msgid "Yearly upgrade scheduled for <0>{pendingChangeDate}</0>."
@@ -45186,6 +45361,11 @@ msgstr "您也可以在每個社群中變更此設定，只要在社群名稱上
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/MessageHistoryThresholdContent.tsx
 msgid "You can also create per-category or per-channel permission overrides to grant <0>{EVERYONE_MENTION}</0> full access to rules or announcement channels, for example."
 msgstr "您也可以建立類別或頻道層級的權限覆寫，例如授予 <0>{EVERYONE_MENTION}</0> 對規則或公告頻道的完整存取權。"
+
+#. placeholder {0}: getFormattedShortDate(reapplyDate)
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "You can apply again from {0}."
+msgstr "你可以從 {0} 起再次申請。"
 
 #: src/features/auth/components/modals/AccountDeleteModal.tsx
 msgid "You can cancel the deletion process within 14 days"
@@ -45648,7 +45828,7 @@ msgstr "您已封鎖 {username}。解除封鎖才能傳送訊息。"
 #. Note in the Polar billing section for lifetime Premium users, who never pay through Polar.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "You have lifetime Premium. There is nothing to pay or manage here."
-msgstr ""
+msgstr "你擁有終身 Premium。此處無需付款或管理任何內容。"
 
 #. Short label in the shared app friend selector.
 #: src/features/app/components/shared/FriendSelector.tsx
@@ -45658,7 +45838,7 @@ msgstr "您還沒有任何好友"
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "You have no teams yet. Create one from the portal home to transfer this application."
-msgstr ""
+msgstr "你還沒有團隊。請從入口網站首頁建立一個團隊，以便轉移此應用程式。"
 
 #. Title of the error modal shown when a self-serve refund is blocked by the cooldown period.
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
@@ -45818,7 +45998,7 @@ msgstr "您已支付 {paid}。我們會保留您已使用 {premiumProductName} �
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "You removed this application from the directory. Submit again to relist it."
-msgstr ""
+msgstr "你已將此應用程式從目錄中移除。再次提交即可重新上架。"
 
 #. Status in the setup wizard once the administrator has a recovery kit.
 #: src/features/app/components/setup/SetupRecoveryKitStep.tsx
@@ -46288,11 +46468,15 @@ msgstr "您的申請正在審核中。您仍然可以更新刊登資訊或撤回
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Your application is public in the directory."
-msgstr ""
+msgstr "你的應用程式已在目錄中公開。"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Your application is under review. Our team checks every application by hand — this can take a few days."
+msgstr "你的應用程式正在審核中。我們團隊會人工檢查每份申請——這可能需要幾天時間。"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Your application is with our team. We'll review it by hand — this can take a few days."
-msgstr ""
+msgstr "你的申請已交由我們團隊處理。我們將人工審核——這可能需要幾天時間。"
 
 #. Sentence in the Operator Pass withdrawal dialogs, shown instead of the usual one when the withdrawal ends the last Operator Pass on the account and you have Visionary. The badge is the Operator badge on the profile and the wall listing is the spot on the Operators' wall. #operators is the channel name in Larixy Labs and Visionary is a plan name, keep both as is. Visionary keeps access to #operators under section 13 of the Operator Pass terms.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
@@ -46322,7 +46506,7 @@ msgstr "無法載入您的徽章。"
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Your bot works in every server from day one. Verification comes from real activity: 100 servers, no documents."
-msgstr ""
+msgstr "你的機器人從第一天起就能在每個伺服器中運作。驗證來自真實活躍度：100 個伺服器，無需文件。"
 
 #. Toast on the web app when the browser blocks the quick CSS editor window from opening.
 #: src/features/theme_settings/components/QuickCssEditorHost.tsx
@@ -46395,6 +46579,14 @@ msgstr "您的社群至少需要 {minMemberCount, plural, one {# 位成員} othe
 #: src/features/premium/utils/OperatorPassRecognitionMessages.ts
 msgid "Your count includes the passes on your account and the passes you bought and passed on. Paused or ended passes don't count, and you need at least one pass on your account for the badge and the wall."
 msgstr "您的數量包括您帳號上的通行證，以及您購買後轉交給他人的通行證。暫停或已終止的通行證不計入，而且徽章和牆需要您的帳號上至少有一張通行證。"
+
+#. placeholder {0}: creatorSummary.code
+#. placeholder {1}: (creatorSummary.pending_cents / 100).toFixed(2)
+#. placeholder {2}: creatorSummary.attributed_purchases
+#. placeholder {3}: (creatorSummary.total_cents / 100).toFixed(2)
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Your creator code is {0}. Pending balance: US${1} from {2} attributed purchases. Total earned: US${3}. Payouts are manual once your balance reaches US$20."
+msgstr "你的創作者代碼是 {0}。待結算餘額：US${1}，來自 {2} 筆歸因購買。累計收入：US${3}。餘額達到 US$20 後手動撥款。"
 
 #. Body of the confirmation shown before replacing an existing account recovery kit.
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
@@ -46478,7 +46670,7 @@ msgstr "這是所有社群和私訊的預設進入音效。更具體的設定會
 #. Shown in the invite modal when every friend is already a member of this community.
 #: src/features/invite/components/modals/InviteModal.tsx
 msgid "Your friends are already in this community."
-msgstr ""
+msgstr "你的朋友已經在這個社群裡了。"
 
 #. Empty state title in the friends list Online tab when no friends are online. Tone can be friendly.
 #: src/features/channel/components/friends/views/FriendsList.tsx
@@ -46763,7 +46955,7 @@ msgstr "您的檢舉未成功送出。請再試一次。"
 #. Label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Your role"
-msgstr ""
+msgstr "你的角色"
 
 #. Notice in the developer portal.
 #. Notice in the developer portal.
@@ -46776,7 +46968,7 @@ msgstr ""
 #: src/features/developers/components/modules/InstallModule.tsx
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Your role in the owning team is read-only, so you cannot change these settings."
-msgstr ""
+msgstr "你在所屬團隊中的角色為唯讀，因此無法變更這些設定。"
 
 #. Video settings note shown when the saved screen share quality is above what this account can send. Resolutions are short labels such as 1440p or Source and rates are whole numbers. FPS is a technical token.
 #: src/features/user/components/modals/tabs/UserVideoTab.tsx
@@ -46861,7 +47053,7 @@ msgstr "您的訂閱將於 {effectiveDate} 起調整為新價格。"
 
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Your subscription stays active until the end of the current billing period. After that, Premium ends and is not renewed."
-msgstr ""
+msgstr "你的訂閱將持續有效至目前計費週期結束。之後 Premium 將結束且不會續訂。"
 
 #. Plutonium subscription card line shown to a subscriber on a legacy price whose subscription is already set to cancel. {cancelDate} is a date and {listPriceNewLabel} is a currency amount, both already formatted and localized by code; never write a date or an amount into the translation.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
@@ -46896,7 +47088,7 @@ msgstr "你的佈景主題"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Your token is the key to your bot. Keep it secret: anyone with it controls the bot. Regenerating invalidates the old token immediately."
-msgstr ""
+msgstr "你的權杖是機器人的鑰匙。請保密：任何持有它的人都能控制機器人。重新產生會立即使舊權杖失效。"
 
 #. Tooltip on the disabled Change username button when the sign-in provider sets usernames. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/my_profile_tab/MyProfileTabUsernameSection.tsx
@@ -46932,7 +47124,7 @@ msgstr "用這個帳號加入 {labsName} 後，您就能透過 Visionary 使用 
 #. Label of the YouTube link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "YouTube channel link"
-msgstr ""
+msgstr "YouTube 頻道連結"
 
 #. Label for the YouTube Data API key field. YouTube Data API is a product name.
 #: src/features/app/components/setup/SetupServicesStep.tsx
