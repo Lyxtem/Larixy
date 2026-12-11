@@ -6642,10 +6642,6 @@ msgstr "Ciclo de facturación"
 msgid "Billing history"
 msgstr "Historial de facturación"
 
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Billing information"
-msgstr "Información de cobro"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Bind"
@@ -8593,11 +8589,6 @@ msgstr "Casillas de verificación"
 msgid "Checking access..."
 msgstr "Comprobando acceso..."
 
-#. Status under the creator code field while the code is being validated.
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Checking code…"
-msgstr "Comprobando el código…"
-
 #. Loading state in the screen-share picker while checking macOS screen recording permission.
 #: src/features/voice/components/modals/screen_share_picker_modal/ScreenSharePickerDisplayPermissionPrompt.tsx
 msgid "Checking screen recording permission..."
@@ -9463,11 +9454,6 @@ msgstr "Código"
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Code & terminal"
 msgstr "Código y terminal"
-
-#. Confirmation under the creator code field when the code is valid.
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Code applied. Your 10% discount will show at checkout."
-msgstr "Código aplicado. Tu descuento del 10 % se verá al pagar."
 
 #. TTS substitution token spoken in place of a fenced code block. Lowercase, mid-sentence.
 #: src/features/voice/utils/TtsTextFormatter.ts
@@ -11194,11 +11180,6 @@ msgstr "Copiando imagen..."
 msgid "Corrupted installation nagbar"
 msgstr "Barra de notificación de instalación dañada"
 
-#. Error under the creator code field when validation failed to reach the server.
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Could not check the code. Try again."
-msgstr "No se pudo comprobar el código. Inténtalo de nuevo."
-
 #. Error title shown when creating a new account recovery kit fails.
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
 msgid "Could not create a recovery kit"
@@ -12355,10 +12336,6 @@ msgstr "Creador"
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Creator code (optional). A valid code gives you 10% off your first Premium purchase."
 msgstr "Código de creador (opcional). Un código válido te da 10% de descuento en tu primera compra de Premium."
-
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Creator code (optional). Save a code here and it will be filled in for you when you buy Premium. A valid code gives you 10% off your first Premium purchase."
-msgstr "Código de creador (opcional). Guarda un código aquí y se rellenará solo cuando compres Premium. Un código válido te da un 10 % de descuento en tu primera compra de Premium."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -16037,11 +16014,6 @@ msgstr "Ingresa un código con el formato ABCD-1234."
 #: src/features/app/components/setup/SetupPolicySteps.tsx
 msgid "Enter a community name between 1 and 100 characters."
 msgstr "Ingresa un nombre de comunidad de entre 1 y 100 caracteres."
-
-#. Placeholder of the creator code field in the Polar billing section.
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Enter a creator code"
-msgstr "Escribe un código de creador"
 
 #. Gift redemption form description.
 #: src/features/user/components/modals/tabs/GiftInventoryTab.tsx
@@ -21790,10 +21762,6 @@ msgstr "Larixy no encontró ninguna llave de seguridad en esta computadora. Cone
 msgid "Larixy Labs"
 msgstr "Larixy Labs"
 
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Larixy Premium"
-msgstr "Larixy Premium"
-
 #. Status shown when browser sign-in status polling gives up after repeated failures.
 #: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
 msgid "Larixy stopped checking whether the browser approved this sign-in. It didn't lose your code."
@@ -25780,10 +25748,6 @@ msgstr "Aún no tienes claves de acceso. Agrega una para iniciar sesión con tu 
 msgid "No password set"
 msgstr "No se estableció una contraseña"
 
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "No payment method is charged here. You add it on Polar's secure checkout page."
-msgstr "Aquí no se cobra ningún método de pago. Lo añades en la página segura de pago de Polar."
-
 #. Empty-state text in the channel and chat pending friends view.
 #: src/features/channel/components/friends/views/PendingFriendsView.tsx
 msgid "No pending requests"
@@ -28285,10 +28249,6 @@ msgstr "Pago cancelado"
 msgid "Payment history"
 msgstr "Historial de pagos"
 
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Payment method"
-msgstr "Método de pago"
-
 #. Heading of the section in the Payments settings tab for the cards and other payment methods on file.
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
 msgid "Payment methods"
@@ -29194,10 +29154,6 @@ msgstr "Barra de notificación del período de gracia prémium"
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Premium is active until {date}."
 msgstr "Premium está activo hasta el {date}."
-
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Premium is billed through Polar. You finish your purchase on Polar's secure checkout page."
-msgstr "Premium se factura a través de Polar. Terminas tu compra en la página segura de pago de Polar."
 
 #. Developer control label for the premium-onboarding banner.
 #: src/features/devtools/components/NagbarControls.ts
@@ -38142,11 +38098,6 @@ msgstr "Esa cuenta no puede recibir un pase en este momento, por ejemplo porque 
 msgid "That code is not valid on {instanceHost}. Check the code in the {productName} app and try again."
 msgstr "Ese código no es válido en {instanceHost}. Revisa el código en la app {productName} e inté"
 
-#. Error under the creator code field when the code does not exist or is inactive.
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "That code is not valid."
-msgstr "Ese código no es válido."
-
 #. Body of the passkey page after the passkey prompt failed or was dismissed. Keep plain.
 #: src/features/auth/passkey_migration/PasskeyBridgePage.tsx
 msgid "That didn't work. Try again or cancel."
@@ -38179,11 +38130,6 @@ msgstr "Esa imagen no se pudo usar. Intenta con otro archivo."
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "That image is invalid. Try another one."
 msgstr "Esa imagen no es válida. Prueba con otra."
-
-#. Error under the creator code field when the user typed their own creator code.
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "That is your own code. It cannot be used on your own purchases."
-msgstr "Ese es tu propio código. No puedes usarlo en tus propias compras."
 
 #. Label in the message delete failed modal. Keep the tone plain and specific.
 #: src/features/messaging/commands/MessageCommands.tsx
@@ -46647,10 +46593,6 @@ msgstr "Tu código de creador es {0}. Saldo pendiente: US${1} de {2} compras atr
 msgid "Your current kit stops working as soon as the new one is created."
 msgstr "Tu kit actual deja de funcionar tan pronto como se crea uno nuevo."
 
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Your current Premium time is kept: if you subscribe, your remaining gift time is added after the subscription period instead of being lost."
-msgstr ""
-
 #. Linux settings text when the desktop dialog for system-wide shortcuts was dismissed or failed. Neutral wording, the user may not have declined anything.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
 msgid "Your desktop didn't set up system-wide keybinds."
@@ -46931,10 +46873,6 @@ msgstr "Tus Operator Pass, tu certificado y tu lugar en el Muro de Operators"
 #: src/features/auth/components/modals/RecoveryKitModal.tsx
 msgid "Your password is reset. Your old recovery kit no longer works. Store this new one somewhere safe."
 msgstr "Tu contraseña se restableció. Tu kit de recuperación anterior ya no funciona. Guarda este nuevo en un lugar seguro."
-
-#: src/features/premium/components/PolarPremiumSection.tsx
-msgid "Your payment method is stored and managed securely by Polar."
-msgstr "Tu método de pago lo guarda y gestiona Polar de forma segura."
 
 #: src/features/premium/components/pages/PremiumCallbackPage.tsx
 msgid "Your payment was canceled. You can now close this tab and return to the app."
