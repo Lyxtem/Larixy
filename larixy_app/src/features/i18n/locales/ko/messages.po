@@ -1272,7 +1272,7 @@ msgstr "{count, plural, one {#개의 새 메시지} other {#개의 새 메시지
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgctxt "forum-card-footer"
 msgid "{count, plural, one {# new} other {# new}}"
-msgstr ""
+msgstr "{count, plural, one {새 항목 #개} other {새 항목 #개}}"
 
 #. Heading of the list of Operator Passes in the Operator Pass settings, and the count of passes an account has. Operator Pass is a product name, keep it as is.
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
@@ -2280,7 +2280,7 @@ msgstr "{resultCount, plural, other {결과 #개}}"
 #. OAuth authorize page error shown when the authorization link asks for a scope this app does not offer. Preserve {scope}, it is the technical scope name inserted by code.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
 msgid "{scope} is not a supported scope."
-msgstr ""
+msgstr "{scope}은(는) 지원되지 않는 스코프예요."
 
 #. AFK timeout label for a stored custom duration shown in the idle settings section.
 #. Generic duration label for a whole number of seconds.
@@ -2470,7 +2470,7 @@ msgstr "{username}님이 스레드를 시작했습니다: {threadName}"
 #. Screen reader value for the chat font size and group spacing sliders, shown on screen as 16px.
 #: src/features/user/components/modals/tabs/appearance_tab/ScalingTab.tsx
 msgid "{value} pixels"
-msgstr ""
+msgstr "{value}픽셀"
 
 #. Size of the chosen branding image in the setup wizard. Width and height are numbers.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
@@ -2509,7 +2509,7 @@ msgstr "@mention"
 #. Price suffix for the monthly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "/month"
-msgstr ""
+msgstr "/월"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
@@ -2519,7 +2519,7 @@ msgstr "/tts"
 #. Price suffix for the yearly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "/year"
-msgstr ""
+msgstr "/년"
 
 #. Settings search synonym for the Operator Pass settings tab. #operators is a channel name, keep it as is.
 #: src/features/user/components/settings_utils/search_index/OperatorPassIndex.ts
@@ -2669,7 +2669,7 @@ msgstr "1년"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "1. Create an application and copy its bot token from the Bot module."
-msgstr ""
+msgstr "1. 애플리케이션을 만들고 Bot 모듈에서 봇 토큰을 복사하세요."
 
 #. Timeout duration option for moderating a member.
 #: src/features/moderation/components/modals/TimeoutMemberOptions.ts
@@ -2742,7 +2742,7 @@ msgstr "2주"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "2. Install the SDK: the official TypeScript SDK covers REST and the gateway with typed events."
-msgstr ""
+msgstr "2. SDK를 설치하세요. 공식 TypeScript SDK는 타입이 지정된 이벤트로 REST와 게이트웨이를 지원해요."
 
 #. Thread auto archive duration option.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -2796,7 +2796,7 @@ msgstr "3개월"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "3. Use the Installation module to generate an invite link and add the bot to a server."
-msgstr ""
+msgstr "3. 설치 모듈로 초대 링크를 만들어 봇을 서버에 추가하세요."
 
 #. Fixed duration label for a 30-minute interval. Used as a standalone label in duration text or option lists.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -2810,7 +2810,7 @@ msgstr "32px, 멤버 2명"
 #. Getting started step in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "4. Reach 100 servers to become verified, then submit the application to the public Directory."
-msgstr ""
+msgstr "4. 서버 100개에 도달해 인증을 받은 뒤, 애플리케이션을 공개 디렉터리에 제출하세요."
 
 #: src/features/app/components/pages/NotFoundPage.tsx
 msgid "404: page not found"
@@ -2981,6 +2981,11 @@ msgstr "투표"
 msgid "A profile that stands out"
 msgstr "눈에 띄는 프로필"
 
+#. Inline validation error on the verification application form when the public name field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "A public name is required."
+msgstr "공개 이름이 필요해요."
+
 #. OAuth authorize page error shown when the bot scope requires a redirect_uri that is missing. Technical message; keep "redirect_uri" and "bot" untranslated.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
 msgid "A redirect_uri is required when the bot scope is not the only scope."
@@ -2998,7 +3003,7 @@ msgstr "리치 임베드 또는 링크 미리보기(업로드된 파일 아님)"
 #. Partner checklist item: the server has a rules channel.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "A rules channel is set up"
-msgstr ""
+msgstr "규칙 채널이 설정되어 있어요"
 
 #. Plutonium page comparison row label for per-community profiles.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -3041,6 +3046,7 @@ msgid "A11y"
 msgstr "A11y"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
 msgid "About"
 msgstr "정보"
@@ -3062,9 +3068,19 @@ msgstr "소개"
 msgid "About me is too long"
 msgstr "자기소개가 너무 깁니다"
 
+#. Inline validation error on the verification application form when the about text is too short. {verificationAboutMinLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "About must be at least {verificationAboutMinLength} characters."
+msgstr "소개는 {verificationAboutMinLength}자 이상이어야 해요."
+
+#. Inline validation error on the verification application form when the about text is too long. {verificationAboutMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "About must be no more than {verificationAboutMaxLength} characters."
+msgstr "소개는 {verificationAboutMaxLength}자 이하여야 해요."
+
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "About US$3.33 per month"
-msgstr ""
+msgstr "월 약 US$3.33"
 
 #. Short label in the inputs tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.tsx
@@ -3073,7 +3089,7 @@ msgstr "내 정보"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "About your community"
-msgstr ""
+msgstr "커뮤니티 소개"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -3447,7 +3463,7 @@ msgstr "설명 추가 (선택 사항)"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Add a developer by their user ID. They join immediately with the role you pick."
-msgstr ""
+msgstr "사용자 ID로 개발자를 추가하세요. 선택한 역할로 바로 참여해요."
 
 #. Empty-state hint in the friends list when the user has no friends yet.
 #: src/features/relationship/utils/FriendsListUtils.tsx
@@ -3460,8 +3476,9 @@ msgid "Add a keybind"
 msgstr "단축키 추가"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Add a link"
-msgstr ""
+msgstr "링크 추가"
 
 #. Body of the optional, dismissible offer to add a passkey.
 #: src/features/auth/components/modals/AuthenticatorOfferModal.tsx
@@ -3803,6 +3820,11 @@ msgstr "다른 인스턴스 추가"
 msgid "Add another reaction"
 msgstr "다른 반응 추가"
 
+#. Error modal title shown when a verification application is sent without any social link.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Add at least one link"
+msgstr "링크를 하나 이상 추가하세요"
+
 #. OAuth authorization destination step title. The user chooses where a bot will be added.
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthCommunityStep.tsx
 msgid "Add bot to a destination"
@@ -3894,7 +3916,7 @@ msgstr "단축키 추가"
 #. Button that validates and links a new streaming channel in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Add link"
-msgstr ""
+msgstr "링크 추가"
 
 #. Title of the native file picker that selects local theme files to add.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -3906,7 +3928,7 @@ msgstr "로컬 파일 추가"
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Add member"
-msgstr ""
+msgstr "멤버 추가"
 
 #. Title of the second step of the channel create modal when the channel is private.
 #: src/features/channel/components/modals/ChannelCreateModal.tsx
@@ -3966,7 +3988,7 @@ msgstr "리디렉션 추가"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Add redirect URI"
-msgstr ""
+msgstr "리디렉션 URI 추가"
 
 #. Button or menu action label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
@@ -4020,7 +4042,7 @@ msgstr "태그 추가"
 
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Add the channels where you stream. When you go live, Larixy announces it in this community automatically."
-msgstr ""
+msgstr "방송하는 채널을 추가하세요. 방송을 시작하면 Larixy가 이 커뮤니티에 자동으로 알려요."
 
 #. Row description for "Import library" in Settings > Themes.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -4201,7 +4223,7 @@ msgstr "모든 알림 소리의 마스터 볼륨을 조절합니다"
 #. Team role label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Admin"
-msgstr ""
+msgstr "관리자"
 
 #. Permission name: grants all permissions and bypasses restrictions.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -4280,7 +4302,7 @@ msgstr "알래스카"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Albanian"
-msgstr ""
+msgstr "알바니아어"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
@@ -4305,7 +4327,7 @@ msgstr "알림 및 콜아웃"
 #. Label of the channel picker in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Alerts channel"
-msgstr ""
+msgstr "알림 채널"
 
 #. Label in the guild invite splash settings field.
 #. Label in the invite page preview modal.
@@ -4359,7 +4381,7 @@ msgstr "모든 작업"
 #. Back link in the developer portal sidebar.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "All applications"
-msgstr ""
+msgstr "모든 애플리케이션"
 
 #. Message search scope menu item. Searches across every joined community.
 #. Short label in the entrance sound section. Keep it concise.
@@ -4613,7 +4635,7 @@ msgstr "사용자가 이 봇에 친구 요청을 보내 수동으로 승인하�
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Allow users to send this bot friend requests."
-msgstr ""
+msgstr "사용자가 이 봇에게 친구 요청을 보낼 수 있게 해요."
 
 #: src/features/connection/components/modals/EditConnectionModal.tsx
 msgid "Allow your friends to see this connection"
@@ -4902,7 +4924,7 @@ msgstr "업로드된 동영상 파일"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Analytics"
-msgstr ""
+msgstr "분석"
 
 #: src/features/guild/components/modals/GuildOwnershipWarningModal.tsx
 msgid "and {remainingCount} more"
@@ -5173,7 +5195,7 @@ msgstr "누구나"
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Anyone can add this bot to their server. Turn it off to keep the bot private to you and your teams."
-msgstr ""
+msgstr "누구나 이 봇을 자기 서버에 추가할 수 있어요. 끄면 봇은 나와 내 팀만 쓸 수 있는 비공개 상태가 돼요."
 
 #. Privacy > Communication: select option allowing anyone to add the user to group chats.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/CommunicationTab.tsx
@@ -5291,7 +5313,7 @@ msgstr "애플리케이션 액세스 권한이 해지되었습니다"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Application deleted"
-msgstr ""
+msgstr "애플리케이션을 삭제했어요"
 
 #. Settings content title shown while a developer application detail page is loading.
 #. Settings content title shown while a developer application detail page is loading.
@@ -5338,7 +5360,7 @@ msgstr "둘러보기 등록 신청 철회됨"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Application transferred"
-msgstr ""
+msgstr "애플리케이션을 이전했어요"
 
 #. Short label in the application detail. Keep it concise.
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
@@ -5348,7 +5370,7 @@ msgstr "애플리케이션이 업데이트되었습니다"
 #. Suffix for a team application count in the developer portal. The count is shown before this word.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "applications"
-msgstr ""
+msgstr "애플리케이션"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tab label in the screen-share picker. Lists shareable app windows.
@@ -5362,6 +5384,10 @@ msgstr "앱"
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Applications & bots"
 msgstr "앱 및 봇"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Applied"
+msgstr "신청함"
 
 #. Short label in the entrance sound section. Keep it concise.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -5388,7 +5414,11 @@ msgstr "변경사항 적용"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Apply for Partner"
-msgstr ""
+msgstr "Partner 신청하기"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Apply for verification"
+msgstr "인증 신청하기"
 
 #. Completion in the quick CSS editor that inserts an @media rule.
 #: src/features/theme_settings/editor/CssCompletions.ts
@@ -5418,16 +5448,18 @@ msgstr "이미 사용 중인 {productName} 앱에서 이 앱을 승인하세요.
 #. Directory listing status in the developer portal.
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The community has been approved and is listed.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Approved"
 msgstr "승인됨"
 
 #. Section subtitle in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Approved applications anyone can discover and install."
-msgstr ""
+msgstr "누구나 찾아서 설치할 수 있는 승인된 애플리케이션이에요."
 
 #. Short label in the Explore page sidebar. Keep it concise.
 #: src/features/discovery/discovery/DiscoverySidebar.tsx
@@ -5466,7 +5498,7 @@ msgstr "<0>{0}</0>을(를) 정말 삭제하시겠어요?"
 #. placeholder {0}: application.name
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Are you sure you want to delete <0>{0}</0>? This action cannot be undone. All associated data, including the bot user, will be permanently deleted."
-msgstr ""
+msgstr "<0>{0}</0>을(를) 삭제하시겠어요? 이 작업은 되돌릴 수 없어요. 봇 사용자를 포함한 모든 관련 데이터가 영구히 삭제돼요."
 
 #. Destructive confirmation for deleting a channel category.
 #. Destructive confirmation for deleting a channel.
@@ -5613,7 +5645,7 @@ msgstr "보조 기술"
 #. Partner checklist item: minimum member count. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "At least {required} members"
-msgstr ""
+msgstr "멤버 {required}명 이상"
 
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
 msgid "At least one channel must have \"{viewChannelPermissionLabel}\" permission enabled for {EVERYONE_MENTION} in order for the vanity URL to work. Currently, no channels are viewable to {EVERYONE_MENTION}."
@@ -5622,12 +5654,16 @@ msgstr "맞춤 URL이 작동하려면 하나 이상의 채널에서 {EVERYONE_ME
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "At least one install context must stay enabled."
-msgstr ""
+msgstr "설치 컨텍스트는 최소 하나는 켜져 있어야 해요."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "At least one link is required: the channel, profile or page where your audience can be checked."
+msgstr "링크가 하나 이상 필요해요. 시청자를 확인할 수 있는 채널, 프로필 또는 페이지를 넣어 주세요."
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "At least one tag"
-msgstr ""
+msgstr "태그 하나 이상"
 
 #. Error shown when the user sends a new media channel post without an image or video attachment.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -5722,6 +5758,20 @@ msgstr "첨부 파일"
 #: src/features/app/components/setup/SetupAttachmentsStep.tsx
 msgid "Attachments stay until someone deletes them."
 msgstr "첨부 파일은 누군가 삭제할 때까지 남아 있습니다."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience"
+msgstr "시청자"
+
+#. Inline validation error on the verification application form when the audience text is too short. {verificationAudienceMinLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience must be at least {verificationAudienceMinLength} characters."
+msgstr "시청자 설명은 {verificationAudienceMinLength}자 이상이어야 해요."
+
+#. Inline validation error on the verification application form when the audience text is too long. {verificationAudienceMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Audience must be no more than {verificationAudienceMaxLength} characters."
+msgstr "시청자 설명은 {verificationAudienceMaxLength}자 이하여야 해요."
 
 #. Generic tab / section / category label for audio content or settings.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -5929,7 +5979,7 @@ msgstr "승인에 실패했습니다. 다시 시도해 주세요."
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Authorization URL generator"
-msgstr ""
+msgstr "인증 URL 생성기"
 
 #. OAuth authorization primary button. Grants the selected OAuth access.
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthAuthorizeActions.tsx
@@ -6389,7 +6439,7 @@ msgstr "배지와 벽에 표시되는 수: {count}"
 #. Desktop setting toggle label on Linux. Controls whether unread messages without mentions put a badge on the app icon in the taskbar or dock.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Badge the app icon for unread messages"
-msgstr ""
+msgstr "읽지 않은 메시지를 앱 아이콘에 배지로 표시"
 
 #. Title of the profile settings section that lists the badges you hold and lets you hide each one.
 #. Title of the window that lists every badge of a person or community.
@@ -6454,7 +6504,7 @@ msgstr "대역폭"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Bangla"
-msgstr ""
+msgstr "벵골어"
 
 #: src/features/moderation/components/modals/BanMemberModal.tsx
 msgid "Banned {targetUserTag} from the community"
@@ -6545,7 +6595,7 @@ msgstr "날짜 이전"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Belarusian"
-msgstr ""
+msgstr "벨라루스어"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -6630,7 +6680,7 @@ msgstr "비트 전송률"
 #. Tray icon color option for a black monochrome tray icon, for light taskbars and panels.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Black"
-msgstr ""
+msgstr "검정"
 
 #. Generic destructive action label that blocks a user.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -6878,7 +6928,7 @@ msgstr "봇 초대 (외부 리디렉션 없음)"
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Bot is public"
-msgstr ""
+msgstr "봇이 공개되어 있어요"
 
 #. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -7074,7 +7124,7 @@ msgstr "메시지와 첨부 파일 URL을 포함한 계정 데이터를 다운�
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Build a link that starts the authorization flow with the scopes and permissions you pick."
-msgstr ""
+msgstr "선택한 스코프와 권한으로 인증 흐름을 시작하는 링크를 만들어요."
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
@@ -7084,7 +7134,7 @@ msgstr "범위, 리디렉션, 봇 권한으로 승인 URL 생성"
 #. Subtitle of the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Build bots and integrations for Larixy communities. Pick an application to manage it, or create a new one."
-msgstr ""
+msgstr "Larixy 커뮤니티를 위한 봇과 연동을 만들어 보세요. 관리할 애플리케이션을 고르거나 새로 만드세요."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -7579,7 +7629,7 @@ msgstr "취소되었습니다. 일부만 받은 파일은 삭제되었습니다.
 #. Status line in the Polar billing section for a subscription set to cancel; date is when Premium ends.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Cancels on {date}. You keep Premium until then."
-msgstr ""
+msgstr "{date}에 해지돼요. 그때까지 Premium을 계속 쓸 수 있어요."
 
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionDescription.tsx
 msgid "Cancels on <0>{cancelDate}</0>. <1/> remain active until then."
@@ -7634,7 +7684,7 @@ msgstr "카드 정렬 컨트롤"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Catalan"
-msgstr ""
+msgstr "카탈루냐어"
 
 #. Heading above the category filter list in the Explore search sidebar.
 #: src/features/discovery/discovery/DiscoverySearchFilters.tsx
@@ -8150,7 +8200,7 @@ msgstr "음성 지역을 {oldRegion}에서 {newRegion}(으)로 변경했습니�
 #. Toast shown after saving in the developer portal.
 #: src/features/developers/components/DeveloperShared.tsx
 msgid "Changes saved"
-msgstr ""
+msgstr "변경 사항을 저장했어요"
 
 #. Shown at the bottom of the quick CSS editor window while it edits quick CSS.
 #: src/features/theme_settings/components/QuickCssFiles.tsx
@@ -8255,7 +8305,7 @@ msgstr "채널 정보 섹션"
 #. Confirmation under a streaming channel link after it validated. {channelName} is the resolved channel name on the platform.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Channel found: {channelName}"
-msgstr ""
+msgstr "채널을 찾았어요: {channelName}"
 
 #. Toast confirming the channel ID was copied to the clipboard.
 #. Toast confirming the channel ID was copied to the clipboard.
@@ -8279,7 +8329,7 @@ msgstr "채널 링크"
 #. Label of the input where a new streaming channel link is pasted in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Channel link"
-msgstr ""
+msgstr "채널 링크"
 
 #. Toast confirming the channel link was copied to the clipboard.
 #: src/features/ui/action_menu/items/ChannelMenuData.tsx
@@ -8444,7 +8494,7 @@ msgstr "채팅 단축키"
 #. Button that validates a streaming channel link in the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Check"
-msgstr ""
+msgstr "확인"
 
 #. Button on Linux that checks again whether the desktop offers system-wide shortcuts, for example after the desktop service started. Keep it short.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
@@ -8742,7 +8792,7 @@ msgstr "메시지를 보낸 후 채팅이 어떻게 이동할지 선택하세요
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Choose how dates, times and numbers are written"
-msgstr ""
+msgstr "날짜, 시간, 숫자를 표시하는 방식을 선택하세요"
 
 #. Settings section description. One-line summary of what the settings section controls.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -8785,7 +8835,7 @@ msgstr "커뮤니티를 가장 잘 나타내는 카테고리를 선택하세요.
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Choose the order of day, month and year in dates"
-msgstr ""
+msgstr "날짜에서 일·월·년의 순서를 선택하세요"
 
 #. Button on the details step of the DSA report form, shown when the server no longer accepts the chosen reason. Reloads the questions and returns to the reason step.
 #: src/features/moderation/components/report/ReportStepDetails.tsx
@@ -8941,7 +8991,7 @@ msgstr "선물 받기"
 #. Plutonium page launch offer banner button that starts the one-time offer checkout.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Claim the offer"
-msgstr ""
+msgstr "혜택 받기"
 
 #. Short label in the authentication claim account modal. Keep the tone plain and specific.
 #. Title of the error modal shown when an unclaimed account tries to start a DM.
@@ -9228,7 +9278,7 @@ msgstr "클라이언트"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Client ID"
-msgstr ""
+msgstr "Client ID"
 
 #. Field label in the developer portal.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -9853,7 +9903,7 @@ msgstr "커뮤니티를 일시적으로 이용할 수 없습니다"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Community type"
-msgstr ""
+msgstr "커뮤니티 유형"
 
 #. Accessible label for the unread badges level radio group in the community notification settings modal.
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
@@ -9923,7 +9973,7 @@ msgstr "완료"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Completeness checklist"
-msgstr ""
+msgstr "입력 체크리스트"
 
 #: src/features/auth/components/pages/SignInLinkPage.tsx
 #: src/features/auth/components/pages/SsoCallbackPage.tsx
@@ -11078,7 +11128,7 @@ msgstr "스레드 ID 복사"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Copy URL"
-msgstr ""
+msgstr "URL 복사"
 
 #. Developer-mode action that copies a user snowflake/ID to the clipboard.
 #: src/features/app/components/floating/UserAreaPopout.tsx
@@ -11178,7 +11228,7 @@ msgstr "친구 요청을 수락할 수 없습니다. 다시 시도해 주세요.
 #. Error modal title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't add member"
-msgstr ""
+msgstr "멤버를 추가하지 못했어요"
 
 #. Error modal title shown when a custom Explore tag cannot be added.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
@@ -11188,7 +11238,7 @@ msgstr "태그를 추가할 수 없습니다"
 #. Error toast when a streaming channel link could not be validated or added.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Couldn't add that link. Check the URL and try again."
-msgstr ""
+msgstr "그 링크를 추가하지 못했어요. URL을 확인하고 다시 시도해 주세요."
 
 #. Body of the generic fallback error modal shown when adding a friend to a group DM fails.
 #: src/features/channel/components/alerts/GroupDmRecipientErrorModalUtils.tsx
@@ -11332,7 +11382,7 @@ msgstr "역할을 만들 수 없습니다"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "Couldn't create team"
-msgstr ""
+msgstr "팀을 만들지 못했어요"
 
 #. Toast shown when building the recovery kit PDF fails.
 #: src/features/auth/components/modals/RecoveryKitModal.tsx
@@ -11431,7 +11481,7 @@ msgstr "초대 링크를 생성할 수 없습니다. 다시 시도해 주세요.
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Couldn't generate the URL"
-msgstr ""
+msgstr "URL을 만들지 못했어요"
 
 #. Title of the error modal shown when ignoring an incoming friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -11513,7 +11563,7 @@ msgstr "제안을 불러올 수 없습니다. 나중에 다시 시도해 주세�
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Couldn't load the Partner program right now. Try again in a moment."
-msgstr ""
+msgstr "지금은 Partner 프로그램을 불러오지 못해요. 잠시 후 다시 시도해 주세요."
 
 #. Error in the Operator Pass checkout dialog when the price could not be loaded.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
@@ -11547,7 +11597,11 @@ msgstr "앱의 이 부분을 불러올 수 없습니다. 연결 상태를 확인
 
 #: src/features/user/components/settings_utils/ChannelSettingsTabStates.tsx
 msgid "Couldn't load this tab. Check your connection and try again."
-msgstr ""
+msgstr "이 탭을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Couldn't load verification right now. Try again in a moment."
+msgstr "지금은 인증을 불러오지 못해요. 잠시 후 다시 시도해 주세요."
 
 #. Error modal title shown when the voice regions for a channel fail to load in channel settings.
 #: src/features/channel/components/alerts/VoiceRegionsLoadFailedModal.tsx
@@ -11614,7 +11668,7 @@ msgstr "보안 비밀을 다시 생성할 수 없습니다"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Couldn't regenerate token"
-msgstr ""
+msgstr "토큰을 다시 만들지 못했어요"
 
 #. Title of the generic fallback error modal shown when rejoining the Visionary community fails.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCommunityActions.tsx
@@ -11639,7 +11693,7 @@ msgstr "그룹에서 내보낼 수 없습니다"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Couldn't remove the listing"
-msgstr ""
+msgstr "등록을 삭제하지 못했어요"
 
 #. Toast error shown when removing the current account from the device fails.
 #: src/features/auth/utils/AccountSwitcherModalUtils.tsx
@@ -11699,7 +11753,7 @@ msgstr "명령을 실행할 수 없습니다: {detail}"
 #: src/features/developers/components/modules/OAuthModule.tsx
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't save changes"
-msgstr ""
+msgstr "변경 사항을 저장하지 못했어요"
 
 #. Title of the error dialog shown when saving the channel overview settings failed.
 #: src/features/channel/components/modals/channel_tabs/ChannelOverviewTab.tsx
@@ -11714,7 +11768,7 @@ msgstr "입장음을 저장할 수 없습니다"
 #. Error toast when a streamer setting could not be saved.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Couldn't save the streamer settings. Try again."
-msgstr ""
+msgstr "스트리머 설정을 저장하지 못했어요. 다시 시도해 주세요."
 
 #. Toast shown when saving a forum tag fails. detail is the server error.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -11747,9 +11801,11 @@ msgid "Couldn't send invite. Try again."
 msgstr "초대를 보낼 수 없습니다. 다시 시도해 주세요."
 
 #. Error modal title shown when a Partner program application cannot be sent.
+#. Error modal title shown when a verification application cannot be sent.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Couldn't send the application"
-msgstr ""
+msgstr "신청서를 보내지 못했어요"
 
 #. Body of the generic fallback friend-request error modal.
 #. Generic error toast when sending a friend request fails with no recognized API error code.
@@ -11818,7 +11874,7 @@ msgstr "벨 울림을 중지할 수 없습니다"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Couldn't submit the listing"
-msgstr ""
+msgstr "등록을 제출하지 못했어요"
 
 #. Toast error shown when switching to a different saved account fails.
 #: src/features/auth/utils/AccountSwitcherModalUtils.tsx
@@ -11833,7 +11889,7 @@ msgstr "제안을 철회할 수 없습니다. 패스가 이미 옮겨졌을 수 
 #. Error modal title in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Couldn't transfer application"
-msgstr ""
+msgstr "애플리케이션을 이전하지 못했어요"
 
 #. Toast when turning on the Operator Pass that comes with Visionary failed.
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
@@ -11908,7 +11964,7 @@ msgstr "게시물을 업데이트할 수 없습니다: {detail}"
 #. Error modal title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Couldn't update the team"
-msgstr ""
+msgstr "팀을 업데이트하지 못했어요"
 
 #. Error toast when the previews setting could not be saved.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/GuildVisitsSection.tsx
@@ -11951,9 +12007,11 @@ msgid "Couldn't verify with passkey. Try again."
 msgstr "패스키로 확인할 수 없습니다. 다시 시도해 주세요."
 
 #. Error modal title shown when withdrawing a Partner program application fails.
+#. Error modal title shown when withdrawing a verification application fails.
 #. Error modal title shown when withdrawing an application to Explore fails.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Couldn't withdraw application"
 msgstr "신청을 철회할 수 없습니다"
 
@@ -12194,7 +12252,7 @@ msgstr "태그 만들기"
 #. Modal title in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "Create team"
-msgstr ""
+msgstr "팀 만들기"
 
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
 msgid "Create the group DM with the remaining {addableCount, plural, one {# recipient} other {# recipients}} and skip the others?"
@@ -12270,6 +12328,15 @@ msgstr "생성됨:"
 msgid "Created: {0}"
 msgstr "생성됨: {0}"
 
+#. Entity type option in the verification application form: an individual public creator.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Creator"
+msgstr "크리에이터"
+
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Creator code (optional). A valid code gives you 10% off your first Premium purchase."
+msgstr "크리에이터 코드(선택 사항). 유효한 코드를 쓰면 첫 Premium 구매에서 10% 할인을 받아요."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Credentials"
@@ -12278,7 +12345,7 @@ msgstr "자격 증명"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Credentials, redirect URIs and the authorization URL generator for user flows."
-msgstr ""
+msgstr "사용자 흐름을 위한 자격 증명, 리디렉션 URI, 인증 URL 생성기예요."
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -12852,12 +12919,12 @@ msgstr "날짜 및 시간"
 #. Title of the language settings section that picks a fixed order for numeric dates. Also a settings search entry label.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Date format"
-msgstr ""
+msgstr "날짜 형식"
 
 #. Accessible label for the date format choices in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Date format selection"
-msgstr ""
+msgstr "날짜 형식 선택"
 
 #. Short label in the authentication auth minimal register form core. Keep the tone plain and specific.
 #. Short label in the authentication auth register form core. Keep the tone plain and specific.
@@ -12875,7 +12942,7 @@ msgstr "날짜 옵션"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Date order"
-msgstr ""
+msgstr "날짜 순서"
 
 #. Accessible label for the date picker dialog.
 #: src/features/ui/components/form/DateTimePickerField.tsx
@@ -12892,7 +12959,7 @@ msgstr "게시 날짜"
 #. Help text under the regional format picker in the language settings.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Dates, times and numbers follow this format. Prices stay in the currency of your billing country."
-msgstr ""
+msgstr "날짜, 시간, 숫자는 이 형식을 따라요. 가격은 결제 국가의 통화 그대로예요."
 
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
@@ -12902,7 +12969,7 @@ msgstr "일"
 #. Date format option that writes day/month/year. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Day first"
-msgstr ""
+msgstr "일 먼저"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -13052,12 +13119,12 @@ msgstr "기본"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default authorization"
-msgstr ""
+msgstr "기본 인증"
 
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default bot permissions"
-msgstr ""
+msgstr "봇 기본 권한"
 
 #. Fallback label for the system default camera in the screen-share devices tab.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -13092,7 +13159,7 @@ msgstr "라이트 테마 기본값 {value}"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default install settings: where the application can be added and what it asks for by default."
-msgstr ""
+msgstr "기본 설치 설정이에요. 애플리케이션을 추가할 수 있는 곳과 기본으로 요청하는 항목을 정해요."
 
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #. Short heading in the keyboard shortcuts cheatsheet.
@@ -13142,7 +13209,7 @@ msgstr "기본 이미지 역검색"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Default scopes"
-msgstr ""
+msgstr "기본 스코프"
 
 #. Short label in the search engines tab. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
@@ -13434,7 +13501,7 @@ msgstr "태그 삭제"
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Delete team"
-msgstr ""
+msgstr "팀 삭제"
 
 #. Confirm dialog body before deleting an empty channel category.
 #: src/features/ui/action_menu/items/CategoryMenuData.tsx
@@ -13454,7 +13521,7 @@ msgstr "테마를 삭제할까요?"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Delete this application"
-msgstr ""
+msgstr "이 애플리케이션 삭제"
 
 #. Error message in the channel invites tab. Keep the tone plain and specific.
 #: src/features/channel/components/modals/channel_tabs/ChannelInvitesTab.tsx
@@ -13474,7 +13541,7 @@ msgstr "이 메시지를 삭제하시겠어요? 삭제하면 복구할 수 없�
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Delete this team?"
-msgstr ""
+msgstr "이 팀을 삭제하시겠어요?"
 
 #. Destructive moderator action that deletes a thread and all its messages.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -13566,12 +13633,12 @@ msgstr "데스크톱 앱 테마의 빠른 CSS와 이 기기에 저장된 모든 
 #. Text in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Deleting removes the application, its bot user, its credentials and its directory listing. Servers keep their data, but the bot stops working immediately. This cannot be undone."
-msgstr ""
+msgstr "삭제하면 애플리케이션, 봇 사용자, 자격 증명, 디렉터리 등록이 삭제돼요. 서버 데이터는 남지만 봇은 바로 작동을 멈춰요. 되돌릴 수 없어요."
 
 #. Text in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Deleting the team removes it for every member. Applications owned by the team return to the team owner as personal applications."
-msgstr ""
+msgstr "팀을 삭제하면 모든 멤버에게서 삭제돼요. 팀이 소유한 애플리케이션은 팀 소유자의 개인 애플리케이션으로 돌아가요."
 
 #. Required checkbox in the Operator Pass checkout dialog when buying one pass. The buyer asks for the certificate PDF to be delivered right after payment, before the statutory withdrawal period ends, and confirms that the right of withdrawal is lost on delivery. Consumer law text, translate faithfully and keep every condition. Withdraw means the consumer right of withdrawal, never taking money out.
 #: src/features/premium/components/operator_pass/checkout/CheckoutAgreeStage.tsx
@@ -13683,7 +13750,7 @@ msgstr "설명은 {discoveryDescriptionMaxLength}자를 초과할 수 없습니�
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Description written"
-msgstr ""
+msgstr "설명을 작성했어요"
 
 #. Developer settings tab showing UI component examples.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -13834,7 +13901,7 @@ msgstr "개발자"
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Developer badge granted to the owner"
-msgstr ""
+msgstr "소유자에게 개발자 배지 부여"
 
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -13851,7 +13918,7 @@ msgstr "개발자 옵션"
 #: src/features/developers/components/DeveloperPortalPage.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "Developer Portal"
-msgstr ""
+msgstr "Developer Portal"
 
 #: src/features/channel/components/channel_header_components/developer_tools/StateSummaryMenu.tsx
 msgid "Developer state"
@@ -14056,7 +14123,7 @@ msgstr "바로 업로드 활성화됨"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Directory"
-msgstr ""
+msgstr "디렉터리"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short footer action in the screen-share picker that disables screen-share preview frame uploads.
@@ -14807,7 +14874,7 @@ msgstr "다운로드"
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Draft"
-msgstr ""
+msgstr "초안"
 
 #. Short heading in the keyboard shortcuts cheatsheet.
 #. Short label in the keybinds tab. Keep it concise.
@@ -16387,7 +16454,7 @@ msgstr "이 주문의 패스 중 아직 계정에 있는 패스는 모두 지금
 #. Text in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Every team member can work on this application according to their role."
-msgstr ""
+msgstr "모든 팀 멤버가 자기 역할에 따라 이 애플리케이션에서 작업할 수 있어요."
 
 #. Profile timezone privacy option label. Allows anyone who can view the full profile to see local time.
 #: src/features/connection/components/modals/EditConnectionModal.tsx
@@ -17240,7 +17307,7 @@ msgstr "파일이 미리보기 없이 바로 전송됩니다."
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Filipino"
-msgstr ""
+msgstr "필리핀어"
 
 #. Short label in the authentication submit tooltip. Preserve {fieldList}; it is inserted by code. Keep the tone plain and specific.
 #: src/features/auth/flow/SubmitTooltip.tsx
@@ -17582,6 +17649,10 @@ msgstr "팔로우한 채널 {currentName}"
 #: src/features/guild/components/modals/guild_tabs/GuildWebhooksTab.tsx
 msgid "Followed channels"
 msgstr "팔로우하는 채널"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Follower and subscriber counts, and where our team can confirm them."
+msgstr "팔로워와 구독자 수, 그리고 저희 팀이 확인할 수 있는 곳이에요."
 
 #. Pressed state of the follow button under the first message of a forum post.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -18180,7 +18251,7 @@ msgstr "게임 컨트롤러"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Game studio"
-msgstr ""
+msgstr "게임 스튜디오"
 
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "gamepad-button-name"
@@ -18284,7 +18355,7 @@ msgstr "게임"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Gaming community"
-msgstr ""
+msgstr "게임 커뮤니티"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -18311,7 +18382,7 @@ msgstr "일반"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "General information"
-msgstr ""
+msgstr "일반 정보"
 
 #. Short label in the add friends to group modal. Keep it concise.
 #: src/features/relationship/components/modals/AddFriendsToGroupModal.tsx
@@ -18325,12 +18396,12 @@ msgstr "새 코드 생성"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Generate URL"
-msgstr ""
+msgstr "URL 생성"
 
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Generated live from the saved install settings. Share it anywhere."
-msgstr ""
+msgstr "저장된 설치 설정으로 실시간 생성돼요. 어디에나 공유할 수 있어요."
 
 #: src/features/auth/flow/HandoffCodeDisplay.tsx
 msgid "Generating code…"
@@ -18375,12 +18446,12 @@ msgstr "태그를 맞춤 설정하거나 사용자 이름을 변경할 때 현�
 #. Plutonium page launch offer banner title used when the offer price could not be loaded. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Get 3 months of {premiumProductName}"
-msgstr ""
+msgstr "{premiumProductName} 3개월 받기"
 
 #. Plutonium page launch offer banner title. premiumProductName is the paid tier name and price is the formatted one-time price of the offer.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Get 3 months of {premiumProductName} for {price}"
-msgstr ""
+msgstr "{premiumProductName} 3개월을 {price}에 받기"
 
 #. Title of the first step of the Operator Pass checkout dialog, where the buyer picks how many passes and the names on the certificate. Operator Pass is a product name and stays untranslated.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
@@ -18424,7 +18495,7 @@ msgstr "메시지가 오면 알림을 받습니다. 브라우저 설정에서 �
 
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page."
-msgstr ""
+msgstr "Polar로 결제되는 Premium을 받아 보세요. 구매는 Polar의 안전한 결제 페이지에서 마무리돼요."
 
 #. Button on the first setup wizard screen.
 #: src/features/app/components/setup/SelfHostedSetupWizardGate.tsx
@@ -18454,7 +18525,7 @@ msgstr "연간 구독하기"
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Getting started"
-msgstr ""
+msgstr "시작하기"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Type label for GIF media.
@@ -19280,7 +19351,7 @@ msgstr "{premiumProductName} 구매 날짜 숨기기"
 #. Context menu item on the Plutonium button in the direct messages list. Hides the button. productName is the premium product name, Plutonium on larixy.xyz.
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
 msgid "Hide {productName} button"
-msgstr ""
+msgstr "{productName} 버튼 숨기기"
 
 #. Accessible label for the button that collapses the other accounts section in the inbox.
 #: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
@@ -19573,7 +19644,12 @@ msgstr "이건 어떠세요:"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "How it works"
-msgstr ""
+msgstr "작동 방식"
+
+#. Placeholder of the audience textarea in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "How large is the audience, and where can our team verify it?"
+msgstr "시청자는 얼마나 많고, 저희 팀은 어디에서 확인할 수 있나요?"
 
 #. Helper text under the ban duration dropdown in the destructive ban-member modal.
 #: src/features/moderation/components/modals/BanMemberModal.tsx
@@ -19638,7 +19714,7 @@ msgstr "사람들이 어떻게 로그인하나요?"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "How your application appears in the directory once approved."
-msgstr ""
+msgstr "승인된 뒤 애플리케이션이 디렉터리에 어떻게 보이는지예요."
 
 #. Accessible label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -19711,9 +19787,11 @@ msgid "I am a tooltip"
 msgstr "툴팁입니다"
 
 #. Confirmation switch in the Partner application form.
+#. Confirmation switch in the verification application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "I am the server owner (or its official representative) and this information is accurate."
-msgstr ""
+msgstr "저는 서버 소유자(또는 공식 대표자)이며, 이 정보는 정확해요."
 
 #: src/features/guild/components/modals/GuildDeleteModal.tsx
 msgid "I changed my mind"
@@ -20544,7 +20622,7 @@ msgstr "이모티콘 삽입"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Install contexts"
-msgstr ""
+msgstr "설치 컨텍스트"
 
 #. Second install step on other devices. Refers to the install option in the browser menu.
 #: src/features/app/domain_migration/DomainMovedStepsModal.tsx
@@ -20566,7 +20644,7 @@ msgstr "새 앱 설치"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Installation"
-msgstr ""
+msgstr "설치"
 
 #. Desktop updater modal body. The currentVersion placeholder is the installed app version.
 #: src/features/updater/commands/UpdaterModalCommands.tsx
@@ -21000,7 +21078,7 @@ msgstr "아일랜드"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Irreversible actions for this application."
-msgstr ""
+msgstr "이 애플리케이션에 대한 되돌릴 수 없는 작업이에요."
 
 #. Setup wizard title for choosing between many communities and a single community.
 #: src/features/app/components/setup/SetupPolicySteps.tsx
@@ -21012,7 +21090,7 @@ msgstr "이 인스턴스는 하나의 커뮤니티용인가요, 여러 커뮤니
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "ISO 8601"
-msgstr ""
+msgstr "ISO 8601"
 
 #. Line in the dialog for an Operator Pass someone passed on to you. It is the pass.
 #: src/features/premium/components/operator_pass/OperatorPassOfferModal.tsx
@@ -21226,7 +21304,7 @@ msgstr "{productName} 가입일"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Joined this week"
-msgstr ""
+msgstr "이번 주에 참여"
 
 #. Generic short action label that scrolls/navigates to a specific message.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -21557,7 +21635,7 @@ msgstr "이 커뮤니티에서 멤버를 추방합니다."
 #. Label of the Kick link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Kick channel link"
-msgstr ""
+msgstr "Kick 채널 링크"
 
 #. Moderation action label that removes a member from a community without banning.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -21697,7 +21775,7 @@ msgstr "Larixy는 이 테마가 링크한 다른 사이트의 파일 {count, plu
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Last 30 days"
-msgstr ""
+msgstr "지난 30일"
 
 #. placeholder {0}: DateUtils.getRelativeDateString(user.passwordLastChangedAt, i18n)
 #: src/features/user/components/modals/tabs/account_security_tab/AccountTab.tsx
@@ -21711,7 +21789,7 @@ msgstr "마지막 변경: 없음"
 #. Label in the notifications, shown before the exact error of the most recent native push registration attempt.
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
 msgid "Last push registration error"
-msgstr ""
+msgstr "마지막 푸시 등록 오류"
 
 #: src/features/user/components/modals/tabs/DevicesTab.tsx
 msgid "Last used"
@@ -21746,7 +21824,7 @@ msgstr "라트비아"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Latvian"
-msgstr ""
+msgstr "라트비아어"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -21776,7 +21854,7 @@ msgstr "미디어 플레이어 실행"
 #. Eyebrow label over the Plutonium page launch offer banner.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Launch offer"
-msgstr ""
+msgstr "출시 혜택"
 
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for stacking order tokens.
 #: src/features/theme_settings/utils/TokenGroups.ts
@@ -21857,7 +21935,7 @@ msgstr "알림 없이 나가기"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Leave the Partner program"
-msgstr ""
+msgstr "Partner 프로그램 나가기"
 
 #. Note under the SMTP username and password fields in the setup wizard. SMTP relays on a private network often need no sign-in.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
@@ -22243,7 +22321,7 @@ msgstr "연결된 계정"
 #. Heading of the linked channels list in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Linked channels"
-msgstr ""
+msgstr "연결된 채널"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -22266,13 +22344,14 @@ msgid "Linked to a file"
 msgstr "파일에 연결됨"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Links"
 msgstr "링크"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Links (optional)"
-msgstr ""
+msgstr "링크(선택 사항)"
 
 #. User settings tab label shown on Linux desktop builds.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -22287,7 +22366,7 @@ msgstr "Linux 기본값"
 #. Desktop setting description under the Linux unread app icon badge toggle.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count."
-msgstr ""
+msgstr "Linux 작업 표시줄에는 숫자만 표시할 수 있어서, 멘션이 없는 읽지 않은 메시지는 1로 표시돼요. 멘션은 항상 개수가 표시돼요."
 
 #. Forum layout name shown inside an activity log row.
 #. Forum layout option that shows posts as rows.
@@ -22308,7 +22387,7 @@ msgstr "둘러보기에 등록됨"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Listing status"
-msgstr ""
+msgstr "등록 상태"
 
 #. Short label in the markdown tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab.tsx
@@ -22344,12 +22423,12 @@ msgstr "공개됨"
 #. Switch label in the streamer settings section. Turns the automatic live announcements on or off.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Live alerts"
-msgstr ""
+msgstr "방송 알림"
 
 #. Warning in the streamer settings section when the streamer config needs review.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Live alerts are paused: something they rely on is missing. Pick an alerts channel below and make sure the Avisos role still exists."
-msgstr ""
+msgstr "방송 알림이 일시 중지됐어요. 필요한 항목이 빠져 있어요. 아래에서 알림 채널을 고르고 Avisos 역할이 아직 있는지 확인해 주세요."
 
 #. Setting in "Editor settings" of the quick CSS editor. When on, the app changes as you type.
 #: src/features/theme_settings/components/QuickCssEditorSettings.tsx
@@ -22986,7 +23065,7 @@ msgstr "대소문자 구분"
 #. Tray icon color option. The app picks white or black from the taskbar or panel color.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Match the taskbar"
-msgstr ""
+msgstr "작업 표시줄에 맞추기"
 
 #: src/features/channel/components/MatureContentChannelGate.tsx
 msgid "Mature category"
@@ -23225,7 +23304,7 @@ msgstr "{displayName}님에 대한 멤버 작업"
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Member added"
-msgstr ""
+msgstr "멤버를 추가했어요"
 
 #. Audit log entry label. A member was banned from the community.
 #: src/features/app/config/AuditLogConstants.ts
@@ -23275,7 +23354,7 @@ msgstr "멤버를 찾을 수 없음"
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Member removed"
-msgstr ""
+msgstr "멤버를 삭제했어요"
 
 #. Audit log entry label. The roles assigned to a member were changed.
 #: src/features/app/config/AuditLogConstants.ts
@@ -23346,7 +23425,7 @@ msgstr "가입 후 멤버 목록을 볼 수 있습니다."
 #. Stat hint in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Members of those servers, counted once per server."
-msgstr ""
+msgstr "그 서버들의 멤버 수예요. 서버마다 한 번씩만 세요."
 
 #. Help text of the moderated switch in the forum tag editor.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -23356,7 +23435,7 @@ msgstr "게시물을 관리할 수 있는 멤버가 추가하거나 삭제할 �
 #. Help text under the mention switch in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Members who took the Avisos role get pinged when the alert is posted."
-msgstr ""
+msgstr "Avisos 역할을 받은 멤버는 알림이 게시될 때 멘션을 받아요."
 
 #. Channel pins empty-state body shown to community members. Pin permission name is interpolated.
 #: src/features/app/components/shared/ChannelPinsContent.tsx
@@ -23430,7 +23509,7 @@ msgstr "멘션 환경설정"
 #. Switch label in the streamer settings section. When on, live alerts ping the Avisos role.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Mention the Avisos role"
-msgstr ""
+msgstr "Avisos 역할 멘션하기"
 
 #. Label next to the mention toggle in the reply bar.
 #: src/features/channel/components/ChannelReplyBar.tsx
@@ -24084,7 +24163,7 @@ msgstr "월"
 #. Date format option that writes month/day/year. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Month first"
-msgstr ""
+msgstr "월 먼저"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/premium/components/PolarPremiumSection.tsx
@@ -24108,7 +24187,7 @@ msgstr "월별 선물"
 #. Name of the monthly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Monthly plan"
-msgstr ""
+msgstr "월간 플랜"
 
 #. Button in the quick CSS editor that opens a menu with more actions, such as importing and downloading CSS.
 #. Generic label for a button that reveals additional actions.
@@ -24301,7 +24380,7 @@ msgstr "커서가 숫자에 없을 때 줄을 위아래로 이동"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Move this application to a team you administer, or back to your personal account."
-msgstr ""
+msgstr "이 애플리케이션을 내가 관리하는 팀으로 옮기거나 개인 계정으로 되돌려요."
 
 #. Favorites menu submenu label that moves the favorited channel into another favorites category.
 #: src/features/ui/action_menu/FavoritesChannelContextMenu.tsx
@@ -24398,12 +24477,12 @@ msgstr "음표"
 #. Validation error shown under a text input in an interaction modal that is shorter than its minimum length.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Must be at least {minLength} characters"
-msgstr ""
+msgstr "{minLength}자 이상이어야 해요"
 
 #. Validation error shown under a text input in an interaction modal that is longer than its maximum length.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Must be at most {maxLength} characters"
-msgstr ""
+msgstr "{maxLength}자 이하여야 해요"
 
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
 #. Column header in the notification overrides table. Short label for the per-channel mute toggle. Standalone verb used as a column label.
@@ -24675,7 +24754,7 @@ msgstr "내 애플리케이션"
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "My applications"
-msgstr ""
+msgstr "내 애플리케이션"
 
 #. Short label in the branding section. Keep it concise.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/BrandingSection.tsx
@@ -24730,12 +24809,12 @@ msgstr "내 검색 엔진"
 #. Placeholder in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 msgid "My studio"
-msgstr ""
+msgstr "내 스튜디오"
 
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "My teams"
-msgstr ""
+msgstr "내 팀"
 
 #. Button shown while messaging is paused on the current account, and the title of the help dialog it opens. The email describing the quick step asks the user to send a text message from their phone. This is for users who could not send that text, and also for users who sent it and nothing happened. The translation should cover both. Also used as the subject of the support email.
 #: src/features/user/utils/MessagingPausedHelpEmail.ts
@@ -24982,7 +25061,7 @@ msgstr "새 메시지"
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgctxt "forum-card-footer"
 msgid "New"
-msgstr ""
+msgstr "새 항목"
 
 #. Small badge on a new or recently added app navigation item.
 #: src/features/app/components/layout/GuildsLayout.tsx
@@ -25005,7 +25084,7 @@ msgstr "새 계정은 관리자 패널에서 승인을 기다립니다."
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "New application"
-msgstr ""
+msgstr "새 애플리케이션"
 
 #. Body text in the authentication new device monitoring. Keep the tone plain and specific.
 #: src/features/auth/state/NewDeviceMonitoring.tsx
@@ -25071,7 +25150,7 @@ msgstr "뉴저지"
 #. Partner checklist item: regular growth activity. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "New members joined in at least {required} of the last 4 weeks"
-msgstr ""
+msgstr "지난 4주 중 최소 {required}주에 새 멤버가 참여했어요"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Tooltip on the new message button at the top of the DM list.
@@ -25103,7 +25182,7 @@ msgstr "새 마이크"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "New owner"
-msgstr ""
+msgstr "새 소유자"
 
 #. Generic field label for the password the user is choosing.
 #. Label for the new password field on the account recovery page.
@@ -25140,7 +25219,7 @@ msgstr "새로운 역할"
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "New servers (7 days)"
-msgstr ""
+msgstr "새 서버(7일)"
 
 #. Section title for recently added settings in the Advanced settings tab.
 #: src/features/user/components/modals/tabs/AdvancedSettingsTab.tsx
@@ -25157,7 +25236,7 @@ msgstr "새 설정은 30일 동안 여기에 유지됩니다."
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "New team"
-msgstr ""
+msgstr "새 팀"
 
 #. Title of the pane used to start a new thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -25290,7 +25369,7 @@ msgstr "AFK 채널 없음"
 #. Empty option of the alerts channel picker in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "No alerts channel"
-msgstr ""
+msgstr "알림 채널 없음"
 
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "No application windows found"
@@ -25299,7 +25378,7 @@ msgstr "애플리케이션 창을 찾을 수 없습니다"
 #. Empty state in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "No applications are owned by this team yet. Transfer one from its Teams module."
-msgstr ""
+msgstr "이 팀이 소유한 애플리케이션이 아직 없어요. Teams 모듈에서 이전해 주세요."
 
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationsList.tsx
 msgid "No applications yet"
@@ -25308,7 +25387,7 @@ msgstr "아직 애플리케이션이 없습니다"
 #. Empty state in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No applications yet. Create your first one to get a bot token and start building."
-msgstr ""
+msgstr "아직 애플리케이션이 없어요. 첫 애플리케이션을 만들어 봇 토큰을 받고 개발을 시작하세요."
 
 #. Empty state in the "Assets" section in Settings > Themes.
 #: src/features/theme_settings/components/AssetsSection.tsx
@@ -25411,7 +25490,7 @@ msgstr "채널을 찾을 수 없습니다"
 #. Empty state of the linked channels list in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "No channels linked yet."
-msgstr ""
+msgstr "아직 연결된 채널이 없어요."
 
 #. Empty-state hint in Explore shown under the heading when no communities are listed at all.
 #: src/features/discovery/discovery/DiscoveryEmptyState.tsx
@@ -25452,7 +25531,7 @@ msgstr "아직 사용자 지정 단축키가 없습니다."
 #. Empty state in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "No data yet. The first snapshot is taken tonight; check back tomorrow."
-msgstr ""
+msgstr "아직 데이터가 없어요. 첫 스냅샷은 오늘 밤에 찍혀요. 내일 다시 확인해 주세요."
 
 #. Empty-state text in the Explore community card.
 #. Empty-state text shown in the Explore community preview modal when a community has no description.
@@ -25505,7 +25584,7 @@ msgstr "아직 즐겨찾는 GIF가 없습니다"
 #. Text in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "No forms, no ID documents, no review queue. When your bot is a member of enough real servers, verification is granted automatically and stays even if the count later dips."
-msgstr ""
+msgstr "양식도, 신분증도, 심사 대기열도 없어요. 봇이 실제 서버에 충분히 참여하면 인증이 자동으로 부여되고, 나중에 수가 줄어도 유지돼요."
 
 #. Short label in the shared app friend selector.
 #: src/features/app/components/shared/FriendSelector.tsx
@@ -25559,7 +25638,7 @@ msgstr "따로 표시되는 역할이 없습니다. 역할에서 \"이 역할을
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No intent review, no verification cap"
-msgstr ""
+msgstr "인텐트 심사 없음, 인증 상한 없음"
 
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildInviteSplashUploadField.tsx
 msgid "No invite background"
@@ -25854,7 +25933,7 @@ msgstr "시스템 채널 없음"
 #. Empty state for the teams section in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "No teams yet. A team lets you share applications with other people and split roles."
-msgstr ""
+msgstr "아직 팀이 없어요. 팀을 쓰면 다른 사람과 애플리케이션을 공유하고 역할을 나눌 수 있어요."
 
 #. Screen-reader fragment indicating the message has no text body. Lowercase because it appears inside a longer sentence.
 #: src/features/channel/components/ChannelMessage.tsx
@@ -26067,12 +26146,12 @@ msgstr "사용 불가"
 #. Partner checklist note shown when a metric cannot be measured yet, for example retention with very few new members.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Not enough data yet"
-msgstr ""
+msgstr "아직 데이터가 부족해요"
 
 #. Stat value in the developer portal when no snapshot from 7 days ago exists.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Not enough history yet"
-msgstr ""
+msgstr "아직 기록이 부족해요"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Not enough members"
@@ -26149,7 +26228,7 @@ msgstr "둘러보기에 표시되지 않음"
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Not submitted yet. Complete the checklist and submit when you are ready."
-msgstr ""
+msgstr "아직 제출하지 않았어요. 체크리스트를 마치고 준비되면 제출해 주세요."
 
 #. Reason spoken by screen readers when a slash-command argument is not true or false.
 #: src/features/lexical/composer/nodes/SlashSlotNode.ts
@@ -26326,7 +26405,7 @@ msgstr "숫자"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Number format"
-msgstr ""
+msgstr "숫자 형식"
 
 #. Label of the control that sets how many Operator Passes to buy. All of them go to your own account.
 #: src/features/premium/components/operator_pass/checkout/CheckoutChooseStage.tsx
@@ -26343,7 +26422,7 @@ msgstr "숫자 키패드 {keyName}"
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "OAuth2"
-msgstr ""
+msgstr "OAuth2"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
@@ -26574,12 +26653,12 @@ msgstr "일회용 비밀번호"
 #. Gift purchase dialog price label for a gift bought through Polar. The exact price is set on the Polar product and shown at checkout, so the dialog shows this instead of an amount.
 #: src/features/premium/components/modals/GiftPlutoniumModal.tsx
 msgid "One-time payment"
-msgstr ""
+msgstr "일회성 결제"
 
 #. Plutonium page launch offer banner body. Stresses that the offer is a single payment that never renews on its own.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "One-time payment, no subscription and no automatic renewal. When the 3 months end, you decide whether to subscribe."
-msgstr ""
+msgstr "일회성 결제예요. 구독도 자동 갱신도 없어요. 3개월이 끝나면 구독할지 직접 정할 수 있어요."
 
 #. Community tooltip stat label shown next to a loading skeleton while the online count is loading.
 #: src/features/app/components/layout/sidebar_nav/GuildListItemTooltip.tsx
@@ -26660,12 +26739,12 @@ msgstr "이 태그는 관리자만 사용할 수 있습니다."
 #. Notice in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Only owners and admins can manage members."
-msgstr ""
+msgstr "소유자와 관리자만 멤버를 관리할 수 있어요."
 
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Only owners and admins can transfer this application."
-msgstr ""
+msgstr "소유자와 관리자만 이 애플리케이션을 이전할 수 있어요."
 
 #. Registration mode option where only people with a registration link can sign up.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -26748,7 +26827,7 @@ msgstr "선택한 멤버와 역할, 그리고 관리자만 이 채널을 볼 수
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Only the owner or a team admin can delete this application."
-msgstr ""
+msgstr "소유자나 팀 관리자만 이 애플리케이션을 삭제할 수 있어요."
 
 #. Dropdown option that switches the community filter into include-only mode.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -26757,12 +26836,16 @@ msgstr "선택한 항목만"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Only the server owner can apply for the Partner program."
-msgstr ""
+msgstr "서버 소유자만 Partner 프로그램을 신청할 수 있어요."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Only the server owner can apply for verification."
+msgstr "서버 소유자만 인증을 신청할 수 있어요."
 
 #. Notice in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Only the team owner can delete the team."
-msgstr ""
+msgstr "팀 소유자만 팀을 삭제할 수 있어요."
 
 #. Warning in Settings > Themes and in the modal that applies a shared theme. Trusting a site lets quick CSS and themes load images from it, and CSS can make the browser load different images depending on what the app shows.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -26777,7 +26860,7 @@ msgstr "Visionary 회원만 이 커뮤니티에 참여할 수 있습니다. 이 
 #. Text in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Only you can manage this application. Transfer it to a team to share access with other developers."
-msgstr ""
+msgstr "이 애플리케이션은 나만 관리할 수 있어요. 팀으로 이전하면 다른 개발자와 접근 권한을 공유할 수 있어요."
 
 #: src/features/channel/components/MessageAttachments.tsx
 #: src/features/channel/components/UserMessage.tsx
@@ -27237,7 +27320,7 @@ msgstr "소프트웨어 센터 열기"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Open source project"
-msgstr ""
+msgstr "오픈 소스 프로젝트"
 
 #. Action that opens the sticker URL in an external browser.
 #: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
@@ -27275,12 +27358,12 @@ msgstr "시스템 설정 → 개인 정보 보호 및 보안 → 화면 녹화�
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Open team settings"
-msgstr ""
+msgstr "팀 설정 열기"
 
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Open Teams module"
-msgstr ""
+msgstr "Teams 모듈 열기"
 
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
 msgid "Open template JSON"
@@ -27309,7 +27392,7 @@ msgstr "상황별 메뉴 열기"
 #. Link label that opens the full developer portal from the applications settings tab.
 #: src/features/user/components/modals/tabs/applications_tab/index.tsx
 msgid "Open the Developer Portal"
-msgstr ""
+msgstr "Developer Portal 열기"
 
 #. Tip explaining the keyboard shortcut for opening the shortcuts list.
 #: src/features/input/components/modals/KeyboardModeIntroModal.tsx
@@ -27583,6 +27666,11 @@ msgctxt "us-state"
 msgid "Oregon"
 msgstr "오리건"
 
+#. Entity type option in the verification application form: a company, team or organization.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Organization"
+msgstr "조직"
+
 #. Error message in the channel and chat reply preview.
 #: src/features/channel/components/ReplyPreview.tsx
 msgid "Original message failed to load"
@@ -27618,8 +27706,10 @@ msgstr "{date}에 차단되었습니다"
 #. Catch-all category dropdown option in the "Explore" tab in community settings.
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for tokens that fit no other group.
 #. Community type option in the Partner program application form.
+#. Entity type option in the verification application form: anything that does not fit the other types.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Other"
 msgstr "기타"
@@ -27673,7 +27763,7 @@ msgstr "데이터 처리 방식은 저희 <0>개인정보처리방침</0>에서 
 #. Heading of the promise card in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Our promise to developers"
-msgstr ""
+msgstr "개발자에게 드리는 약속"
 
 #. Field label in the voice connection status popout. Shows WebRTC estimated available outgoing bandwidth.
 #: src/features/voice/components/voice_connection_status/shared.ts
@@ -27771,7 +27861,7 @@ msgstr "개요"
 #: src/features/developers/components/modules/GeneralModule.tsx
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Owner"
-msgstr ""
+msgstr "소유자"
 
 #: src/features/guild/components/alerts/GroupOwnershipTransferFailedModal.tsx
 msgid "Ownership could not be transferred to <0>{username}</0> at this time."
@@ -27863,25 +27953,25 @@ msgstr "참여자: {names}"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner"
-msgstr ""
+msgstr "Partner"
 
 #. Community settings tab for the Partner program: server analytics, the eligibility checklist and the application form.
 #: src/features/user/components/settings_utils/GuildSettingsConstants.ts
 msgctxt "community-settings-tab"
 msgid "Partner"
-msgstr ""
+msgstr "Partner"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner application sent"
-msgstr ""
+msgstr "Partner 신청서를 보냈어요"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner application withdrawn"
-msgstr ""
+msgstr "Partner 신청을 철회했어요"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Partner servers get the Partner badge, a vanity URL and a place in Explore. Keep your community active, meet every requirement below, and apply right here."
-msgstr ""
+msgstr "Partner 서버는 Partner 배지, 맞춤 URL, Explore 노출 자리를 받아요. 커뮤니티를 활발하게 유지하고 아래 요건을 모두 충족한 뒤 여기서 신청해 주세요."
 
 #. Short label in the community badge. Keep it concise.
 #: src/features/guild/components/GuildBadge.tsx
@@ -28197,10 +28287,12 @@ msgstr "결제를 이용할 수 없습니다"
 
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application is awaiting staff review.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #. Tab label in the DM friends view showing pending friend requests.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Pending"
 msgstr "대기 중"
 
@@ -28212,7 +28304,7 @@ msgstr "대기 중인 친구 요청이 여기에 표시됩니다."
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Pending review"
-msgstr ""
+msgstr "심사 대기 중"
 
 #. US state name, shown next to the country name in the mature content gate.
 #: src/features/user/utils/UserGeo.ts
@@ -28451,14 +28543,14 @@ msgstr "신고하려는 사람"
 #. Label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Personal account"
-msgstr ""
+msgstr "개인 계정"
 
 #. Label shown in the developer portal detail header.
 #. Label shown on application cards owned by the user.
 #: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Personal application"
-msgstr ""
+msgstr "개인 애플리케이션"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -28480,7 +28572,7 @@ msgstr "개인 노트가 이미 비어 있습니다"
 #. Label in the accent color picker. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/my_profile_tab/AccentColorPicker.tsx
 msgid "Personaliza los colores en degradado de tu perfil estilo Discord"
-msgstr ""
+msgstr "Discord 스타일 프로필 그라데이션 색상을 꾸며 보세요"
 
 #. Keyboard shortcut keycap label for Page Down. Keep the abbreviation compact.
 #: src/features/ui/keybind_hint/KeybindHint.tsx
@@ -28605,7 +28697,7 @@ msgstr "어떤 종류의 대화를 정리할지 선택하세요."
 #. Description under the automatic tray icon color option.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Pick white or black from the color of your taskbar or panel."
-msgstr ""
+msgstr "작업 표시줄이나 패널 색상에 맞춰 흰색이나 검정을 골라 주세요."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -28821,7 +28913,7 @@ msgstr "재생 장치"
 #. Label shown before the media error name when video playback fails in the player.
 #: src/features/voice/components/media_player/components/VideoPlayer.tsx
 msgid "Playback error"
-msgstr ""
+msgstr "재생 오류"
 
 #. Section / menu header above the playback rate options in the media player.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -28862,7 +28954,7 @@ msgstr "잠시 후 다시 이름을 변경해 주세요."
 #. Settings search entry description. One-line summary of what the setting controls. Plutonium is the product name.
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
 msgid "Plutonium button in the direct messages list"
-msgstr ""
+msgstr "다이렉트 메시지 목록의 Plutonium 버튼"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -28872,7 +28964,7 @@ msgstr "폴란드"
 #. Heading of the settings section that sells and manages the Premium subscription billed through Polar.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Polar billing"
-msgstr ""
+msgstr "Polar 결제"
 
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -28932,7 +29024,7 @@ msgstr "포르투갈어(브라질)"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Portuguese (Portugal)"
-msgstr ""
+msgstr "포르투갈어(포르투갈)"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -28957,7 +29049,7 @@ msgstr "게시물 링크가 복사되었습니다."
 #. Help text under the live alerts switch in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Post one message in the alerts channel when a linked channel goes live."
-msgstr ""
+msgstr "연결된 채널이 방송을 시작하면 알림 채널에 메시지 하나를 게시해요."
 
 #. Label and placeholder of the title input in the new forum post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -29061,7 +29153,7 @@ msgstr "프리미엄 유예 기간 알림 표시줄"
 #. Status line in the Polar billing section for premium that is not a Polar subscription; date is when it ends.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Premium is active until {date}."
-msgstr ""
+msgstr "Premium은 {date}까지 유효해요."
 
 #. Developer control label for the premium-onboarding banner.
 #: src/features/devtools/components/NagbarControls.ts
@@ -29076,7 +29168,7 @@ msgstr "프리미엄 혜택 비활성화됨"
 #. Generic plan name in the Polar billing section when the billing cycle is not known.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Premium plan"
-msgstr ""
+msgstr "Premium 플랜"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
@@ -29369,12 +29461,12 @@ msgstr "개인정보처리방침"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Privacy Policy URL"
-msgstr ""
+msgstr "개인정보 처리방침 URL"
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Privacy Policy URL set"
-msgstr ""
+msgstr "개인정보 처리방침 URL을 설정했어요"
 
 #. Generic section heading / button label for the privacy settings area.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -29384,7 +29476,7 @@ msgstr "개인 정보 보호 설정"
 #. Chip shown on application cards with a private bot.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Private bot"
-msgstr ""
+msgstr "비공개 봇"
 
 #. Switch in the channel create modal that limits who can view the new channel.
 #: src/features/channel/components/modals/ChannelCreateModal.tsx
@@ -29478,7 +29570,7 @@ msgstr "프로필 데이터 경고"
 #. Plutonium page comparison row label for two-color profile gradients.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Profile gradient colors"
-msgstr ""
+msgstr "프로필 그라데이션 색상"
 
 #. Profile settings row title for choosing whether profile viewers can see the user local time.
 #: src/features/user/components/modals/tabs/my_profile_tab/TimezoneProfileSettings.tsx
@@ -29537,7 +29629,12 @@ msgstr "프로필 업데이트 완료"
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Progress"
-msgstr ""
+msgstr "진행 상황"
+
+#. Entity type option in the verification application form: a public project.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Project"
+msgstr "프로젝트"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
@@ -29595,12 +29692,21 @@ msgstr "공개 커뮤니티"
 #. Section title in the developer portal home.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Public directory"
-msgstr ""
+msgstr "공개 디렉터리"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Public name"
+msgstr "공개 이름"
+
+#. Inline validation error on the verification application form when the public name is too long. {verificationEntityNameMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Public name must be no more than {verificationEntityNameMaxLength} characters."
+msgstr "공개 이름은 {verificationEntityNameMaxLength}자 이하여야 해요."
 
 #. Card title in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Public preview"
-msgstr ""
+msgstr "공개 미리보기"
 
 #. Confirm button on the alert shown before publishing a message from an announcement channel.
 #. Link-style button in the prompt under a new announcement channel message. Publishes the message to the communities that follow the channel.
@@ -29626,7 +29732,7 @@ msgstr "게시됨"
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Published, generous API limits"
-msgstr ""
+msgstr "공개된 넉넉한 API 한도"
 
 #. Field label in the voice connection status popout. Shows technical WebRTC publisher ICE transport details.
 #: src/features/voice/components/voice_connection_status/shared.ts
@@ -29975,7 +30081,7 @@ msgstr "속도"
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Rate limits are public and observable in every response header, so you can plan around them."
-msgstr ""
+msgstr "요청 한도는 공개되어 있고 모든 응답 헤더에서 확인할 수 있어서 계획을 세우기 쉬워요."
 
 #: src/features/user/components/modals/tabs/EmbedDebuggerTab.tsx
 msgid "Raw embed JSON"
@@ -29994,7 +30100,7 @@ msgstr "다시 녹음"
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Reach the server threshold"
-msgstr ""
+msgstr "서버 수 기준에 도달하기"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
@@ -30064,7 +30170,7 @@ msgstr "이 채널을 열기 전에 보낸 메시지를 읽습니다. 이 권한
 #. Team role label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Read only"
-msgstr ""
+msgstr "읽기 전용"
 
 #. Permission description in the role/permission editor for the View Activity Log permission. Refers to the per-community audit/activity log.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -30114,6 +30220,7 @@ msgstr "사유 (선택 사항)."
 #. placeholder {0}: application.review_reason
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Reason: {0}"
 msgstr "사유: {0}"
 
@@ -30451,17 +30558,17 @@ msgstr "재생성하면 현재 토큰이 무효화됩니다. 이전 값을 사�
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Region"
-msgstr ""
+msgstr "지역"
 
 #. Title of the language settings section that picks how dates, times and numbers are written, separately from the interface language. Also a settings search entry label.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Regional format"
-msgstr ""
+msgstr "지역 형식"
 
 #. Description of the automatic choice in the time format and date format settings. {format} is an example time or date written in the chosen regional format. Preserve {format}.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Regional format: {format}"
-msgstr ""
+msgstr "지역 형식: {format}"
 
 #. Generic authentication action label for opening or submitting account registration.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -30504,9 +30611,11 @@ msgstr "거절"
 #. Directory listing status in the developer portal.
 #. Status badge for the Partner program application in the "Partner" tab in community settings.
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application was declined by staff.
+#. Status badge for the verification application in the "Verified" tab in community settings.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Rejected"
 msgstr "거부됨"
 
@@ -30615,6 +30724,7 @@ msgstr "창 크기 및 위치 기억"
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/ui/action_menu/GroupDMContextMenu.tsx
 #: src/features/ui/action_menu/UserContextMenu.tsx
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
@@ -30657,7 +30767,7 @@ msgstr "{userName}님을 친구 목록에서 삭제하시겠어요?"
 
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Remove <0>{username}</0> from this team? They lose access to its applications immediately."
-msgstr ""
+msgstr "<0>{username}</0>을(를) 이 팀에서 삭제하시겠어요? 애플리케이션 접근 권한을 바로 잃게 돼요."
 
 #. Button in the sensitive content settings that opens a confirmation to delete the stored age range.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
@@ -30737,7 +30847,7 @@ msgstr "사전에서 삭제"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Remove from directory"
-msgstr ""
+msgstr "디렉터리에서 삭제"
 
 #. Action label that unpins the current channel, DM, or attachment from the favorites list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -30792,7 +30902,7 @@ msgstr "아이콘 삭제"
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Remove member?"
-msgstr ""
+msgstr "멤버를 삭제하시겠어요?"
 
 #. Permission description in the role/permission editor for the Kick Members permission. Note that a kick is not permanent, unlike a ban.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -30926,7 +31036,7 @@ msgstr "저장된 미디어에서 삭제됨"
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Removed from the directory"
-msgstr ""
+msgstr "디렉터리에서 삭제했어요"
 
 #. Activity log detail line under a community settings update, shown when the community stopped having an AFK channel, the voice channel idle members are moved to. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -31143,7 +31253,7 @@ msgstr "모든 메시지를 알 수 없는 메시지 유형으로 렌더링합�
 #. Status line in the Polar billing section; date is the next renewal date of the subscription.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Renews on {date}."
-msgstr ""
+msgstr "{date}에 갱신돼요."
 
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
 msgid "Renews on <0>{renewalDate}.</0>"
@@ -31384,7 +31494,7 @@ msgstr "패스키를 두 번째 인증 수단으로 요구"
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Require code grant for the bot"
-msgstr ""
+msgstr "봇에 코드 그랜트 요구"
 
 #. Short label for an advanced voice-channel navigation preference.
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedAppearanceControls.tsx
@@ -31441,7 +31551,7 @@ msgstr "필수 값이 없습니다"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Requirements"
-msgstr ""
+msgstr "요건"
 
 #. Helper text for the "Medium" member verification level option on an instance where people sign in with a username and no email.
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
@@ -31863,7 +31973,7 @@ msgstr "업로드 파일이 아닌 링크 미리보기 및 리치 임베드"
 #. Sidebar section label in the developer portal.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "Resources"
-msgstr ""
+msgstr "리소스"
 
 #. Warning text in the mention preference tab. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/notifications_tab/MentionPreferenceTab.tsx
@@ -32048,7 +32158,7 @@ msgstr "누가 메시지를 보낼 수 있는지 검토하기"
 #. Label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Reviewer feedback"
-msgstr ""
+msgstr "심사자 피드백"
 
 #. Short label in the group invites modal. Keep it concise.
 #: src/features/channel/components/modals/GroupInvitesModal.tsx
@@ -32335,7 +32445,7 @@ msgstr "안전"
 #. Regional format option that writes dates, times and numbers the way the interface language does. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Same as language"
-msgstr ""
+msgstr "언어와 동일"
 
 #. Profile timezone difference text. The target user's timezone currently matches the viewer's timezone.
 #: src/features/user/components/popouts/UserProfileShared.tsx
@@ -32546,7 +32656,7 @@ msgstr "범위"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Scopes and permissions pre-selected when someone uses your invite link."
-msgstr ""
+msgstr "초대 링크를 쓸 때 미리 선택되는 스코프와 권한이에요."
 
 #. Section heading for screen-reader related accessibility settings.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -32773,7 +32883,7 @@ msgstr "스크러빙 미리보기"
 #. Sidebar link in the developer portal.
 #: src/features/developers/components/DeveloperSidebar.tsx
 msgid "SDK guide"
-msgstr ""
+msgstr "SDK 가이드"
 
 #. Button or menu action label in the channel and chat picker search input. Keep it concise.
 #. Button or menu action label in the inputs tab. Keep it concise.
@@ -32892,7 +33002,7 @@ msgstr "채널, 사람 또는 커뮤니티 검색"
 #. Placeholder in the regional format picker in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Search formats…"
-msgstr ""
+msgstr "형식 검색…"
 
 #. Generic search-input placeholder for filtering the current friends list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -33342,7 +33452,7 @@ msgstr "계속하려면 계정을 선택하거나 다른 계정을 추가하세�
 
 #: src/features/channel/components/message_components/MessageComponentSelect.tsx
 msgid "Select an option"
-msgstr ""
+msgstr "옵션 선택"
 
 #. Button or menu action label in the selections tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
@@ -33376,7 +33486,7 @@ msgstr "CSS에 규칙을 추가할 항목을 선택하세요."
 #. Accessible label for the regional format picker in the language settings. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Select regional format"
-msgstr ""
+msgstr "지역 형식 선택"
 
 #. Button or menu action label in the o auth builder section. Keep it concise. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/applications_tab/application_detail/OAuthBuilderSection.tsx
@@ -33798,35 +33908,35 @@ msgstr "토큰 파일 제공"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Server age (days)"
-msgstr ""
+msgstr "서버 나이(일)"
 
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Server install"
-msgstr ""
+msgstr "서버에 설치"
 
 #. Partner checklist item: minimum server age in days. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Server is at least {required} days old"
-msgstr ""
+msgstr "서버가 만들어진 지 {required}일 이상 됐어요"
 
 #. Suffix for a server count in the developer portal. The count is shown before this word.
 #. Suffix for a server count in the developer portal. The count is shown before this word.
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "servers"
-msgstr ""
+msgstr "서버"
 
 #. Chart legend in the developer portal.
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Servers"
-msgstr ""
+msgstr "서버"
 
 #. Suffix in the developer portal. The remaining count is shown before this text.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "servers to go"
-msgstr ""
+msgstr "서버 남음"
 
 #. Developer / debug surface — keep terse and technical. Label in the developer Nagbar controls panel for the service incident banner.
 #: src/features/devtools/components/NagbarControls.ts
@@ -34261,7 +34371,7 @@ msgstr "음성 지역을 자동으로 설정했습니다"
 #. Status line in the Polar billing section for a subscription set to cancel when the end date is not known.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Set to cancel at the end of the current billing period."
-msgstr ""
+msgstr "현재 결제 기간이 끝나면 해지되도록 설정됐어요."
 
 #. Button that asks the Linux desktop to register system-wide shortcuts for the app. Keep it short.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -34401,7 +34511,7 @@ msgstr "공유 및 백업"
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Share applications with your team and hand ownership over without sharing a password."
-msgstr ""
+msgstr "팀과 애플리케이션을 공유하고, 비밀번호를 공유하지 않고 소유권을 넘길 수 있어요."
 
 #. Switch label in the web stream setup modal.
 #: src/features/voice/components/modals/screen_share_picker_modal/WebStreamSetupModal.tsx
@@ -35009,7 +35119,7 @@ msgstr "음성 메뉴에서 기기별 참여자 볼륨 슬라이더 표시"
 #. Toggle label and settings search entry for showing the Plutonium button in the direct messages list. Plutonium is the product name.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Show Plutonium button"
-msgstr ""
+msgstr "Plutonium 버튼 표시"
 
 #. Row in the quick CSS editor shortcuts dialog.
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
@@ -35158,7 +35268,7 @@ msgstr "채팅 초대 임베드에 표시됩니다."
 #. Field hint in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Shown next to your application name everywhere. Square images work best."
-msgstr ""
+msgstr "애플리케이션 이름 옆에 항상 표시돼요. 정사각형 이미지가 가장 잘 맞아요."
 
 #. Help text of the default reaction setting in forum settings.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -35596,7 +35706,7 @@ msgstr "슬라이더"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Slovak"
-msgstr ""
+msgstr "슬로바키아어"
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -35611,7 +35721,7 @@ msgstr "슬로베니아"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Slovenian"
-msgstr ""
+msgstr "슬로베니아어"
 
 #. Modal body shown when an action is blocked by rate limiting. Keep plain.
 #: src/features/app/components/alerts/RateLimitedConfirmModal.tsx
@@ -36543,6 +36653,7 @@ msgstr "상태 패널"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Status:"
 msgstr "상태:"
 
@@ -36965,12 +37076,12 @@ msgstr "스트림 볼륨"
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 #: src/features/user/components/settings_utils/GuildSettingsConstants.ts
 msgid "Streamer"
-msgstr ""
+msgstr "스트리머"
 
 #. Explanation in the streamer settings section when streamer mode is not active on the server yet.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Streamer mode is not active on this server yet. Turn it on to link your channels and get automatic live alerts."
-msgstr ""
+msgstr "이 서버에서는 아직 스트리머 모드가 켜져 있지 않아요. 켜면 채널을 연결하고 방송 알림을 자동으로 받을 수 있어요."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/profile/VoiceActivityCard.tsx
@@ -37038,12 +37149,12 @@ msgstr "하위 메뉴"
 #. Submit button on a modal form opened by a bot or native interaction handler.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "Submit"
-msgstr ""
+msgstr "제출"
 
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submit again"
-msgstr ""
+msgstr "다시 제출"
 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Submit application"
@@ -37057,12 +37168,12 @@ msgstr "피드백 제출"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submit for review"
-msgstr ""
+msgstr "심사 제출"
 
 #. Toast in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Submitted for review"
-msgstr ""
+msgstr "심사에 제출했어요"
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Submitting"
@@ -37520,7 +37631,7 @@ msgstr "시스템 DM에서는 음성 통화를 할 수 없습니다"
 #. Regional format option that uses the date, time and number settings of the device or browser. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "System format"
-msgstr ""
+msgstr "시스템 형식"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -37698,29 +37809,29 @@ msgstr "틸"
 #: src/features/developers/components/DeveloperDetailScreen.tsx
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Team application"
-msgstr ""
+msgstr "팀 애플리케이션"
 
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team applications"
-msgstr ""
+msgstr "팀 애플리케이션"
 
 #. Toast in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team deleted"
-msgstr ""
+msgstr "팀을 삭제했어요"
 
 #. Field label in the developer portal.
 #. Field label in the developer portal.
 #: src/features/developers/components/CreateTeamModal.tsx
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team name"
-msgstr ""
+msgstr "팀 이름"
 
 #. Card title in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "Team settings"
-msgstr ""
+msgstr "팀 설정"
 
 #. Developer portal module name.
 #. Developer portal module title.
@@ -37728,22 +37839,32 @@ msgstr ""
 #: src/features/developers/components/DeveloperSidebar.tsx
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Teams"
-msgstr ""
+msgstr "팀"
 
 #. Promise item title in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Teams included"
-msgstr ""
+msgstr "포함된 팀"
 
 #. Overlay label covering the whole voice call view while every participant is moved to a new voice region in place. Trailing ellipsis indicates in-progress.
 #: src/features/voice/components/VoiceRegionTeleportOverlay.tsx
 msgid "Teleporting you to another voice region..."
 msgstr "다른 음성 리전으로 이동 중..."
 
+#. Inline validation error on the verification application form when the audience field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Tell us about the audience and where it can be checked."
+msgstr "시청자와 확인할 수 있는 곳을 알려 주세요."
+
 #. Placeholder of the why-partner textarea in the Partner application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Tell us what Partner would change for your community."
-msgstr ""
+msgstr "Partner가 되면 커뮤니티에 무엇이 달라지는지 알려 주세요."
+
+#. Inline validation error on the verification application form when the about field is empty.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Tell us who this is and why they are publicly relevant."
+msgstr "이분이 누구이고 왜 공개적으로 주목받는지 알려 주세요."
 
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
 msgid "Template"
@@ -37806,12 +37927,12 @@ msgstr "이용약관"
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Terms of Service URL"
-msgstr ""
+msgstr "서비스 약관 URL"
 
 #. Directory checklist item in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Terms of Service URL set"
-msgstr ""
+msgstr "서비스 약관 URL을 설정했어요"
 
 #. Settings search entry description for the developer embed debugger.
 #: src/features/user/components/settings_utils/search_index/EmbedDebuggerIndex.ts
@@ -38088,7 +38209,7 @@ msgstr "앱이 비정상적으로 종료되었습니다. 이 문제를 해결할
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "The application can be added to servers as a bot or integration."
-msgstr ""
+msgstr "애플리케이션은 봇이나 연동으로 서버에 추가할 수 있어요."
 
 #. Text under the heading The Operator badge on a slide in the Operator Pass checkout dialog. The quoted example is the text on the badge, translate it the way the app shows it in your language. Operator badge is a name, keep Operator in English. Never add a word that says how long the badge lasts.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
@@ -38121,12 +38242,12 @@ msgstr "봇이 추가되었습니다."
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "The bot scope must go through the full authorization code flow instead of a simplified invite."
-msgstr ""
+msgstr "봇 스코프는 간소화된 초대가 아니라 전체 인증 코드 흐름을 거쳐야 해요."
 
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "The bot user attached to this application: its profile, its behavior and its token."
-msgstr ""
+msgstr "이 애플리케이션에 연결된 봇 사용자예요. 프로필, 동작, 토큰을 설정해요."
 
 #. Status shown when a device preview has not released the camera before the bounded handoff deadline.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -38164,7 +38285,7 @@ msgstr "데스크톱 업데이트를 다운로드할 수 없습니다. 연결이
 #. Checklist item in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "The developer badge is granted to the owner when the application verifies."
-msgstr ""
+msgstr "애플리케이션이 인증되면 소유자에게 개발자 배지가 부여돼요."
 
 #. Activity log detail line under a deleted emoji, shown only when someone other than the person who deleted it had uploaded it. {user} is the user who uploaded the emoji, shown as a clickable user chip.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
@@ -38310,6 +38431,11 @@ msgstr "메시지를 보낸 사람의 표시 이름."
 msgid "The name was reverted to what it was before. Please try again in a moment."
 msgstr "이름이 이전으로 되돌려졌습니다. 잠시 후에 다시 시도해 주세요."
 
+#. Placeholder of the public name input in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "The name your audience knows"
+msgstr "시청자가 아는 이름"
+
 #: src/features/channel/components/modals/ChannelDuplicateModal.tsx
 msgid "The new channel will reuse the permissions from <0>{channelLabel}</0>."
 msgstr "새로운 채널은 <0>{channelLabel}</0>의 권한을 재사용합니다."
@@ -38346,7 +38472,7 @@ msgstr "재정의가 {permissions} 권한을 거부했습니다"
 #. Partner checklist item: owner account standing.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "The owner account is in good standing, with a verified email"
-msgstr ""
+msgstr "소유자 계정은 상태가 좋고 이메일이 인증되어 있어요"
 
 #: src/features/app/components/pages/NotFoundPage.tsx
 msgid "The page you're looking for doesn't exist or has been moved."
@@ -38390,12 +38516,12 @@ msgstr "제공된 redirect_uri는 HTTP 또는 HTTPS를 사용해야 합니다."
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "The public directory is where people discover bots. Listings are reviewed by the Larixy team before they go public."
-msgstr ""
+msgstr "공개 디렉터리는 사람들이 봇을 찾는 곳이에요. 등록은 공개되기 전에 Larixy 팀이 심사해요."
 
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "The public identity of your application: how it looks in invites, the directory and authorization screens."
-msgstr ""
+msgstr "애플리케이션의 공개 모습이에요. 초대, 디렉터리, 인증 화면에서 어떻게 보이는지 정해요."
 
 #. Error under the "Quote on the wall" field when the quote looks like a link, a web address such as example.com, an email address, an @mention or a community invite.
 #: src/features/premium/components/operator_pass/OperatorPassWallQuoteField.tsx
@@ -38410,7 +38536,7 @@ msgstr "신고 양식이 변경되었습니다. 다시 시작해 주세요."
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "The review did not pass this time. Fix the feedback below and submit again."
-msgstr ""
+msgstr "이번에는 심사를 통과하지 못했어요. 아래 피드백을 고치고 다시 제출해 주세요."
 
 #. Activity log detail line under a deleted role, listing the permissions the role gave its members before it was deleted. The role is the subject. {permissions} is a list of permission names that the app joins with commas and the word for "and" in your language. When the list is long it ends with a count of the permissions not named, such as "3 more permissions". Use the same word for role as the rest of the app.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogRoleMessages.ts
@@ -38621,7 +38747,7 @@ msgstr "테마를 사용할 수 없습니다"
 #. Community type option in the Partner program application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Themed community"
-msgstr ""
+msgstr "테마 커뮤니티"
 
 #. Short label in the Explore page sidebar. Keep it concise.
 #. Tab in the quick CSS editor that lists saved themes.
@@ -38819,22 +38945,22 @@ msgstr "이 애플리케이션"
 #. Text in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "This application belongs to a team. Manage members and ownership from the Teams module."
-msgstr ""
+msgstr "이 애플리케이션은 팀에 속해 있어요. 멤버와 소유권은 Teams 모듈에서 관리해 주세요."
 
 #. Text in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "This application belongs to your personal account. Transfer it to a team from the Teams module."
-msgstr ""
+msgstr "이 애플리케이션은 개인 계정에 속해 있어요. Teams 모듈에서 팀으로 이전할 수 있어요."
 
 #. Empty state in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "This application has no bot user."
-msgstr ""
+msgstr "이 애플리케이션에는 봇 사용자가 없어요."
 
 #. Text in the developer portal.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "This application is verified. The verified badge shows next to it in the directory, and the owner holds the developer badge."
-msgstr ""
+msgstr "이 애플리케이션은 인증됐어요. 디렉터리에서 이름 옆에 인증 배지가 보이고, 소유자는 개발자 배지를 가지고 있어요."
 
 #. Error message in the channel and chat attachment.
 #: src/features/channel/components/embeds/attachments/Attachment.tsx
@@ -38844,7 +38970,7 @@ msgstr "만료된 첨부파일입니다"
 #. Placeholder shown in the media viewer when an attachment has no playable source URL, even after a refresh attempt.
 #: src/features/messaging/components/modals/MediaViewerModal.tsx
 msgid "This attachment is no longer available"
-msgstr ""
+msgstr "이 첨부 파일은 더 이상 사용할 수 없어요"
 
 #. Problem shown in the quick CSS editor on an opening curly brace of a CSS block that has no closing curly brace.
 #: src/features/theme_settings/editor/CssLint.ts
@@ -39217,7 +39343,7 @@ msgstr "이 입력란에 오류가 있습니다"
 #. Validation error shown under a required text input in an interaction modal that was left empty.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "This field is required"
-msgstr ""
+msgstr "이 항목은 필수예요"
 
 #. Error text for animated emoji or SVG uploads that exceed the file size limit. {fileSize} and {maxSize} are formatted file sizes.
 #: src/features/guild/components/modals/guild_tabs/GuildEmojiTab.tsx
@@ -39244,7 +39370,7 @@ msgstr "지원되지 않는 파일 형식입니다. 지원되는 형식은 {form
 #. Security notice at the top of a modal form opened by a bot or native interaction handler, telling the user which application receives the form.
 #: src/features/messaging/components/modals/InteractionModal.tsx
 msgid "This form will be sent to <0>{applicationName}</0>. Do not share passwords or any kind of confidential information."
-msgstr ""
+msgstr "이 양식은 <0>{applicationName}</0>에게 전송돼요. 비밀번호나 기밀 정보를 공유하지 마세요."
 
 #. Shown in forum settings when the forum has no tags.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -39381,7 +39507,7 @@ msgstr "이 인스턴스는 이메일 로그인을 사용하던 Larixy 버전에
 #. Error message shown when a message component interaction produces no visible response in time.
 #: src/features/messaging/state/InteractionState.ts
 msgid "This interaction failed"
-msgstr ""
+msgstr "이 상호작용에 실패했어요"
 
 #. Helper text shown on an invite embed while streaming privacy is active.
 #: src/features/channel/components/InviteEmbed.tsx
@@ -39761,7 +39887,11 @@ msgstr "이 비밀번호 재설정 링크는 만료되었습니다. 링크는 1�
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "This server is a Partner. The badge is on the server and on its owner's profile."
-msgstr ""
+msgstr "이 서버는 Partner예요. 배지는 서버와 소유자 프로필에 표시돼요."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "This server is verified. The verified badge is active on this server."
+msgstr "이 서버는 인증됐어요. 인증 배지가 이 서버에서 활성화되어 있어요."
 
 #. Body of the first setup wizard screen. An instance is one installation of Larixy run by the person reading this.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -40079,7 +40209,7 @@ msgstr "썸네일 미리보기"
 #. Label of the TikTok link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "TikTok channel link"
-msgstr ""
+msgstr "TikTok 채널 링크"
 
 #. Form field label for a time value.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -40362,7 +40492,7 @@ msgstr "토큰"
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Toki Pona"
-msgstr ""
+msgstr "토키 포나"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
@@ -40457,7 +40587,7 @@ msgstr "추적 매개변수"
 #. Button label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Transfer application"
-msgstr ""
+msgstr "애플리케이션 이전"
 
 #. Title of the community ownership transfer section in community settings and of its confirmation modal.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -40484,7 +40614,7 @@ msgstr "소유권 이전 ({secondsRemaining})"
 #. Confirmation prompt in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Transfer this application?"
-msgstr ""
+msgstr "이 애플리케이션을 이전하시겠어요?"
 
 #. Activity log detail line under a community settings update, shown when the community got a new owner. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person. {user} is the new owner, shown as a clickable user chip.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -40550,7 +40680,7 @@ msgstr "시스템 트레이 프로토콜은 런타임에 앱이 아이콘을 추
 #. Desktop settings section title on Windows and Linux for choosing the color of the monochrome system tray icon.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Tray icon color"
-msgstr ""
+msgstr "트레이 아이콘 색상"
 
 #. Short label in the channel and chat gif picker grid. Keep it concise.
 #. Short label in the channel and chat gif picker header. Keep it concise.
@@ -40865,7 +40995,7 @@ msgstr "로그인 또는 계정 보안 세부 정보를 보려면 스트리밍 �
 #. Section description shown when the colored tray icon is on, so the monochrome color choice has no effect.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Turn off the colored tray icon to choose a color here."
-msgstr ""
+msgstr "여기서 색상을 고르려면 컬러 트레이 아이콘을 꺼 주세요."
 
 #. Button that turns on the Operator Pass that comes with Visionary, in profile settings and at the bottom of its dialog. Nothing is bought.
 #. Nagbar button that applies quick CSS and saved themes again.
@@ -40913,7 +41043,7 @@ msgstr "커스텀 CSS 켜기"
 #. Button that activates streamer mode on an existing server in the streamer settings section.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/StreamerSection.tsx
 msgid "Turn on streamer mode"
-msgstr ""
+msgstr "스트리머 모드 켜기"
 
 #. Label for the main streaming privacy settings toggle.
 #: src/features/user/components/modals/tabs/appearance_tab/StreamerModeTab.tsx
@@ -41021,7 +41151,7 @@ msgstr "24시간"
 #. Label of the Twitch link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Twitch channel link"
-msgstr ""
+msgstr "Twitch 채널 링크"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -41056,7 +41186,7 @@ msgstr "2단계 인증이 설정되었습니다"
 #. Partner checklist item: the moderation 2FA requirement is turned on.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Two-factor authentication is required for moderators"
-msgstr ""
+msgstr "모더레이터는 2단계 인증이 필요해요"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -41068,6 +41198,10 @@ msgstr "2단계 인증 백업"
 msgid "Two-factor backup codes"
 msgstr "2단계 인증 백업 코드"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Type"
+msgstr "유형"
+
 #. Helper text under the role color input. Lists accepted color formats; the token names "hex", "rgb()", "hsl()" are CSS-standard and should not be translated.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleEditor.tsx
 #: src/features/ui/components/form/ColorPickerField.tsx
@@ -41077,7 +41211,7 @@ msgstr "색상(hex, rgb(), hsl() 또는 이름)을 입력하거나 선택 도구
 #. Field label in the developer portal.
 #: src/features/developers/components/modules/DangerModule.tsx
 msgid "Type the application name to confirm"
-msgstr ""
+msgstr "확인하려면 애플리케이션 이름을 입력하세요"
 
 #. Label in the inputs tab.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabInputsTab.tsx
@@ -41293,7 +41427,7 @@ msgstr "내 소리 켜기"
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Under review by the Larixy team. You will see the decision here."
-msgstr ""
+msgstr "Larixy 팀이 심사 중이에요. 결과는 여기서 확인할 수 있어요."
 
 #. Selection formatting toolbar button.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -41562,7 +41696,7 @@ msgstr "연결 해제"
 #. Directory listing status in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Unlisted"
-msgstr ""
+msgstr "비공개 등록"
 
 #: src/features/channel/components/EmojiPicker.tsx
 #: src/features/channel/components/MobileEmojiPicker.tsx
@@ -41960,7 +42094,7 @@ msgstr "최대 4K 60 FPS"
 #. Field hint in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "Up to 5 tags. They help people find your application in the directory."
-msgstr ""
+msgstr "태그는 최대 5개까지예요. 디렉터리에서 애플리케이션을 찾기 쉽게 해 줘요."
 
 #. Plutonium page comparison value for free video quality. Keep 720p and FPS as written.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -42686,7 +42820,7 @@ msgstr "커뮤니티 또는 DM 입장음이 설정되지 않은 경우 기본으
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Used by your server-side code to exchange authorization codes. Never ship it in a client."
-msgstr ""
+msgstr "서버 측 코드가 인증 코드를 교환할 때 써요. 클라이언트에 절대 포함하지 마세요."
 
 #. Description text in the entrance sound section.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -42748,7 +42882,7 @@ msgstr "사용자 디버그"
 #. Field label in the developer portal.
 #: src/features/developers/components/TeamScreen.tsx
 msgid "User ID"
-msgstr ""
+msgstr "사용자 ID"
 
 #. Field label on the details step of the DSA report form (user report). Optional Larixy user snowflake ID. "ID" is conventional.
 #: src/features/moderation/components/report/ReportStepDetails.tsx
@@ -42768,7 +42902,7 @@ msgstr "사용자 ID가 클립보드에 복사되었습니다"
 #. Toggle label in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "User install"
-msgstr ""
+msgstr "사용자에게 설치"
 
 #. Notification sound setting label. Sound played when another user joins the voice channel.
 #: src/features/notification/utils/SoundLabels.ts
@@ -42909,13 +43043,13 @@ msgstr "사용자"
 #. Toggle description in the developer portal.
 #: src/features/developers/components/modules/InstallModule.tsx
 msgid "Users can install the application on their own account and use it anywhere."
-msgstr ""
+msgstr "사용자는 자기 계정에 애플리케이션을 설치해 어디서든 쓸 수 있어요."
 
 #. Chart legend in the developer portal.
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Users reached"
-msgstr ""
+msgstr "도달한 사용자 수"
 
 #: src/features/invite/components/InviteListItem.tsx
 msgid "Uses"
@@ -43044,6 +43178,14 @@ msgstr "인증"
 msgid "Verification & membership barriers"
 msgstr "인증 및 멤버십 장벽"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification application sent"
+msgstr "인증 신청서를 보냈어요"
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification application withdrawn"
+msgstr "인증 신청을 철회했어요"
+
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
 msgid "Verification barrier"
@@ -43052,7 +43194,7 @@ msgstr "인증 장벽"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Verification by activity, not by documents. Grow your bot and the badge follows."
-msgstr ""
+msgstr "서류가 아니라 활동으로 인증해요. 봇을 키우면 배지가 따라와요."
 
 #. Generic form-field label for a one-time verification code.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -43079,14 +43221,30 @@ msgstr "인증 만료"
 msgid "Verification failed"
 msgstr "인증 실패"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification is for people and projects with a public presence and a real audience outside Larixy. Our team reviews every application by hand. It can't be bought, and it isn't earned with server activity."
+msgstr "인증은 Larixy 밖에서 공개적으로 활동하고 실제 시청자를 가진 사람과 프로젝트를 위한 거예요. 저희 팀이 모든 신청서를 직접 심사해요. 살 수 없고, 서버 활동으로 얻을 수도 없어요."
+
+#. Error modal message shown when a verification application is sent without any social link.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Verification needs at least one link where our team can check your public audience."
+msgstr "인증에는 저희 팀이 공개 시청자를 확인할 수 있는 링크가 하나 이상 필요해요."
+
 #. Badge label in the developer portal.
 #. Badge label in the developer portal.
 #. Badge label in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 #: src/features/developers/components/modules/DirectoryModule.tsx
 #: src/features/developers/components/modules/VerificationModule.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Verified"
-msgstr ""
+msgstr "인증됨"
+
+#. Community settings tab for the verification program: the application form for the verified badge, its status and the review outcome.
+#: src/features/user/components/settings_utils/GuildSettingsConstants.ts
+msgctxt "community-settings-tab"
+msgid "Verified"
+msgstr "인증됨"
 
 #. Label in the community badge.
 #: src/features/guild/components/GuildBadge.tsx
@@ -43106,7 +43264,7 @@ msgstr "인증된 커뮤니티"
 #. Label in the developer portal. The date follows this text.
 #: src/features/developers/components/modules/VerificationModule.tsx
 msgid "Verified on"
-msgstr ""
+msgstr "인증일"
 
 #. Generic primary action label that confirms a code, identity check, or account verification step.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -44035,7 +44193,7 @@ msgstr "{theOtherPlatform} 템플릿을 찾을 수 없습니다. 링크를 확�
 #. Error under a streaming channel link when the platform could not resolve it.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "We couldn't find that channel. Check the link and try again."
-msgstr ""
+msgstr "그 채널을 찾지 못했어요. 링크를 확인하고 다시 시도해 주세요."
 
 #. Error message in the message forward failed modal.
 #: src/features/messaging/components/modals/ForwardModal.tsx
@@ -44360,13 +44518,20 @@ msgid "Webhooks updated"
 msgstr "웹훅 업데이트됨"
 
 #. Native Help submenu item that opens the Larixy marketing website.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Website"
 msgstr "웹사이트"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Website (optional)"
-msgstr ""
+msgstr "웹사이트(선택 사항)"
+
+#. Inline validation error on the verification application form when the website is too long. {verificationWebsiteMaxLength} is an integer.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Website must be no more than {verificationWebsiteMaxLength} characters."
+msgstr "웹사이트는 {verificationWebsiteMaxLength}자 이하여야 해요."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
@@ -44375,12 +44540,12 @@ msgstr "웹사이트 미리보기"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Week 1 retention"
-msgstr ""
+msgstr "1주차 유지율"
 
 #. Partner checklist item: minimum share of new members still active after their first week. {required} is an integer.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Week 1 retention of at least {required}%"
-msgstr ""
+msgstr "1주차 유지율 {required}% 이상"
 
 #. Hidden heading of the first setup wizard screen, read by screen readers while the greeting rotates.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -44507,7 +44672,7 @@ msgstr "패스와 함께 제공되는 모든 것은 <0>{OPERATOR_PASS_NAME} 약�
 #. Placeholder in the developer portal.
 #: src/features/developers/components/modules/GeneralModule.tsx
 msgid "What does your application do?"
-msgstr ""
+msgstr "애플리케이션은 어떤 일을 하나요?"
 
 #. Heading on the account restriction screen above what the team did and what it means.
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
@@ -44517,12 +44682,12 @@ msgstr "조치 내용"
 #. Placeholder of the about textarea in the Partner application form.
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "What is your community about, and who is it for?"
-msgstr ""
+msgstr "커뮤니티는 어떤 주제이고, 누구를 위한 곳인가요?"
 
 #. Question above the community type options in the create-community flow. Only shown to accounts in the streamer mode experiment.
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
 msgid "What kind of community is this?"
-msgstr ""
+msgstr "어떤 종류의 커뮤니티인가요?"
 
 #. Display-name field placeholder in account registration forms.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -44639,12 +44804,12 @@ msgstr "새 {productName} 기능을 테스트할 준비가 되면, 출시 전에
 #. Heading of the links step in the create-community flow when the streamer type is chosen.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "Where do you stream?"
-msgstr ""
+msgstr "어디에서 방송하나요?"
 
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Where users land after authorizing. HTTPS is required, except for loopback addresses during development."
-msgstr ""
+msgstr "인증 후 사용자가 이동하는 곳이에요. 개발 중 루프백 주소를 빼고 HTTPS가 필요해요."
 
 #. Empty state body in the friends list when the user has no friends. Tone can be friendly and playful.
 #: src/features/channel/components/friends/views/FriendsList.tsx
@@ -44654,11 +44819,11 @@ msgstr "새로운 친구를 더 많이 만나보세요."
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/AnalyticsModule.tsx
 msgid "Where your bot lives. Counts update once a day."
-msgstr ""
+msgstr "봇이 참여 중인 곳이에요. 수는 하루에 한 번 업데이트돼요."
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Where your community already lives: YouTube, Twitch, Kick, X, GitHub…"
-msgstr ""
+msgstr "커뮤니티가 이미 활동 중인 곳이에요: YouTube, Twitch, Kick, X, GitHub…"
 
 #. Heading of the communities step in the data-request carousel modal.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -44687,7 +44852,7 @@ msgstr "이 배지를 숨긴 동안 {labsName}에서는 Operator 역할 없이 �
 #. Tray icon color option for a white monochrome tray icon, for dark taskbars and panels.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "White"
-msgstr ""
+msgstr "흰색"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
@@ -44734,6 +44899,15 @@ msgstr "누가 메시지를 보낼 수 있나요?"
 msgid "Who can see your full profile"
 msgstr "내 전체 프로필을 볼 수 있는 사람"
 
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Who is behind this server, and what makes them publicly relevant?"
+msgstr "이 서버 뒤에는 누가 있고, 무엇 때문에 공개적으로 주목받나요?"
+
+#. Placeholder of the about textarea in the verification application form.
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Who is behind this server, and why are they publicly relevant?"
+msgstr "이 서버 뒤에는 누가 있고, 왜 공개적으로 주목받나요?"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Who is typing"
@@ -44742,7 +44916,7 @@ msgstr "입력 중인 사람"
 #. Developer portal module subtitle.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Who owns this application and who can work on it. Teams share access without sharing accounts."
-msgstr ""
+msgstr "이 애플리케이션의 소유자와 작업할 수 있는 사람이에요. 팀에서는 계정을 공유하지 않고 접근 권한을 공유해요."
 
 #. Setup wizard title for the sender address and name of outgoing email.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
@@ -44769,7 +44943,7 @@ msgstr "사유"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Why do you want to be a Partner?"
-msgstr ""
+msgstr "왜 Partner가 되고 싶나요?"
 
 #. Link after the date of birth text that opens the help article about why the app asks for a date of birth.
 #: src/features/auth/components/date_of_birth/DateOfBirthGate.tsx
@@ -44922,8 +45096,9 @@ msgid "Withdraw"
 msgstr "신청 철회"
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
 msgid "Withdraw application"
-msgstr ""
+msgstr "신청 철회"
 
 #. Title of the dialog that withdraws from a paid Operator Pass purchase. "Withdraw" means using the consumer right of withdrawal on an Operator Pass purchase for a full refund, before the certificate is delivered or, where the law keeps the right after delivery such as in Brazil, within the days it gives. Never a word for taking money out.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
@@ -45032,7 +45207,7 @@ msgstr "연간 선물"
 #. Name of the yearly Premium plan in the Polar billing section.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Yearly plan"
-msgstr ""
+msgstr "연간 플랜"
 
 #: src/features/app/components/dialogs/components/plutonium/ScheduledSubscriptionChangeDescription.tsx
 msgid "Yearly upgrade scheduled for <0>{pendingChangeDate}</0>."
@@ -45186,6 +45361,11 @@ msgstr "커뮤니티 이름을 마우스 오른쪽 버튼으로 클릭하고 개
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/MessageHistoryThresholdContent.tsx
 msgid "You can also create per-category or per-channel permission overrides to grant <0>{EVERYONE_MENTION}</0> full access to rules or announcement channels, for example."
 msgstr "예를 들어, 카테고리 또는 채널별 권한 재정의를 생성하여 <0>{EVERYONE_MENTION}</0>에게 규칙 또는 공지 채널에 대한 모든 액세스 권한을 부여할 수도 있습니다."
+
+#. placeholder {0}: getFormattedShortDate(reapplyDate)
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "You can apply again from {0}."
+msgstr "{0}부터 다시 신청할 수 있어요."
 
 #: src/features/auth/components/modals/AccountDeleteModal.tsx
 msgid "You can cancel the deletion process within 14 days"
@@ -45648,7 +45828,7 @@ msgstr "{username}님을 차단했습니다. 메시지를 보내려면 차단을
 #. Note in the Polar billing section for lifetime Premium users, who never pay through Polar.
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "You have lifetime Premium. There is nothing to pay or manage here."
-msgstr ""
+msgstr "Lifetime Premium을 가지고 있어요. 여기서 결제하거나 관리할 게 없어요."
 
 #. Short label in the shared app friend selector.
 #: src/features/app/components/shared/FriendSelector.tsx
@@ -45658,7 +45838,7 @@ msgstr "아직 친구가 없습니다"
 #. Notice in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "You have no teams yet. Create one from the portal home to transfer this application."
-msgstr ""
+msgstr "아직 팀이 없어요. 포털 홈에서 팀을 만들면 이 애플리케이션을 이전할 수 있어요."
 
 #. Title of the error modal shown when a self-serve refund is blocked by the cooldown period.
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
@@ -45818,7 +45998,7 @@ msgstr "{paid}을(를) 결제하셨어요. {premiumProductName}을(를) 사용�
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "You removed this application from the directory. Submit again to relist it."
-msgstr ""
+msgstr "이 애플리케이션을 디렉터리에서 삭제했어요. 다시 등록하려면 다시 제출해 주세요."
 
 #. Status in the setup wizard once the administrator has a recovery kit.
 #: src/features/app/components/setup/SetupRecoveryKitStep.tsx
@@ -46288,11 +46468,15 @@ msgstr "신청이 검토 대기 중입니다. 등록 정보를 업데이트하�
 #. Directory status text in the developer portal.
 #: src/features/developers/components/modules/DirectoryModule.tsx
 msgid "Your application is public in the directory."
-msgstr ""
+msgstr "애플리케이션이 디렉터리에 공개되어 있어요."
+
+#: src/features/guild/components/modals/guild_tabs/GuildVerificationTab.tsx
+msgid "Your application is under review. Our team checks every application by hand — this can take a few days."
+msgstr "애플리케이션을 심사 중이에요. 저희 팀이 모든 신청서를 직접 확인해요. 며칠 걸릴 수 있어요."
 
 #: src/features/guild/components/modals/guild_tabs/GuildPartnerTab.tsx
 msgid "Your application is with our team. We'll review it by hand — this can take a few days."
-msgstr ""
+msgstr "애플리케이션을 저희 팀이 확인 중이에요. 직접 심사할게요. 며칠 걸릴 수 있어요."
 
 #. Sentence in the Operator Pass withdrawal dialogs, shown instead of the usual one when the withdrawal ends the last Operator Pass on the account and you have Visionary. The badge is the Operator badge on the profile and the wall listing is the spot on the Operators' wall. #operators is the channel name in Larixy Labs and Visionary is a plan name, keep both as is. Visionary keeps access to #operators under section 13 of the Operator Pass terms.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
@@ -46322,7 +46506,7 @@ msgstr "배지를 불러오지 못했습니다."
 #. Promise item body in the developer portal.
 #: src/features/developers/components/DeveloperListScreen.tsx
 msgid "Your bot works in every server from day one. Verification comes from real activity: 100 servers, no documents."
-msgstr ""
+msgstr "봇은 첫날부터 모든 서버에서 작동해요. 인증은 실제 활동에서 와요: 서버 100개, 서류는 필요 없어요."
 
 #. Toast on the web app when the browser blocks the quick CSS editor window from opening.
 #: src/features/theme_settings/components/QuickCssEditorHost.tsx
@@ -46395,6 +46579,14 @@ msgstr "커뮤니티를 둘러보기에 등록하려면 멤버가 최소 {minMem
 #: src/features/premium/utils/OperatorPassRecognitionMessages.ts
 msgid "Your count includes the passes on your account and the passes you bought and passed on. Paused or ended passes don't count, and you need at least one pass on your account for the badge and the wall."
 msgstr "수에는 계정에 있는 패스와 구매 후 다른 사람에게 양도한 패스가 포함됩니다. 일시 중지되었거나 종료된 패스는 세지 않으며, 배지와 벽에는 계정에 패스가 하나 이상 있어야 합니다."
+
+#. placeholder {0}: creatorSummary.code
+#. placeholder {1}: (creatorSummary.pending_cents / 100).toFixed(2)
+#. placeholder {2}: creatorSummary.attributed_purchases
+#. placeholder {3}: (creatorSummary.total_cents / 100).toFixed(2)
+#: src/features/premium/components/PolarPremiumSection.tsx
+msgid "Your creator code is {0}. Pending balance: US${1} from {2} attributed purchases. Total earned: US${3}. Payouts are manual once your balance reaches US$20."
+msgstr "크리에이터 코드는 {0}예요. 대기 중인 잔액: 귀속 구매 {2}건에서 US${1}. 총 수익: US${3}. 잔액이 US$20에 도달하면 수동으로 지급돼요."
 
 #. Body of the confirmation shown before replacing an existing account recovery kit.
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
@@ -46478,7 +46670,7 @@ msgstr "모든 커뮤니티와 DM에 기본으로 적용되는 입장음입니�
 #. Shown in the invite modal when every friend is already a member of this community.
 #: src/features/invite/components/modals/InviteModal.tsx
 msgid "Your friends are already in this community."
-msgstr ""
+msgstr "친구들이 이미 이 커뮤니티에 있어요."
 
 #. Empty state title in the friends list Online tab when no friends are online. Tone can be friendly.
 #: src/features/channel/components/friends/views/FriendsList.tsx
@@ -46763,7 +46955,7 @@ msgstr "신고가 전송되지 않았습니다. 다시 시도해 주세요."
 #. Label in the developer portal.
 #: src/features/developers/components/modules/TeamsModule.tsx
 msgid "Your role"
-msgstr ""
+msgstr "내 역할"
 
 #. Notice in the developer portal.
 #. Notice in the developer portal.
@@ -46776,7 +46968,7 @@ msgstr ""
 #: src/features/developers/components/modules/InstallModule.tsx
 #: src/features/developers/components/modules/OAuthModule.tsx
 msgid "Your role in the owning team is read-only, so you cannot change these settings."
-msgstr ""
+msgstr "소유 팀에서 내 역할은 읽기 전용이라 이 설정을 바꿀 수 없어요."
 
 #. Video settings note shown when the saved screen share quality is above what this account can send. Resolutions are short labels such as 1440p or Source and rates are whole numbers. FPS is a technical token.
 #: src/features/user/components/modals/tabs/UserVideoTab.tsx
@@ -46861,7 +47053,7 @@ msgstr "구독이 {effectiveDate}에 새로운 가격으로 변경됩니다."
 
 #: src/features/premium/components/PolarPremiumSection.tsx
 msgid "Your subscription stays active until the end of the current billing period. After that, Premium ends and is not renewed."
-msgstr ""
+msgstr "구독은 현재 결제 기간이 끝날 때까지 유효해요. 그 뒤에는 Premium이 종료되고 갱신되지 않아요."
 
 #. Plutonium subscription card line shown to a subscriber on a legacy price whose subscription is already set to cancel. {cancelDate} is a date and {listPriceNewLabel} is a currency amount, both already formatted and localized by code; never write a date or an amount into the translation.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx
@@ -46896,7 +47088,7 @@ msgstr "내 테마"
 #. Card subtitle in the developer portal.
 #: src/features/developers/components/modules/BotModule.tsx
 msgid "Your token is the key to your bot. Keep it secret: anyone with it controls the bot. Regenerating invalidates the old token immediately."
-msgstr ""
+msgstr "토큰은 봇의 열쇠예요. 비밀로 유지하세요. 토큰을 가진 사람은 누구나 봇을 제어할 수 있어요. 다시 만들면 이전 토큰은 바로 무효가 돼요."
 
 #. Tooltip on the disabled Change username button when the sign-in provider sets usernames. Keep the tone plain and specific.
 #: src/features/user/components/modals/tabs/my_profile_tab/MyProfileTabUsernameSection.tsx
@@ -46932,7 +47124,7 @@ msgstr "이 계정으로 {labsName}에 참여하면 Visionary를 통해 #operato
 #. Label of the YouTube link input in the streamer step of the create-community flow.
 #: src/features/guild/components/modals/add_guild_modal/StreamerCreateFields.tsx
 msgid "YouTube channel link"
-msgstr ""
+msgstr "YouTube 채널 링크"
 
 #. Label for the YouTube Data API key field. YouTube Data API is a product name.
 #: src/features/app/components/setup/SetupServicesStep.tsx
