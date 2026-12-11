@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import CreatorCodeState from '@app/features/premium/state/CreatorCodeState';
 import OperatorPassHoldings from '@app/features/premium/state/OperatorPassHoldings';
 import {
 	showsOperatorPassLabsSettings,
@@ -36,6 +37,11 @@ import {
 	PROFILE_CUSTOMIZATION_DESCRIPTOR,
 } from '@app/features/user/utils/UserMessageDescriptors';
 import {msg} from '@lingui/core/macro';
+
+const CREATOR_CODE_SECTION_DESCRIPTOR = msg({
+	message: 'Creator code',
+	comment: 'Settings section label for the creator code, share link and earnings in the Creator tab.',
+});
 
 const AUTHORIZED_APPLICATIONS_DESCRIPTOR = msg({
 	message: 'Authorized applications',
@@ -109,6 +115,14 @@ export const generalSettingsSections = [
 		label: PURCHASED_GIFTS_DESCRIPTOR,
 		keywords: [],
 		isAdvanced: false,
+	},
+	{
+		id: 'creator-code',
+		tabType: 'creator',
+		label: CREATOR_CODE_SECTION_DESCRIPTOR,
+		keywords: [],
+		isAdvanced: false,
+		isVisible: () => CreatorCodeState.hasCode,
 	},
 	{
 		id: 'payment-methods',

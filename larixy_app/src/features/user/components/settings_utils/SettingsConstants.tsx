@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {OPERATOR_PASS_NAME} from '@app/features/app/config/I18nDisplayConstants';
+import CreatorCodeState from '@app/features/premium/state/CreatorCodeState';
 import OperatorPassHoldings from '@app/features/premium/state/OperatorPassHoldings';
 import PremiumState from '@app/features/premium/state/PremiumState';
 import {
@@ -64,6 +65,7 @@ import {
 	type Icon,
 	type IconWeight,
 	KeyboardIcon,
+	MegaphoneIcon,
 	MicrophoneIcon,
 	PaintBrushIcon,
 	PaletteIcon,
@@ -102,6 +104,11 @@ const SUBSCRIPTIONS_DESCRIPTOR = msg({
 	message: 'Subscriptions',
 	comment:
 		'User settings tab under Billing where the user manages a Plutonium subscription, its renewal and cancellation.',
+});
+const CREATOR_DESCRIPTOR = msg({
+	message: 'Creator',
+	comment:
+		'User settings tab under Billing, only shown to accounts with an assigned creator code, with their code, share link and earnings.',
 });
 const PAYMENTS_DESCRIPTOR = msg({
 	message: 'Payments',
@@ -243,6 +250,13 @@ const ALL_TABS_DESCRIPTORS: Array<SettingsTabDescriptor> = [
 		label: GIFTS_AND_CODES_DESCRIPTOR,
 		icon: GiftIcon,
 		isVisible: shouldShowPremiumFeatures,
+	},
+	{
+		type: 'creator',
+		category: 'billing',
+		label: CREATOR_DESCRIPTOR,
+		icon: MegaphoneIcon,
+		isVisible: () => shouldShowPremiumFeatures() && CreatorCodeState.hasCode,
 	},
 	{
 		type: 'payments',

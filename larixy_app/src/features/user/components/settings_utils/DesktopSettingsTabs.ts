@@ -7,6 +7,7 @@ import AdvancedSettingsTab from '@app/features/user/components/modals/tabs/Advan
 import {AppearanceTab} from '@app/features/user/components/modals/tabs/AppearanceTab';
 import ApplicationsTab from '@app/features/user/components/modals/tabs/applications_tab';
 import ChatSettingsTab from '@app/features/user/components/modals/tabs/ChatSettingsTab';
+import CreatorTab from '@app/features/user/components/modals/tabs/CreatorTab';
 import ComponentGalleryTab from '@app/features/user/components/modals/tabs/component_gallery_tab';
 import DesktopSettingsTab from '@app/features/user/components/modals/tabs/DesktopSettingsTab';
 import EmbedDebuggerTab from '@app/features/user/components/modals/tabs/EmbedDebuggerTab';
@@ -32,6 +33,7 @@ const DESKTOP_TAB_COMPONENTS: Partial<Record<UserSettingsTabType, React.Componen
 	subscriptions: SubscriptionsTab,
 	operator_pass: OperatorPassTab,
 	gift_inventory: GiftInventoryTab,
+	creator: CreatorTab,
 	payments: PaymentsTab,
 	privacy_safety: PrivacySafetyTab,
 	authorized_apps: AccountSecurityTab,

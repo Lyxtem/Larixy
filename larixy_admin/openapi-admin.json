@@ -3235,6 +3235,57 @@
 			}
 		},
 		"/admin/creator-codes": {
+			"get": {
+				"operationId": "list_admin_creator_codes",
+				"summary": "List creator codes",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminCreatorCodeListResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Lists every creator code with its owner, commission percent, attributed purchases and pending balance. Requires GIFT_CODES_GENERATE permission.",
+				"security": [{"adminApiKey": []}]
+			},
 			"post": {
 				"operationId": "create_admin_creator_code",
 				"summary": "Create or update a creator code",
@@ -21304,6 +21355,18 @@
 				"required": ["code", "owner_user_id", "commission_percent", "active"],
 				"additionalProperties": false
 			},
+			"AdminCreatorCodeListResponse": {
+				"type": "object",
+				"properties": {
+					"codes": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/AdminCreatorCodeListItem"},
+						"description": "Every creator code with its commission summary"
+					}
+				},
+				"required": ["codes"],
+				"additionalProperties": false
+			},
 			"AdminMessageDeleteRequest": {
 				"type": "object",
 				"properties": {"basis": {"allOf": [{"$ref": "#/components/schemas/MessageDeletionBasis"}]}},
@@ -24891,6 +24954,35 @@
 					}
 				],
 				"description": "Why the message is deleted. To remove a message for breaking a rule, shred it with an enforcement basis instead"
+			},
+			"AdminCreatorCodeListItem": {
+				"type": "object",
+				"properties": {
+					"code": {"type": "string", "description": "The creator code"},
+					"owner_user_id": {"type": "string", "description": "User ID of the creator who owns the code"},
+					"commission_percent": {"type": "number", "description": "Commission percent earned on attributed purchases"},
+					"active": {"type": "boolean", "description": "Whether the code currently attributes purchases"},
+					"attributed_purchases": {"type": "number", "description": "Number of attributed purchases"},
+					"pending_cents": {"type": "number", "description": "Unpaid commission balance in cents"},
+					"paid_cents": {"type": "number", "description": "Commission already paid out, in cents"},
+					"total_cents": {"type": "number", "description": "Total commission earned, in cents"},
+					"payout_eligible": {
+						"type": "boolean",
+						"description": "Whether the pending balance reaches the payout minimum"
+					}
+				},
+				"required": [
+					"code",
+					"owner_user_id",
+					"commission_percent",
+					"active",
+					"attributed_purchases",
+					"pending_cents",
+					"paid_cents",
+					"total_cents",
+					"payout_eligible"
+				],
+				"additionalProperties": false
 			},
 			"DiscoveryAdminPendingApplicationResponse": {
 				"type": "object",

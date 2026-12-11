@@ -12,6 +12,7 @@ pub mod bans;
 pub mod bulk;
 pub mod client;
 pub mod codes;
+pub mod creator_codes;
 pub mod discovery;
 pub mod enforcement;
 pub mod guild_assets;

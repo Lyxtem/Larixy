@@ -8,6 +8,7 @@ pub mod bans;
 mod bans_actions;
 mod billing_actions;
 pub mod codes;
+pub mod creator_codes;
 pub mod discovery;
 pub mod enforcement;
 mod guild_tabs;
@@ -70,6 +71,7 @@ pub fn build_router(config: AdminConfig) -> anyhow::Result<Router> {
         .merge(bans::router())
         .merge(applications::router())
         .merge(codes::router())
+        .merge(creator_codes::router())
         .merge(operator_pass::router().route_layer(from_fn_with_state(state.clone(), hosted_only)))
         .merge(payment_disputes::router())
         .merge(discovery::router())

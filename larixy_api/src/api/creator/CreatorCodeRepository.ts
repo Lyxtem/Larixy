@@ -10,6 +10,9 @@ import type {
 import {CreatorCodes, CreatorCodesByOwner, CreatorCommissions, CreatorCommissionsByOwner} from '@app/api/Tables';
 
 const FETCH_CODE_QUERY = CreatorCodes.selectCql({where: CreatorCodes.where.eq('code'), limit: 1});
+// The creator program is closed and small (approved creators only), so the
+// admin listing scans the whole table instead of paging through an index.
+const LIST_CODES_QUERY = CreatorCodes.selectCql({});
 const FETCH_CODE_BY_OWNER_QUERY = CreatorCodesByOwner.selectCql({
 	columns: ['code'],
 	where: CreatorCodesByOwner.where.eq('owner_user_id'),
@@ -26,6 +29,10 @@ const FETCH_COMMISSIONS_BY_OWNER_QUERY = CreatorCommissionsByOwner.selectCql({
 export class CreatorCodeRepository {
 	async findCode(code: string): Promise<CreatorCodeRow | null> {
 		return fetchOne<CreatorCodeRow>(FETCH_CODE_QUERY, {code});
+	}
+
+	async listCodes(): Promise<Array<CreatorCodeRow>> {
+		return fetchMany<CreatorCodeRow>(LIST_CODES_QUERY, {});
 	}
 
 	async findCodeByOwner(ownerUserId: UserID): Promise<CreatorCodeRow | null> {
