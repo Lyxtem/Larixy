@@ -21565,6 +21565,63 @@
 				"security": [{"sessionToken": []}]
 			}
 		},
+		"/users/@me/creator-code/validate": {
+			"post": {
+				"operationId": "validate_creator_code",
+				"summary": "Validate a creator code",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatorCodeValidationResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Tells the current user whether a typed creator code exists, is active and can attribute their purchase. Own codes are reported separately because they cannot be used by their owner.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidateCreatorCodeRequest"}}}
+				}
+			}
+		},
 		"/users/@me/date-of-birth": {
 			"put": {
 				"operationId": "set_user_date_of_birth",
@@ -35094,6 +35151,28 @@
 					}
 				},
 				"required": ["user", "entry"],
+				"additionalProperties": false
+			},
+			"ValidateCreatorCodeRequest": {
+				"type": "object",
+				"properties": {
+					"code": {"type": "string", "minLength": 1, "maxLength": 32, "description": "Creator code typed by the buyer"}
+				},
+				"required": ["code"]
+			},
+			"CreatorCodeValidationResponse": {
+				"type": "object",
+				"properties": {
+					"valid": {
+						"type": "boolean",
+						"description": "Whether the code exists, is active and can attribute a purchase by this user"
+					},
+					"own_code": {
+						"type": "boolean",
+						"description": "Whether the code belongs to the current user, so it cannot be used"
+					}
+				},
+				"required": ["valid", "own_code"],
 				"additionalProperties": false
 			},
 			"CreatorCodeSummaryResponseNullable": {

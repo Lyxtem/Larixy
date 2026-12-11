@@ -562,3 +562,14 @@ export const CreatorCodeResponseNullable = CreatorCodeResponse.nullable();
 export const MarkCreatorCodePaidResponse = z.object({
 	marked_paid: z.number().describe('Number of pending commissions marked as paid'),
 });
+
+export const ValidateCreatorCodeRequest = z.object({
+	code: z.string().min(1).max(32).describe('Creator code typed by the buyer'),
+});
+
+export const CreatorCodeValidationResponse = z.object({
+	valid: z.boolean().describe('Whether the code exists, is active and can attribute a purchase by this user'),
+	own_code: z.boolean().describe('Whether the code belongs to the current user, so it cannot be used'),
+});
+
+export type CreatorCodeValidationResponse = z.infer<typeof CreatorCodeValidationResponse>;
