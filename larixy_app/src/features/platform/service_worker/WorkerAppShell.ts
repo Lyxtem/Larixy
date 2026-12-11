@@ -108,18 +108,13 @@ export async function fetchAppShellNavigation(
 	request: Request,
 	keepAlive: (work: Promise<unknown>) => void,
 ): Promise<Response> {
-	const cached = servesSignedInShell(new URL(request.url).pathname)
-		? await readAppShell(runtime).catch(() => undefined)
-		: undefined;
-	if (cached) {
-		keepAlive(
-			runtime
-				.fetch(shellRequest(runtime, APP_SHELL_SEED_PATH, 'no-cache', 'low'))
-				.then((response) => storeAppShell(runtime, response))
-				.catch(() => undefined),
-		);
-		return cached;
-	}
+	// Network-first (with the cached shell as slow/offline fallback) instead
+	// of serving the cached shell immediately: a cached shell from the
+	// previous build boots fine from precache, but its lazy chunks are not
+	// precached and the server only serves the current build's assets, so
+	// the first lazy load (e.g. opening settings) 404s until a manual
+	// reload. Fetching the shell fresh on entry keeps shell and chunks on
+	// the same build whenever the network answers in time.
 	return fetchNetworkShell(runtime, request, keepAlive);
 }
 
