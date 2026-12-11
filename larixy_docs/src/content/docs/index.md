@@ -13,7 +13,7 @@ Welcome to the Larixy Developer Documentation. You can build bots, applications,
 | --- | --- |
 | [HTTP API](/http-api/) | Read and change users, guilds, channels and messages |
 | [Gateway](/gateway/overview/) | Receive [events](/gateway/events/) over a WebSocket connection |
-| [Bots and SDK](/bots/your-first-bot/) | Create a bot and build it with the official TypeScript SDK |
+| [Bots and SDK](/bots/your-first-bot/) | Create a bot and build it with the official TypeScript, Python or JavaScript SDK |
 | [Voice](/voice/) | Join voice calls and stream audio/video |
 | [Media Proxy](/media-proxy/overview/) | Load media and upload files |
 | [Downloads](/downloads/overview/) | Download desktop builds |
@@ -47,3 +47,4 @@ GET https://example.com/.well-known/larixy
 ```
 
 Bots, libraries and third-party clients send requests to `endpoints.api_public` from the [endpoints object](/http-api/instance/#instance-endpoints-object) followed by a `/v1` path, such as `/v1/users/@me`. Connect to the Gateway at `endpoints.gateway`. Don't build base URLs from the origin or hard-code Larixy domains. Send credentials in the `Authorization` header as described in [Authentication](/authentication/).
+
