@@ -139,7 +139,7 @@
 	"profile_badge.premium_lifetime": "{premium_name} doživotně",
 	"profile_badge.premium_since": "Předplatitel {premium_name} od {since_date}",
 	"profile_badge.staff": "Tým {product_name}",
-	"profile_badge.verified": "",
+	"profile_badge.verified": "{product_name} — ověřeno",
 	"profile_badge.visionary": "{product_name} Visionary",
 	"profile_badge.visionary_number": "Visionary ID {number}",
 	"profile_badge.visionary_since": "{product_name} Visionary od {since_date}",

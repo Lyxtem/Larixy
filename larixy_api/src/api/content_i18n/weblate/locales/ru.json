@@ -139,7 +139,7 @@
 	"profile_badge.premium_lifetime": "{premium_name} навсегда",
 	"profile_badge.premium_since": "Подписчик {premium_name} с {since_date}",
 	"profile_badge.staff": "Сотрудник {product_name}",
-	"profile_badge.verified": "",
+	"profile_badge.verified": "{product_name} — верифицировано",
 	"profile_badge.visionary": "Visionary {product_name}",
 	"profile_badge.visionary_number": "Visionary ID {number}",
 	"profile_badge.visionary_since": "Visionary {product_name} с {since_date}",

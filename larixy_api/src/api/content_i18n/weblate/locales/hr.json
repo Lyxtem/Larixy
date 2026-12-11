@@ -139,7 +139,7 @@
 	"profile_badge.premium_lifetime": "{premium_name} doživotno",
 	"profile_badge.premium_since": "Pretplatnik na {premium_name} od {since_date}",
 	"profile_badge.staff": "Osoblje {product_name}a",
-	"profile_badge.verified": "",
+	"profile_badge.verified": "{product_name} verificirano",
 	"profile_badge.visionary": "{product_name} Visionary",
 	"profile_badge.visionary_number": "Visionary ID {number}",
 	"profile_badge.visionary_since": "{product_name} Visionary od {since_date}",

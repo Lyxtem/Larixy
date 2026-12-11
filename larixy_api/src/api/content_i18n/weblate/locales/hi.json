@@ -139,7 +139,7 @@
 	"profile_badge.premium_lifetime": "आजीवन {premium_name}",
 	"profile_badge.premium_since": "{since_date} से {premium_name} सब्सक्राइबर",
 	"profile_badge.staff": "{product_name} स्टाफ़",
-	"profile_badge.verified": "",
+	"profile_badge.verified": "{product_name} Verified",
 	"profile_badge.visionary": "{product_name} Visionary",
 	"profile_badge.visionary_number": "Visionary ID {number}",
 	"profile_badge.visionary_since": "{product_name} Visionary, {since_date} से",
