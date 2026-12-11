@@ -157,7 +157,11 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 	}, [handleCancelPolarSubscription]);
 	if (!currentUser) return null;
 	const premiumState = loadedPremiumStateFor(PremiumState, currentUser);
-	if (premiumState?.effective.self_hosted || premiumState?.effective.bot) return null;
+	// Self-hosted instances can still sell through Polar (the official
+	// instance does), so the section hides only when Polar is not
+	// available at all, never just for being self-hosted.
+	if (premiumState?.effective.bot) return null;
+	if (premiumState && !premiumState.polar.available) return null;
 	const subscriptionProvider = premiumState?.subscription_provider ?? null;
 	const premiumType = currentUser.premiumType;
 	const isLifetime = premiumType === UserPremiumTypes.LIFETIME;
