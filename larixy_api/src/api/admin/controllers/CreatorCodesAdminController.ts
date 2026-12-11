@@ -9,22 +9,13 @@ import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {AdminACLs} from '@larixy/constants/src/AdminACLs';
-import {z} from 'zod';
-
-const CreateCreatorCodeRequest = z.object({
-	code: z.string().min(3).max(32),
-	owner_user_id: z.string().regex(/^\d+$/),
-	commission_percent: z.number().int().min(1).max(100).optional(),
-});
-
-const CreatorCodeParam = z.object({code: z.string().min(3).max(32)});
-
-const CreatorCodeResponse = z.object({
-	code: z.string(),
-	owner_user_id: z.string(),
-	commission_percent: z.number(),
-	active: z.boolean(),
-});
+import {
+	CreateCreatorCodeRequest,
+	CreatorCodeParam,
+	CreatorCodeResponse,
+	CreatorCodeResponseNullable,
+	MarkCreatorCodePaidResponse,
+} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 
 /**
  * Admin management for the closed creator-code program. Reuses the
@@ -78,7 +69,7 @@ export function CreatorCodesAdminController(app: HonoApp) {
 			operationId: 'deactivate_admin_creator_code',
 			summary: 'Deactivate a creator code',
 			description: 'Stops a creator code from attributing new purchases. Requires GIFT_CODES_GENERATE permission.',
-			responseSchema: CreatorCodeResponse.nullable(),
+			responseSchema: CreatorCodeResponseNullable,
 			statusCode: 200,
 			security: 'adminApiKey',
 			tags: 'Admin',
@@ -112,7 +103,7 @@ export function CreatorCodesAdminController(app: HonoApp) {
 			summary: 'Mark creator commissions paid',
 			description:
 				'Marks every pending commission of a creator code as paid after a manual payout. Requires GIFT_CODES_GENERATE permission.',
-			responseSchema: z.object({marked_paid: z.number()}),
+			responseSchema: MarkCreatorCodePaidResponse,
 			statusCode: 200,
 			security: 'adminApiKey',
 			tags: 'Admin',

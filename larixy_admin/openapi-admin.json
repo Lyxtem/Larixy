@@ -3234,6 +3234,187 @@
 				}
 			}
 		},
+		"/admin/creator-codes": {
+			"post": {
+				"operationId": "create_admin_creator_code",
+				"summary": "Create or update a creator code",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatorCodeResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a creator code for an approved creator account, or updates its owner and commission percent. Requires GIFT_CODES_GENERATE permission.",
+				"security": [{"adminApiKey": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreateCreatorCodeRequest"}}}
+				}
+			}
+		},
+		"/admin/creator-codes/{code}/deactivate": {
+			"post": {
+				"operationId": "deactivate_admin_creator_code",
+				"summary": "Deactivate a creator code",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatorCodeResponseNullable"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Stops a creator code from attributing new purchases. Requires GIFT_CODES_GENERATE permission.",
+				"security": [{"adminApiKey": []}],
+				"parameters": [
+					{
+						"name": "code",
+						"in": "path",
+						"required": true,
+						"schema": {"type": "string", "minLength": 3, "maxLength": 32, "description": "Creator code"},
+						"description": "Creator code"
+					}
+				]
+			}
+		},
+		"/admin/creator-codes/{code}/mark-paid": {
+			"post": {
+				"operationId": "mark_admin_creator_code_paid",
+				"summary": "Mark creator commissions paid",
+				"tags": ["Admin"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/MarkCreatorCodePaidResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Marks every pending commission of a creator code as paid after a manual payout. Requires GIFT_CODES_GENERATE permission.",
+				"security": [{"adminApiKey": []}],
+				"parameters": [
+					{
+						"name": "code",
+						"in": "path",
+						"required": true,
+						"schema": {"type": "string", "minLength": 3, "maxLength": 32, "description": "Creator code"},
+						"description": "Creator code"
+					}
+				]
+			}
+		},
 		"/admin/discovery/applications": {
 			"get": {
 				"operationId": "list_admin_discovery_applications",
@@ -21068,6 +21249,60 @@
 			"DiscoveryAdminPendingApplicationListResponse": {
 				"type": "array",
 				"items": {"$ref": "#/components/schemas/DiscoveryAdminPendingApplicationResponse"}
+			},
+			"MarkCreatorCodePaidResponse": {
+				"type": "object",
+				"properties": {
+					"marked_paid": {"type": "number", "description": "Number of pending commissions marked as paid"}
+				},
+				"required": ["marked_paid"],
+				"additionalProperties": false
+			},
+			"CreatorCodeResponseNullable": {
+				"nullable": true,
+				"type": "object",
+				"properties": {
+					"code": {"type": "string", "description": "The creator code"},
+					"owner_user_id": {"type": "string", "description": "User ID of the creator who owns the code"},
+					"commission_percent": {"type": "number", "description": "Commission percent earned on attributed purchases"},
+					"active": {"type": "boolean", "description": "Whether the code currently attributes purchases"}
+				},
+				"required": ["code", "owner_user_id", "commission_percent", "active"],
+				"additionalProperties": false
+			},
+			"CreateCreatorCodeRequest": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 32,
+						"description": "Creator code, normalized to uppercase"
+					},
+					"owner_user_id": {
+						"type": "string",
+						"pattern": "^\\d+$",
+						"description": "User ID of the approved creator who owns the code"
+					},
+					"commission_percent": {
+						"description": "Commission percent; defaults to 40",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 100
+					}
+				},
+				"required": ["code", "owner_user_id"]
+			},
+			"CreatorCodeResponse": {
+				"type": "object",
+				"properties": {
+					"code": {"type": "string", "description": "The creator code"},
+					"owner_user_id": {"type": "string", "description": "User ID of the creator who owns the code"},
+					"commission_percent": {"type": "number", "description": "Commission percent earned on attributed purchases"},
+					"active": {"type": "boolean", "description": "Whether the code currently attributes purchases"}
+				},
+				"required": ["code", "owner_user_id", "commission_percent", "active"],
+				"additionalProperties": false
 			},
 			"AdminMessageDeleteRequest": {
 				"type": "object",

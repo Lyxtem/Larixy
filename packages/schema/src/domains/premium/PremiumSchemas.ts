@@ -537,3 +537,28 @@ export const CreatorCodeSummaryResponse = z.object({
 });
 
 export type CreatorCodeSummaryResponse = z.infer<typeof CreatorCodeSummaryResponse>;
+
+export const CreatorCodeSummaryResponseNullable = CreatorCodeSummaryResponse.nullable();
+
+export const CreateCreatorCodeRequest = z.object({
+	code: z.string().min(3).max(32).describe('Creator code, normalized to uppercase'),
+	owner_user_id: z.string().regex(/^\d+$/).describe('User ID of the approved creator who owns the code'),
+	commission_percent: z.number().int().min(1).max(100).optional().describe('Commission percent; defaults to 40'),
+});
+
+export const CreatorCodeParam = z.object({
+	code: z.string().min(3).max(32).describe('Creator code'),
+});
+
+export const CreatorCodeResponse = z.object({
+	code: z.string().describe('The creator code'),
+	owner_user_id: z.string().describe('User ID of the creator who owns the code'),
+	commission_percent: z.number().describe('Commission percent earned on attributed purchases'),
+	active: z.boolean().describe('Whether the code currently attributes purchases'),
+});
+
+export const CreatorCodeResponseNullable = CreatorCodeResponse.nullable();
+
+export const MarkCreatorCodePaidResponse = z.object({
+	marked_paid: z.number().describe('Number of pending commissions marked as paid'),
+});

@@ -9,7 +9,7 @@ import {Validator} from '@app/api/Validator';
 import {
 	CreatePolarCheckoutRequest,
 	CreatePolarGiftCheckoutRequest,
-	CreatorCodeSummaryResponse,
+	CreatorCodeSummaryResponseNullable,
 	UrlResponse,
 	WebhookReceivedResponse,
 } from '@larixy/schema/src/domains/premium/PremiumSchemas';
@@ -136,7 +136,7 @@ export function PolarController(app: HonoApp) {
 			summary: 'Get own creator code summary',
 			description:
 				'Returns the creator code owned by the current user with its commission balance, or null when the account has no creator code. Payouts are manual and coordinated with the instance team once the balance reaches the minimum.',
-			responseSchema: CreatorCodeSummaryResponse.nullable(),
+			responseSchema: CreatorCodeSummaryResponseNullable,
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
 			tags: 'Premium',
