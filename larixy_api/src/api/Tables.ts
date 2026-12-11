@@ -313,6 +313,16 @@ import {
 	type PolarWebhookEventRow,
 } from '@app/api/database/types/PolarTypes';
 import {
+	CREATOR_CODE_BY_OWNER_COLUMNS,
+	CREATOR_CODE_COLUMNS,
+	CREATOR_COMMISSION_BY_OWNER_COLUMNS,
+	CREATOR_COMMISSION_COLUMNS,
+	type CreatorCodeByOwnerRow,
+	type CreatorCodeRow,
+	type CreatorCommissionByOwnerRow,
+	type CreatorCommissionRow,
+} from '@app/api/database/types/CreatorCodeTypes';
+import {
 	DSA_REPORT_EMAIL_VERIFICATION_COLUMNS,
 	DSA_REPORT_TICKET_COLUMNS,
 	type DSAReportEmailVerificationRow,
@@ -1047,6 +1057,35 @@ export const PolarWebhookEvents = defineTable<PolarWebhookEventRow, 'event_id'>(
 	primaryKey: ['event_id'],
 	defaultTtlSeconds: 2_592_000,
 });
+export const CreatorCodes = defineTable<CreatorCodeRow, 'code'>({
+	name: 'creator_codes',
+	columns: CREATOR_CODE_COLUMNS,
+	primaryKey: ['code'],
+});
+
+export const CreatorCodesByOwner = defineTable<CreatorCodeByOwnerRow, 'owner_user_id'>({
+	name: 'creator_codes_by_owner',
+	columns: CREATOR_CODE_BY_OWNER_COLUMNS,
+	primaryKey: ['owner_user_id'],
+});
+
+export const CreatorCommissions = defineTable<CreatorCommissionRow, 'order_id'>({
+	name: 'creator_commissions',
+	columns: CREATOR_COMMISSION_COLUMNS,
+	primaryKey: ['order_id'],
+});
+
+export const CreatorCommissionsByOwner = defineTable<
+	CreatorCommissionByOwnerRow,
+	'owner_user_id' | 'order_id',
+	'owner_user_id'
+>({
+	name: 'creator_commissions_by_owner',
+	columns: CREATOR_COMMISSION_BY_OWNER_COLUMNS,
+	primaryKey: ['owner_user_id', 'order_id'],
+	partitionKey: ['owner_user_id'],
+});
+
 export const StorePurchases = defineTable<StorePurchaseRow, 'store_key'>({
 	name: 'store_purchases',
 	columns: STORE_PURCHASE_COLUMNS,

@@ -32,6 +32,13 @@ export const CreatePolarCheckoutRequest = z.object({
 	billing_cycle: BillingCycleSchema.optional().describe(
 		'Billing cycle of the Polar premium plan to check out; omit to check out the default plan (the monthly plan, or the yearly plan when no monthly plan is configured)',
 	),
+	creator_code: z
+		.string()
+		.max(32)
+		.optional()
+		.describe(
+			'Optional creator code; when valid and active the purchase is attributed to that creator and a first Premium purchase gets the creator discount',
+		),
 	plan: z
 		.enum(['promo'])
 		.optional()
@@ -517,3 +524,16 @@ export const SelfServeRefundResponse = z.object({
 });
 
 export type SelfServeRefundResponse = z.infer<typeof SelfServeRefundResponse>;
+
+export const CreatorCodeSummaryResponse = z.object({
+	code: z.string().describe('The creator code owned by the current user'),
+	active: z.boolean().describe('Whether the code currently attributes purchases'),
+	commission_percent: z.number().describe('Commission percent earned on attributed purchases'),
+	pending_cents: z.number().describe('Unpaid commission balance in cents'),
+	paid_cents: z.number().describe('Commission already paid out, in cents'),
+	total_cents: z.number().describe('Total commission earned, in cents'),
+	attributed_purchases: z.number().describe('Number of attributed purchases'),
+	payout_eligible: z.boolean().describe('Whether the pending balance reaches the payout minimum'),
+});
+
+export type CreatorCodeSummaryResponse = z.infer<typeof CreatorCodeSummaryResponse>;

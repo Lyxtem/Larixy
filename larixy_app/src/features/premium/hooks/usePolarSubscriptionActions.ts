@@ -44,11 +44,11 @@ export function usePolarSubscriptionActions(countryCode?: string) {
 	const [loadingPortal, setLoadingPortal] = useState(false);
 
 	const handleStartPolarCheckout = useCallback(
-		async (billingCycle: 'monthly' | 'yearly') => {
+		async (billingCycle: 'monthly' | 'yearly', creatorCode?: string) => {
 			if (loadingCheckout) return;
 			setLoadingCheckout(true);
 			try {
-				const url = await PolarCommands.createPolarCheckoutSession(billingCycle);
+				const url = await PolarCommands.createPolarCheckoutSession(billingCycle, creatorCode);
 				await openExternalUrl(url);
 			} catch (error) {
 				logger.error('Failed to start Polar checkout', error);

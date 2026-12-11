@@ -11,6 +11,7 @@ import {BanAdminController} from '@app/api/admin/controllers/BanAdminController'
 import {BillingDocumentAdminController} from '@app/api/admin/controllers/BillingDocumentAdminController';
 import {BulkAdminController} from '@app/api/admin/controllers/BulkAdminController';
 import {CodesAdminController} from '@app/api/admin/controllers/CodesAdminController';
+import {CreatorCodesAdminController} from '@app/api/admin/controllers/CreatorCodesAdminController';
 import {DiscoveryAdminController} from '@app/api/admin/controllers/DiscoveryAdminController';
 import {PartnerProgramAdminController} from '@app/api/admin/controllers/PartnerProgramAdminController';
 import {VerificationAdminController} from '@app/api/admin/controllers/VerificationAdminController';
@@ -46,6 +47,7 @@ export function registerAdminControllers(app: HonoApp) {
 	OperatorPassAdminController(app);
 	PaymentDisputeAdminController(app);
 	CodesAdminController(app);
+	CreatorCodesAdminController(app);
 	GuildAdminController(app);
 	ThreadAdminController(app);
 	AssetAdminController(app);

@@ -9,6 +9,7 @@ import {Validator} from '@app/api/Validator';
 import {
 	CreatePolarCheckoutRequest,
 	CreatePolarGiftCheckoutRequest,
+	CreatorCodeSummaryResponse,
 	UrlResponse,
 	WebhookReceivedResponse,
 } from '@larixy/schema/src/domains/premium/PremiumSchemas';
@@ -55,8 +56,8 @@ export function PolarController(app: HonoApp) {
 		}),
 		Validator('json', CreatePolarCheckoutRequest),
 		async (ctx) => {
-			const {billing_cycle: billingCycle, plan} = ctx.req.valid('json');
-			const url = await ctx.get('polarService').createCheckoutSession(ctx.get('user'), plan ?? billingCycle);
+			const {billing_cycle: billingCycle, plan, creator_code: creatorCode} = ctx.req.valid('json');
+			const url = await ctx.get('polarService').createCheckoutSession(ctx.get('user'), plan ?? billingCycle, creatorCode);
 			return ctx.json({url});
 		},
 	);
@@ -122,6 +123,39 @@ export function PolarController(app: HonoApp) {
 		async (ctx) => {
 			const url = await ctx.get('polarService').createCustomerPortalSession(ctx.get('user'));
 			return ctx.json({url});
+		},
+	);
+
+	app.get(
+		'/users/@me/creator-code',
+		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'get_own_creator_code',
+			summary: 'Get own creator code summary',
+			description:
+				'Returns the creator code owned by the current user with its commission balance, or null when the account has no creator code. Payouts are manual and coordinated with the instance team once the balance reaches the minimum.',
+			responseSchema: CreatorCodeSummaryResponse.nullable(),
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		async (ctx) => {
+			const summary = await ctx.get('creatorCodeService').summaryForOwner(ctx.get('user').id);
+			if (!summary) {
+				return ctx.json(null);
+			}
+			return ctx.json({
+				code: summary.code,
+				active: summary.active,
+				commission_percent: summary.commission_percent,
+				pending_cents: summary.summary.pending_cents,
+				paid_cents: summary.summary.paid_cents,
+				total_cents: summary.summary.total_cents,
+				attributed_purchases: summary.summary.attributed_purchases,
+				payout_eligible: summary.summary.payout_eligible,
+			});
 		},
 	);
 }

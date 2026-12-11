@@ -83,6 +83,7 @@ export class PolarClient {
 		customerName?: string;
 		metadata: Record<string, string>;
 		successUrl: string;
+		discountId?: string;
 	}): Promise<PolarCheckoutSessionResponse> {
 		return this.request<PolarCheckoutSessionResponse>('POST', '/v1/checkouts/', {
 			products: [params.productId],
@@ -91,6 +92,27 @@ export class PolarClient {
 			...(params.customerName ? {customer_name: params.customerName} : {}),
 			metadata: params.metadata,
 			success_url: params.successUrl,
+			...(params.discountId ? {discount_id: params.discountId} : {}),
+		});
+	}
+
+	/**
+	 * Creates a percentage discount applied once (first invoice only),
+	 * with no customer-facing code: it can only be attached through the
+	 * API. Used for the creator-code first-purchase discount.
+	 */
+	async createPercentageDiscountOnce(params: {
+		name: string;
+		basisPoints: number;
+		productIds: Array<string>;
+	}): Promise<{id: string}> {
+		return this.request<{id: string}>('POST', '/v1/discounts/', {
+			name: params.name,
+			type: 'percentage',
+			basis_points: params.basisPoints,
+			duration: 'once',
+			max_redemptions_per_customer: 1,
+			products: params.productIds,
 		});
 	}
 

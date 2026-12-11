@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type {UserID} from '@app/api/BrandedTypes';
+import {BatchBuilder, fetchMany, fetchOne} from '@app/api/database/CassandraQueryExecution';
+import type {
+	CreatorCodeByOwnerRow,
+	CreatorCodeRow,
+	CreatorCommissionRow,
+} from '@app/api/database/types/CreatorCodeTypes';
+import {CreatorCodes, CreatorCodesByOwner, CreatorCommissions, CreatorCommissionsByOwner} from '@app/api/Tables';
+
+const FETCH_CODE_QUERY = CreatorCodes.selectCql({where: CreatorCodes.where.eq('code'), limit: 1});
+const FETCH_CODE_BY_OWNER_QUERY = CreatorCodesByOwner.selectCql({
+	columns: ['code'],
+	where: CreatorCodesByOwner.where.eq('owner_user_id'),
+	limit: 1,
+});
+const FETCH_COMMISSION_QUERY = CreatorCommissions.selectCql({
+	where: CreatorCommissions.where.eq('order_id'),
+	limit: 1,
+});
+const FETCH_COMMISSIONS_BY_OWNER_QUERY = CreatorCommissionsByOwner.selectCql({
+	where: CreatorCommissionsByOwner.where.eq('owner_user_id'),
+});
+
+export class CreatorCodeRepository {
+	async findCode(code: string): Promise<CreatorCodeRow | null> {
+		return fetchOne<CreatorCodeRow>(FETCH_CODE_QUERY, {code});
+	}
+
+	async findCodeByOwner(ownerUserId: UserID): Promise<CreatorCodeRow | null> {
+		const link = await fetchOne<Pick<CreatorCodeByOwnerRow, 'code'>>(FETCH_CODE_BY_OWNER_QUERY, {
+			owner_user_id: ownerUserId,
+		});
+		return link ? this.findCode(link.code) : null;
+	}
+
+	async upsertCode(row: CreatorCodeRow): Promise<void> {
+		const batch = new BatchBuilder();
+		batch.addPrepared(CreatorCodes.insert(row));
+		batch.addPrepared(CreatorCodesByOwner.upsertAll({owner_user_id: row.owner_user_id, code: row.code}));
+		await batch.execute();
+	}
+
+	async findCommission(orderId: string): Promise<CreatorCommissionRow | null> {
+		return fetchOne<CreatorCommissionRow>(FETCH_COMMISSION_QUERY, {order_id: orderId});
+	}
+
+	async listCommissionsByOwner(ownerUserId: UserID): Promise<Array<CreatorCommissionRow>> {
+		return fetchMany<CreatorCommissionRow>(FETCH_COMMISSIONS_BY_OWNER_QUERY, {owner_user_id: ownerUserId});
+	}
+
+	/** Writes both the by-order row (idempotency key) and the by-owner listing row. */
+	async upsertCommission(row: CreatorCommissionRow): Promise<void> {
+		const batch = new BatchBuilder();
+		batch.addPrepared(CreatorCommissions.insert(row));
+		batch.addPrepared(CreatorCommissionsByOwner.insert(row));
+		await batch.execute();
+	}
+}

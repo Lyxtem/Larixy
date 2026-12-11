@@ -23,12 +23,16 @@ import {
 	type PolarCustomerSessionResponse,
 	type PolarSubscriptionResponse,
 } from './PolarClient';
+import {CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT, isDiscountEligible} from '@app/api/creator/CreatorCodeLogic';
+import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
+import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import {PolarPremiumService} from './PolarPremiumService';
 import type {PolarRepository} from './PolarRepository';
 import {verifyPolarWebhookSignature} from './PolarWebhookSignature';
 
 const POLAR_USER_ID_METADATA_KEY = 'larixy_user_id';
 const POLAR_GIFT_DURATION_METADATA_KEY = 'larixy_gift_duration_months';
+const POLAR_CREATOR_CODE_METADATA_KEY = 'larixy_creator_code';
 
 // The promo product is a one-time purchase that grants this many calendar
 // months of premium from the moment the order is paid.
@@ -133,11 +137,12 @@ export class PolarService {
 		private gatewayService: IGatewayService,
 		private instanceConfigRepository: InstanceConfigRepository,
 		private polarRepository: PolarRepository,
+		private creatorCodeService: CreatorCodeService = new CreatorCodeService(new CreatorCodeRepository()),
 	) {
 		this.premiumService = new PolarPremiumService(userRepository, gatewayService);
 	}
 
-	async createCheckoutSession(user: User, plan?: PolarCheckoutPlan): Promise<string> {
+	async createCheckoutSession(user: User, plan?: PolarCheckoutPlan, creatorCode?: string): Promise<string> {
 		const config = await this.requireAvailableConfig();
 		// An explicit plan checks out exactly that plan's product and
 		// fails when it is not configured: a subscription cycle, or the
@@ -161,14 +166,53 @@ export class PolarService {
 		}
 		const link = await this.polarRepository.findLinkByUser(user.id);
 		const client = new PolarClient(config.accessToken, config.testMode);
+		// Creator code attribution: only a code that exists and is active
+		// is carried into checkout metadata. The 10% discount applies to
+		// the first Premium purchase only, never on the promo; Polar
+		// duration 'once' keeps it off renewals.
+		const codeRow = creatorCode ? await this.creatorCodeService.resolveActiveCode(creatorCode) : null;
+		let discountId: string | undefined;
+		if (
+			codeRow &&
+			isDiscountEligible({
+				plan,
+				hasEverPurchased: user.hasEverPurchased,
+				ownerUserId: codeRow.owner_user_id.toString(),
+				buyerUserId: user.id.toString(),
+			})
+		) {
+			discountId = codeRow.polar_discount_id ?? undefined;
+			if (!discountId) {
+				try {
+					const discount = await client.createPercentageDiscountOnce({
+						name: `Creator code ${codeRow.code}`,
+						basisPoints: CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT * 100,
+						productIds: [config.monthlyProductId, config.yearlyProductId].filter(
+							(id): id is string => id !== null,
+						),
+					});
+					discountId = discount.id;
+					await this.creatorCodeService.rememberPolarDiscountId(codeRow, discount.id);
+				} catch (error) {
+					// Attribution and commission still work without the
+					// discount; a missing discounts:write scope on the
+					// Polar token must not block checkout.
+					Logger.error({error, code: codeRow.code}, 'Polar creator discount could not be created');
+				}
+			}
+		}
 		const session: PolarCheckoutSessionResponse = await client.createCheckoutSession({
 			productId,
 			customerId: link?.polar_customer_id ?? undefined,
 			externalCustomerId: user.id.toString(),
 			customerEmail: user.email ?? undefined,
 			customerName: user.globalName ?? user.username,
-			metadata: {[POLAR_USER_ID_METADATA_KEY]: user.id.toString()},
+			metadata: {
+				[POLAR_USER_ID_METADATA_KEY]: user.id.toString(),
+				...(codeRow ? {[POLAR_CREATOR_CODE_METADATA_KEY]: codeRow.code} : {}),
+			},
 			successUrl: `${Config.endpoints.webApp}/premium-callback?status=success`,
+			discountId,
 		});
 		return session.url;
 	}
@@ -290,9 +334,15 @@ export class PolarService {
 
 	private async processEvent(event: PolarWebhookEvent, products: PolarProductIds): Promise<void> {
 		const data = event.data ?? {};
-		if (event.type.startsWith('order.')) {
+		if (event.type.startsWith('order.') || event.type.startsWith('refund.')) {
 			if (event.type === 'order.paid') {
+				await this.recordCreatorCommission(data);
 				await this.handlePaidOrder(data, products);
+			} else if (event.type === 'order.refunded' || event.type === 'refund.created') {
+				const orderId = readString(data.order_id) ?? readString(data.id);
+				if (orderId) {
+					await this.creatorCodeService.reverseCommissionForOrder(orderId);
+				}
 			} else {
 				Logger.info(
 					{subscriptionId: readString(data.subscription_id), orderId: readString(data.id)},
@@ -486,6 +536,31 @@ export class PolarService {
 			link = await this.polarRepository.findLinkByUser(userId);
 		}
 		return {userId, link};
+	}
+
+	private async recordCreatorCommission(data: Record<string, unknown>): Promise<void> {
+		const orderId = readString(data.id);
+		const metadata = data.metadata;
+		const rawCode =
+			metadata !== null && typeof metadata === 'object'
+				? readString((metadata as Record<string, unknown>)[POLAR_CREATOR_CODE_METADATA_KEY])
+				: null;
+		if (!orderId || !rawCode) {
+			return;
+		}
+		const resolved = await this.resolveLinkedUser(data, readString(data.subscription_id));
+		if (!resolved) {
+			return;
+		}
+		const amountRaw = data.amount ?? data.total_amount ?? data.net_amount;
+		const amountCents = typeof amountRaw === 'number' ? Math.round(amountRaw) : 0;
+		await this.creatorCodeService.recordCommissionForPaidOrder({
+			orderId,
+			rawCode,
+			buyerUserId: resolved.userId,
+			amountCents,
+			currency: readString(data.currency) ?? 'usd',
+		});
 	}
 
 	/**

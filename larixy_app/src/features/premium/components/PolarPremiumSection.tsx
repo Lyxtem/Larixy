@@ -5,6 +5,7 @@ import {SettingsSection} from '@app/features/app/components/dialogs/shared/Setti
 import GeoIP from '@app/features/app/state/GeoIP';
 import styles from '@app/features/premium/components/PolarPremiumSection.module.css';
 import {resolvePurchaseBlockedNote} from '@app/features/premium/components/plutonium_page/PlutoniumPagePurchases';
+import * as PolarCommands from '@app/features/premium/commands/PolarCommands';
 import {usePolarSubscriptionActions} from '@app/features/premium/hooks/usePolarSubscriptionActions';
 import {usePurchaseAccountGate} from '@app/features/premium/hooks/usePurchaseAccountGate';
 import PremiumState from '@app/features/premium/state/PremiumState';
@@ -19,8 +20,9 @@ import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
+import type {CreatorCodeSummaryResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import type React from 'react';
-import {useCallback} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 
 const SECTION_TITLE_DESCRIPTOR = msg({
 	message: 'Polar billing',
@@ -95,6 +97,30 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		handleOpenPolarCustomerPortal,
 	} = usePolarSubscriptionActions(countryCode);
 	const accountGate = usePurchaseAccountGate();
+	const [creatorCode, setCreatorCode] = useState<string>(() => {
+		try {
+			const fromLink = new URLSearchParams(window.location.search).get('creador');
+			if (fromLink) {
+				window.localStorage.setItem('larixy_creator_code', fromLink);
+				return fromLink;
+			}
+			return window.localStorage.getItem('larixy_creator_code') ?? '';
+		} catch {
+			return '';
+		}
+	});
+	const [creatorSummary, setCreatorSummary] = useState<CreatorCodeSummaryResponse | null>(null);
+	useEffect(() => {
+		let cancelled = false;
+		PolarCommands.fetchCreatorCodeSummary()
+			.then((summary) => {
+				if (!cancelled) setCreatorSummary(summary);
+			})
+			.catch(() => undefined);
+		return () => {
+			cancelled = true;
+		};
+	}, []);
 	const handleCancelSubscriptionConfirmed = useCallback(() => {
 		ModalCommands.push(
 			modal(() => (
@@ -208,6 +234,15 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 				<p className={styles.note}>
 					<Trans>Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page.</Trans>
 				</p>
+				<label className={styles.note}>
+					<Trans>Creator code (optional). A valid code gives you 10% off your first Premium purchase.</Trans>
+					<input
+						value={creatorCode}
+						onChange={(event) => setCreatorCode(event.target.value)}
+						maxLength={32}
+						data-flx="user.subscriptions-tab.polar-premium.creator-code-input"
+					/>
+				</label>
 				<div className={styles.plans}>
 					<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.monthly">
 						<div className={styles.planName}>
@@ -218,7 +253,7 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 						</div>
 						<Button
 							variant="primary"
-							onClick={() => handleStartPolarCheckout('monthly')}
+							onClick={() => handleStartPolarCheckout('monthly', creatorCode.trim() || undefined)}
 							submitting={loadingCheckout}
 							disabled={subscribeDisabled}
 							data-flx="user.subscriptions-tab.polar-premium.button.subscribe-monthly"
@@ -238,7 +273,7 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 						</div>
 						<Button
 							variant="primary"
-							onClick={() => handleStartPolarCheckout('yearly')}
+							onClick={() => handleStartPolarCheckout('yearly', creatorCode.trim() || undefined)}
 							submitting={loadingCheckout}
 							disabled={subscribeDisabled}
 							data-flx="user.subscriptions-tab.polar-premium.button.subscribe-yearly"
@@ -262,6 +297,18 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 			data-flx={props['data-flx'] ?? 'user.subscriptions-tab.polar-premium-section'}
 		>
 			{content}
+			{creatorSummary && (
+				<div data-flx="user.subscriptions-tab.polar-premium.creator-summary">
+					<p className={styles.note}>
+						<Trans>
+							Your creator code is {creatorSummary.code}. Pending balance: US$
+							{(creatorSummary.pending_cents / 100).toFixed(2)} from {creatorSummary.attributed_purchases}{' '}
+							attributed purchases. Total earned: US${(creatorSummary.total_cents / 100).toFixed(2)}. Payouts
+							are manual once your balance reaches US$20.
+						</Trans>
+					</p>
+				</div>
+			)}
 		</SettingsSection>
 	);
 });
