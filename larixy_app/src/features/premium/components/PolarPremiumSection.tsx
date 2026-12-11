@@ -121,6 +121,18 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 			cancelled = true;
 		};
 	}, []);
+	const handleCreatorCodeChange = useCallback((value: string) => {
+		setCreatorCode(value);
+		try {
+			if (value.trim()) {
+				window.localStorage.setItem('larixy_creator_code', value.trim());
+			} else {
+				window.localStorage.removeItem('larixy_creator_code');
+			}
+		} catch {
+			// Storage can be unavailable (private mode); the field still works for this session.
+		}
+	}, []);
 	const handleCancelSubscriptionConfirmed = useCallback(() => {
 		ModalCommands.push(
 			modal(() => (
@@ -186,109 +198,150 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		accountGate.blockedReason !== null ||
 		paymentDisputeOpen ||
 		premiumState?.effective.premium_purchase_disabled === true;
+	// The creator code field is visible to every account type. Buyers use it
+	// right away; lifetime and active subscribers have nothing to buy here, so
+	// for them the code is saved and applied to their next purchase or gift.
+	const creatorCodeSavedField = (
+		<label className={styles.note}>
+			<Trans>
+				Creator code (optional). Save a code here and it will be filled in for you when you buy Premium. A valid
+				code gives you 10% off your first Premium purchase.
+			</Trans>
+			<input
+				value={creatorCode}
+				onChange={(event) => handleCreatorCodeChange(event.target.value)}
+				maxLength={32}
+				data-flx="user.subscriptions-tab.polar-premium.creator-code-input"
+			/>
+		</label>
+	);
+	const purchaseContent = (
+		<div data-flx="user.subscriptions-tab.polar-premium.purchase">
+			<p className={styles.note}>
+				<Trans>Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page.</Trans>
+			</p>
+			<label className={styles.note}>
+				<Trans>Creator code (optional). A valid code gives you 10% off your first Premium purchase.</Trans>
+				<input
+					value={creatorCode}
+					onChange={(event) => handleCreatorCodeChange(event.target.value)}
+					maxLength={32}
+					data-flx="user.subscriptions-tab.polar-premium.creator-code-input"
+				/>
+			</label>
+			<div className={styles.plans}>
+				<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.monthly">
+					<div className={styles.planName}>
+						<Trans>Monthly</Trans>
+					</div>
+					<div className={styles.planPrice}>
+						<span>{'US$4.99'}</span> <span className={styles.planPeriod}>{i18n._(PER_MONTH_DESCRIPTOR)}</span>
+					</div>
+					<Button
+						variant="primary"
+						onClick={() => handleStartPolarCheckout('monthly', creatorCode.trim() || undefined)}
+						submitting={loadingCheckout}
+						disabled={subscribeDisabled}
+						data-flx="user.subscriptions-tab.polar-premium.button.subscribe-monthly"
+					>
+						<Trans>Subscribe</Trans>
+					</Button>
+				</div>
+				<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.yearly">
+					<div className={styles.planName}>
+						<Trans>Yearly</Trans>
+					</div>
+					<div className={styles.planPrice}>
+						<span>{'US$40'}</span> <span className={styles.planPeriod}>{i18n._(PER_YEAR_DESCRIPTOR)}</span>
+					</div>
+					<div className={styles.planNote}>
+						<Trans>About US$3.33 per month</Trans>
+					</div>
+					<Button
+						variant="primary"
+						onClick={() => handleStartPolarCheckout('yearly', creatorCode.trim() || undefined)}
+						submitting={loadingCheckout}
+						disabled={subscribeDisabled}
+						data-flx="user.subscriptions-tab.polar-premium.button.subscribe-yearly"
+					>
+						<Trans>Subscribe</Trans>
+					</Button>
+				</div>
+			</div>
+			{purchaseBlockedNote && (
+				<p className={styles.note} data-flx="user.subscriptions-tab.polar-premium.purchase-blocked-note">
+					{purchaseBlockedNote}
+				</p>
+			)}
+		</div>
+	);
 	let content: React.ReactNode;
 	if (isLifetime) {
 		content = (
-			<p className={styles.note} data-flx="user.subscriptions-tab.polar-premium.lifetime-note">
-				{i18n._(LIFETIME_NOTE_DESCRIPTOR)}
-			</p>
+			<div data-flx="user.subscriptions-tab.polar-premium.lifetime">
+				<p className={styles.note} data-flx="user.subscriptions-tab.polar-premium.lifetime-note">
+					{i18n._(LIFETIME_NOTE_DESCRIPTOR)}
+				</p>
+				{creatorCodeSavedField}
+			</div>
 		);
-	} else if (isSubscription) {
+	} else if (canManagePolarSubscription) {
+		// A real Polar subscription: manage it here, never sell a second one.
 		content = (
 			<div data-flx="user.subscriptions-tab.polar-premium.status">
 				<p className={styles.statusLine}>
 					<strong>{planLabel}</strong>
 				</p>
 				{statusNote && <p className={styles.note}>{statusNote}</p>}
-				{canManagePolarSubscription && (
-					<div className={styles.actions} data-flx="user.subscriptions-tab.polar-premium.actions">
+				<div className={styles.actions} data-flx="user.subscriptions-tab.polar-premium.actions">
+					<Button
+						small
+						variant="secondary"
+						fitContent
+						onClick={handleOpenPolarCustomerPortal}
+						submitting={loadingPortal}
+						data-flx="user.subscriptions-tab.polar-premium.button.open-portal"
+					>
+						<Trans>Manage subscription</Trans>
+					</Button>
+					{!premiumWillCancel && (
 						<Button
 							small
-							variant="secondary"
+							variant="danger"
 							fitContent
-							onClick={handleOpenPolarCustomerPortal}
-							submitting={loadingPortal}
-							data-flx="user.subscriptions-tab.polar-premium.button.open-portal"
+							onClick={handleCancelSubscriptionConfirmed}
+							submitting={loadingCancel}
+							data-flx="user.subscriptions-tab.polar-premium.button.cancel-subscription"
 						>
-							<Trans>Manage subscription</Trans>
+							<Trans>Cancel subscription</Trans>
 						</Button>
-						{!premiumWillCancel && (
-							<Button
-								small
-								variant="danger"
-								fitContent
-								onClick={handleCancelSubscriptionConfirmed}
-								submitting={loadingCancel}
-								data-flx="user.subscriptions-tab.polar-premium.button.cancel-subscription"
-							>
-								<Trans>Cancel subscription</Trans>
-							</Button>
-						)}
-					</div>
-				)}
+					)}
+				</div>
+				{creatorCodeSavedField}
+			</div>
+		);
+	} else if (isSubscription) {
+		// Premium without a Polar subscription behind it (gift codes, fixed-term
+		// grants): no recurring cycle is recorded, so there is nothing to manage
+		// and buying a subscription is still open. Gift time is preserved past
+		// the subscription period by the backend grant logic.
+		content = (
+			<div data-flx="user.subscriptions-tab.polar-premium.gift-status">
+				<p className={styles.statusLine}>
+					<strong>{planLabel}</strong>
+				</p>
+				{statusNote && <p className={styles.note}>{statusNote}</p>}
+				<p className={styles.note}>
+					<Trans>
+						Your current Premium time is kept: if you subscribe, your remaining gift time is added after the
+						subscription period instead of being lost.
+					</Trans>
+				</p>
+				{purchaseContent}
 			</div>
 		);
 	} else {
-		content = (
-			<div data-flx="user.subscriptions-tab.polar-premium.purchase">
-				<p className={styles.note}>
-					<Trans>Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page.</Trans>
-				</p>
-				<label className={styles.note}>
-					<Trans>Creator code (optional). A valid code gives you 10% off your first Premium purchase.</Trans>
-					<input
-						value={creatorCode}
-						onChange={(event) => setCreatorCode(event.target.value)}
-						maxLength={32}
-						data-flx="user.subscriptions-tab.polar-premium.creator-code-input"
-					/>
-				</label>
-				<div className={styles.plans}>
-					<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.monthly">
-						<div className={styles.planName}>
-							<Trans>Monthly</Trans>
-						</div>
-						<div className={styles.planPrice}>
-							<span>{'US$4.99'}</span> <span className={styles.planPeriod}>{i18n._(PER_MONTH_DESCRIPTOR)}</span>
-						</div>
-						<Button
-							variant="primary"
-							onClick={() => handleStartPolarCheckout('monthly', creatorCode.trim() || undefined)}
-							submitting={loadingCheckout}
-							disabled={subscribeDisabled}
-							data-flx="user.subscriptions-tab.polar-premium.button.subscribe-monthly"
-						>
-							<Trans>Subscribe</Trans>
-						</Button>
-					</div>
-					<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.yearly">
-						<div className={styles.planName}>
-							<Trans>Yearly</Trans>
-						</div>
-						<div className={styles.planPrice}>
-							<span>{'US$40'}</span> <span className={styles.planPeriod}>{i18n._(PER_YEAR_DESCRIPTOR)}</span>
-						</div>
-						<div className={styles.planNote}>
-							<Trans>About US$3.33 per month</Trans>
-						</div>
-						<Button
-							variant="primary"
-							onClick={() => handleStartPolarCheckout('yearly', creatorCode.trim() || undefined)}
-							submitting={loadingCheckout}
-							disabled={subscribeDisabled}
-							data-flx="user.subscriptions-tab.polar-premium.button.subscribe-yearly"
-						>
-							<Trans>Subscribe</Trans>
-						</Button>
-					</div>
-				</div>
-				{purchaseBlockedNote && (
-					<p className={styles.note} data-flx="user.subscriptions-tab.polar-premium.purchase-blocked-note">
-						{purchaseBlockedNote}
-					</p>
-				)}
-			</div>
-		);
+		content = purchaseContent;
 	}
 	return (
 		<SettingsSection
