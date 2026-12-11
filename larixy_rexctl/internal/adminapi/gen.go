@@ -2524,7 +2524,15 @@ type InstanceConfigResponse struct {
 
 		// ConnectionProviders Profile connection providers. Always empty outside self-hosted instances
 		ConnectionProviders []ConnectionProviderConfigResponse `json:"connection_providers"`
-		Email               struct {
+		Dodo                struct {
+			ApiKeySet          bool    `json:"api_key_set"`
+			EffectiveAvailable bool    `json:"effective_available"`
+			Enabled            bool    `json:"enabled"`
+			ProductId          *string `json:"product_id"`
+			TestMode           bool    `json:"test_mode"`
+			WebhookSecretSet   bool    `json:"webhook_secret_set"`
+		} `json:"dodo"`
+		Email struct {
 			// Delivery Saved delivery mode, or null to use the environment
 			Delivery                           *EmailDeliveryModeSchema `json:"delivery"`
 			DeliveryState                      EmailDeliveryStateSchema `json:"delivery_state"`
@@ -2561,6 +2569,24 @@ type InstanceConfigResponse struct {
 			EffectiveAvailable bool `json:"effective_available"`
 			KlipyApiKeySet     bool `json:"klipy_api_key_set"`
 		} `json:"gif"`
+		Polar struct {
+			AccessTokenSet      bool    `json:"access_token_set"`
+			EffectiveAvailable  bool    `json:"effective_available"`
+			Enabled             bool    `json:"enabled"`
+			Gift1MonthProductId *string `json:"gift_1_month_product_id"`
+			Gift1YearProductId  *string `json:"gift_1_year_product_id"`
+			MonthlyProductId    *string `json:"monthly_product_id"`
+			PromoProductId      *string `json:"promo_product_id"`
+			TestMode            bool    `json:"test_mode"`
+			WebhookSecretSet    bool    `json:"webhook_secret_set"`
+			YearlyProductId     *string `json:"yearly_product_id"`
+		} `json:"polar"`
+		Streamer struct {
+			KickClientId          *string `json:"kick_client_id"`
+			KickClientSecretSet   bool    `json:"kick_client_secret_set"`
+			TwitchClientId        *string `json:"twitch_client_id"`
+			TwitchClientSecretSet bool    `json:"twitch_client_secret_set"`
+		} `json:"streamer"`
 		Youtube struct {
 			ApiKeySet          bool `json:"api_key_set"`
 			EffectiveAvailable bool `json:"effective_available"`
@@ -2623,8 +2649,9 @@ type InstanceConfigResponse struct {
 		SingleCommunityEnabled bool    `json:"single_community_enabled"`
 		SingleCommunityGuildId *string `json:"single_community_guild_id"`
 	} `json:"policy"`
-	PushRelay    PushRelayConfigResponse `json:"push_relay"`
-	Registration struct {
+	PremiumGiftCampaign PremiumGiftCampaignConfigResponse `json:"premium_gift_campaign"`
+	PushRelay           PushRelayConfigResponse           `json:"push_relay"`
+	Registration        struct {
 		AdminRegistrationUrlsEnabled bool `json:"admin_registration_urls_enabled"`
 
 		// AllowedEmailDomains Email domains that public sign-ups and email changes must use. Empty allows any domain
@@ -2680,7 +2707,8 @@ type InstanceConfigResponse struct {
 		// UsernameFromProvider Each SSO sign-in sets the username from the provider, and people can't change it in Larixy. Only on username instances
 		UsernameFromProvider bool `json:"username_from_provider"`
 	} `json:"sso"`
-	VoiceP2p VoiceP2pConfigResponse `json:"voice_p2p"`
+	StreamerMode StreamerModeConfigResponse `json:"streamer_mode"`
+	VoiceP2p     VoiceP2pConfigResponse     `json:"voice_p2p"`
 
 	// Warnings Problems the save found that did not stop it. Always empty outside a save response
 	Warnings []string `json:"warnings"`
@@ -2761,7 +2789,14 @@ type InstanceConfigUpdateRequest struct {
 
 		// ConnectionProviders Replaces the whole provider list. Only self-hosted instances can have providers
 		ConnectionProviders *[]ConnectionProviderUpdate `json:"connection_providers,omitempty"`
-		Email               *struct {
+		Dodo                *struct {
+			ApiKey        *string `json:"api_key,omitempty"`
+			Enabled       *bool   `json:"enabled,omitempty"`
+			ProductId     *string `json:"product_id,omitempty"`
+			TestMode      *bool   `json:"test_mode,omitempty"`
+			WebhookSecret *string `json:"webhook_secret,omitempty"`
+		} `json:"dodo,omitempty"`
+		Email *struct {
 			// Delivery How the instance sends email, or null to use the environment
 			Delivery                  *EmailDeliveryModeSchema `json:"delivery,omitempty"`
 			DisableNewIpAuthorization *bool                    `json:"disable_new_ip_authorization,omitempty"`
@@ -2789,6 +2824,23 @@ type InstanceConfigUpdateRequest struct {
 		Gif *struct {
 			KlipyApiKey *string `json:"klipy_api_key,omitempty"`
 		} `json:"gif,omitempty"`
+		Polar *struct {
+			AccessToken         *string `json:"access_token,omitempty"`
+			Enabled             *bool   `json:"enabled,omitempty"`
+			Gift1MonthProductId *string `json:"gift_1_month_product_id,omitempty"`
+			Gift1YearProductId  *string `json:"gift_1_year_product_id,omitempty"`
+			MonthlyProductId    *string `json:"monthly_product_id,omitempty"`
+			PromoProductId      *string `json:"promo_product_id,omitempty"`
+			TestMode            *bool   `json:"test_mode,omitempty"`
+			WebhookSecret       *string `json:"webhook_secret,omitempty"`
+			YearlyProductId     *string `json:"yearly_product_id,omitempty"`
+		} `json:"polar,omitempty"`
+		Streamer *struct {
+			KickClientId       *string `json:"kick_client_id,omitempty"`
+			KickClientSecret   *string `json:"kick_client_secret,omitempty"`
+			TwitchClientId     *string `json:"twitch_client_id,omitempty"`
+			TwitchClientSecret *string `json:"twitch_client_secret,omitempty"`
+		} `json:"streamer,omitempty"`
 		Youtube *struct {
 			ApiKey *string `json:"api_key,omitempty"`
 		} `json:"youtube,omitempty"`
@@ -2849,8 +2901,9 @@ type InstanceConfigUpdateRequest struct {
 		SingleCommunityGuildId *SnowflakeStringType `json:"single_community_guild_id,omitempty"`
 		SingleCommunityName    *string              `json:"single_community_name,omitempty"`
 	} `json:"policy,omitempty"`
-	PushRelay    *PushRelayConfigUpdateRequest `json:"push_relay,omitempty"`
-	Registration *struct {
+	PremiumGiftCampaign *PremiumGiftCampaignConfigUpdateRequest `json:"premium_gift_campaign,omitempty"`
+	PushRelay           *PushRelayConfigUpdateRequest           `json:"push_relay,omitempty"`
+	Registration        *struct {
 		AdminRegistrationUrlsEnabled *bool                           `json:"admin_registration_urls_enabled,omitempty"`
 		AllowedEmailDomains          *[]string                       `json:"allowed_email_domains,omitempty"`
 		Mode                         *InstanceRegistrationModeSchema `json:"mode,omitempty"`
@@ -2891,7 +2944,8 @@ type InstanceConfigUpdateRequest struct {
 		// UsernameFromProvider Each SSO sign-in sets the username from the provider, and people can't change it in Larixy. Only on username instances
 		UsernameFromProvider *bool `json:"username_from_provider,omitempty"`
 	} `json:"sso,omitempty"`
-	VoiceP2p *VoiceP2pConfigUpdateRequest `json:"voice_p2p,omitempty"`
+	StreamerMode *StreamerModeConfigUpdateRequest `json:"streamer_mode,omitempty"`
+	VoiceP2p     *VoiceP2pConfigUpdateRequest     `json:"voice_p2p,omitempty"`
 }
 
 // InstanceConfigUpdateRequestIntegrationsEmailProvider Deprecated, use delivery
@@ -3148,6 +3202,18 @@ type PremiumCurrency = string
 // PremiumFlags User premium-related flags (32-bit)
 type PremiumFlags = int32
 
+// PremiumGiftCampaignConfigResponse defines model for PremiumGiftCampaignConfigResponse.
+type PremiumGiftCampaignConfigResponse struct {
+	// Enabled Master switch for the premium gift campaign: when on, the system account DMs every non-Premium user (and every new registration) a bound gift link worth 3 months of Premium
+	Enabled bool `json:"enabled"`
+}
+
+// PremiumGiftCampaignConfigUpdateRequest defines model for PremiumGiftCampaignConfigUpdateRequest.
+type PremiumGiftCampaignConfigUpdateRequest struct {
+	// Enabled Master switch for the premium gift campaign: when on, the system account DMs every non-Premium user (and every new registration) a bound gift link worth 3 months of Premium
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // PushRelayConfigResponse defines model for PushRelayConfigResponse.
 type PushRelayConfigResponse struct {
 	RelayConsentAccepted   bool       `json:"relay_consent_accepted"`
@@ -3190,6 +3256,36 @@ type SnowflakeType0 = string
 
 // SnowflakeType1 defines model for .
 type SnowflakeType1 = int
+
+// StreamerModeConfigResponse defines model for StreamerModeConfigResponse.
+type StreamerModeConfigResponse struct {
+	// Enabled Kill switch for the streamer mode experiment
+	Enabled bool `json:"enabled"`
+
+	// IncludedGuildIds Guilds where streamer mode is active
+	IncludedGuildIds []string `json:"included_guild_ids"`
+
+	// IncludedUserIds Accounts that can create and manage streamer guilds
+	IncludedUserIds []string `json:"included_user_ids"`
+
+	// OpenToEveryone When true, streamer mode is available to every account and every guild, ignoring the included lists
+	OpenToEveryone bool `json:"open_to_everyone"`
+}
+
+// StreamerModeConfigUpdateRequest defines model for StreamerModeConfigUpdateRequest.
+type StreamerModeConfigUpdateRequest struct {
+	// Enabled Kill switch for the streamer mode experiment
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// IncludedGuildIds Guilds where streamer mode is active
+	IncludedGuildIds *[]string `json:"included_guild_ids,omitempty"`
+
+	// IncludedUserIds Accounts that can create and manage streamer guilds
+	IncludedUserIds *[]string `json:"included_user_ids,omitempty"`
+
+	// OpenToEveryone When true, streamer mode is available to every account and every guild, ignoring the included lists
+	OpenToEveryone *bool `json:"open_to_everyone,omitempty"`
+}
 
 // StripePriceIdSchema defines model for StripePriceIdSchema.
 type StripePriceIdSchema = string
