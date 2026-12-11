@@ -139,7 +139,7 @@
 	"profile_badge.premium_lifetime": "{premium_name}（永久）",
 	"profile_badge.premium_since": "{premium_name}の登録日：{since_date}",
 	"profile_badge.staff": "{product_name}スタッフ",
-	"profile_badge.verified": "",
+	"profile_badge.verified": "{product_name} 認証済み",
 	"profile_badge.visionary": "{product_name} Visionary",
 	"profile_badge.visionary_number": "Visionary ID {number}",
 	"profile_badge.visionary_since": "{product_name} Visionary（{since_date}から）",

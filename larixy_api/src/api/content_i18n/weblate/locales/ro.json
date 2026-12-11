@@ -139,7 +139,7 @@
 	"profile_badge.premium_lifetime": "{premium_name} pe viață",
 	"profile_badge.premium_since": "Abonat la {premium_name} din {since_date}",
 	"profile_badge.staff": "Echipa {product_name}",
-	"profile_badge.verified": "",
+	"profile_badge.verified": "{product_name} Verificat",
 	"profile_badge.visionary": "{product_name} Visionary",
 	"profile_badge.visionary_number": "ID Visionary {number}",
 	"profile_badge.visionary_since": "{product_name} Visionary din {since_date}",
