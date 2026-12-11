@@ -8,6 +8,7 @@ import {CLOSE_DESCRIPTOR, TRY_AGAIN_DESCRIPTOR} from '@app/features/i18n/utils/C
 import {
 	createNamedLoadableComponent,
 	type LoadableErrorProps,
+	useLazyModuleRecovery,
 } from '@app/features/platform/components/loadable/LoadableComponent';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {Spinner, SpinnerSize} from '@app/features/ui/components/Spinner';
@@ -41,14 +42,19 @@ const SettingsModalPending = observer(function SettingsModalPending() {
 	);
 });
 
-function SettingsModalUnavailable({retry}: LoadableErrorProps): React.JSX.Element {
+function SettingsModalUnavailable({error, retry}: LoadableErrorProps): React.JSX.Element {
 	const {i18n} = useLingui();
+	// A stale app shell (previous build) requests lazy chunks the server no
+	// longer has, so retrying the same import can never succeed. Reloading
+	// once fetches the current shell; handleReload falls back to retry for
+	// non-lazy errors or when the one recovery reload was already used.
+	const {handleReload} = useLazyModuleRecovery(error, retry);
 	return (
 		<ConfirmModal
 			title={<Trans>Couldn't load settings</Trans>}
 			description={<Trans>Check your connection and try again.</Trans>}
 			primaryText={i18n._(TRY_AGAIN_DESCRIPTOR)}
-			onPrimary={retry}
+			onPrimary={handleReload}
 			secondaryText={i18n._(CLOSE_DESCRIPTOR)}
 			disableAutoDismiss
 			data-flx="app.loadable-settings-modals.settings-modal-unavailable.confirm-modal"

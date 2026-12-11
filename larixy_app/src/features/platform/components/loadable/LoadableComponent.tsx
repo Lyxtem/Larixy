@@ -69,7 +69,10 @@ function NullLoadingComponent(): null {
 	return null;
 }
 
-function useLazyModuleRecovery(error: unknown, retry: () => void): {canReload: boolean; handleReload: () => void} {
+export function useLazyModuleRecovery(
+	error: unknown,
+	retry: () => void,
+): {canReload: boolean; handleReload: () => void} {
 	const canReload = isLazyModuleLoadError(error) && canAttemptLazyModuleRecoveryReload();
 	const handleReload = useCallback(() => {
 		if (!attemptLazyModuleRecoveryReload()) {
