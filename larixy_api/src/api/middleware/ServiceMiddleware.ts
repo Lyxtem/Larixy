@@ -140,6 +140,8 @@ import {OAuth2RequestService} from '@app/api/oauth/OAuth2RequestService';
 import {OAuth2Service} from '@app/api/oauth/OAuth2Service';
 import {OperatorPassCheckoutService} from '@app/api/operator_pass/OperatorPassCheckoutService';
 import type {OperatorPassEntitlementService} from '@app/api/operator_pass/OperatorPassEntitlementService';
+import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
+import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import {PolarRepository} from '@app/api/polar/PolarRepository';
 import {PolarService} from '@app/api/polar/PolarService';
 import {ReportRequestService} from '@app/api/report/ReportRequestService';
@@ -281,6 +283,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedDonationService: DonationService | undefined;
 	private cachedDodoService: DodoService | undefined;
 	private cachedPolarService: PolarService | undefined;
+	private cachedCreatorCodeService: CreatorCodeService | undefined;
 	private cachedOperatorPassCheckoutService: OperatorPassCheckoutService | undefined;
 	private cachedUserService: UserService | undefined;
 	private cachedUserAccountRequestService: UserAccountRequestService | undefined;
@@ -1015,6 +1018,11 @@ class RequestServices implements RequestScopedServices {
 			new DodoRepository(),
 		);
 		return this.cachedDodoService;
+	}
+
+	get creatorCodeService(): CreatorCodeService {
+		this.cachedCreatorCodeService ??= new CreatorCodeService(new CreatorCodeRepository());
+		return this.cachedCreatorCodeService;
 	}
 
 	get polarService(): PolarService {
