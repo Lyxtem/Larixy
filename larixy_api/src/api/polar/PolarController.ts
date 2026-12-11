@@ -10,7 +10,9 @@ import {
 	CreatePolarCheckoutRequest,
 	CreatePolarGiftCheckoutRequest,
 	CreatorCodeSummaryResponseNullable,
+	CreatorCodeValidationResponse,
 	UrlResponse,
+	ValidateCreatorCodeRequest,
 	WebhookReceivedResponse,
 } from '@larixy/schema/src/domains/premium/PremiumSchemas';
 
@@ -57,7 +59,9 @@ export function PolarController(app: HonoApp) {
 		Validator('json', CreatePolarCheckoutRequest),
 		async (ctx) => {
 			const {billing_cycle: billingCycle, plan, creator_code: creatorCode} = ctx.req.valid('json');
-			const url = await ctx.get('polarService').createCheckoutSession(ctx.get('user'), plan ?? billingCycle, creatorCode);
+			const url = await ctx
+				.get('polarService')
+				.createCheckoutSession(ctx.get('user'), plan ?? billingCycle, creatorCode);
 			return ctx.json({url});
 		},
 	);
@@ -156,6 +160,29 @@ export function PolarController(app: HonoApp) {
 				attributed_purchases: summary.summary.attributed_purchases,
 				payout_eligible: summary.summary.payout_eligible,
 			});
+		},
+	);
+
+	app.post(
+		'/users/@me/creator-code/validate',
+		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'validate_creator_code',
+			summary: 'Validate a creator code',
+			description:
+				'Tells the current user whether a typed creator code exists, is active and can attribute their purchase. Own codes are reported separately because they cannot be used by their owner.',
+			responseSchema: CreatorCodeValidationResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('json', ValidateCreatorCodeRequest),
+		async (ctx) => {
+			const {code} = ctx.req.valid('json');
+			const result = await ctx.get('creatorCodeService').validateCode(code, ctx.get('user').id);
+			return ctx.json(result);
 		},
 	);
 }

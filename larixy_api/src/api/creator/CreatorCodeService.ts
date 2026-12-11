@@ -5,8 +5,8 @@ import type {CreatorCodeRow, CreatorCommissionRow} from '@app/api/database/types
 import {Logger} from '@app/api/Logger';
 import {
 	type CommissionSummary,
-	decideCommission,
 	DEFAULT_CREATOR_COMMISSION_PERCENT,
+	decideCommission,
 	normalizeCreatorCode,
 	summarizeCommissions,
 } from './CreatorCodeLogic';
@@ -32,6 +32,23 @@ export class CreatorCodeService {
 		return row?.active ? row : null;
 	}
 
+	/**
+	 * Tells a buyer whether a typed code can attribute their purchase.
+	 * Own codes report own_code so the UI can explain instead of a
+	 * generic invalid message; inactive and unknown codes are invalid.
+	 */
+	async validateCode(
+		raw: string | null | undefined,
+		buyerUserId: UserID,
+	): Promise<{valid: boolean; own_code: boolean}> {
+		const row = await this.resolveActiveCode(raw);
+		if (!row) {
+			return {valid: false, own_code: false};
+		}
+		const ownCode = row.owner_user_id.toString() === buyerUserId.toString();
+		return {valid: !ownCode, own_code: ownCode};
+	}
+
 	async summaryForOwner(ownerUserId: UserID): Promise<CreatorCodeSummary | null> {
 		const row = await this.repository.findCodeByOwner(ownerUserId);
 		if (!row) {
@@ -46,11 +63,7 @@ export class CreatorCodeService {
 		};
 	}
 
-	async createCode(params: {
-		code: string;
-		ownerUserId: UserID;
-		commissionPercent?: number;
-	}): Promise<CreatorCodeRow> {
+	async createCode(params: {code: string; ownerUserId: UserID; commissionPercent?: number}): Promise<CreatorCodeRow> {
 		const code = normalizeCreatorCode(params.code);
 		if (!code) {
 			throw new Error('Creator code must be 3 to 32 alphanumeric characters');
@@ -60,7 +73,8 @@ export class CreatorCodeService {
 		const row: CreatorCodeRow = {
 			code,
 			owner_user_id: params.ownerUserId,
-			commission_percent: params.commissionPercent ?? existing?.commission_percent ?? DEFAULT_CREATOR_COMMISSION_PERCENT,
+			commission_percent:
+				params.commissionPercent ?? existing?.commission_percent ?? DEFAULT_CREATOR_COMMISSION_PERCENT,
 			active: true,
 			polar_discount_id: existing?.polar_discount_id ?? null,
 			created_at: existing?.created_at ?? now,

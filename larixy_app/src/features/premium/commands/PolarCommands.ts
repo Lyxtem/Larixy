@@ -6,6 +6,7 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import type {
 	CreatePolarCheckoutRequest,
 	CreatorCodeSummaryResponse,
+	CreatorCodeValidationResponse,
 	PolarGiftDuration,
 	UrlResponse,
 } from '@larixy/schema/src/domains/premium/PremiumSchemas';
@@ -20,7 +21,10 @@ export type PolarBillingCycle = NonNullable<CreatePolarCheckoutRequest['billing_
  * configured Polar product for that cycle and rejects the call when that
  * product is not configured on the instance.
  */
-export async function createPolarCheckoutSession(billingCycle: PolarBillingCycle, creatorCode?: string): Promise<string> {
+export async function createPolarCheckoutSession(
+	billingCycle: PolarBillingCycle,
+	creatorCode?: string,
+): Promise<string> {
 	try {
 		const response = await http.post<UrlResponse>(Endpoints.POLAR_CHECKOUT, {
 			body: {billing_cycle: billingCycle, ...(creatorCode ? {creator_code: creatorCode} : {})},
@@ -106,5 +110,13 @@ export async function createPolarCustomerPortalSession(): Promise<string> {
 /** Creator-code summary for the current account, or null when it has no code. */
 export async function fetchCreatorCodeSummary(): Promise<CreatorCodeSummaryResponse | null> {
 	const response = await http.get<CreatorCodeSummaryResponse | null>(Endpoints.CREATOR_CODE);
+	return response.body;
+}
+
+/** Whether a typed creator code can attribute this account's purchase. */
+export async function validateCreatorCode(code: string): Promise<CreatorCodeValidationResponse> {
+	const response = await http.post<CreatorCodeValidationResponse>(Endpoints.CREATOR_CODE_VALIDATE, {
+		body: {code},
+	});
 	return response.body;
 }

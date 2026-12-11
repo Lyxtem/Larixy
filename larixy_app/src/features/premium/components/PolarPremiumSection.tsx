@@ -3,9 +3,9 @@
 import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
 import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
 import GeoIP from '@app/features/app/state/GeoIP';
+import * as PolarCommands from '@app/features/premium/commands/PolarCommands';
 import styles from '@app/features/premium/components/PolarPremiumSection.module.css';
 import {resolvePurchaseBlockedNote} from '@app/features/premium/components/plutonium_page/PlutoniumPagePurchases';
-import * as PolarCommands from '@app/features/premium/commands/PolarCommands';
 import {usePolarSubscriptionActions} from '@app/features/premium/hooks/usePolarSubscriptionActions';
 import {usePurchaseAccountGate} from '@app/features/premium/hooks/usePurchaseAccountGate';
 import PremiumState from '@app/features/premium/state/PremiumState';
@@ -13,14 +13,16 @@ import {loadedPremiumStateFor} from '@app/features/premium/utils/BillingTabVisib
 import {Button} from '@app/features/ui/button/Button';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
+import {Input} from '@app/features/ui/components/form/FormInput';
 import Users from '@app/features/user/state/Users';
 import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
+import LarixyLogoAsset from '@app/media/images/larixy-logo-color.svg?react';
 import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
+import type {CreatorCodeSummaryResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
-import type {CreatorCodeSummaryResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import type React from 'react';
 import {useCallback, useEffect, useState} from 'react';
 
@@ -69,6 +71,30 @@ const PER_YEAR_DESCRIPTOR = msg({
 	message: '/year',
 	comment: 'Price suffix for the yearly Premium plan in the Polar billing section.',
 });
+const CREATOR_CODE_PLACEHOLDER_DESCRIPTOR = msg({
+	message: 'Enter a creator code',
+	comment: 'Placeholder of the creator code field in the Polar billing section.',
+});
+const CREATOR_CODE_CHECKING_DESCRIPTOR = msg({
+	message: 'Checking code…',
+	comment: 'Status under the creator code field while the code is being validated.',
+});
+const CREATOR_CODE_VALID_DESCRIPTOR = msg({
+	message: 'Code applied. Your 10% discount will show at checkout.',
+	comment: 'Confirmation under the creator code field when the code is valid.',
+});
+const CREATOR_CODE_INVALID_DESCRIPTOR = msg({
+	message: 'That code is not valid.',
+	comment: 'Error under the creator code field when the code does not exist or is inactive.',
+});
+const CREATOR_CODE_OWN_DESCRIPTOR = msg({
+	message: 'That is your own code. It cannot be used on your own purchases.',
+	comment: 'Error under the creator code field when the user typed their own creator code.',
+});
+const CREATOR_CODE_ERROR_DESCRIPTOR = msg({
+	message: 'Could not check the code. Try again.',
+	comment: 'Error under the creator code field when validation failed to reach the server.',
+});
 
 interface PolarPremiumSectionProps {
 	'data-flx'?: string;
@@ -110,6 +136,39 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		}
 	});
 	const [creatorSummary, setCreatorSummary] = useState<CreatorCodeSummaryResponse | null>(null);
+	const [creatorCodeStatus, setCreatorCodeStatus] = useState<
+		'idle' | 'checking' | 'valid' | 'invalid' | 'own' | 'error'
+	>('idle');
+	const validateCreatorCodeNow = useCallback(async (value: string) => {
+		const code = value.trim();
+		if (!code) {
+			setCreatorCodeStatus('idle');
+			return;
+		}
+		setCreatorCodeStatus('checking');
+		try {
+			const result = await PolarCommands.validateCreatorCode(code);
+			if (result.own_code) {
+				setCreatorCodeStatus('own');
+			} else if (result.valid) {
+				setCreatorCodeStatus('valid');
+			} else {
+				setCreatorCodeStatus('invalid');
+			}
+		} catch {
+			setCreatorCodeStatus('error');
+		}
+	}, []);
+	useEffect(() => {
+		if (!creatorCode.trim()) {
+			setCreatorCodeStatus('idle');
+			return;
+		}
+		const timer = window.setTimeout(() => {
+			void validateCreatorCodeNow(creatorCode);
+		}, 500);
+		return () => window.clearTimeout(timer);
+	}, [creatorCode, validateCreatorCodeNow]);
 	useEffect(() => {
 		let cancelled = false;
 		PolarCommands.fetchCreatorCodeSummary()
@@ -205,34 +264,62 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 	// The creator code field is visible to every account type. Buyers use it
 	// right away; lifetime and active subscribers have nothing to buy here, so
 	// for them the code is saved and applied to their next purchase or gift.
-	const creatorCodeSavedField = (
-		<label className={styles.note}>
-			<Trans>
-				Creator code (optional). Save a code here and it will be filled in for you when you buy Premium. A valid
-				code gives you 10% off your first Premium purchase.
-			</Trans>
-			<input
+	// It must use the shared Input: a bare <input> renders invisibly here
+	// because the global preflight strips its border, padding and background.
+	const creatorCodeInput = (
+		<div className={styles.creatorCodeField}>
+			<Input
 				value={creatorCode}
 				onChange={(event) => handleCreatorCodeChange(event.target.value)}
+				onKeyDown={(event) => {
+					if (event.key === 'Enter') {
+						event.preventDefault();
+						void validateCreatorCodeNow(creatorCode);
+					}
+				}}
 				maxLength={32}
+				placeholder={i18n._(CREATOR_CODE_PLACEHOLDER_DESCRIPTOR)}
+				autoComplete="off"
+				error={
+					creatorCodeStatus === 'invalid' || creatorCodeStatus === 'own' || creatorCodeStatus === 'error' ? ' ' : null
+				}
 				data-flx="user.subscriptions-tab.polar-premium.creator-code-input"
 			/>
-		</label>
+			{creatorCodeStatus !== 'idle' && (
+				<p
+					className={creatorCodeStatus === 'valid' ? styles.creatorCodeValid : styles.creatorCodeStatus}
+					role="status"
+					data-flx="user.subscriptions-tab.polar-premium.creator-code-status"
+				>
+					{creatorCodeStatus === 'checking' && i18n._(CREATOR_CODE_CHECKING_DESCRIPTOR)}
+					{creatorCodeStatus === 'valid' && i18n._(CREATOR_CODE_VALID_DESCRIPTOR)}
+					{creatorCodeStatus === 'invalid' && i18n._(CREATOR_CODE_INVALID_DESCRIPTOR)}
+					{creatorCodeStatus === 'own' && i18n._(CREATOR_CODE_OWN_DESCRIPTOR)}
+					{creatorCodeStatus === 'error' && i18n._(CREATOR_CODE_ERROR_DESCRIPTOR)}
+				</p>
+			)}
+		</div>
+	);
+	const creatorCodeSavedField = (
+		<div>
+			<p className={styles.note}>
+				<Trans>
+					Creator code (optional). Save a code here and it will be filled in for you when you buy Premium. A valid code
+					gives you 10% off your first Premium purchase.
+				</Trans>
+			</p>
+			{creatorCodeInput}
+		</div>
 	);
 	const purchaseContent = (
 		<div data-flx="user.subscriptions-tab.polar-premium.purchase">
 			<p className={styles.note}>
 				<Trans>Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page.</Trans>
 			</p>
-			<label className={styles.note}>
+			<p className={styles.note}>
 				<Trans>Creator code (optional). A valid code gives you 10% off your first Premium purchase.</Trans>
-				<input
-					value={creatorCode}
-					onChange={(event) => handleCreatorCodeChange(event.target.value)}
-					maxLength={32}
-					data-flx="user.subscriptions-tab.polar-premium.creator-code-input"
-				/>
-			</label>
+			</p>
+			{creatorCodeInput}
 			<div className={styles.plans}>
 				<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.monthly">
 					<div className={styles.planName}>
@@ -353,15 +440,65 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 			title={i18n._(SECTION_TITLE_DESCRIPTOR)}
 			data-flx={props['data-flx'] ?? 'user.subscriptions-tab.polar-premium-section'}
 		>
+			<div className={styles.hero} data-flx="user.subscriptions-tab.polar-premium.hero">
+				<div className={styles.heroText}>
+					<p className={styles.heroEyebrow}>
+						<Trans>Larixy Premium</Trans>
+					</p>
+					<p className={styles.heroPlan}>{planLabel}</p>
+					{statusNote && <p className={styles.heroStatus}>{statusNote}</p>}
+					{isLifetime && <p className={styles.heroStatus}>{i18n._(LIFETIME_NOTE_DESCRIPTOR)}</p>}
+				</div>
+				<LarixyLogoAsset className={styles.heroLogo} aria-hidden="true" />
+			</div>
 			{content}
+			<div className={styles.paymentGrid} data-flx="user.subscriptions-tab.polar-premium.payment">
+				<div className={styles.paymentCard}>
+					<p className={styles.paymentTitle}>
+						<Trans>Billing information</Trans>
+					</p>
+					<p className={styles.note}>
+						<Trans>Premium is billed through Polar. You finish your purchase on Polar's secure checkout page.</Trans>
+					</p>
+					{statusNote && <p className={styles.note}>{statusNote}</p>}
+				</div>
+				<div className={styles.paymentCard}>
+					<p className={styles.paymentTitle}>
+						<Trans>Payment method</Trans>
+					</p>
+					{canManagePolarSubscription ? (
+						<>
+							<p className={styles.note}>
+								<Trans>Your payment method is stored and managed securely by Polar.</Trans>
+							</p>
+							<div className={styles.actions}>
+								<Button
+									small
+									variant="secondary"
+									fitContent
+									onClick={handleOpenPolarCustomerPortal}
+									submitting={loadingPortal}
+									data-flx="user.subscriptions-tab.polar-premium.button.open-portal-payment"
+								>
+									<Trans>Manage subscription</Trans>
+								</Button>
+							</div>
+						</>
+					) : (
+						<p className={styles.note}>
+							<Trans>No payment method is charged here. You add it on Polar's secure checkout page.</Trans>
+						</p>
+					)}
+				</div>
+			</div>
 			{creatorSummary && (
 				<div data-flx="user.subscriptions-tab.polar-premium.creator-summary">
 					<p className={styles.note}>
 						<Trans>
 							Your creator code is {creatorSummary.code}. Pending balance: US$
-							{(creatorSummary.pending_cents / 100).toFixed(2)} from {creatorSummary.attributed_purchases}{' '}
-							attributed purchases. Total earned: US${(creatorSummary.total_cents / 100).toFixed(2)}. Payouts
-							are manual once your balance reaches US$20.
+							{(creatorSummary.pending_cents / 100).toFixed(2)} from {creatorSummary.attributed_purchases} attributed
+							purchases. Total earned: US${(creatorSummary.total_cents / 100).toFixed(2)}. Payouts are manual once your
+							balance reaches US$20.
 						</Trans>
 					</p>
 				</div>

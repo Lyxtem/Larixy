@@ -186,6 +186,7 @@ export const Endpoints = {
 	POLAR_CANCEL_SUBSCRIPTION: '/users/@me/premium/polar/cancel',
 	POLAR_CUSTOMER_PORTAL: '/users/@me/premium/polar/portal',
 	CREATOR_CODE: '/users/@me/creator-code',
+	CREATOR_CODE_VALIDATE: '/users/@me/creator-code/validate',
 	BILLING_DOCUMENT_PDF: (documentId: string) => `/users/@me/billing/documents/${encodeURIComponent(documentId)}/pdf`,
 	OPERATOR_PASS_STATE: '/operator-pass/state',
 	OPERATOR_PASS_CHECKOUT: '/operator-pass/checkout',
