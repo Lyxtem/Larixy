@@ -68,9 +68,26 @@ fn code_row(base: &str, csrf_token: &str, code: &CreatorCode) -> Markup {
             }
         }))
         (table_cell(true, html! { (code.attributed_purchases) }))
-        (table_cell(false, html! { (format_usd(code.pending_cents)) }))
+        (table_cell(false, html! { (format_usd(code.available_cents)) }))
+        (table_cell(true, html! {
+            (format_usd(code.processing_cents))
+            @if let Some(next_available_at) = &code.next_available_at {
+                @if code.processing_cents > 0 {
+                    div class="mt-1 text-xs text-neutral-500" {
+                        "desde " (next_available_at.get(..10).unwrap_or(next_available_at))
+                    }
+                }
+            }
+        }))
+        (table_cell(true, html! { (format_usd(code.pending_cents)) }))
         (table_cell(true, html! { (format_usd(code.paid_cents)) }))
         (table_cell(true, html! { (format_usd(code.total_cents)) }))
+        (table_cell(true, html! {
+            @match &code.paypal_email {
+                Some(email) => { span class="break-all" { (email) } }
+                None => { span class="text-neutral-400" { "Sin PayPal" } }
+            }
+        }))
         (table_cell(true, html! {
             div class="flex flex-wrap gap-2" {
                 @if code.pending_cents > 0 {
@@ -171,7 +188,7 @@ pub fn creator_codes_page(
                 (data_table(
                     &[
                         "Código", "Dueño", "Comisión", "Estado", "Ventas",
-                        "Pendiente", "Pagado", "Total", "Acciones",
+                        "Disponible", "En proceso", "Pendiente", "Pagado", "Total", "PayPal", "Acciones",
                     ],
                     html! {
                         @for code in codes {

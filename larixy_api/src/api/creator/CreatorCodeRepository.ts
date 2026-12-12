@@ -7,6 +7,7 @@ import type {
 	CreatorCodeRow,
 	CreatorCodeSaveRow,
 	CreatorCommissionRow,
+	CreatorPayoutMethodRow,
 } from '@app/api/database/types/CreatorCodeTypes';
 import {
 	CreatorCodeSavesByUser,
@@ -14,6 +15,7 @@ import {
 	CreatorCodesByOwner,
 	CreatorCommissions,
 	CreatorCommissionsByOwner,
+	CreatorPayoutMethodsByUser,
 } from '@app/api/Tables';
 
 const FETCH_CODE_QUERY = CreatorCodes.selectCql({where: CreatorCodes.where.eq('code'), limit: 1});
@@ -27,6 +29,10 @@ const FETCH_CODE_BY_OWNER_QUERY = CreatorCodesByOwner.selectCql({
 });
 const FETCH_SAVED_CODE_QUERY = CreatorCodeSavesByUser.selectCql({
 	where: CreatorCodeSavesByUser.where.eq('user_id'),
+	limit: 1,
+});
+const FETCH_PAYOUT_METHOD_QUERY = CreatorPayoutMethodsByUser.selectCql({
+	where: CreatorPayoutMethodsByUser.where.eq('user_id'),
 	limit: 1,
 });
 const FETCH_COMMISSION_QUERY = CreatorCommissions.selectCql({
@@ -75,6 +81,16 @@ export class CreatorCodeRepository {
 		batch.addPrepared(
 			CreatorCodeSavesByUser.delete({where: CreatorCodeSavesByUser.where.eq('user_id')}).bind({user_id: userId}),
 		);
+		await batch.execute();
+	}
+
+	async findPayoutMethod(userId: UserID): Promise<CreatorPayoutMethodRow | null> {
+		return fetchOne<CreatorPayoutMethodRow>(FETCH_PAYOUT_METHOD_QUERY, {user_id: userId});
+	}
+
+	async upsertPayoutMethod(row: CreatorPayoutMethodRow): Promise<void> {
+		const batch = new BatchBuilder();
+		batch.addPrepared(CreatorPayoutMethodsByUser.insert(row));
 		await batch.execute();
 	}
 

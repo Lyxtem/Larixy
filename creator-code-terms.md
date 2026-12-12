@@ -25,8 +25,9 @@ El Programa de Código de Creador permite a creadores de contenido aprobados por
 - Los registros del sistema de Larixy son la fuente válida para determinar atribuciones y montos.
 
 ### 5. Pagos
-- El saldo acumulado se paga cuando alcanza un mínimo de US$20.
-- Los pagos se realizan de forma manual, en ciclos mensuales, por el medio acordado con el creador (por ejemplo, PayPal). El creador es responsable de proporcionar datos de pago correctos.
+- La comisión de cada compra se vuelve **disponible 20 días después de la compra**. Ese plazo cubre el tiempo de liberación del procesador de pago y la llegada del dinero a Larixy. En la pestaña «Creador» de los ajustes se muestran por separado el balance total generado, el disponible para retirar y el que aún está en proceso, con la fecha en que estará disponible.
+- El mínimo para pedir un pago es de **US$20 de balance disponible**, no de balance total. Lo que aún está en proceso no cuenta para ese mínimo.
+- Los pagos se realizan de forma manual por **PayPal**, al correo que el creador guarde en su pestaña «Creador». No hay una fecha fija de pago: una vez que el balance disponible alcanza el mínimo, el creador puede solicitar su pago y Larixy lo realiza de forma manual. El creador es responsable de proporcionar un correo de PayPal correcto y de mantenerlo actualizado; sin un correo guardado, el pago no puede realizarse.
 - Larixy puede retener un pago mientras verifica la legitimidad de las compras atribuidas.
 - Las comisiones o tarifas que cobre el medio de pago al recibir el dinero corren por cuenta del creador, salvo acuerdo distinto.
 - El creador es responsable de los impuestos que correspondan a sus ingresos en su país.
