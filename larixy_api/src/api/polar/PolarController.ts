@@ -132,7 +132,7 @@ export function PolarController(app: HonoApp) {
 
 	app.get(
 		'/users/@me/creator-code',
-		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		RateLimitMiddleware(RateLimitConfigs.CREATOR_CODE_READ),
 		LoginRequired,
 		DefaultUserOnly,
 		OpenAPI({
@@ -165,7 +165,7 @@ export function PolarController(app: HonoApp) {
 
 	app.post(
 		'/users/@me/creator-code/validate',
-		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		RateLimitMiddleware(RateLimitConfigs.CREATOR_CODE_VALIDATE),
 		LoginRequired,
 		DefaultUserOnly,
 		OpenAPI({

@@ -3,6 +3,7 @@
 import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
 import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
 import GeoIP from '@app/features/app/state/GeoIP';
+import {failureCode} from '@app/features/platform/utils/ResponseInspection';
 import * as PolarCommands from '@app/features/premium/commands/PolarCommands';
 import styles from '@app/features/premium/components/PolarPremiumSection.module.css';
 import {resolvePurchaseBlockedNote} from '@app/features/premium/components/plutonium_page/PlutoniumPagePurchases';
@@ -17,6 +18,7 @@ import {Input} from '@app/features/ui/components/form/FormInput';
 import Users from '@app/features/user/state/Users';
 import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
 import LarixyLogoAsset from '@app/media/images/larixy-logo-color.svg?react';
+import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
 import {msg} from '@lingui/core/macro';
@@ -90,6 +92,10 @@ const CREATOR_CODE_OWN_DESCRIPTOR = msg({
 	message: 'That is your own code. It cannot be used on your own purchases.',
 	comment: 'Error under the creator code field when the user typed their own creator code.',
 });
+const CREATOR_CODE_RATE_LIMITED_DESCRIPTOR = msg({
+	message: 'Too many checks in a row. Wait a minute and try again.',
+	comment: 'Error under the creator code field when validation is rate limited.',
+});
 const CREATOR_CODE_ERROR_DESCRIPTOR = msg({
 	message: 'Could not check the code. Try again.',
 	comment: 'Error under the creator code field when validation failed to reach the server.',
@@ -135,7 +141,7 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		}
 	});
 	const [creatorCodeStatus, setCreatorCodeStatus] = useState<
-		'idle' | 'checking' | 'valid' | 'invalid' | 'own' | 'error'
+		'idle' | 'checking' | 'valid' | 'invalid' | 'own' | 'error' | 'rate_limited'
 	>('idle');
 	const validateCreatorCodeNow = useCallback(async (value: string) => {
 		const code = value.trim();
@@ -153,8 +159,8 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 			} else {
 				setCreatorCodeStatus('invalid');
 			}
-		} catch {
-			setCreatorCodeStatus('error');
+		} catch (error) {
+			setCreatorCodeStatus(failureCode(error) === APIErrorCodes.RATE_LIMITED ? 'rate_limited' : 'error');
 		}
 	}, []);
 	useEffect(() => {
@@ -268,7 +274,7 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 				placeholder={i18n._(CREATOR_CODE_PLACEHOLDER_DESCRIPTOR)}
 				autoComplete="off"
 				error={
-					creatorCodeStatus === 'invalid' || creatorCodeStatus === 'own' || creatorCodeStatus === 'error' ? ' ' : null
+					creatorCodeStatus === 'invalid' || creatorCodeStatus === 'own' || creatorCodeStatus === 'error' || creatorCodeStatus === 'rate_limited' ? ' ' : null
 				}
 				data-flx="user.subscriptions-tab.polar-premium.creator-code-input"
 			/>
@@ -283,6 +289,7 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 					{creatorCodeStatus === 'invalid' && i18n._(CREATOR_CODE_INVALID_DESCRIPTOR)}
 					{creatorCodeStatus === 'own' && i18n._(CREATOR_CODE_OWN_DESCRIPTOR)}
 					{creatorCodeStatus === 'error' && i18n._(CREATOR_CODE_ERROR_DESCRIPTOR)}
+					{creatorCodeStatus === 'rate_limited' && i18n._(CREATOR_CODE_RATE_LIMITED_DESCRIPTOR)}
 				</p>
 			)}
 		</div>
