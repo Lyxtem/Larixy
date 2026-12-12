@@ -1,7 +1,7 @@
 # Programa de Código de Creador de Larixy
 ## Términos y Condiciones
 
-Última actualización: 11 de diciembre de 2026
+Última actualización: 12 de diciembre de 2026
 
 ### 1. Qué es el programa
 El Programa de Código de Creador permite a creadores de contenido aprobados por Larixy recibir una comisión por las compras de Larixy Premium realizadas por usuarios que utilicen su código de creador al momento de la compra.
@@ -15,7 +15,7 @@ El Programa de Código de Creador permite a creadores de contenido aprobados por
 - La comisión estándar es el 40 % del precio de venta de la compra atribuida, antes de impuestos y comisiones del procesador de pago.
 - Larixy puede acordar un porcentaje distinto con un creador específico. El porcentaje vigente para cada código es el registrado en el panel de administración de Larixy.
 - La comisión se calcula sobre el precio efectivamente pagado por el comprador, ya aplicado el descuento de creador cuando corresponda.
-- El código de creador otorga al comprador un 10 % de descuento en su primera compra de Premium. El descuento no se acumula con otras promociones (por ejemplo, la promo de US$1) ni aplica a renovaciones.
+- El código de creador otorga al comprador un 10 % de descuento en cada compra de Premium realizada con el código, suscripción o regalo. El descuento no se acumula con otras promociones (por ejemplo, la promo de US$1) ni aplica a renovaciones.
 - La comisión se genera solo cuando el pago se confirma. Compras reembolsadas, revertidas o disputadas no generan comisión; si ya se hubiera registrado, la comisión se anula o se descuenta de saldos futuros.
 - No genera comisión la compra realizada por la propia cuenta del creador usando su propio código.
 
@@ -35,7 +35,7 @@ El Programa de Código de Creador permite a creadores de contenido aprobados por
 ### 6. Conducta y prohibiciones
 El creador no puede:
 - Comprar usando su propio código, ni coordinar compras falsas, con tarjetas robadas o con el fin de generar comisiones artificiales.
-- Prometer descuentos, precios o beneficios que Larixy no ofrezca. El único descuento del código es el 10 % en la primera compra descrito en estos términos.
+- Prometer descuentos, precios o beneficios que Larixy no ofrezca. El único descuento del código es el 10 % en cada compra descrito en estos términos.
 - Presentarse como empleado, socio o representante oficial de Larixy.
 - Usar el programa para contenido ilegal, engañoso o que dañe la imagen de Larixy.
 

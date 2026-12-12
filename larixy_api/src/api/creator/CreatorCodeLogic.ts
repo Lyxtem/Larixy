@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 export const DEFAULT_CREATOR_COMMISSION_PERCENT = 40;
-export const CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT = 10;
+export const CREATOR_DISCOUNT_PERCENT = 10;
 export const CREATOR_PAYOUT_MINIMUM_CENTS = 2000;
 /**
  * Days after a purchase before its commission can be paid out. Covers the
@@ -64,17 +64,18 @@ export function decideCommission(params: {
 }
 
 /**
- * The 10% buyer discount applies only to the first Premium purchase,
- * never on the $1 promo and never on renewals (a renewal never goes
- * through checkout, and a buyer who already purchased is not first).
+ * The 10% buyer discount applies to every purchase made with a creator
+ * code, subscription checkouts and gifts alike, because the creator
+ * earns commission on every attributed purchase. Never on the $1 promo
+ * and never on the creator's own purchases. Renewals do not go through
+ * checkout, so the discount never touches them.
  */
 export function isDiscountEligible(params: {
 	plan: string | undefined;
-	hasEverPurchased: boolean;
 	ownerUserId: string;
 	buyerUserId: string;
 }): boolean {
-	return params.plan !== 'promo' && !params.hasEverPurchased && params.ownerUserId !== params.buyerUserId;
+	return params.plan !== 'promo' && params.ownerUserId !== params.buyerUserId;
 }
 
 export interface CommissionSummary {

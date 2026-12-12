@@ -37,7 +37,7 @@ export const CreatePolarCheckoutRequest = z.object({
 		.max(32)
 		.optional()
 		.describe(
-			'Optional creator code; when valid and active the purchase is attributed to that creator and a first Premium purchase gets the creator discount',
+			'Optional creator code; when valid and active the purchase is attributed to that creator and gets the creator discount',
 		),
 	plan: z
 		.enum(['promo'])

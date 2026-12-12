@@ -33445,7 +33445,7 @@
 						"enum": ["monthly", "yearly"]
 					},
 					"creator_code": {
-						"description": "Optional creator code; when valid and active the purchase is attributed to that creator and a first Premium purchase gets the creator discount",
+						"description": "Optional creator code; when valid and active the purchase is attributed to that creator and gets the creator discount",
 						"type": "string",
 						"maxLength": 32
 					},

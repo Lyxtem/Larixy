@@ -24,7 +24,7 @@ const SECTION_TITLE_DESCRIPTOR = msg({
 });
 const EARN_DESCRIPTOR = msg({
 	message:
-		'Share your code or your link. When someone buys Premium with it, you earn {percent}% of what they pay, and they get 10% off their first purchase.',
+		'Share your code or your link. When someone buys Premium with it, you earn {percent}% of what they pay, and they get 10% off every purchase.',
 	comment: 'Intro of the Creator settings tab; percent is the commission percent of the creator code, for example 40.',
 });
 const PROCESSING_UNTIL_DESCRIPTOR = msg({

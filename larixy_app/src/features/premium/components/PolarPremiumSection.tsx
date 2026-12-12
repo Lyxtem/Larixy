@@ -84,11 +84,6 @@ const CREATOR_CODE_VALID_DESCRIPTOR = msg({
 	message: 'Code applied. Your 10% discount will show at checkout.',
 	comment: 'Confirmation under the creator code field when the code is valid.',
 });
-const CREATOR_CODE_VALID_NO_DISCOUNT_DESCRIPTOR = msg({
-	message: 'Code applied. It supports the creator; the 10% discount is only for your first Premium purchase.',
-	comment:
-		'Confirmation under the creator code field when the code is valid but the buyer already purchased Premium before, so no discount applies.',
-});
 const CREATOR_CODE_INVALID_DESCRIPTOR = msg({
 	message: 'That code is not valid.',
 	comment: 'Error under the creator code field when the code does not exist or is inactive.',
@@ -342,10 +337,7 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 					data-flx="user.subscriptions-tab.polar-premium.creator-code-status"
 				>
 					{creatorCodeStatus === 'checking' && i18n._(CREATOR_CODE_CHECKING_DESCRIPTOR)}
-					{creatorCodeStatus === 'valid' &&
-						i18n._(
-							currentUser.hasEverPurchased ? CREATOR_CODE_VALID_NO_DISCOUNT_DESCRIPTOR : CREATOR_CODE_VALID_DESCRIPTOR,
-						)}
+					{creatorCodeStatus === 'valid' && i18n._(CREATOR_CODE_VALID_DESCRIPTOR)}
 					{creatorCodeStatus === 'invalid' && i18n._(CREATOR_CODE_INVALID_DESCRIPTOR)}
 					{creatorCodeStatus === 'own' && i18n._(CREATOR_CODE_OWN_DESCRIPTOR)}
 					{creatorCodeStatus === 'error' && i18n._(CREATOR_CODE_ERROR_DESCRIPTOR)}
@@ -361,8 +353,8 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 			</p>
 			<p className={styles.note}>
 				<Trans>
-					Save a code here and it will be filled in for you when you buy Premium. A valid code gives you 10% off your
-					first Premium purchase.
+					Save a code here and it will be filled in for you when you buy Premium. A valid code gives you 10% off every
+					Premium purchase.
 				</Trans>
 			</p>
 			{creatorCodeInput}
@@ -375,7 +367,7 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 					<Trans>Creator code (optional)</Trans>
 				</p>
 				<p className={styles.note}>
-					<Trans>A valid code gives you 10% off your first Premium purchase.</Trans>
+					<Trans>A valid code gives you 10% off every Premium purchase.</Trans>
 				</p>
 				{creatorCodeInput}
 			</div>

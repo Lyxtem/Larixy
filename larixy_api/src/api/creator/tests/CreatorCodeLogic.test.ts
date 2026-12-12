@@ -49,19 +49,11 @@ describe('creator code commission logic', () => {
 		expect(decision.eligible).toBe(false);
 	});
 
-	it('discount is first purchase only, never on the promo or self-purchase', () => {
-		expect(isDiscountEligible({plan: 'monthly', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '2'})).toBe(
-			true,
-		);
-		expect(isDiscountEligible({plan: 'promo', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '2'})).toBe(
-			false,
-		);
-		expect(isDiscountEligible({plan: 'monthly', hasEverPurchased: true, ownerUserId: '1', buyerUserId: '2'})).toBe(
-			false,
-		);
-		expect(isDiscountEligible({plan: 'monthly', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '1'})).toBe(
-			false,
-		);
+	it('discount applies to every purchase with a code, never on the promo or self-purchase', () => {
+		expect(isDiscountEligible({plan: 'monthly', ownerUserId: '1', buyerUserId: '2'})).toBe(true);
+		expect(isDiscountEligible({plan: undefined, ownerUserId: '1', buyerUserId: '2'})).toBe(true);
+		expect(isDiscountEligible({plan: 'promo', ownerUserId: '1', buyerUserId: '2'})).toBe(false);
+		expect(isDiscountEligible({plan: 'monthly', ownerUserId: '1', buyerUserId: '1'})).toBe(false);
 	});
 
 	it('summarizes balances and payout eligibility at $20', () => {
