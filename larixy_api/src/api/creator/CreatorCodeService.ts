@@ -8,15 +8,22 @@ import {
 	DEFAULT_CREATOR_COMMISSION_PERCENT,
 	decideCommission,
 	normalizeCreatorCode,
+	normalizePaypalEmail,
 	summarizeCommissions,
 } from './CreatorCodeLogic';
 import type {CreatorCodeRepository} from './CreatorCodeRepository';
+
+export interface CreatorPayoutMethod {
+	method: 'paypal';
+	paypal_email: string;
+}
 
 export interface CreatorCodeSummary {
 	code: string;
 	active: boolean;
 	commission_percent: number;
 	summary: CommissionSummary;
+	payout_method: CreatorPayoutMethod | null;
 }
 
 export interface AdminCreatorCodeSummary extends CreatorCodeSummary {
@@ -86,8 +93,37 @@ export class CreatorCodeService {
 			code: row.code,
 			active: row.active,
 			commission_percent: row.commission_percent,
-			summary: summarizeCommissions(commissions),
+			summary: summarizeCommissions(commissions.filter((commission) => commission.code === row.code)),
+			payout_method: await this.payoutMethodForUser(ownerUserId),
 		};
+	}
+
+	/** The payout destination saved on the account, if any. */
+	async payoutMethodForUser(userId: UserID): Promise<CreatorPayoutMethod | null> {
+		const row = await this.repository.findPayoutMethod(userId);
+		if (!row || row.method !== 'paypal' || !row.paypal_email) {
+			return null;
+		}
+		return {method: 'paypal', paypal_email: row.paypal_email};
+	}
+
+	/**
+	 * Saves where the creator wants manual payouts sent. PayPal only for
+	 * now; returns null when the email does not look like one, so the
+	 * controller can answer with a validation error instead of saving it.
+	 */
+	async savePayoutMethod(userId: UserID, rawEmail: string | null | undefined): Promise<CreatorPayoutMethod | null> {
+		const paypalEmail = normalizePaypalEmail(rawEmail);
+		if (!paypalEmail) {
+			return null;
+		}
+		await this.repository.upsertPayoutMethod({
+			user_id: userId,
+			method: 'paypal',
+			paypal_email: paypalEmail,
+			updated_at: new Date(),
+		});
+		return {method: 'paypal', paypal_email: paypalEmail};
 	}
 
 	/** Every code with its commission summary, for the admin panel listing. */
@@ -102,6 +138,7 @@ export class CreatorCodeService {
 				active: row.active,
 				commission_percent: row.commission_percent,
 				summary: summarizeCommissions(commissions.filter((commission) => commission.code === row.code)),
+				payout_method: await this.payoutMethodForUser(row.owner_user_id),
 			});
 		}
 		return summaries.sort((a, b) => a.code.localeCompare(b.code));

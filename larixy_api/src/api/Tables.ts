@@ -147,11 +147,13 @@ import {
 	CREATOR_CODE_BY_OWNER_COLUMNS,
 	CREATOR_CODE_COLUMNS,
 	CREATOR_CODE_SAVE_COLUMNS,
+	CREATOR_PAYOUT_METHOD_COLUMNS,
 	CREATOR_COMMISSION_BY_OWNER_COLUMNS,
 	CREATOR_COMMISSION_COLUMNS,
 	type CreatorCodeByOwnerRow,
 	type CreatorCodeRow,
 	type CreatorCodeSaveRow,
+	type CreatorPayoutMethodRow,
 	type CreatorCommissionByOwnerRow,
 	type CreatorCommissionRow,
 } from '@app/api/database/types/CreatorCodeTypes';
@@ -1071,6 +1073,12 @@ export const CreatorCodesByOwner = defineTable<CreatorCodeByOwnerRow, 'owner_use
 export const CreatorCodeSavesByUser = defineTable<CreatorCodeSaveRow, 'user_id'>({
 	name: 'creator_code_saves_by_user',
 	columns: CREATOR_CODE_SAVE_COLUMNS,
+	primaryKey: ['user_id'],
+});
+
+export const CreatorPayoutMethodsByUser = defineTable<CreatorPayoutMethodRow, 'user_id'>({
+	name: 'creator_payout_methods_by_user',
+	columns: CREATOR_PAYOUT_METHOD_COLUMNS,
 	primaryKey: ['user_id'],
 });
 

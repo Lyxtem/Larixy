@@ -7,6 +7,7 @@ import type {
 	CreatePolarCheckoutRequest,
 	CreatorCodeSummaryResponse,
 	CreatorCodeValidationResponse,
+	CreatorPayoutMethodResponse,
 	PolarGiftDuration,
 	SavedCreatorCodeResponse,
 	UrlResponse,
@@ -131,4 +132,12 @@ export async function fetchSavedCreatorCode(): Promise<string | null> {
 /** Remembers a creator code on the account; null clears it. */
 export async function saveCreatorCode(code: string | null): Promise<void> {
 	await http.put<SavedCreatorCodeResponse>(Endpoints.CREATOR_CODE_SAVED, {body: {code}});
+}
+
+/** Saves the PayPal email manual creator payouts should be sent to. */
+export async function saveCreatorPayoutMethod(paypalEmail: string): Promise<CreatorPayoutMethodResponse> {
+	const response = await http.put<CreatorPayoutMethodResponse>(Endpoints.CREATOR_CODE_PAYOUT_METHOD, {
+		body: {method: 'paypal', paypal_email: paypalEmail},
+	});
+	return response.body;
 }

@@ -33,7 +33,7 @@ export function CreatorCodesAdminController(app: HonoApp) {
 			operationId: 'list_admin_creator_codes',
 			summary: 'List creator codes',
 			description:
-				'Lists every creator code with its owner, commission percent, attributed purchases and pending balance. Requires GIFT_CODES_GENERATE permission.',
+				'Lists every creator code with its owner, commission percent, attributed purchases, available and processing balances and saved PayPal email. Commission becomes available 20 days after each purchase. Requires GIFT_CODES_GENERATE permission.',
 			responseSchema: AdminCreatorCodeListResponse,
 			statusCode: 200,
 			security: 'adminApiKey',
@@ -51,7 +51,12 @@ export function CreatorCodesAdminController(app: HonoApp) {
 					pending_cents: entry.summary.pending_cents,
 					paid_cents: entry.summary.paid_cents,
 					total_cents: entry.summary.total_cents,
+					available_cents: entry.summary.available_cents,
+					processing_cents: entry.summary.processing_cents,
+					next_available_at: entry.summary.next_available_at,
 					payout_eligible: entry.summary.payout_eligible,
+					payout_method: entry.payout_method?.method ?? null,
+					paypal_email: entry.payout_method?.paypal_email ?? null,
 				})),
 			});
 		},
