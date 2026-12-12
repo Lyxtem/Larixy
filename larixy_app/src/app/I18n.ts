@@ -9,9 +9,18 @@ import {loadLazyModule} from '@app/features/platform/utils/LazyModuleLoader';
 import {noteLocale} from '@app/features/theme/fonts/ScriptFontLoader';
 import {AllLocales, type LocaleCode, resolveFormattingLocale} from '@larixy/constants/src/Locales';
 import {type I18n, i18n, type Messages} from '@lingui/core';
+import {compileMessage} from '@lingui/message-utils/compileMessage';
 import {createAtom, runInAction} from 'mobx';
 
 const DEFAULT_LOCALE: LocaleCode = 'en-US';
+
+// Catalogs are precompiled, but a message that has not been extracted into
+// them yet falls back to its raw source text. Without a message compiler
+// (Lingui only registers one outside production) that fallback is painted
+// literally, placeholders included, e.g. "you earn {percent}%". Registering
+// the compiler makes the fallback interpolate like a compiled entry; once
+// extraction catches up, the compiled catalog entry takes precedence.
+i18n.setMessagesCompiler(compileMessage);
 const supportedLocaleSet = new Set<LocaleCode>(AllLocales);
 const logger = new Logger('i18n');
 const LANGUAGE_OVERRIDES: Record<string, LocaleCode> = {
