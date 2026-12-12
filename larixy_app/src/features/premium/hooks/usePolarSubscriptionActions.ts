@@ -9,7 +9,7 @@ import {
 	CUSTOMER_PORTAL_FAILED_TITLE_DESCRIPTOR,
 } from '@app/features/premium/utils/PremiumMessageDescriptors';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
-import {openExternalUrl} from '@app/features/ui/utils/NativeUtils';
+import {reserveExternalNavigation} from '@app/features/ui/utils/NativeUtils';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {useCallback, useState} from 'react';
@@ -46,11 +46,16 @@ export function usePolarSubscriptionActions(countryCode?: string) {
 	const handleStartPolarCheckout = useCallback(
 		async (billingCycle: 'monthly' | 'yearly', creatorCode?: string) => {
 			if (loadingCheckout) return;
+			// Reserve the checkout tab synchronously, inside the click
+			// gesture: opening it after the session request resolves gets
+			// popup-blocked by strict browsers and nothing happens.
+			const pendingCheckout = reserveExternalNavigation();
 			setLoadingCheckout(true);
 			try {
 				const url = await PolarCommands.createPolarCheckoutSession(billingCycle, creatorCode);
-				await openExternalUrl(url);
+				await pendingCheckout.open(url);
 			} catch (error) {
+				pendingCheckout.cancel();
 				logger.error('Failed to start Polar checkout', error);
 				showPremiumActionErrorModal(
 					error,
@@ -91,11 +96,13 @@ export function usePolarSubscriptionActions(countryCode?: string) {
 
 	const handleOpenPolarCustomerPortal = useCallback(async () => {
 		if (loadingPortal) return;
+		const pendingPortal = reserveExternalNavigation();
 		setLoadingPortal(true);
 		try {
 			const url = await PolarCommands.createPolarCustomerPortalSession();
-			await openExternalUrl(url);
+			await pendingPortal.open(url);
 		} catch (error) {
+			pendingPortal.cancel();
 			logger.error('Failed to open Polar customer portal', error);
 			showPremiumActionErrorModal(
 				error,
