@@ -16,21 +16,25 @@ interface PushNotificationsPlugin {
 	addListener(
 		eventName: 'registration',
 		listener: (event: {value: string}) => void,
-	): Promise<CapacitorPluginListenerHandle>;
+	): Promise<CapacitorPluginListenerHandle> | CapacitorPluginListenerHandle;
 	addListener(
 		eventName: 'registrationError',
 		listener: (event: {error: string}) => void,
-	): Promise<CapacitorPluginListenerHandle>;
+	): Promise<CapacitorPluginListenerHandle> | CapacitorPluginListenerHandle;
 	addListener(
 		eventName: 'pushNotificationReceived',
 		listener: (event: {id?: string}) => void,
-	): Promise<CapacitorPluginListenerHandle>;
+	): Promise<CapacitorPluginListenerHandle> | CapacitorPluginListenerHandle;
 }
 
 interface CapacitorBridge {
 	isNativePlatform: () => boolean;
 	getPlatform: () => string;
-	registerPlugin: (name: string) => unknown;
+	// Injected by the native shell when the web bundle is served remotely
+	// (server.url) without @capacitor/core in the bundle.
+	Plugins?: {PushNotifications?: PushNotificationsPlugin};
+	// Only present when @capacitor/core is part of the web bundle.
+	registerPlugin?: (name: string) => unknown;
 }
 
 const logger = new Logger('NativePushService');
@@ -104,7 +108,14 @@ export function isNativePushSupported(): boolean {
 
 const getPushNotificationsPlugin = (): PushNotificationsPlugin | null => {
 	const bridge = getCapacitorBridge();
-	if (!bridge || typeof bridge.registerPlugin !== 'function') return null;
+	if (!bridge) return null;
+	// The Android shell injects window.Capacitor.Plugins.PushNotifications.
+	// registerPlugin is created by @capacitor/core inside the web bundle,
+	// which this remotely served bundle does not include, so it is only a
+	// fallback for shells that do bundle it.
+	const injected = bridge.Plugins?.PushNotifications;
+	if (injected) return injected;
+	if (typeof bridge.registerPlugin !== 'function') return null;
 	try {
 		return bridge.registerPlugin('PushNotifications') as PushNotificationsPlugin;
 	} catch (error) {
@@ -149,27 +160,46 @@ const settleTokenWaiters = (deviceId: string | null): void => {
 
 async function ensureListeners(plugin: PushNotificationsPlugin): Promise<void> {
 	if (listenersAttached) return;
-	listenersAttached = true;
-	await plugin.addListener('registration', (event) => {
-		void registerDeviceToken(event.value).then(
-			(deviceId) => settleTokenWaiters(deviceId),
-			(error) => {
-				logger.error('Failed to register the native push token with the backend', {error});
-				setLastNativePushRegistrationError(describeNativePushError(error));
-				settleTokenWaiters(null);
-			},
+	const handles: Array<CapacitorPluginListenerHandle> = [];
+	try {
+		handles.push(
+			await plugin.addListener('registration', (event) => {
+				void registerDeviceToken(event.value).then(
+					(deviceId) => settleTokenWaiters(deviceId),
+					(error) => {
+						logger.error('Failed to register the native push token with the backend', {error});
+						setLastNativePushRegistrationError(describeNativePushError(error));
+						settleTokenWaiters(null);
+					},
+				);
+			}),
 		);
-	});
-	await plugin.addListener('registrationError', (event) => {
-		logger.error('Native push registration failed', {error: event.error});
-		setLastNativePushRegistrationError(describeNativePushError(event.error));
-		settleTokenWaiters(null);
-	});
-	await plugin.addListener('pushNotificationReceived', (event) => {
-		// The live gateway already updates the UI while the app is in the
-		// foreground; this listener only keeps the delivery observable.
-		logger.debug('Native push notification received in the foreground', {id: event.id});
-	});
+		handles.push(
+			await plugin.addListener('registrationError', (event) => {
+				logger.error('Native push registration failed', {error: event.error});
+				setLastNativePushRegistrationError(describeNativePushError(event.error));
+				settleTokenWaiters(null);
+			}),
+		);
+		handles.push(
+			await plugin.addListener('pushNotificationReceived', (event) => {
+				// The live gateway already updates the UI while the app is in the
+				// foreground; this listener only keeps the delivery observable.
+				logger.debug('Native push notification received in the foreground', {id: event.id});
+			}),
+		);
+	} catch (error) {
+		// Roll back partial listeners so a retry does not double-attach.
+		for (const handle of handles) {
+			try {
+				await handle.remove();
+			} catch {
+				// Best effort only; the original error is what matters.
+			}
+		}
+		throw error;
+	}
+	listenersAttached = true;
 }
 
 let nativeRegisterPromise: Promise<string | null> | null = null;
