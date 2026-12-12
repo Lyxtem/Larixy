@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Términos del Programa de Código de Creador — Larixy</title>
+  <link rel="icon" type="image/png" href="/landing-assets/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: { DEFAULT: '#5865F2', hover: '#4752c4' },
+            dark: { 950: '#0b0c10', 900: '#111218', 850: '#161720', 800: '#1c1e29', border: 'rgba(255, 255, 255, 0.08)' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0b0c10; color: #f1f2f6; }
+    .nav-glass { background: rgba(11, 12, 16, 0.85); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .card-partner { background: #111218; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; transition: border-color 0.2s, transform 0.15s; }
+    .card-partner:hover { border-color: rgba(88, 101, 242, 0.5); transform: translateY(-2px); }
+  
+    /* ===== Pulido visual compartido (v2) ===== */
+    ::selection { background: rgba(88,101,242,.45); color: #fff; }
+    html { scrollbar-color: #34384b #0b0c10; }
+    body::-webkit-scrollbar { width: 10px; }
+    body::-webkit-scrollbar-thumb { background: #252736; border-radius: 8px; }
+    body::-webkit-scrollbar-thumb:hover { background: #5865F2; }
+    .top-grad { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; background: linear-gradient(90deg, #5865F2, #b06ee8, #5865F2); }
+    .page-glow { position: fixed; top: -190px; left: 50%; transform: translateX(-50%); width: 860px; height: 400px; background: radial-gradient(ellipse, rgba(88,101,242,.13), transparent 70%); pointer-events: none; z-index: 0; }
+    main { animation: page-in .7s cubic-bezier(.22,.61,.36,1) both; }
+    @keyframes page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    footer { position: relative; }
+    footer::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(88,101,242,.55), rgba(176,110,232,.55), transparent); }
+    .text-grad { background: linear-gradient(92deg, #8b96ff 0%, #5865F2 45%, #b06ee8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    @media (prefers-reduced-motion: reduce) { main { animation: none; } }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <div class="top-grad"></div>
+  <div class="page-glow"></div>
+  <header class="sticky top-0 z-50 nav-glass">
+    <div class="max-w-6xl mx-auto px-5 h-20 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-brand flex items-center justify-center p-2 shadow-lg shadow-brand/20">
+          <img src="/landing-assets/logo-transparent.svg" alt="Larixy" class="w-full h-full">
+        </div>
+        <span class="font-display font-extrabold text-2xl tracking-tight text-white">Larixy</span>
+      </a>
+      <div class="flex items-center gap-4 text-sm font-semibold">
+        <a href="/" class="text-slate-300 hover:text-white transition-colors">Inicio</a>
+        <a href="/verified" class="text-slate-300 hover:text-white transition-colors">Verificación</a>
+        <a href="/docs" class="text-slate-300 hover:text-white transition-colors">Docs</a>
+        <a href="/app" class="px-5 py-2.5 rounded-full bg-white text-dark-950 font-bold hover:bg-slate-100 transition-all">Abrir Larixy</a>
+      </div>
+    </div>
+  </header>
+
+  
+  <main class="max-w-3xl mx-auto px-5 pt-16 pb-20 relative z-10">
+    <div class="space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+      <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-tight">Programa de Código de Creador de Larixy</h1>
+<h2 class="font-display font-bold text-xl sm:text-2xl text-white mt-2">Términos y Condiciones</h2>
+<p>Última actualización: 11 de diciembre de 2026</p>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">1. Qué es el programa</h3>
+<p>El Programa de Código de Creador permite a creadores de contenido aprobados por Larixy recibir una comisión por las compras de Larixy Premium realizadas por usuarios que utilicen su código de creador al momento de la compra.</p>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">2. Participación</h3>
+<ul class="list-disc pl-6 space-y-2">
+<li>La participación es por invitación o aprobación previa de Larixy. No es un programa de registro abierto.</li>
+<li>Larixy puede aprobar, rechazar o retirar la participación de un creador en cualquier momento, con o sin causa.</li>
+<li>El código de creador es personal e intransferible. No puede venderse, cederse ni compartirse con terceros para su uso comercial.</li>
+</ul>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">3. Comisión</h3>
+<ul class="list-disc pl-6 space-y-2">
+<li>La comisión estándar es el 40 % del precio de venta de la compra atribuida, antes de impuestos y comisiones del procesador de pago.</li>
+<li>Larixy puede acordar un porcentaje distinto con un creador específico. El porcentaje vigente para cada código es el registrado en el panel de administración de Larixy.</li>
+<li>La comisión se calcula sobre el precio efectivamente pagado por el comprador, ya aplicado el descuento de creador cuando corresponda.</li>
+<li>El código de creador otorga al comprador un 10 % de descuento en su primera compra de Premium. El descuento no se acumula con otras promociones (por ejemplo, la promo de US$1) ni aplica a renovaciones.</li>
+<li>La comisión se genera solo cuando el pago se confirma. Compras reembolsadas, revertidas o disputadas no generan comisión; si ya se hubiera registrado, la comisión se anula o se descuenta de saldos futuros.</li>
+<li>No genera comisión la compra realizada por la propia cuenta del creador usando su propio código.</li>
+</ul>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">4. Atribución</h3>
+<ul class="list-disc pl-6 space-y-2">
+<li>La compra se atribuye al código introducido por el comprador al momento de la compra, o al código guardado mediante un enlace de creador, según lo que registre el sistema.</li>
+<li>Si un comprador no introduce ningún código, la compra no genera comisión para ningún creador, aunque el comprador haya conocido Larixy por un creador.</li>
+<li>Los registros del sistema de Larixy son la fuente válida para determinar atribuciones y montos.</li>
+</ul>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">5. Pagos</h3>
+<ul class="list-disc pl-6 space-y-2">
+<li>La comisión de cada compra se vuelve <strong class="text-white">disponible 20 días después de la compra</strong>. Ese plazo cubre el tiempo de liberación del procesador de pago y la llegada del dinero a Larixy. En la pestaña «Creador» de los ajustes se muestran por separado el balance total generado, el disponible para retirar y el que aún está en proceso, con la fecha en que estará disponible.</li>
+<li>El mínimo para pedir un pago es de <strong class="text-white">US$20 de balance disponible</strong>, no de balance total. Lo que aún está en proceso no cuenta para ese mínimo.</li>
+<li>Los pagos se realizan de forma manual por <strong class="text-white">PayPal</strong>, al correo que el creador guarde en su pestaña «Creador». No hay una fecha fija de pago: una vez que el balance disponible alcanza el mínimo, el creador puede solicitar su pago y Larixy lo realiza de forma manual. El creador es responsable de proporcionar un correo de PayPal correcto y de mantenerlo actualizado; sin un correo guardado, el pago no puede realizarse.</li>
+<li>Larixy puede retener un pago mientras verifica la legitimidad de las compras atribuidas.</li>
+<li>Las comisiones o tarifas que cobre el medio de pago al recibir el dinero corren por cuenta del creador, salvo acuerdo distinto.</li>
+<li>El creador es responsable de los impuestos que correspondan a sus ingresos en su país.</li>
+</ul>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">6. Conducta y prohibiciones</h3>
+<p>El creador no puede:</p>
+<ul class="list-disc pl-6 space-y-2">
+<li>Comprar usando su propio código, ni coordinar compras falsas, con tarjetas robadas o con el fin de generar comisiones artificiales.</li>
+<li>Prometer descuentos, precios o beneficios que Larixy no ofrezca. El único descuento del código es el 10 % en la primera compra descrito en estos términos.</li>
+<li>Presentarse como empleado, socio o representante oficial de Larixy.</li>
+<li>Usar el programa para contenido ilegal, engañoso o que dañe la imagen de Larixy.</li>
+</ul>
+<p>El incumplimiento puede causar la desactivación inmediata del código y la pérdida del saldo pendiente.</p>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">7. Cambios al programa</h3>
+<p>Larixy puede modificar el porcentaje de comisión, el monto mínimo de pago o estos términos, avisando a los creadores participantes con antelación razonable. Las comisiones ya generadas antes del cambio se respetan con las condiciones vigentes al momento de la compra.</p>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">8. Terminación</h3>
+<p>Si el programa termina o un creador sale del mismo, Larixy pagará el saldo pendiente que alcance el mínimo. Saldos por debajo del mínimo al momento de la terminación pueden no pagarse.</p>
+<h3 class="font-display font-bold text-lg sm:text-xl text-white mt-8 mb-3">9. Aceptación</h3>
+<p>Al usar su código de creador, el creador acepta estos términos.</p>
+    </div>
+  </main>
+<footer class="bg-dark-950 border-t border-dark-border py-12 text-sm text-slate-400 mt-12">
+    <div class="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© 2026 Larixy. Todos los derechos reservados.</p>
+      <div class="flex gap-6 text-xs">
+        <a href="/terms" class="hover:text-white">Términos</a>
+        <a href="/privacy" class="hover:text-white">Privacidad</a>
+        <a href="/refunds" class="hover:text-white">Reembolsos</a>
+        <a href="/partner" class="hover:text-white">Partner</a>
+        <a href="/verified" class="hover:text-white">Verificación</a>
+        <a href="/docs" class="hover:text-white">Docs</a>
+      </div>
+    </div>
+  </footer>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

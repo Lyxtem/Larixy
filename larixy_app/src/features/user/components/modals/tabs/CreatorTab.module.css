@@ -87,3 +87,16 @@
 	font-size: 1.25rem;
 	font-weight: 700;
 }
+
+.statNote {
+	margin: 0.375rem 0 0;
+	color: var(--text-primary-muted);
+	font-size: 0.8125rem;
+	line-height: 1.25rem;
+}
+
+.termsLink {
+	color: var(--text-link, var(--text-primary));
+	font-weight: 600;
+	text-decoration: underline;
+}

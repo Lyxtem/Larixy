@@ -6,6 +6,7 @@ import {
 	decideCommission,
 	isDiscountEligible,
 	normalizeCreatorCode,
+	normalizePaypalEmail,
 	summarizeCommissions,
 } from '../CreatorCodeLogic';
 
@@ -70,8 +71,59 @@ describe('creator code commission logic', () => {
 		]);
 		expect(summary.pending_cents).toBe(2000);
 		expect(summary.total_cents).toBe(2500);
+		expect(summary.available_cents).toBe(2000);
+		expect(summary.processing_cents).toBe(0);
+		expect(summary.next_available_at).toBeNull();
 		expect(summary.attributed_purchases).toBe(2);
 		expect(summary.payout_eligible).toBe(true);
+	});
+
+	it('only counts sales at least 20 days old as available, minus what was paid', () => {
+		const now = new Date('2026-12-31T00:00:00.000Z');
+		const summary = summarizeCommissions(
+			[
+				{status: 'paid', commission_cents: 500, created_at: new Date('2026-11-01T00:00:00.000Z')},
+				{status: 'pending', commission_cents: 2000, created_at: new Date('2026-12-11T00:00:00.000Z')},
+				{status: 'pending', commission_cents: 700, created_at: new Date('2026-12-20T00:00:00.000Z')},
+			],
+			now,
+		);
+		// The 2026-12-11 sale is exactly 20 days old at `now`, so it is available.
+		expect(summary.available_cents).toBe(2000);
+		expect(summary.processing_cents).toBe(700);
+		expect(summary.next_available_at).toBe('2027-01-09T00:00:00.000Z');
+		expect(summary.payout_eligible).toBe(true);
+	});
+
+	it('keeps payout ineligible while the $20 is still processing', () => {
+		const now = new Date('2026-12-31T00:00:00.000Z');
+		const summary = summarizeCommissions(
+			[{status: 'pending', commission_cents: 2500, created_at: new Date('2026-12-25T00:00:00.000Z')}],
+			now,
+		);
+		expect(summary.available_cents).toBe(0);
+		expect(summary.processing_cents).toBe(2500);
+		expect(summary.payout_eligible).toBe(false);
+	});
+
+	it('does not go negative when a payout happened before commissions matured', () => {
+		const now = new Date('2026-12-31T00:00:00.000Z');
+		const summary = summarizeCommissions(
+			[
+				{status: 'pending', commission_cents: 2000, created_at: new Date('2026-12-20T00:00:00.000Z')},
+				{status: 'paid', commission_cents: 500, created_at: new Date('2026-12-21T00:00:00.000Z')},
+			],
+			now,
+		);
+		expect(summary.available_cents).toBe(0);
+		expect(summary.processing_cents).toBe(2000);
+	});
+
+	it('normalizes the PayPal payout email and rejects non-emails', () => {
+		expect(normalizePaypalEmail('  Creator@Example.COM ')).toBe('creator@example.com');
+		expect(normalizePaypalEmail('not-an-email')).toBeNull();
+		expect(normalizePaypalEmail('')).toBeNull();
+		expect(normalizePaypalEmail(null)).toBeNull();
 	});
 });
 

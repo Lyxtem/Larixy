@@ -525,6 +525,10 @@ export const SelfServeRefundResponse = z.object({
 
 export type SelfServeRefundResponse = z.infer<typeof SelfServeRefundResponse>;
 
+export const CreatorPayoutMethod = z.enum(['paypal']);
+
+export type CreatorPayoutMethod = z.infer<typeof CreatorPayoutMethod>;
+
 export const CreatorCodeSummaryResponse = z.object({
 	code: z.string().describe('The creator code owned by the current user'),
 	active: z.boolean().describe('Whether the code currently attributes purchases'),
@@ -532,8 +536,18 @@ export const CreatorCodeSummaryResponse = z.object({
 	pending_cents: z.number().describe('Unpaid commission balance in cents'),
 	paid_cents: z.number().describe('Commission already paid out, in cents'),
 	total_cents: z.number().describe('Total commission earned, in cents'),
+	available_cents: z
+		.number()
+		.describe('Unpaid commission available to withdraw in cents: purchases at least 20 days old, minus what was already paid'),
+	processing_cents: z.number().describe('Unpaid commission still inside the 20-day availability window, in cents'),
+	next_available_at: z
+		.string()
+		.nullable()
+		.describe('ISO timestamp when the oldest processing commission becomes available, or null when nothing is processing'),
 	attributed_purchases: z.number().describe('Number of attributed purchases'),
-	payout_eligible: z.boolean().describe('Whether the pending balance reaches the payout minimum'),
+	payout_eligible: z.boolean().describe('Whether the available balance reaches the payout minimum'),
+	payout_method: CreatorPayoutMethod.nullable().describe('Saved payout method, or null when none is saved'),
+	paypal_email: z.string().nullable().describe('Saved PayPal email for payouts, or null when none is saved'),
 });
 
 export type CreatorCodeSummaryResponse = z.infer<typeof CreatorCodeSummaryResponse>;
@@ -572,7 +586,17 @@ export const AdminCreatorCodeListItem = z.object({
 	pending_cents: z.number().describe('Unpaid commission balance in cents'),
 	paid_cents: z.number().describe('Commission already paid out, in cents'),
 	total_cents: z.number().describe('Total commission earned, in cents'),
-	payout_eligible: z.boolean().describe('Whether the pending balance reaches the payout minimum'),
+	available_cents: z
+		.number()
+		.describe('Unpaid commission available to withdraw in cents: purchases at least 20 days old, minus what was already paid'),
+	processing_cents: z.number().describe('Unpaid commission still inside the 20-day availability window, in cents'),
+	next_available_at: z
+		.string()
+		.nullable()
+		.describe('ISO timestamp when the oldest processing commission becomes available, or null when nothing is processing'),
+	payout_eligible: z.boolean().describe('Whether the available balance reaches the payout minimum'),
+	payout_method: CreatorPayoutMethod.nullable().describe('Saved payout method, or null when none is saved'),
+	paypal_email: z.string().nullable().describe('Saved PayPal email for payouts, or null when none is saved'),
 });
 
 export const AdminCreatorCodeListResponse = z.object({
@@ -603,3 +627,20 @@ export const SaveCreatorCodeRequest = z.object({
 		.nullable()
 		.describe('Creator code to remember on the account; null or empty clears the saved code'),
 });
+export const SaveCreatorPayoutMethodRequest = z.object({
+	method: CreatorPayoutMethod.describe('Payout method to save; PayPal is the only method today'),
+	paypal_email: z
+		.string()
+		.max(254)
+		.regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+		.describe('PayPal email where manual creator payouts should be sent'),
+});
+
+export type SaveCreatorPayoutMethodRequest = z.infer<typeof SaveCreatorPayoutMethodRequest>;
+
+export const CreatorPayoutMethodResponse = z.object({
+	method: CreatorPayoutMethod.nullable().describe('Saved payout method, or null when none is saved'),
+	paypal_email: z.string().nullable().describe('Saved PayPal email for payouts, or null when none is saved'),
+});
+
+export type CreatorPayoutMethodResponse = z.infer<typeof CreatorPayoutMethodResponse>;

@@ -19,7 +19,17 @@ pub struct CreatorCode {
     #[serde(default)]
     pub total_cents: i64,
     #[serde(default)]
+    pub available_cents: i64,
+    #[serde(default)]
+    pub processing_cents: i64,
+    #[serde(default)]
+    pub next_available_at: Option<String>,
+    #[serde(default)]
     pub payout_eligible: bool,
+    #[serde(default)]
+    pub payout_method: Option<String>,
+    #[serde(default)]
+    pub paypal_email: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

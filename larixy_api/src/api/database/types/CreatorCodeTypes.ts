@@ -81,3 +81,18 @@ export const CREATOR_COMMISSION_COLUMNS = [
 export interface CreatorCommissionByOwnerRow extends CreatorCommissionRow {}
 
 export const CREATOR_COMMISSION_BY_OWNER_COLUMNS = CREATOR_COMMISSION_COLUMNS;
+
+/**
+ * Where a creator wants their manual payout sent. PayPal is the only
+ * method today; the method column keeps room for more without a new table.
+ */
+export interface CreatorPayoutMethodRow {
+	user_id: UserID;
+	method: string;
+	paypal_email: string;
+	updated_at: Date;
+}
+
+export const CREATOR_PAYOUT_METHOD_COLUMNS = ['user_id', 'method', 'paypal_email', 'updated_at'] as const satisfies ReadonlyArray<
+	keyof CreatorPayoutMethodRow
+>;

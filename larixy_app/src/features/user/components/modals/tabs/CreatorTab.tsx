@@ -3,10 +3,14 @@
 import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
 import {SettingsTabContainer} from '@app/features/app/components/dialogs/shared/SettingsTabLayout';
 import {COPIED_DESCRIPTOR, COPY_LINK_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import * as PolarCommands from '@app/features/premium/commands/PolarCommands';
 import CreatorCodeState from '@app/features/premium/state/CreatorCodeState';
 import {Button} from '@app/features/ui/button/Button';
 import * as TextCopyCommands from '@app/features/ui/commands/TextCopyCommands';
+import {Input} from '@app/features/ui/components/form/FormInput';
 import styles from '@app/features/user/components/modals/tabs/CreatorTab.module.css';
+import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
+import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
@@ -16,6 +20,38 @@ const SECTION_TITLE_DESCRIPTOR = msg({
 	message: 'Creator',
 	comment: 'Heading of the Creator settings tab, only shown to accounts with an assigned creator code.',
 });
+const EARN_DESCRIPTOR = msg({
+	message:
+		'Share your code or your link. When someone buys Premium with it, you earn {percent}% of what they pay, and they get 10% off their first purchase.',
+	comment:
+		'Intro of the Creator settings tab; percent is the commission percent of the creator code, for example 40.',
+});
+const PROCESSING_UNTIL_DESCRIPTOR = msg({
+	message: 'Available from {date}.',
+	comment: 'Note under the processing balance in the Creator tab; date is when that money becomes available.',
+});
+const PURCHASES_PAID_DESCRIPTOR = msg({
+	message: '{purchases} attributed purchases · {paid} already paid out.',
+	comment: 'Summary line in the Creator tab; purchases is a count and paid is a US dollar amount.',
+});
+const PAYPAL_PLACEHOLDER_DESCRIPTOR = msg({
+	message: 'PayPal email',
+	comment: 'Placeholder of the PayPal email field in the Creator tab payout method section.',
+});
+const SAVE_DESCRIPTOR = msg({
+	message: 'Save',
+	comment: 'Button that saves the PayPal email in the Creator tab payout method section.',
+});
+const SAVED_DESCRIPTOR = msg({
+	message: 'Saved. Payouts will be sent to this PayPal email.',
+	comment: 'Confirmation after saving the PayPal email in the Creator tab.',
+});
+const SAVE_ERROR_DESCRIPTOR = msg({
+	message: 'That does not look like a valid email, or saving failed. Check it and try again.',
+	comment: 'Error after trying to save an invalid PayPal email in the Creator tab.',
+});
+
+const TERMS_URL = 'https://larixy.xyz/creadores/terminos';
 
 function formatUsd(cents: number): string {
 	return `US$${(cents / 100).toFixed(2)}`;
@@ -25,15 +61,28 @@ function formatUsd(cents: number): string {
  * The creator's own code and earnings. This tab only appears in settings
  * when the account has a creator code (see CreatorCodeState); the field
  * for using someone else's code stays in Subscriptions.
+ *
+ * Balances mirror the program terms: commission becomes available 20 days
+ * after each purchase, and manual payouts go to the saved PayPal email
+ * once the available balance reaches US$20, with no fixed payout date.
  */
 const CreatorTab = observer(function CreatorTab() {
 	const {i18n} = useLingui();
 	const summary = CreatorCodeState.summary;
 	const [copied, setCopied] = useState(false);
+	const [paypalEmail, setPaypalEmail] = useState('');
+	const [emailTouched, setEmailTouched] = useState(false);
+	const [saving, setSaving] = useState(false);
+	const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'error'>('idle');
 	useEffect(() => {
 		CreatorCodeState.ensureLoaded();
 		void CreatorCodeState.refresh();
 	}, []);
+	useEffect(() => {
+		if (!emailTouched && summary?.paypal_email) {
+			setPaypalEmail(summary.paypal_email);
+		}
+	}, [summary?.paypal_email, emailTouched]);
 	if (!summary) {
 		return (
 			<SettingsTabContainer data-flx="user.creator-tab.settings-tab-container">
@@ -57,6 +106,29 @@ const CreatorTab = observer(function CreatorTab() {
 			window.setTimeout(() => setCopied(false), 2000);
 		}
 	};
+	const handleSavePayoutMethod = async () => {
+		setSaving(true);
+		setSaveStatus('idle');
+		try {
+			const saved = await PolarCommands.saveCreatorPayoutMethod(paypalEmail.trim());
+			if (!saved.paypal_email) {
+				setSaveStatus('error');
+				return;
+			}
+			setPaypalEmail(saved.paypal_email);
+			setEmailTouched(false);
+			setSaveStatus('saved');
+			await CreatorCodeState.refresh();
+		} catch {
+			setSaveStatus('error');
+		} finally {
+			setSaving(false);
+		}
+	};
+	const nextAvailableLabel = summary.next_available_at
+		? getFormattedLongDate(new Date(summary.next_available_at), LocaleUtils.getCurrentLocale())
+		: null;
+	const needsPaypalReminder = summary.payout_eligible && !summary.paypal_email;
 	return (
 		<SettingsTabContainer data-flx="user.creator-tab.settings-tab-container">
 			<SettingsSection
@@ -65,10 +137,7 @@ const CreatorTab = observer(function CreatorTab() {
 				data-flx="user.creator-tab.creator-code--2"
 			>
 				<p className={styles.note} data-flx="user.creator-tab.note--2">
-					<Trans>
-						Share your code or your link. When someone buys Premium with it, you earn {summary.commission_percent}% of
-						what they pay, and they get 10% off their first purchase.
-					</Trans>
+					{i18n._(EARN_DESCRIPTOR, {percent: summary.commission_percent})}
 				</p>
 				{!summary.active && (
 					<p className={styles.inactiveNote} data-flx="user.creator-tab.inactive-note">
@@ -100,46 +169,114 @@ const CreatorTab = observer(function CreatorTab() {
 				<div className={styles.statsGrid} data-flx="user.creator-tab.stats">
 					<div className={styles.statCard} data-flx="user.creator-tab.stat-card">
 						<p className={styles.statLabel} data-flx="user.creator-tab.stat-label">
-							<Trans>Attributed purchases</Trans>
+							<Trans>Total earned</Trans>
 						</p>
 						<p className={styles.statValue} data-flx="user.creator-tab.stat-value">
-							{summary.attributed_purchases}
+							{formatUsd(summary.total_cents)}
 						</p>
 					</div>
 					<div className={styles.statCard} data-flx="user.creator-tab.stat-card--2">
 						<p className={styles.statLabel} data-flx="user.creator-tab.stat-label--2">
-							<Trans>Total earned</Trans>
+							<Trans>Available to withdraw</Trans>
 						</p>
 						<p className={styles.statValue} data-flx="user.creator-tab.stat-value--2">
-							{formatUsd(summary.total_cents)}
+							{formatUsd(summary.available_cents)}
 						</p>
 					</div>
 					<div className={styles.statCard} data-flx="user.creator-tab.stat-card--3">
 						<p className={styles.statLabel} data-flx="user.creator-tab.stat-label--3">
-							<Trans>Pending payout</Trans>
+							<Trans>Processing</Trans>
 						</p>
 						<p className={styles.statValue} data-flx="user.creator-tab.stat-value--3">
-							{formatUsd(summary.pending_cents)}
+							{formatUsd(summary.processing_cents)}
 						</p>
-					</div>
-					<div className={styles.statCard} data-flx="user.creator-tab.stat-card--4">
-						<p className={styles.statLabel} data-flx="user.creator-tab.stat-label--4">
-							<Trans>Already paid</Trans>
-						</p>
-						<p className={styles.statValue} data-flx="user.creator-tab.stat-value--4">
-							{formatUsd(summary.paid_cents)}
-						</p>
+						{nextAvailableLabel && summary.processing_cents > 0 && (
+							<p className={styles.statNote} data-flx="user.creator-tab.stat-note">
+								{i18n._(PROCESSING_UNTIL_DESCRIPTOR, {date: nextAvailableLabel})}
+							</p>
+						)}
 					</div>
 				</div>
 				<p className={styles.note} data-flx="user.creator-tab.note--3">
+					{i18n._(PURCHASES_PAID_DESCRIPTOR, {
+						purchases: summary.attributed_purchases,
+						paid: formatUsd(summary.paid_cents),
+					})}
+				</p>
+				<p className={styles.note} data-flx="user.creator-tab.note--4">
 					{summary.payout_eligible ? (
 						<Trans>
-							Your pending balance has reached US$20, so it is ready to be paid out. Payouts are made manually; we will
-							contact you to arrange yours.
+							Your available balance has reached US$20, so it is ready to be paid out to your PayPal. Payouts are made
+							manually and there is no fixed payout date.
 						</Trans>
 					) : (
-						<Trans>Payouts are made manually once your pending balance reaches US$20.</Trans>
+						<Trans>
+							Commission becomes available 20 days after each purchase. Payouts are made manually to your PayPal once
+							your available balance reaches US$20, with no fixed payout date.
+						</Trans>
 					)}
+				</p>
+				{needsPaypalReminder && (
+					<p className={styles.inactiveNote} data-flx="user.creator-tab.paypal-reminder">
+						<Trans>
+							You have US$20 or more available, but no PayPal email saved yet. Add it below so we can pay you.
+						</Trans>
+					</p>
+				)}
+				<div className={styles.codeCard} data-flx="user.creator-tab.payout-method">
+					<p className={styles.codeLabel} data-flx="user.creator-tab.payout-method-label">
+						<Trans>Payout method</Trans>
+					</p>
+					<p className={styles.note} data-flx="user.creator-tab.payout-method-note">
+						<Trans>PayPal is the payout method. Tell us the email where you want to receive your money.</Trans>
+					</p>
+					<div className={styles.linkRow} data-flx="user.creator-tab.payout-method-row">
+						<Input
+							value={paypalEmail}
+							onChange={(event) => {
+								setPaypalEmail(event.target.value);
+								setEmailTouched(true);
+								setSaveStatus('idle');
+							}}
+							maxLength={254}
+							placeholder={i18n._(PAYPAL_PLACEHOLDER_DESCRIPTOR)}
+							autoComplete="email"
+							error={saveStatus === 'error' ? ' ' : null}
+							data-flx="user.creator-tab.paypal-email-input"
+						/>
+						<Button
+							small
+							variant="primary"
+							fitContent
+							disabled={saving || paypalEmail.trim().length === 0}
+							submitting={saving}
+							onClick={() => void handleSavePayoutMethod()}
+							data-flx="user.creator-tab.button.save-payout-method"
+						>
+							{i18n._(SAVE_DESCRIPTOR)}
+						</Button>
+					</div>
+					{saveStatus === 'saved' && (
+						<p className={styles.statNote} role="status" data-flx="user.creator-tab.payout-method-saved">
+							{i18n._(SAVED_DESCRIPTOR)}
+						</p>
+					)}
+					{saveStatus === 'error' && (
+						<p className={styles.statNote} role="status" data-flx="user.creator-tab.payout-method-error">
+							{i18n._(SAVE_ERROR_DESCRIPTOR)}
+						</p>
+					)}
+				</div>
+				<p className={styles.note} data-flx="user.creator-tab.note--5">
+					<a
+						href={TERMS_URL}
+						target="_blank"
+						rel="noreferrer"
+						className={styles.termsLink}
+						data-flx="user.creator-tab.terms-link"
+					>
+						<Trans>Creator program terms</Trans>
+					</a>
 				</p>
 			</SettingsSection>
 		</SettingsTabContainer>
