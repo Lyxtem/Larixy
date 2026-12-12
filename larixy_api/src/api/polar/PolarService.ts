@@ -280,6 +280,12 @@ export class PolarService {
 				Logger.error({error, code: codeRow.code}, 'Polar creator discount could not be created or widened');
 			}
 		}
+		if (codeRow) {
+			Logger.info(
+				{code: codeRow.code, discountAttached: discountId !== undefined, hasEverPurchased: user.hasEverPurchased},
+				'Polar checkout creator code resolved',
+			);
+		}
 		return {codeRow, discountId};
 	}
 

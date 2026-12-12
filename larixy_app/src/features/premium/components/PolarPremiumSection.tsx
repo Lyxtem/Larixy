@@ -84,6 +84,11 @@ const CREATOR_CODE_VALID_DESCRIPTOR = msg({
 	message: 'Code applied. Your 10% discount will show at checkout.',
 	comment: 'Confirmation under the creator code field when the code is valid.',
 });
+const CREATOR_CODE_VALID_NO_DISCOUNT_DESCRIPTOR = msg({
+	message: 'Code applied. It supports the creator; the 10% discount is only for your first Premium purchase.',
+	comment:
+		'Confirmation under the creator code field when the code is valid but the buyer already purchased Premium before, so no discount applies.',
+});
 const CREATOR_CODE_INVALID_DESCRIPTOR = msg({
 	message: 'That code is not valid.',
 	comment: 'Error under the creator code field when the code does not exist or is inactive.',
@@ -140,9 +145,22 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 			return '';
 		}
 	});
+	// A code that already validated once (typed here, or saved on the
+	// account after validating) shows as applied right away instead of
+	// re-checking, and re-saving, on every entry to this section.
+	const validatedCodeRef = useRef<string | null>(null);
 	const [creatorCodeStatus, setCreatorCodeStatus] = useState<
 		'idle' | 'checking' | 'valid' | 'invalid' | 'own' | 'error' | 'rate_limited'
-	>('idle');
+	>(() => {
+		try {
+			const code = window.localStorage.getItem('larixy_creator_code')?.trim();
+			if (code && window.localStorage.getItem('larixy_creator_code_validated') === code) {
+				validatedCodeRef.current = code;
+				return 'valid';
+			}
+		} catch {}
+		return 'idle';
+	});
 	const validateCreatorCodeNow = useCallback(async (value: string) => {
 		const code = value.trim();
 		if (!code) {
@@ -156,6 +174,10 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 				setCreatorCodeStatus('own');
 			} else if (result.valid) {
 				setCreatorCodeStatus('valid');
+				validatedCodeRef.current = code;
+				try {
+					window.localStorage.setItem('larixy_creator_code_validated', code);
+				} catch {}
 				// Remember it on the account, not only in this browser, so
 				// leaving and coming back (or switching device) keeps it.
 				void PolarCommands.saveCreatorCode(code).catch(() => {});
@@ -171,6 +193,10 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 			setCreatorCodeStatus('idle');
 			return;
 		}
+		if (creatorCode.trim() === validatedCodeRef.current) {
+			setCreatorCodeStatus('valid');
+			return;
+		}
 		const timer = window.setTimeout(() => {
 			void validateCreatorCodeNow(creatorCode);
 		}, 500);
@@ -182,6 +208,9 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		void PolarCommands.fetchSavedCreatorCode()
 			.then((saved) => {
 				if (cancelled || !saved || creatorCodeTouchedRef.current) return;
+				// It was validated before being saved on the account.
+				validatedCodeRef.current = saved;
+				setCreatorCodeStatus('valid');
 				setCreatorCode((current) => current.trim() || saved);
 				try {
 					window.localStorage.setItem('larixy_creator_code', saved);
@@ -313,7 +342,10 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 					data-flx="user.subscriptions-tab.polar-premium.creator-code-status"
 				>
 					{creatorCodeStatus === 'checking' && i18n._(CREATOR_CODE_CHECKING_DESCRIPTOR)}
-					{creatorCodeStatus === 'valid' && i18n._(CREATOR_CODE_VALID_DESCRIPTOR)}
+					{creatorCodeStatus === 'valid' &&
+						i18n._(
+							currentUser.hasEverPurchased ? CREATOR_CODE_VALID_NO_DISCOUNT_DESCRIPTOR : CREATOR_CODE_VALID_DESCRIPTOR,
+						)}
 					{creatorCodeStatus === 'invalid' && i18n._(CREATOR_CODE_INVALID_DESCRIPTOR)}
 					{creatorCodeStatus === 'own' && i18n._(CREATOR_CODE_OWN_DESCRIPTOR)}
 					{creatorCodeStatus === 'error' && i18n._(CREATOR_CODE_ERROR_DESCRIPTOR)}
