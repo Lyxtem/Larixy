@@ -5,6 +5,7 @@ import {
 	commissionCents,
 	decideCommission,
 	isDiscountEligible,
+	listCommissionPurchases,
 	normalizeCreatorCode,
 	normalizePaypalEmail,
 	summarizeCommissions,
@@ -49,18 +50,18 @@ describe('creator code commission logic', () => {
 	});
 
 	it('discount is first purchase only, never on the promo or self-purchase', () => {
-		expect(
-			isDiscountEligible({plan: 'monthly', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '2'}),
-		).toBe(true);
-		expect(
-			isDiscountEligible({plan: 'promo', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '2'}),
-		).toBe(false);
-		expect(
-			isDiscountEligible({plan: 'monthly', hasEverPurchased: true, ownerUserId: '1', buyerUserId: '2'}),
-		).toBe(false);
-		expect(
-			isDiscountEligible({plan: 'monthly', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '1'}),
-		).toBe(false);
+		expect(isDiscountEligible({plan: 'monthly', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '2'})).toBe(
+			true,
+		);
+		expect(isDiscountEligible({plan: 'promo', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '2'})).toBe(
+			false,
+		);
+		expect(isDiscountEligible({plan: 'monthly', hasEverPurchased: true, ownerUserId: '1', buyerUserId: '2'})).toBe(
+			false,
+		);
+		expect(isDiscountEligible({plan: 'monthly', hasEverPurchased: false, ownerUserId: '1', buyerUserId: '1'})).toBe(
+			false,
+		);
 	});
 
 	it('summarizes balances and payout eligibility at $20', () => {
@@ -161,5 +162,41 @@ describe('creator commission recording idempotency', () => {
 		expect(first?.commission_cents).toBe(180);
 		expect(second?.order_id).toBe('order_1');
 		expect(commissions.size).toBe(1);
+	});
+	it('pages attributed purchases newest first with status and withdrawable date', () => {
+		const now = new Date('2026-12-12T00:00:00.000Z');
+		const rows = [
+			{status: 'paid', commission_cents: 100, created_at: new Date('2026-11-01T00:00:00.000Z')},
+			{status: 'pending', commission_cents: 200, created_at: new Date('2026-11-20T00:00:00.000Z')},
+			{status: 'pending', commission_cents: 300, created_at: new Date('2026-12-10T00:00:00.000Z')},
+			{status: 'reversed', commission_cents: 999, created_at: new Date('2026-12-11T00:00:00.000Z')},
+		];
+		const firstPage = listCommissionPurchases(rows, 1, 2, now);
+		expect(firstPage.total).toBe(3);
+		expect(firstPage.total_pages).toBe(2);
+		expect(firstPage.purchases).toEqual([
+			{
+				purchased_at: '2026-12-10T00:00:00.000Z',
+				commission_cents: 300,
+				status: 'processing',
+				available_at: '2026-12-30T00:00:00.000Z',
+			},
+			{
+				purchased_at: '2026-11-20T00:00:00.000Z',
+				commission_cents: 200,
+				status: 'available',
+				available_at: '2026-12-10T00:00:00.000Z',
+			},
+		]);
+		const secondPage = listCommissionPurchases(rows, 2, 2, now);
+		expect(secondPage.purchases).toEqual([
+			{
+				purchased_at: '2026-11-01T00:00:00.000Z',
+				commission_cents: 100,
+				status: 'paid',
+				available_at: '2026-11-21T00:00:00.000Z',
+			},
+		]);
+		expect(listCommissionPurchases(rows, 99, 2, now).page).toBe(2);
 	});
 });

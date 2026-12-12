@@ -21622,6 +21622,87 @@
 				}
 			}
 		},
+		"/users/@me/creator-code/purchases": {
+			"get": {
+				"operationId": "list_own_creator_purchases",
+				"summary": "List own attributed creator purchases",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatorPurchasesResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns one page of purchases attributed to the current user creator code, newest first, with the commission, its status and the date it can be withdrawn. Commission becomes available 20 days after each purchase.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"default": 1,
+							"description": "Page of attributed purchases, newest first",
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						},
+						"description": "Page of attributed purchases, newest first"
+					},
+					{
+						"name": "limit",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"default": 10,
+							"description": "Purchases per page",
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 50
+						},
+						"description": "Purchases per page"
+					}
+				]
+			}
+		},
 		"/users/@me/creator-code/saved": {
 			"get": {
 				"operationId": "get_saved_creator_code",
@@ -35359,6 +35440,22 @@
 					}
 				},
 				"required": ["code"],
+				"additionalProperties": false
+			},
+			"CreatorPurchasesResponse": {
+				"type": "object",
+				"properties": {
+					"purchases": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/CreatorPurchaseEntry"},
+						"description": "Attributed purchases on this page, newest first"
+					},
+					"page": {"type": "number", "description": "Current page, clamped to the available range"},
+					"limit": {"type": "number", "description": "Purchases per page"},
+					"total": {"type": "number", "description": "Total attributed purchases"},
+					"total_pages": {"type": "number", "description": "Total pages at this page size"}
+				},
+				"required": ["purchases", "page", "limit", "total", "total_pages"],
 				"additionalProperties": false
 			},
 			"SaveCreatorPayoutMethodRequest": {
@@ -50068,6 +50165,14 @@
 					"gift_1_year": {
 						"type": "boolean",
 						"description": "Whether a Polar product for the 1 year gift is configured and gift purchases are available"
+					},
+					"gift_1_month_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of the 1 month gift, null when the gift is not configured or the price could not be loaded"
+					},
+					"gift_1_year_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of the 1 year gift, null when the gift is not configured or the price could not be loaded"
 					}
 				},
 				"required": [
@@ -50079,7 +50184,9 @@
 					"promo",
 					"promo_price",
 					"gift_1_month",
-					"gift_1_year"
+					"gift_1_year",
+					"gift_1_month_price",
+					"gift_1_year_price"
 				],
 				"additionalProperties": false
 			},
@@ -51566,6 +51673,24 @@
 				]
 			},
 			"CreatorPayoutMethod": {"type": "string", "enum": ["paypal"]},
+			"CreatorPurchaseEntry": {
+				"type": "object",
+				"properties": {
+					"purchased_at": {"type": "string", "description": "ISO timestamp of the attributed purchase"},
+					"commission_cents": {"type": "number", "description": "Commission earned on this purchase, in cents"},
+					"status": {
+						"description": "Processing until 20 days after purchase, then available to withdraw, then paid once the manual payout is made",
+						"$ref": "#/components/schemas/CreatorPurchaseStatus"
+					},
+					"available_at": {
+						"type": "string",
+						"description": "ISO timestamp when this commission can be withdrawn, 20 days after purchase"
+					}
+				},
+				"required": ["purchased_at", "commission_cents", "status", "available_at"],
+				"additionalProperties": false
+			},
+			"CreatorPurchaseStatus": {"type": "string", "enum": ["processing", "available", "paid"]},
 			"ResolvedGifEntrySchema": {
 				"type": "object",
 				"properties": {

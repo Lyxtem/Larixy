@@ -189,6 +189,7 @@ export const Endpoints = {
 	CREATOR_CODE_VALIDATE: '/users/@me/creator-code/validate',
 	CREATOR_CODE_SAVED: '/users/@me/creator-code/saved',
 	CREATOR_CODE_PAYOUT_METHOD: '/users/@me/creator-code/payout-method',
+	CREATOR_CODE_PURCHASES: '/users/@me/creator-code/purchases',
 	BILLING_DOCUMENT_PDF: (documentId: string) => `/users/@me/billing/documents/${encodeURIComponent(documentId)}/pdf`,
 	OPERATOR_PASS_STATE: '/operator-pass/state',
 	OPERATOR_PASS_CHECKOUT: '/operator-pass/checkout',

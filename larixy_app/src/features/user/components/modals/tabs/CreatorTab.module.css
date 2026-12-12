@@ -100,3 +100,95 @@
 	font-weight: 600;
 	text-decoration: underline;
 }
+
+.purchasesLog {
+	max-width: 42rem;
+	margin-top: 0.5rem;
+}
+
+.purchaseList {
+	display: flex;
+	flex-direction: column;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+	border: 0.0625rem solid var(--background-modifier-accent);
+	border-radius: 0.75rem;
+	overflow: hidden;
+}
+
+.purchaseRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	padding: 0.75rem 1rem;
+}
+
+.purchaseRow + .purchaseRow {
+	border-top: 0.0625rem solid var(--background-modifier-accent);
+}
+
+.purchaseMain {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.75rem;
+}
+
+.purchaseAmount {
+	color: var(--text-primary);
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.purchaseDate {
+	color: var(--text-primary-muted);
+	font-size: 0.875rem;
+}
+
+.purchaseMeta {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+}
+
+.statusBadge {
+	padding: 0.125rem 0.5rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.status-processing {
+	background: var(--background-modifier-accent);
+	color: var(--text-primary-muted);
+}
+
+.status-available {
+	background: var(--status-positive, #3ba55c);
+	color: var(--white, #fff);
+}
+
+.status-paid {
+	background: var(--brand-primary);
+	color: var(--white, #fff);
+}
+
+.purchaseWithdrawable {
+	color: var(--text-primary-muted);
+	font-size: 0.8125rem;
+}
+
+.pagination {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-top: 0.75rem;
+}
+
+.pageLabel {
+	color: var(--text-primary-muted);
+	font-size: 0.875rem;
+}

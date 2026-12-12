@@ -4,10 +4,10 @@ import {Routes} from '@app/app/Routes';
 import styles from '@app/features/app/components/dialogs/components/PurchaseDisclaimer.module.css';
 import {ExternalLink} from '@app/features/app/components/shared/ExternalLink';
 import {
+	PAYMENT_PROVIDER_NAME as DEFAULT_PAYMENT_PROVIDER_NAME,
 	OPERATOR_PASS_NAME,
 	OPERATOR_PASS_SELLER_ADDRESS,
 	OPERATOR_PASS_SELLER_PHONE,
-	PAYMENT_PROVIDER_NAME,
 	SUPPORT_EMAIL,
 } from '@app/features/app/config/I18nDisplayConstants';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
@@ -23,11 +23,14 @@ export const PurchaseDisclaimer = observer(
 		isPremium = false,
 		operatorPass = false,
 		align = 'center',
+		paymentProviderName,
 	}: {
 		isPremium?: boolean;
 		operatorPass?: boolean;
 		align?: 'left' | 'center';
+		paymentProviderName?: string;
 	}) => {
+		const PAYMENT_PROVIDER_NAME = paymentProviderName ?? DEFAULT_PAYMENT_PROVIDER_NAME;
 		const selfHosted = RuntimeConfig.isSelfHosted();
 		const premiumProductName = getPremiumProductName();
 		const termsUrl = Routes.terms();

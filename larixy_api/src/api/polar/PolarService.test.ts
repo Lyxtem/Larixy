@@ -2,6 +2,8 @@
 
 import {createTestAccount, type TestAccount} from '@app/api/auth/tests/AuthTestUtils';
 import {createUserID, type UserID} from '@app/api/BrandedTypes';
+import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
+import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import {getGatewayService} from '@app/api/middleware/ServiceRegistry';
 import {getInstanceConfigRepository, getUserRepository} from '@app/api/middleware/ServiceSingletons';
 import {PolarRepository} from '@app/api/polar/PolarRepository';
@@ -530,6 +532,73 @@ describe('PolarService webhook handling', () => {
 				larixy_user_id: userId.toString(),
 				larixy_gift_duration_months: '12',
 			});
+		});
+
+		it('attaches the creator discount and code to a gift checkout', async () => {
+			await enablePolar();
+			const creatorService = new CreatorCodeService(new CreatorCodeRepository());
+			const owner = await createTestAccount(harness);
+			await creatorService.createCode({
+				code: 'STREAMER',
+				ownerUserId: createUserID(BigInt(owner.userId)),
+				commissionPercent: 40,
+			});
+			await creatorService.saveCodeForUser(userId, 'STREAMER');
+			const discountRequests: Array<Record<string, unknown>> = [];
+			server.use(
+				http.post('https://sandbox-api.polar.sh/v1/discounts/', async ({request}) => {
+					discountRequests.push((await request.json()) as Record<string, unknown>);
+					return HttpResponse.json({id: 'discount_polar_test'});
+				}),
+			);
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createGiftCheckoutSession(user, '1_year');
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(discountRequests).toHaveLength(1);
+			expect(discountRequests[0]?.products).toEqual([
+				PRODUCT_ID,
+				YEARLY_PRODUCT_ID,
+				GIFT_1_MONTH_PRODUCT_ID,
+				GIFT_1_YEAR_PRODUCT_ID,
+			]);
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.discount_id).toBe('discount_polar_test');
+			expect(checkoutRequests[0]?.allow_discount_codes).toBe(false);
+			expect(checkoutRequests[0]?.metadata).toEqual({
+				larixy_user_id: userId.toString(),
+				larixy_gift_duration_months: '12',
+				larixy_creator_code: 'STREAMER',
+			});
+		});
+
+		it('widens an existing creator discount to the gift products', async () => {
+			await enablePolar();
+			const creatorService = new CreatorCodeService(new CreatorCodeRepository());
+			const owner = await createTestAccount(harness);
+			const row = await creatorService.createCode({
+				code: 'STREAMER',
+				ownerUserId: createUserID(BigInt(owner.userId)),
+				commissionPercent: 40,
+			});
+			await creatorService.rememberPolarDiscountId(row, 'discount_existing_test');
+			await creatorService.saveCodeForUser(userId, 'STREAMER');
+			const patchRequests: Array<Record<string, unknown>> = [];
+			server.use(
+				http.patch('https://sandbox-api.polar.sh/v1/discounts/discount_existing_test', async ({request}) => {
+					patchRequests.push((await request.json()) as Record<string, unknown>);
+					return HttpResponse.json({id: 'discount_existing_test'});
+				}),
+			);
+			const user = await getUserRepository().findUniqueAssert(userId);
+			await service.createGiftCheckoutSession(user, '1_month');
+			expect(patchRequests).toHaveLength(1);
+			expect(patchRequests[0]?.products).toEqual([
+				PRODUCT_ID,
+				YEARLY_PRODUCT_ID,
+				GIFT_1_MONTH_PRODUCT_ID,
+				GIFT_1_YEAR_PRODUCT_ID,
+			]);
+			expect(checkoutRequests[0]?.discount_id).toBe('discount_existing_test');
 		});
 
 		it('rejects a gift checkout for a duration whose product is not configured', async () => {

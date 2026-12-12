@@ -7,6 +7,7 @@ import {
 	type CommissionSummary,
 	DEFAULT_CREATOR_COMMISSION_PERCENT,
 	decideCommission,
+	listCommissionPurchases,
 	normalizeCreatorCode,
 	normalizePaypalEmail,
 	summarizeCommissions,
@@ -96,6 +97,20 @@ export class CreatorCodeService {
 			summary: summarizeCommissions(commissions.filter((commission) => commission.code === row.code)),
 			payout_method: await this.payoutMethodForUser(ownerUserId),
 		};
+	}
+
+	/** One page of the creator's attributed purchases, newest first. */
+	async purchasesForOwner(ownerUserId: UserID, page: number, limit: number) {
+		const row = await this.repository.findCodeByOwner(ownerUserId);
+		if (!row) {
+			return listCommissionPurchases([], page, limit);
+		}
+		const commissions = await this.repository.listCommissionsByOwner(ownerUserId);
+		return listCommissionPurchases(
+			commissions.filter((commission) => commission.code === row.code),
+			page,
+			limit,
+		);
 	}
 
 	/** The payout destination saved on the account, if any. */

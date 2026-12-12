@@ -148,6 +148,8 @@ describe('Premium state subscription provider', () => {
 			promo_price: null,
 			gift_1_month: false,
 			gift_1_year: false,
+			gift_1_month_price: null,
+			gift_1_year_price: null,
 		});
 	});
 
@@ -185,6 +187,8 @@ describe('Premium state subscription provider', () => {
 			promo_price: null,
 			gift_1_month: true,
 			gift_1_year: false,
+			gift_1_month_price: null,
+			gift_1_year_price: null,
 		});
 	});
 
@@ -234,6 +238,8 @@ describe('Premium state subscription provider', () => {
 			promo_price: {amount_minor: 100, currency: 'usd'},
 			gift_1_month: false,
 			gift_1_year: false,
+			gift_1_month_price: null,
+			gift_1_year_price: null,
 		});
 	});
 
@@ -269,6 +275,8 @@ describe('Premium state subscription provider', () => {
 			promo_price: null,
 			gift_1_month: false,
 			gift_1_year: false,
+			gift_1_month_price: null,
+			gift_1_year_price: null,
 		});
 	});
 
@@ -298,6 +306,8 @@ describe('Premium state subscription provider', () => {
 			promo_price: null,
 			gift_1_month: false,
 			gift_1_year: false,
+			gift_1_month_price: null,
+			gift_1_year_price: null,
 		});
 	});
 

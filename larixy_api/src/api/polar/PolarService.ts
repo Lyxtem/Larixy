@@ -131,6 +131,9 @@ export type PolarCheckoutPlan = 'monthly' | 'yearly' | 'promo';
 
 export class PolarService {
 	private readonly premiumService: PolarPremiumService;
+	// Discounts already widened to the full product set in this process,
+	// so repeat checkouts skip the Polar PATCH.
+	private readonly widenedDiscountIds = new Set<string>();
 
 	constructor(
 		private userRepository: UserRepository,
@@ -166,43 +169,7 @@ export class PolarService {
 		}
 		const link = await this.polarRepository.findLinkByUser(user.id);
 		const client = new PolarClient(config.accessToken, config.testMode);
-		// Creator code attribution: only a code that exists and is active
-		// is carried into checkout metadata. The 10% discount applies to
-		// the first Premium purchase only, never on the promo; Polar
-		// duration 'once' keeps it off renewals.
-		// Fall back to the code saved on the account, so a buyer who saved
-		// it earlier (or arrived through a creator link on another device)
-		// is attributed even if the field was left empty this time.
-		const effectiveCreatorCode = creatorCode ?? (await this.creatorCodeService.savedCodeForUser(user.id));
-		const codeRow = effectiveCreatorCode ? await this.creatorCodeService.resolveActiveCode(effectiveCreatorCode) : null;
-		let discountId: string | undefined;
-		if (
-			codeRow &&
-			isDiscountEligible({
-				plan,
-				hasEverPurchased: user.hasEverPurchased,
-				ownerUserId: codeRow.owner_user_id.toString(),
-				buyerUserId: user.id.toString(),
-			})
-		) {
-			discountId = codeRow.polar_discount_id ?? undefined;
-			if (!discountId) {
-				try {
-					const discount = await client.createPercentageDiscountOnce({
-						name: `Creator code ${codeRow.code}`,
-						basisPoints: CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT * 100,
-						productIds: [config.monthlyProductId, config.yearlyProductId].filter((id): id is string => id !== null),
-					});
-					discountId = discount.id;
-					await this.creatorCodeService.rememberPolarDiscountId(codeRow, discount.id);
-				} catch (error) {
-					// Attribution and commission still work without the
-					// discount; a missing discounts:write scope on the
-					// Polar token must not block checkout.
-					Logger.error({error, code: codeRow.code}, 'Polar creator discount could not be created');
-				}
-			}
-		}
+		const {codeRow, discountId} = await this.resolveCreatorDiscount(user, client, config, plan, creatorCode);
 		const session: PolarCheckoutSessionResponse = await client.createCheckoutSession({
 			productId,
 			customerId: link?.polar_customer_id ?? undefined,
@@ -222,17 +189,20 @@ export class PolarService {
 	/**
 	 * Creates a checkout session for one of the gift products. Gifts are
 	 * one-time purchases: the paid order that comes back through the webhook
-	 * mints a gift code for the buyer (see handlePaidGiftOrder), so the
-	 * session only needs to carry who bought which gift length.
+	 * mints a gift code for the buyer (see handlePaidGiftOrder). The creator
+	 * code saved on the account rides along exactly like a subscription
+	 * checkout: the 10% first-purchase discount attached locked, and the
+	 * code in metadata so the paid order records the commission.
 	 */
 	async createGiftCheckoutSession(user: User, duration: PolarGiftDuration): Promise<string> {
-		const effective = await this.instanceConfigRepository.getEffectivePolarConfig();
-		const productId = duration === '1_month' ? effective.gift_1_month_product_id : effective.gift_1_year_product_id;
-		if (!effective.available || !effective.access_token || !productId) {
+		const config = await this.requireAvailableConfig();
+		const productId = duration === '1_month' ? config.gift1MonthProductId : config.gift1YearProductId;
+		if (!productId) {
 			throw new PolarNotAvailableError();
 		}
 		const link = await this.polarRepository.findLinkByUser(user.id);
-		const client = new PolarClient(effective.access_token, effective.test_mode);
+		const client = new PolarClient(config.accessToken, config.testMode);
+		const {codeRow, discountId} = await this.resolveCreatorDiscount(user, client, config, undefined, undefined);
 		const session: PolarCheckoutSessionResponse = await client.createCheckoutSession({
 			productId,
 			customerId: link?.polar_customer_id ?? undefined,
@@ -242,10 +212,75 @@ export class PolarService {
 			metadata: {
 				[POLAR_USER_ID_METADATA_KEY]: user.id.toString(),
 				[POLAR_GIFT_DURATION_METADATA_KEY]: String(POLAR_GIFT_DURATION_MONTHS[duration]),
+				...(codeRow ? {[POLAR_CREATOR_CODE_METADATA_KEY]: codeRow.code} : {}),
 			},
 			successUrl: `${Config.endpoints.webApp}/premium-callback?status=success`,
+			discountId,
 		});
 		return session.url;
+	}
+
+	/**
+	 * Creator code attribution shared by subscription and gift checkout:
+	 * only a code that exists and is active is carried into checkout
+	 * metadata. The 10% discount applies to the first Premium purchase
+	 * only, never on the promo; Polar duration 'once' keeps it off
+	 * renewals. Falls back to the code saved on the account, so a buyer
+	 * who saved it earlier (or arrived through a creator link on another
+	 * device) is attributed even if the field was left empty this time.
+	 * The discount covers every Premium product, gifts included, so the
+	 * same discount attaches whichever checkout the buyer opens first;
+	 * discounts created before gift checkout carried the code are widened
+	 * in place.
+	 */
+	private async resolveCreatorDiscount(
+		user: User,
+		client: PolarClient,
+		config: ResolvedPolarConfig,
+		plan: PolarCheckoutPlan | undefined,
+		creatorCode: string | undefined,
+	): Promise<{codeRow: Awaited<ReturnType<CreatorCodeService['resolveActiveCode']>>; discountId: string | undefined}> {
+		const effectiveCreatorCode = creatorCode ?? (await this.creatorCodeService.savedCodeForUser(user.id));
+		const codeRow = effectiveCreatorCode ? await this.creatorCodeService.resolveActiveCode(effectiveCreatorCode) : null;
+		let discountId: string | undefined;
+		if (
+			codeRow &&
+			isDiscountEligible({
+				plan,
+				hasEverPurchased: user.hasEverPurchased,
+				ownerUserId: codeRow.owner_user_id.toString(),
+				buyerUserId: user.id.toString(),
+			})
+		) {
+			const productIds = [
+				config.monthlyProductId,
+				config.yearlyProductId,
+				config.gift1MonthProductId,
+				config.gift1YearProductId,
+			].filter((id): id is string => id !== null);
+			discountId = codeRow.polar_discount_id ?? undefined;
+			try {
+				if (!discountId) {
+					const discount = await client.createPercentageDiscountOnce({
+						name: `Creator code ${codeRow.code}`,
+						basisPoints: CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT * 100,
+						productIds,
+					});
+					discountId = discount.id;
+					await this.creatorCodeService.rememberPolarDiscountId(codeRow, discount.id);
+					this.widenedDiscountIds.add(discount.id);
+				} else if (!this.widenedDiscountIds.has(discountId)) {
+					await client.updateDiscountProducts(discountId, productIds);
+					this.widenedDiscountIds.add(discountId);
+				}
+			} catch (error) {
+				// Attribution and commission still work without the
+				// discount; a missing discounts:write scope on the
+				// Polar token must not block checkout.
+				Logger.error({error, code: codeRow.code}, 'Polar creator discount could not be created or widened');
+			}
+		}
+		return {codeRow, discountId};
 	}
 
 	async cancelSubscription(user: User): Promise<void> {
@@ -705,7 +740,10 @@ export class PolarService {
 			!effective.available ||
 			!effective.access_token ||
 			!effective.webhook_secret ||
-			(!effective.monthly_product_id && !effective.yearly_product_id)
+			(!effective.monthly_product_id &&
+				!effective.yearly_product_id &&
+				!effective.gift_1_month_product_id &&
+				!effective.gift_1_year_product_id)
 		) {
 			throw new PolarNotAvailableError();
 		}

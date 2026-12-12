@@ -8,6 +8,7 @@ import type {
 	CreatorCodeSummaryResponse,
 	CreatorCodeValidationResponse,
 	CreatorPayoutMethodResponse,
+	CreatorPurchasesResponse,
 	PolarGiftDuration,
 	SavedCreatorCodeResponse,
 	UrlResponse,
@@ -116,6 +117,14 @@ export async function fetchCreatorCodeSummary(): Promise<CreatorCodeSummaryRespo
 }
 
 /** Whether a typed creator code can attribute this account's purchase. */
+/** One page of attributed purchases for the creator log, newest first. */
+export async function fetchCreatorPurchases(page: number, limit = 10): Promise<CreatorPurchasesResponse> {
+	const response = await http.get<CreatorPurchasesResponse>(
+		`${Endpoints.CREATOR_CODE_PURCHASES}?page=${page}&limit=${limit}`,
+	);
+	return response.body;
+}
+
 export async function validateCreatorCode(code: string): Promise<CreatorCodeValidationResponse> {
 	const response = await http.post<CreatorCodeValidationResponse>(Endpoints.CREATOR_CODE_VALIDATE, {
 		body: {code},

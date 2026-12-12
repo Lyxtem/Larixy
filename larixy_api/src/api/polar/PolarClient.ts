@@ -118,6 +118,17 @@ export class PolarClient {
 		});
 	}
 
+	/**
+	 * Widens an existing discount to a new product set. Creator discounts
+	 * created before gift checkout carried the code only covered the
+	 * subscription products; this brings them up to date in place.
+	 */
+	async updateDiscountProducts(discountId: string, productIds: Array<string>): Promise<{id: string}> {
+		return this.request<{id: string}>('PATCH', `/v1/discounts/${encodeURIComponent(discountId)}`, {
+			products: productIds,
+		});
+	}
+
 	async getSubscription(subscriptionId: string): Promise<PolarSubscriptionResponse> {
 		return this.request<PolarSubscriptionResponse>('GET', `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`);
 	}
