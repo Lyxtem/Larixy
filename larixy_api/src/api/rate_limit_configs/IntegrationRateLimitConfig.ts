@@ -116,6 +116,17 @@ export const IntegrationRateLimitConfigs = {
 		bucket: 'polar:checkout',
 		config: {limit: 3, windowMs: ms('1 minute')},
 	} as RouteRateLimitConfig,
+	// Creator code reads and validation get their own buckets: sharing
+	// the 3/min checkout bucket meant opening settings and typing a
+	// code exhausted it, and the checkout itself then failed with 429.
+	CREATOR_CODE_READ: {
+		bucket: 'creator_code:read',
+		config: {limit: 60, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
+	CREATOR_CODE_VALIDATE: {
+		bucket: 'creator_code:validate',
+		config: {limit: 30, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
 	POLAR_CANCEL: {
 		bucket: 'polar:subscription:cancel',
 		config: {limit: 5, windowMs: ms('1 minute')},
