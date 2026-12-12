@@ -14,6 +14,7 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import {installChunkIntegrityRecovery} from '@app/features/platform/utils/ChunkIntegrityRecovery';
 import {loadLazyModule} from '@app/features/platform/utils/LazyModuleLoader';
 import {installUnhandledRejectionReporter} from '@app/features/platform/utils/UnhandledRejectionReporter';
+import {captureCreatorCodeFromLocation} from '@app/features/premium/state/CreatorCodeCapture';
 import {captureCustomCssOffFromLocation} from '@app/features/theme_settings/state/CustomCssOff';
 import {PASSKEY_BRIDGE_PATH} from '@larixy/constants/src/PasskeyConstants';
 import {configure} from 'mobx';
@@ -28,6 +29,7 @@ async function bootstrap(): Promise<void> {
 	await whenBootFrameSettled();
 	captureAccountHandoffFromLocation();
 	captureCustomCssOffFromLocation();
+	captureCreatorCodeFromLocation();
 	installBrowserStorageAccessProtection();
 	installUnhandledRejectionReporter();
 	installChunkIntegrityRecovery();

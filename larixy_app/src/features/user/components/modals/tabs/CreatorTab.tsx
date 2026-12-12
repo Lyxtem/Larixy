@@ -49,7 +49,7 @@ const CreatorTab = observer(function CreatorTab() {
 			</SettingsTabContainer>
 		);
 	}
-	const shareLink = `https://larixy.xyz/?creador=${summary.code}`;
+	const shareLink = `https://larixy.xyz/app?creador=${summary.code}`;
 	const handleCopyLink = async () => {
 		const success = await TextCopyCommands.copy(i18n, shareLink);
 		if (success) {
