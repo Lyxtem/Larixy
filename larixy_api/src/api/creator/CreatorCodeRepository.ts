@@ -5,9 +5,16 @@ import {BatchBuilder, fetchMany, fetchOne} from '@app/api/database/CassandraQuer
 import type {
 	CreatorCodeByOwnerRow,
 	CreatorCodeRow,
+	CreatorCodeSaveRow,
 	CreatorCommissionRow,
 } from '@app/api/database/types/CreatorCodeTypes';
-import {CreatorCodes, CreatorCodesByOwner, CreatorCommissions, CreatorCommissionsByOwner} from '@app/api/Tables';
+import {
+	CreatorCodeSavesByUser,
+	CreatorCodes,
+	CreatorCodesByOwner,
+	CreatorCommissions,
+	CreatorCommissionsByOwner,
+} from '@app/api/Tables';
 
 const FETCH_CODE_QUERY = CreatorCodes.selectCql({where: CreatorCodes.where.eq('code'), limit: 1});
 // The creator program is closed and small (approved creators only), so the
@@ -16,6 +23,10 @@ const LIST_CODES_QUERY = CreatorCodes.selectCql({});
 const FETCH_CODE_BY_OWNER_QUERY = CreatorCodesByOwner.selectCql({
 	columns: ['code'],
 	where: CreatorCodesByOwner.where.eq('owner_user_id'),
+	limit: 1,
+});
+const FETCH_SAVED_CODE_QUERY = CreatorCodeSavesByUser.selectCql({
+	where: CreatorCodeSavesByUser.where.eq('user_id'),
 	limit: 1,
 });
 const FETCH_COMMISSION_QUERY = CreatorCommissions.selectCql({
@@ -46,6 +57,24 @@ export class CreatorCodeRepository {
 		const batch = new BatchBuilder();
 		batch.addPrepared(CreatorCodes.insert(row));
 		batch.addPrepared(CreatorCodesByOwner.upsertAll({owner_user_id: row.owner_user_id, code: row.code}));
+		await batch.execute();
+	}
+
+	async findSavedCode(userId: UserID): Promise<CreatorCodeSaveRow | null> {
+		return fetchOne<CreatorCodeSaveRow>(FETCH_SAVED_CODE_QUERY, {user_id: userId});
+	}
+
+	async upsertSavedCode(row: CreatorCodeSaveRow): Promise<void> {
+		const batch = new BatchBuilder();
+		batch.addPrepared(CreatorCodeSavesByUser.insert(row));
+		await batch.execute();
+	}
+
+	async deleteSavedCode(userId: UserID): Promise<void> {
+		const batch = new BatchBuilder();
+		batch.addPrepared(
+			CreatorCodeSavesByUser.delete({where: CreatorCodeSavesByUser.where.eq('user_id')}).bind({user_id: userId}),
+		);
 		await batch.execute();
 	}
 

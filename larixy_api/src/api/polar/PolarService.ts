@@ -3,6 +3,9 @@
 import type {UserID} from '@app/api/BrandedTypes';
 import {createUserID} from '@app/api/BrandedTypes';
 import {Config} from '@app/api/Config';
+import {CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT, isDiscountEligible} from '@app/api/creator/CreatorCodeLogic';
+import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
+import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import type {PolarSubscriptionRow} from '@app/api/database/types/PolarTypes';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {InstanceConfigRepository} from '@app/api/instance/InstanceConfigRepository';
@@ -23,9 +26,6 @@ import {
 	type PolarCustomerSessionResponse,
 	type PolarSubscriptionResponse,
 } from './PolarClient';
-import {CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT, isDiscountEligible} from '@app/api/creator/CreatorCodeLogic';
-import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
-import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import {PolarPremiumService} from './PolarPremiumService';
 import type {PolarRepository} from './PolarRepository';
 import {verifyPolarWebhookSignature} from './PolarWebhookSignature';
@@ -170,7 +170,11 @@ export class PolarService {
 		// is carried into checkout metadata. The 10% discount applies to
 		// the first Premium purchase only, never on the promo; Polar
 		// duration 'once' keeps it off renewals.
-		const codeRow = creatorCode ? await this.creatorCodeService.resolveActiveCode(creatorCode) : null;
+		// Fall back to the code saved on the account, so a buyer who saved
+		// it earlier (or arrived through a creator link on another device)
+		// is attributed even if the field was left empty this time.
+		const effectiveCreatorCode = creatorCode ?? (await this.creatorCodeService.savedCodeForUser(user.id));
+		const codeRow = effectiveCreatorCode ? await this.creatorCodeService.resolveActiveCode(effectiveCreatorCode) : null;
 		let discountId: string | undefined;
 		if (
 			codeRow &&
@@ -187,9 +191,7 @@ export class PolarService {
 					const discount = await client.createPercentageDiscountOnce({
 						name: `Creator code ${codeRow.code}`,
 						basisPoints: CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT * 100,
-						productIds: [config.monthlyProductId, config.yearlyProductId].filter(
-							(id): id is string => id !== null,
-						),
+						productIds: [config.monthlyProductId, config.yearlyProductId].filter((id): id is string => id !== null),
 					});
 					discountId = discount.id;
 					await this.creatorCodeService.rememberPolarDiscountId(codeRow, discount.id);

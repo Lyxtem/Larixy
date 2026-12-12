@@ -25,7 +25,7 @@ import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 
 const SECTION_TITLE_DESCRIPTOR = msg({
 	message: 'Polar billing',
@@ -156,6 +156,9 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 				setCreatorCodeStatus('own');
 			} else if (result.valid) {
 				setCreatorCodeStatus('valid');
+				// Remember it on the account, not only in this browser, so
+				// leaving and coming back (or switching device) keeps it.
+				void PolarCommands.saveCreatorCode(code).catch(() => {});
 			} else {
 				setCreatorCodeStatus('invalid');
 			}
@@ -173,8 +176,28 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		}, 500);
 		return () => window.clearTimeout(timer);
 	}, [creatorCode, validateCreatorCodeNow]);
+	const creatorCodeTouchedRef = useRef(false);
+	useEffect(() => {
+		let cancelled = false;
+		void PolarCommands.fetchSavedCreatorCode()
+			.then((saved) => {
+				if (cancelled || !saved || creatorCodeTouchedRef.current) return;
+				setCreatorCode((current) => current.trim() || saved);
+				try {
+					window.localStorage.setItem('larixy_creator_code', saved);
+				} catch {}
+			})
+			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, []);
 	const handleCreatorCodeChange = useCallback((value: string) => {
+		creatorCodeTouchedRef.current = true;
 		setCreatorCode(value);
+		if (!value.trim()) {
+			void PolarCommands.saveCreatorCode(null).catch(() => {});
+		}
 		try {
 			if (value.trim()) {
 				window.localStorage.setItem('larixy_creator_code', value.trim());
@@ -274,7 +297,12 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 				placeholder={i18n._(CREATOR_CODE_PLACEHOLDER_DESCRIPTOR)}
 				autoComplete="off"
 				error={
-					creatorCodeStatus === 'invalid' || creatorCodeStatus === 'own' || creatorCodeStatus === 'error' || creatorCodeStatus === 'rate_limited' ? ' ' : null
+					creatorCodeStatus === 'invalid' ||
+					creatorCodeStatus === 'own' ||
+					creatorCodeStatus === 'error' ||
+					creatorCodeStatus === 'rate_limited'
+						? ' '
+						: null
 				}
 				data-flx="user.subscriptions-tab.polar-premium.creator-code-input"
 			/>

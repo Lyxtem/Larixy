@@ -33,6 +33,16 @@ import {
 	type AdminApiKeyRow,
 } from '@app/api/database/types/AdminAuthTypes';
 import {
+	APPLICATION_GUILD_COUNT_SNAPSHOT_COLUMNS,
+	type ApplicationGuildCountSnapshotRow,
+} from '@app/api/database/types/ApplicationAnalyticsTypes';
+import {
+	APPLICATION_DIRECTORY_LISTING_BY_STATUS_COLUMNS,
+	APPLICATION_DIRECTORY_LISTING_COLUMNS,
+	type ApplicationDirectoryListingByStatusRow,
+	type ApplicationDirectoryListingRow,
+} from '@app/api/database/types/ApplicationDirectoryTypes';
+import {
 	ATTACHMENT_UPLOAD_TRACE_BY_ATTACHMENT_COLUMNS,
 	ATTACHMENT_UPLOAD_TRACE_BY_KEY_COLUMNS,
 	type AttachmentUploadTraceByAttachmentRow,
@@ -133,7 +143,37 @@ import {
 	type WebhooksBySourceChannelRow,
 } from '@app/api/database/types/ChannelTypes';
 import {USER_CONNECTION_STORAGE_COLUMNS, type UserConnectionStorageRow} from '@app/api/database/types/ConnectionTypes';
+import {
+	CREATOR_CODE_BY_OWNER_COLUMNS,
+	CREATOR_CODE_COLUMNS,
+	CREATOR_CODE_SAVE_COLUMNS,
+	CREATOR_COMMISSION_BY_OWNER_COLUMNS,
+	CREATOR_COMMISSION_COLUMNS,
+	type CreatorCodeByOwnerRow,
+	type CreatorCodeRow,
+	type CreatorCodeSaveRow,
+	type CreatorCommissionByOwnerRow,
+	type CreatorCommissionRow,
+} from '@app/api/database/types/CreatorCodeTypes';
 import {CUSTOM_BADGE_COLUMNS, type CustomBadgeRow} from '@app/api/database/types/CustomBadgeTypes';
+import {
+	DEVELOPER_TEAM_COLUMNS,
+	DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
+	DEVELOPER_TEAM_MEMBER_COLUMNS,
+	type DeveloperTeamMemberByUserRow,
+	type DeveloperTeamMemberRow,
+	type DeveloperTeamRow,
+} from '@app/api/database/types/DeveloperTeamTypes';
+import {
+	DODO_SUBSCRIPTION_BY_CUSTOMER_COLUMNS,
+	DODO_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
+	DODO_SUBSCRIPTION_COLUMNS,
+	DODO_WEBHOOK_EVENT_COLUMNS,
+	type DodoSubscriptionByCustomerRow,
+	type DodoSubscriptionBySubscriptionRow,
+	type DodoSubscriptionRow,
+	type DodoWebhookEventRow,
+} from '@app/api/database/types/DodoTypes';
 import {
 	ENFORCEMENT_DECISION_BY_SUBJECT_COLUMNS,
 	ENFORCEMENT_DECISION_COLUMNS,
@@ -158,18 +198,6 @@ import {
 	type GuildPartnerApplicationByStatusRow,
 	type GuildPartnerApplicationRow,
 } from '@app/api/database/types/GuildPartnerApplicationTypes';
-import {
-	GUILD_VERIFICATION_APPLICATION_BY_STATUS_COLUMNS,
-	GUILD_VERIFICATION_APPLICATION_COLUMNS,
-	type GuildVerificationApplicationByStatusRow,
-	type GuildVerificationApplicationRow,
-} from '@app/api/database/types/GuildVerificationApplicationTypes';
-import {
-	USER_VERIFICATION_APPLICATION_BY_STATUS_COLUMNS,
-	USER_VERIFICATION_APPLICATION_COLUMNS,
-	type UserVerificationApplicationByStatusRow,
-	type UserVerificationApplicationRow,
-} from '@app/api/database/types/UserVerificationApplicationTypes';
 import {
 	GUILD_AUDIT_LOG_COLUMNS,
 	GUILD_BAN_BY_EMAIL_COLUMNS,
@@ -196,6 +224,12 @@ import {
 	type GuildRow,
 	type GuildStickerRow,
 } from '@app/api/database/types/GuildTypes';
+import {
+	GUILD_VERIFICATION_APPLICATION_BY_STATUS_COLUMNS,
+	GUILD_VERIFICATION_APPLICATION_COLUMNS,
+	type GuildVerificationApplicationByStatusRow,
+	type GuildVerificationApplicationRow,
+} from '@app/api/database/types/GuildVerificationApplicationTypes';
 import {GUILD_VISIT_COLUMNS, type GuildVisitRow} from '@app/api/database/types/GuildVisitTypes';
 import {
 	INSTANCE_CONFIGURATION_COLUMNS,
@@ -227,24 +261,6 @@ import {
 	type MessageReactionRow,
 	type MessageRow,
 } from '@app/api/database/types/MessageTypes';
-import {
-	APPLICATION_GUILD_COUNT_SNAPSHOT_COLUMNS,
-	type ApplicationGuildCountSnapshotRow,
-} from '@app/api/database/types/ApplicationAnalyticsTypes';
-import {
-	APPLICATION_DIRECTORY_LISTING_BY_STATUS_COLUMNS,
-	APPLICATION_DIRECTORY_LISTING_COLUMNS,
-	type ApplicationDirectoryListingByStatusRow,
-	type ApplicationDirectoryListingRow,
-} from '@app/api/database/types/ApplicationDirectoryTypes';
-import {
-	DEVELOPER_TEAM_COLUMNS,
-	DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
-	DEVELOPER_TEAM_MEMBER_COLUMNS,
-	type DeveloperTeamMemberByUserRow,
-	type DeveloperTeamMemberRow,
-	type DeveloperTeamRow,
-} from '@app/api/database/types/DeveloperTeamTypes';
 import {
 	APPLICATION_BY_TEAM_COLUMNS,
 	APPLICATION_COLUMNS,
@@ -287,22 +303,6 @@ import {
 	type VisionarySlotRow,
 } from '@app/api/database/types/PaymentTypes';
 import {
-	PREMIUM_GIFT_CAMPAIGN_ENTRY_BY_CODE_COLUMNS,
-	PREMIUM_GIFT_CAMPAIGN_ENTRY_COLUMNS,
-	type PremiumGiftCampaignEntryByCodeRow,
-	type PremiumGiftCampaignEntryRow,
-} from '@app/api/database/types/PremiumGiftCampaignTypes';
-import {
-	DODO_SUBSCRIPTION_BY_CUSTOMER_COLUMNS,
-	DODO_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
-	DODO_SUBSCRIPTION_COLUMNS,
-	DODO_WEBHOOK_EVENT_COLUMNS,
-	type DodoSubscriptionByCustomerRow,
-	type DodoSubscriptionBySubscriptionRow,
-	type DodoSubscriptionRow,
-	type DodoWebhookEventRow,
-} from '@app/api/database/types/DodoTypes';
-import {
 	POLAR_SUBSCRIPTION_BY_CUSTOMER_COLUMNS,
 	POLAR_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
 	POLAR_SUBSCRIPTION_COLUMNS,
@@ -313,15 +313,11 @@ import {
 	type PolarWebhookEventRow,
 } from '@app/api/database/types/PolarTypes';
 import {
-	CREATOR_CODE_BY_OWNER_COLUMNS,
-	CREATOR_CODE_COLUMNS,
-	CREATOR_COMMISSION_BY_OWNER_COLUMNS,
-	CREATOR_COMMISSION_COLUMNS,
-	type CreatorCodeByOwnerRow,
-	type CreatorCodeRow,
-	type CreatorCommissionByOwnerRow,
-	type CreatorCommissionRow,
-} from '@app/api/database/types/CreatorCodeTypes';
+	PREMIUM_GIFT_CAMPAIGN_ENTRY_BY_CODE_COLUMNS,
+	PREMIUM_GIFT_CAMPAIGN_ENTRY_COLUMNS,
+	type PremiumGiftCampaignEntryByCodeRow,
+	type PremiumGiftCampaignEntryRow,
+} from '@app/api/database/types/PremiumGiftCampaignTypes';
 import {
 	DSA_REPORT_EMAIL_VERIFICATION_COLUMNS,
 	DSA_REPORT_TICKET_COLUMNS,
@@ -424,6 +420,12 @@ import {
 	type UserRow,
 	type UserSettingsRow,
 } from '@app/api/database/types/UserTypes';
+import {
+	USER_VERIFICATION_APPLICATION_BY_STATUS_COLUMNS,
+	USER_VERIFICATION_APPLICATION_COLUMNS,
+	type UserVerificationApplicationByStatusRow,
+	type UserVerificationApplicationRow,
+} from '@app/api/database/types/UserVerificationApplicationTypes';
 import {
 	VOICE_P2P_CONNECTION_REPORT_COLUMNS,
 	type VoiceP2pConnectionReportRow,
@@ -1014,10 +1016,7 @@ export const DodoSubscriptionsByCustomer = defineTable<DodoSubscriptionByCustome
 	primaryKey: ['dodo_customer_id'],
 });
 
-export const DodoSubscriptionsBySubscription = defineTable<
-	DodoSubscriptionBySubscriptionRow,
-	'dodo_subscription_id'
->({
+export const DodoSubscriptionsBySubscription = defineTable<DodoSubscriptionBySubscriptionRow, 'dodo_subscription_id'>({
 	name: 'dodo_subscriptions_by_subscription',
 	columns: DODO_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
 	primaryKey: ['dodo_subscription_id'],
@@ -1067,6 +1066,12 @@ export const CreatorCodesByOwner = defineTable<CreatorCodeByOwnerRow, 'owner_use
 	name: 'creator_codes_by_owner',
 	columns: CREATOR_CODE_BY_OWNER_COLUMNS,
 	primaryKey: ['owner_user_id'],
+});
+
+export const CreatorCodeSavesByUser = defineTable<CreatorCodeSaveRow, 'user_id'>({
+	name: 'creator_code_saves_by_user',
+	columns: CREATOR_CODE_SAVE_COLUMNS,
+	primaryKey: ['user_id'],
 });
 
 export const CreatorCommissions = defineTable<CreatorCommissionRow, 'order_id'>({
@@ -1549,11 +1554,7 @@ export const DeveloperTeamMembers = defineTable<DeveloperTeamMemberRow, 'team_id
 	primaryKey: ['team_id', 'user_id'],
 	partitionKey: ['team_id'],
 });
-export const DeveloperTeamMembersByUser = defineTable<
-	DeveloperTeamMemberByUserRow,
-	'user_id' | 'team_id',
-	'user_id'
->({
+export const DeveloperTeamMembersByUser = defineTable<DeveloperTeamMemberByUserRow, 'user_id' | 'team_id', 'user_id'>({
 	name: 'developer_team_members_by_user',
 	columns: DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
 	primaryKey: ['user_id', 'team_id'],

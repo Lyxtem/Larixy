@@ -589,3 +589,17 @@ export const CreatorCodeValidationResponse = z.object({
 });
 
 export type CreatorCodeValidationResponse = z.infer<typeof CreatorCodeValidationResponse>;
+
+export const SavedCreatorCodeResponse = z.object({
+	code: z.string().nullable().describe('Creator code saved on the account, or null when none is saved'),
+});
+
+export type SavedCreatorCodeResponse = z.infer<typeof SavedCreatorCodeResponse>;
+
+export const SaveCreatorCodeRequest = z.object({
+	code: z
+		.string()
+		.max(32)
+		.nullable()
+		.describe('Creator code to remember on the account; null or empty clears the saved code'),
+});
