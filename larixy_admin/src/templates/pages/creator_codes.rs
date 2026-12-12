@@ -134,7 +134,7 @@ pub fn creator_codes_page(
                 }
                 p class="text-sm text-neutral-500" {
                     "Si el código ya existe, se actualizan su dueño y su comisión. "
-                    "El comprador recibe 10% de descuento en su primera compra y no puede usar su propio código."
+                    "El comprador recibe 10% de descuento en cada compra con el código y no puede usar su propio código."
                 }
                 form method="post" action={(base) "/creator-codes"} {
                     (csrf_input(csrf_token))

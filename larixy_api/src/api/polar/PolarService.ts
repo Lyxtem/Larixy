@@ -3,7 +3,7 @@
 import type {UserID} from '@app/api/BrandedTypes';
 import {createUserID} from '@app/api/BrandedTypes';
 import {Config} from '@app/api/Config';
-import {CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT, isDiscountEligible} from '@app/api/creator/CreatorCodeLogic';
+import {CREATOR_DISCOUNT_PERCENT, isDiscountEligible} from '@app/api/creator/CreatorCodeLogic';
 import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
 import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import type {PolarSubscriptionRow} from '@app/api/database/types/PolarTypes';
@@ -191,7 +191,7 @@ export class PolarService {
 	 * one-time purchases: the paid order that comes back through the webhook
 	 * mints a gift code for the buyer (see handlePaidGiftOrder). The creator
 	 * code saved on the account rides along exactly like a subscription
-	 * checkout: the 10% first-purchase discount attached locked, and the
+	 * checkout: the 10% creator discount attached locked, and the
 	 * code in metadata so the paid order records the commission.
 	 */
 	async createGiftCheckoutSession(user: User, duration: PolarGiftDuration): Promise<string> {
@@ -223,13 +223,13 @@ export class PolarService {
 	/**
 	 * Creator code attribution shared by subscription and gift checkout:
 	 * only a code that exists and is active is carried into checkout
-	 * metadata. The 10% discount applies to the first Premium purchase
-	 * only, never on the promo; Polar duration 'once' keeps it off
+	 * metadata. The 10% discount applies to every purchase made with
+	 * the code, never on the promo; Polar duration 'once' keeps it off
 	 * renewals. Falls back to the code saved on the account, so a buyer
 	 * who saved it earlier (or arrived through a creator link on another
 	 * device) is attributed even if the field was left empty this time.
 	 * The discount covers every Premium product, gifts included, so the
-	 * same discount attaches whichever checkout the buyer opens first;
+	 * same discount attaches whichever checkout the buyer opens;
 	 * discounts created before gift checkout carried the code are widened
 	 * in place.
 	 */
@@ -247,7 +247,6 @@ export class PolarService {
 			codeRow &&
 			isDiscountEligible({
 				plan,
-				hasEverPurchased: user.hasEverPurchased,
 				ownerUserId: codeRow.owner_user_id.toString(),
 				buyerUserId: user.id.toString(),
 			})
@@ -263,7 +262,7 @@ export class PolarService {
 				if (!discountId) {
 					const discount = await client.createPercentageDiscountOnce({
 						name: `Creator code ${codeRow.code}`,
-						basisPoints: CREATOR_FIRST_PURCHASE_DISCOUNT_PERCENT * 100,
+						basisPoints: CREATOR_DISCOUNT_PERCENT * 100,
 						productIds,
 					});
 					discountId = discount.id;
@@ -282,7 +281,7 @@ export class PolarService {
 		}
 		if (codeRow) {
 			Logger.info(
-				{code: codeRow.code, discountAttached: discountId !== undefined, hasEverPurchased: user.hasEverPurchased},
+				{code: codeRow.code, discountAttached: discountId !== undefined},
 				'Polar checkout creator code resolved',
 			);
 		}

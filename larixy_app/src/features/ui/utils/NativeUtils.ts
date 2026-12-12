@@ -203,7 +203,12 @@ async function refreshAttachmentUrl(url: string): Promise<string> {
 }
 
 function openInNewTabOrSameTab(safeUrl: string, target: string): void {
-	const opened = window.open(safeUrl, target, 'noopener,noreferrer');
+	// No 'noopener' feature here: with it, window.open returns null even
+	// when the tab opened, and the fallback below then navigated the
+	// current tab too, leaving two copies of the page (two checkouts).
+	// Sever the opener manually so a null return really means blocked.
+	const opened = window.open(safeUrl, target);
+	if (opened) opened.opener = null;
 	if (!opened) {
 		// The popup was blocked, which happens when this runs after an
 		// await and outside the original click gesture (strict browsers

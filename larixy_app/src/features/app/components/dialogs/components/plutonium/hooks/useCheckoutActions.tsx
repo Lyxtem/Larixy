@@ -33,7 +33,11 @@ import {getPremiumPurchaseBlockedReason} from '@app/features/premium/utils/Premi
 import {getPremiumProductFullName, getStoreName} from '@app/features/premium/utils/PremiumUtils';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
-import {openExternalUrl} from '@app/features/ui/utils/NativeUtils';
+import {
+	openExternalUrl,
+	type PendingExternalNavigation,
+	reserveExternalNavigation,
+} from '@app/features/ui/utils/NativeUtils';
 import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import type {PolarGiftDuration} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {msg} from '@lingui/core/macro';
@@ -402,7 +406,11 @@ export const useCheckoutActions = (
 	const openCheckoutUrl = useCallback(
 		async (
 			checkoutUrl: string,
-			{skipMobilePrompt = false, isGift = false}: {skipMobilePrompt?: boolean; isGift?: boolean} = {},
+			{
+				skipMobilePrompt = false,
+				isGift = false,
+				pending,
+			}: {skipMobilePrompt?: boolean; isGift?: boolean; pending?: PendingExternalNavigation} = {},
 		) => {
 			const markCheckoutLaunched = () => {
 				forgetPurchaseIntent();
@@ -411,6 +419,7 @@ export const useCheckoutActions = (
 				}
 			};
 			if (mobileEnabled && !skipMobilePrompt) {
+				pending?.cancel();
 				ModalCommands.push(
 					modal(() => (
 						<ConfirmModal
@@ -433,9 +442,23 @@ export const useCheckoutActions = (
 				return;
 			}
 			markCheckoutLaunched();
-			await openExternalUrl(checkoutUrl);
+			if (pending) {
+				await pending.open(checkoutUrl);
+			} else {
+				await openExternalUrl(checkoutUrl);
+			}
 		},
 		[i18n, mobileEnabled],
+	);
+	// Reserve the checkout tab synchronously inside the click gesture,
+	// before the session request: opening it after the await gets
+	// popup-blocked and the fallback navigates the app tab away. On
+	// mobile the confirmation modal comes first, so nothing is reserved
+	// until the buyer confirms there (skipMobilePrompt).
+	const reserveCheckoutTab = useCallback(
+		(skipMobilePrompt: boolean): PendingExternalNavigation | undefined =>
+			!mobileEnabled || skipMobilePrompt ? reserveExternalNavigation() : undefined,
+		[mobileEnabled],
 	);
 	const handleSelectPlan = useCallback(
 		async (plan: Plan, {isBusiness = false, cnpj}: {isBusiness?: boolean; cnpj?: string} = {}) => {
@@ -502,9 +525,11 @@ export const useCheckoutActions = (
 			const startCheckout = async ({
 				skipMobilePrompt = false,
 				paymentMethod,
+				pending,
 			}: {
 				skipMobilePrompt?: boolean;
 				paymentMethod?: CheckoutPaymentMethod;
+				pending?: PendingExternalNavigation;
 			} = {}) => {
 				setLoadingCheckout(true);
 				try {
@@ -525,8 +550,9 @@ export const useCheckoutActions = (
 							cnpj,
 						);
 					}
-					await openCheckoutUrl(checkoutUrl, {skipMobilePrompt, isGift});
+					await openCheckoutUrl(checkoutUrl, {skipMobilePrompt, isGift, pending});
 				} catch (error) {
+					pending?.cancel();
 					if (!promptForAccountTier(error, () => void startCheckout({skipMobilePrompt, paymentMethod}))) {
 						handleCheckoutError(error);
 					}
@@ -537,7 +563,11 @@ export const useCheckoutActions = (
 			const proceedToCheckout = async ({afterConfirm = false}: {afterConfirm?: boolean} = {}) => {
 				const altPaymentMethod = alternativePaymentMethodForCurrency(priceIds?.currency, isGift, plan);
 				if (altPaymentMethod && MANDATORY_LOCAL_PAYMENT_CURRENCIES.has(priceIds?.currency ?? '')) {
-					await startCheckout({skipMobilePrompt: afterConfirm, paymentMethod: altPaymentMethod});
+					await startCheckout({
+						skipMobilePrompt: afterConfirm,
+						paymentMethod: altPaymentMethod,
+						pending: reserveCheckoutTab(afterConfirm),
+					});
 					return;
 				}
 				if (altPaymentMethod) {
@@ -551,10 +581,14 @@ export const useCheckoutActions = (
 								primaryVariant="primary"
 								secondaryText={i18n._(USE_CARD_BUTTON_DESCRIPTOR)}
 								onPrimary={() => {
-									void startCheckout({skipMobilePrompt: true, paymentMethod: altPaymentMethod});
+									void startCheckout({
+										skipMobilePrompt: true,
+										paymentMethod: altPaymentMethod,
+										pending: reserveCheckoutTab(true),
+									});
 								}}
 								onSecondary={() => {
-									void startCheckout({skipMobilePrompt: true});
+									void startCheckout({skipMobilePrompt: true, pending: reserveCheckoutTab(true)});
 								}}
 								data-flx="app.plutonium.use-checkout-actions.handle-select-plan.confirm-modal--2"
 							/>
@@ -562,7 +596,7 @@ export const useCheckoutActions = (
 					);
 					return;
 				}
-				await startCheckout({skipMobilePrompt: afterConfirm});
+				await startCheckout({skipMobilePrompt: afterConfirm, pending: reserveCheckoutTab(afterConfirm)});
 			};
 			if (hasGiftTime && !isGift) {
 				ModalCommands.push(
@@ -593,17 +627,25 @@ export const useCheckoutActions = (
 			hasGiftTime,
 			mobileEnabled,
 			openCheckoutUrl,
+			reserveCheckoutTab,
 			i18n,
 		],
 	);
 	const handleSelectPromo = useCallback(async () => {
 		if (loadingCheckout) return;
-		const startPromoCheckout = async ({skipMobilePrompt = false}: {skipMobilePrompt?: boolean} = {}) => {
+		const startPromoCheckout = async ({
+			skipMobilePrompt = false,
+			pending,
+		}: {
+			skipMobilePrompt?: boolean;
+			pending?: PendingExternalNavigation;
+		} = {}) => {
 			setLoadingCheckout(true);
 			try {
 				const checkoutUrl = await createPolarPromoCheckoutSession();
-				await openCheckoutUrl(checkoutUrl, {skipMobilePrompt});
+				await openCheckoutUrl(checkoutUrl, {skipMobilePrompt, pending});
 			} catch (error) {
+				pending?.cancel();
 				if (!promptForAccountTier(error, () => void startPromoCheckout({skipMobilePrompt}))) {
 					handleCheckoutError(error);
 				}
@@ -611,8 +653,8 @@ export const useCheckoutActions = (
 				setLoadingCheckout(false);
 			}
 		};
-		await startPromoCheckout();
-	}, [handleCheckoutError, loadingCheckout, openCheckoutUrl]);
+		await startPromoCheckout({pending: reserveCheckoutTab(false)});
+	}, [handleCheckoutError, loadingCheckout, openCheckoutUrl, reserveCheckoutTab]);
 	return {
 		loadingCheckout,
 		handleSelectPlan,
