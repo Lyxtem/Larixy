@@ -21565,6 +21565,114 @@
 				"security": [{"sessionToken": []}]
 			}
 		},
+		"/users/@me/creator-code/saved": {
+			"get": {
+				"operationId": "get_saved_creator_code",
+				"summary": "Get saved creator code",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SavedCreatorCodeResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the creator code this account saved for its next Premium purchase, or null when none is saved. The saved code is remembered on the account, not only in the browser.",
+				"security": [{"sessionToken": []}]
+			},
+			"put": {
+				"operationId": "save_creator_code",
+				"summary": "Save creator code",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SavedCreatorCodeResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Remembers a creator code on the account so the purchase field is prefilled on any device until it is cleared or used. Null or an empty code clears the saved code.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SaveCreatorCodeRequest"}}}
+				}
+			}
+		},
 		"/users/@me/creator-code/validate": {
 			"post": {
 				"operationId": "validate_creator_code",
@@ -35173,6 +35281,27 @@
 					}
 				},
 				"required": ["valid", "own_code"],
+				"additionalProperties": false
+			},
+			"SaveCreatorCodeRequest": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"anyOf": [{"type": "string", "maxLength": 32}, {"type": "null"}],
+						"description": "Creator code to remember on the account; null or empty clears the saved code"
+					}
+				},
+				"required": ["code"]
+			},
+			"SavedCreatorCodeResponse": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"description": "Creator code saved on the account, or null when none is saved",
+						"type": ["string", "null"]
+					}
+				},
+				"required": ["code"],
 				"additionalProperties": false
 			},
 			"CreatorCodeSummaryResponseNullable": {

@@ -92,7 +92,9 @@ export class PolarClient {
 			...(params.customerName ? {customer_name: params.customerName} : {}),
 			metadata: params.metadata,
 			success_url: params.successUrl,
-			...(params.discountId ? {discount_id: params.discountId} : {}),
+			// A preset discount is applied automatically; locking code entry
+			// keeps the buyer from replacing it and hides the empty field.
+			...(params.discountId ? {discount_id: params.discountId, allow_discount_codes: false} : {}),
 		});
 	}
 

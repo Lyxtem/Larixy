@@ -27,6 +27,17 @@ export const CREATOR_CODE_COLUMNS = [
 	'updated_at',
 ] as const satisfies ReadonlyArray<keyof CreatorCodeRow>;
 
+/** A buyer-saved creator code, remembered on the account until cleared. */
+export interface CreatorCodeSaveRow {
+	user_id: UserID;
+	code: string;
+	updated_at: Date;
+}
+
+export const CREATOR_CODE_SAVE_COLUMNS = ['user_id', 'code', 'updated_at'] as const satisfies ReadonlyArray<
+	keyof CreatorCodeSaveRow
+>;
+
 export interface CreatorCodeByOwnerRow {
 	owner_user_id: UserID;
 	code: string;

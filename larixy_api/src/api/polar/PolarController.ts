@@ -11,6 +11,8 @@ import {
 	CreatePolarGiftCheckoutRequest,
 	CreatorCodeSummaryResponseNullable,
 	CreatorCodeValidationResponse,
+	SaveCreatorCodeRequest,
+	SavedCreatorCodeResponse,
 	UrlResponse,
 	ValidateCreatorCodeRequest,
 	WebhookReceivedResponse,
@@ -183,6 +185,50 @@ export function PolarController(app: HonoApp) {
 			const {code} = ctx.req.valid('json');
 			const result = await ctx.get('creatorCodeService').validateCode(code, ctx.get('user').id);
 			return ctx.json(result);
+		},
+	);
+
+	app.get(
+		'/users/@me/creator-code/saved',
+		RateLimitMiddleware(RateLimitConfigs.CREATOR_CODE_READ),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'get_saved_creator_code',
+			summary: 'Get saved creator code',
+			description:
+				'Returns the creator code this account saved for its next Premium purchase, or null when none is saved. The saved code is remembered on the account, not only in the browser.',
+			responseSchema: SavedCreatorCodeResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		async (ctx) => {
+			const code = await ctx.get('creatorCodeService').savedCodeForUser(ctx.get('user').id);
+			return ctx.json({code});
+		},
+	);
+
+	app.put(
+		'/users/@me/creator-code/saved',
+		RateLimitMiddleware(RateLimitConfigs.CREATOR_CODE_VALIDATE),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'save_creator_code',
+			summary: 'Save creator code',
+			description:
+				'Remembers a creator code on the account so the purchase field is prefilled on any device until it is cleared or used. Null or an empty code clears the saved code.',
+			responseSchema: SavedCreatorCodeResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('json', SaveCreatorCodeRequest),
+		async (ctx) => {
+			const {code: rawCode} = ctx.req.valid('json');
+			const code = await ctx.get('creatorCodeService').saveCodeForUser(ctx.get('user').id, rawCode);
+			return ctx.json({code});
 		},
 	);
 }

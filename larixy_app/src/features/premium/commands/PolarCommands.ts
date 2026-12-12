@@ -8,6 +8,7 @@ import type {
 	CreatorCodeSummaryResponse,
 	CreatorCodeValidationResponse,
 	PolarGiftDuration,
+	SavedCreatorCodeResponse,
 	UrlResponse,
 } from '@larixy/schema/src/domains/premium/PremiumSchemas';
 
@@ -119,4 +120,15 @@ export async function validateCreatorCode(code: string): Promise<CreatorCodeVali
 		body: {code},
 	});
 	return response.body;
+}
+
+/** Creator code saved on the account for the next purchase, or null. */
+export async function fetchSavedCreatorCode(): Promise<string | null> {
+	const response = await http.get<SavedCreatorCodeResponse>(Endpoints.CREATOR_CODE_SAVED);
+	return response.body.code;
+}
+
+/** Remembers a creator code on the account; null clears it. */
+export async function saveCreatorCode(code: string | null): Promise<void> {
+	await http.put<SavedCreatorCodeResponse>(Endpoints.CREATOR_CODE_SAVED, {body: {code}});
 }

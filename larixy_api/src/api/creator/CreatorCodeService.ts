@@ -53,6 +53,29 @@ export class CreatorCodeService {
 		return {valid: !ownCode, own_code: ownCode};
 	}
 
+	/** The creator code this buyer saved on their account, if any. */
+	async savedCodeForUser(userId: UserID): Promise<string | null> {
+		const row = await this.repository.findSavedCode(userId);
+		return row?.code ?? null;
+	}
+
+	/**
+	 * Remembers a buyer-typed code on the account so it survives leaving
+	 * the purchase screen, reloading and switching devices. An empty or
+	 * malformed code clears the save. Existence is not checked here: the
+	 * validate endpoint reports that, and a code deactivated later simply
+	 * stops attributing at checkout.
+	 */
+	async saveCodeForUser(userId: UserID, raw: string | null | undefined): Promise<string | null> {
+		const code = normalizeCreatorCode(raw);
+		if (!code) {
+			await this.repository.deleteSavedCode(userId);
+			return null;
+		}
+		await this.repository.upsertSavedCode({user_id: userId, code, updated_at: new Date()});
+		return code;
+	}
+
 	async summaryForOwner(ownerUserId: UserID): Promise<CreatorCodeSummary | null> {
 		const row = await this.repository.findCodeByOwner(ownerUserId);
 		if (!row) {
