@@ -725,7 +725,7 @@ fn is_plain_text_byte(byte: u8) -> bool {
     byte.is_ascii()
         && !matches!(
             byte,
-            b'\\' | b'h' | b'f' | b'_' | b'<' | b':' | b'@' | b'*' | b'~' | b'|' | b'`' | b'['
+            b'\\' | b'h' | b'l' | b'_' | b'<' | b':' | b'@' | b'*' | b'~' | b'|' | b'`' | b'['
         )
 }
 
