@@ -315,8 +315,7 @@ export class PremiumStateService {
 				premium_grace_ends_at: toIsoOrNull(user.premiumGraceEndsAt),
 				premium_enabled_override: (user.premiumFlags & PremiumFlags.ENABLED_OVERRIDE) !== 0,
 				premium_purchase_disabled:
-					(user.premiumFlags & PremiumFlags.PURCHASE_DISABLED) !== 0 ||
-					(!isBillingActive() && !polar.available),
+					(user.premiumFlags & PremiumFlags.PURCHASE_DISABLED) !== 0 || (!isBillingActive() && !polar.available),
 				payment_dispute_open: paymentDisputeOpen,
 				premium_perks_disabled: (user.premiumFlags & PremiumFlags.PERKS_DISABLED) !== 0,
 				self_hosted: Config.instance.selfHosted,
@@ -370,15 +369,21 @@ export class PremiumStateService {
 				promo_price: null,
 				gift_1_month: false,
 				gift_1_year: false,
+				gift_1_month_price: null,
+				gift_1_year_price: null,
 			};
 		}
 		const polar = await this.instanceConfigRepository.getEffectivePolarConfig();
 		const monthly = polar.available && polar.monthly_product_id !== null;
 		const yearly = polar.available && polar.yearly_product_id !== null;
 		const promo = polar.available && polar.promo_product_id !== null;
+		const gift1Month = polar.gifts_available && polar.gift_1_month_product_id !== null;
+		const gift1Year = polar.gifts_available && polar.gift_1_year_product_id !== null;
 		const client =
-			(monthly || yearly || promo) && polar.access_token ? new PolarClient(polar.access_token, polar.test_mode) : null;
-		const [monthlyPrice, yearlyPrice, promoPrice] = await Promise.all([
+			(monthly || yearly || promo || gift1Month || gift1Year) && polar.access_token
+				? new PolarClient(polar.access_token, polar.test_mode)
+				: null;
+		const [monthlyPrice, yearlyPrice, promoPrice, gift1MonthPrice, gift1YearPrice] = await Promise.all([
 			client && monthly
 				? getCachedPolarPriceSummary({client, cacheService: this.cacheService, productId: polar.monthly_product_id})
 				: Promise.resolve(null),
@@ -387,6 +392,16 @@ export class PremiumStateService {
 				: Promise.resolve(null),
 			client && promo
 				? getCachedPolarPriceSummary({client, cacheService: this.cacheService, productId: polar.promo_product_id})
+				: Promise.resolve(null),
+			client && gift1Month
+				? getCachedPolarPriceSummary({
+						client,
+						cacheService: this.cacheService,
+						productId: polar.gift_1_month_product_id,
+					})
+				: Promise.resolve(null),
+			client && gift1Year
+				? getCachedPolarPriceSummary({client, cacheService: this.cacheService, productId: polar.gift_1_year_product_id})
 				: Promise.resolve(null),
 		]);
 		return {
@@ -397,8 +412,10 @@ export class PremiumStateService {
 			yearly_price: yearlyPrice,
 			promo,
 			promo_price: promoPrice,
-			gift_1_month: polar.gifts_available && polar.gift_1_month_product_id !== null,
-			gift_1_year: polar.gifts_available && polar.gift_1_year_product_id !== null,
+			gift_1_month: gift1Month,
+			gift_1_year: gift1Year,
+			gift_1_month_price: gift1MonthPrice,
+			gift_1_year_price: gift1YearPrice,
 		};
 	}
 

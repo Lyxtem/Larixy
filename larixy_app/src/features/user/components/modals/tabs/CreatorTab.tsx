@@ -11,10 +11,12 @@ import {Input} from '@app/features/ui/components/form/FormInput';
 import styles from '@app/features/user/components/modals/tabs/CreatorTab.module.css';
 import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
 import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
+import type {CreatorPurchasesResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
-import {useEffect, useState} from 'react';
+import type React from 'react';
+import {useCallback, useEffect, useState} from 'react';
 
 const SECTION_TITLE_DESCRIPTOR = msg({
 	message: 'Creator',
@@ -23,8 +25,7 @@ const SECTION_TITLE_DESCRIPTOR = msg({
 const EARN_DESCRIPTOR = msg({
 	message:
 		'Share your code or your link. When someone buys Premium with it, you earn {percent}% of what they pay, and they get 10% off their first purchase.',
-	comment:
-		'Intro of the Creator settings tab; percent is the commission percent of the creator code, for example 40.',
+	comment: 'Intro of the Creator settings tab; percent is the commission percent of the creator code, for example 40.',
 });
 const PROCESSING_UNTIL_DESCRIPTOR = msg({
 	message: 'Available from {date}.',
@@ -51,10 +52,174 @@ const SAVE_ERROR_DESCRIPTOR = msg({
 	comment: 'Error after trying to save an invalid PayPal email in the Creator tab.',
 });
 
+const PURCHASES_TITLE_DESCRIPTOR = msg({
+	message: 'Attributed purchases',
+	comment: 'Heading of the attributed purchases log in the Creator tab.',
+});
+const PURCHASES_EMPTY_DESCRIPTOR = msg({
+	message: 'No attributed purchases yet. When someone buys Premium with your code, it will show up here.',
+	comment: 'Empty state of the attributed purchases log in the Creator tab.',
+});
+const PURCHASES_LOADING_DESCRIPTOR = msg({
+	message: 'Loading purchases…',
+	comment: 'Loading state of the attributed purchases log in the Creator tab.',
+});
+const PURCHASES_ERROR_DESCRIPTOR = msg({
+	message: 'Purchases could not be loaded. Try again.',
+	comment: 'Error state of the attributed purchases log in the Creator tab.',
+});
+const STATUS_DESCRIPTORS = {
+	processing: msg({
+		message: 'Processing',
+		comment: 'Status of an attributed purchase whose commission is not available yet, in the Creator tab log.',
+	}),
+	available: msg({
+		message: 'Available',
+		comment: 'Status of an attributed purchase whose commission can be withdrawn, in the Creator tab log.',
+	}),
+	paid: msg({
+		message: 'Paid',
+		comment: 'Status of an attributed purchase whose commission was already paid out, in the Creator tab log.',
+	}),
+} as const;
+const WITHDRAWABLE_FROM_DESCRIPTOR = msg({
+	message: 'Withdrawable from {date}',
+	comment: 'Date an attributed purchase commission can be withdrawn, in the Creator tab log.',
+});
+const PREVIOUS_DESCRIPTOR = msg({
+	message: 'Previous',
+	comment: 'Previous page button of the attributed purchases log in the Creator tab.',
+});
+const NEXT_DESCRIPTOR = msg({
+	message: 'Next',
+	comment: 'Next page button of the attributed purchases log in the Creator tab.',
+});
+const PAGE_DESCRIPTOR = msg({
+	message: 'Page {page} of {totalPages}',
+	comment: 'Page indicator of the attributed purchases log in the Creator tab.',
+});
+const PURCHASES_PAGE_SIZE = 10;
+
 const TERMS_URL = 'https://larixy.xyz/creadores/terminos';
 
 function formatUsd(cents: number): string {
 	return `US$${(cents / 100).toFixed(2)}`;
+}
+
+/**
+ * Log of purchases attributed to the code, newest first, ten per page:
+ * purchase date, commission, status and the date it can be withdrawn.
+ */
+function CreatorPurchasesLog() {
+	const {i18n} = useLingui();
+	const [page, setPage] = useState(1);
+	const [purchases, setPurchases] = useState<CreatorPurchasesResponse | null>(null);
+	const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+	const load = useCallback(async (nextPage: number) => {
+		setStatus('loading');
+		try {
+			const result = await PolarCommands.fetchCreatorPurchases(nextPage, PURCHASES_PAGE_SIZE);
+			setPurchases(result);
+			setPage(result.page);
+			setStatus('ready');
+		} catch {
+			setStatus('error');
+		}
+	}, []);
+	useEffect(() => {
+		void load(1);
+	}, [load]);
+	let body: React.ReactNode;
+	if (status === 'loading' && !purchases) {
+		body = (
+			<p className={styles.note} data-flx="user.creator-tab.purchases-loading">
+				{i18n._(PURCHASES_LOADING_DESCRIPTOR)}
+			</p>
+		);
+	} else if (status === 'error' && !purchases) {
+		body = (
+			<p className={styles.note} role="status" data-flx="user.creator-tab.purchases-error">
+				{i18n._(PURCHASES_ERROR_DESCRIPTOR)}
+			</p>
+		);
+	} else if (!purchases || purchases.total === 0) {
+		body = (
+			<p className={styles.note} data-flx="user.creator-tab.purchases-empty">
+				{i18n._(PURCHASES_EMPTY_DESCRIPTOR)}
+			</p>
+		);
+	} else {
+		body = (
+			<>
+				<ul className={styles.purchaseList} data-flx="user.creator-tab.purchase-list">
+					{purchases.purchases.map((purchase, index) => (
+						<li
+							key={`${purchase.purchased_at}-${purchase.commission_cents}-${index}`}
+							className={styles.purchaseRow}
+							data-flx="user.creator-tab.purchase-row"
+						>
+							<span className={styles.purchaseMain} data-flx="user.creator-tab.purchase-main">
+								<span className={styles.purchaseAmount} data-flx="user.creator-tab.purchase-amount">
+									{formatUsd(purchase.commission_cents)}
+								</span>
+								<span className={styles.purchaseDate} data-flx="user.creator-tab.purchase-date">
+									{getFormattedLongDate(new Date(purchase.purchased_at), LocaleUtils.getCurrentLocale())}
+								</span>
+							</span>
+							<span className={styles.purchaseMeta} data-flx="user.creator-tab.purchase-meta">
+								<span
+									className={`${styles.statusBadge} ${styles[`status-${purchase.status}`]}`}
+									data-flx="user.creator-tab.purchase-status"
+								>
+									{i18n._(STATUS_DESCRIPTORS[purchase.status])}
+								</span>
+								<span className={styles.purchaseWithdrawable} data-flx="user.creator-tab.purchase-withdrawable">
+									{i18n._(WITHDRAWABLE_FROM_DESCRIPTOR, {
+										date: getFormattedLongDate(new Date(purchase.available_at), LocaleUtils.getCurrentLocale()),
+									})}
+								</span>
+							</span>
+						</li>
+					))}
+				</ul>
+				{purchases.total_pages > 1 && (
+					<div className={styles.pagination} data-flx="user.creator-tab.purchases-pagination">
+						<Button
+							small
+							variant="secondary"
+							fitContent
+							disabled={purchases.page <= 1 || status === 'loading'}
+							onClick={() => void load(purchases.page - 1)}
+							data-flx="user.creator-tab.button.purchases-previous"
+						>
+							{i18n._(PREVIOUS_DESCRIPTOR)}
+						</Button>
+						<span className={styles.pageLabel} data-flx="user.creator-tab.purchases-page">
+							{i18n._(PAGE_DESCRIPTOR, {page, totalPages: purchases.total_pages})}
+						</span>
+						<Button
+							small
+							variant="secondary"
+							fitContent
+							disabled={purchases.page >= purchases.total_pages || status === 'loading'}
+							onClick={() => void load(purchases.page + 1)}
+							data-flx="user.creator-tab.button.purchases-next"
+						>
+							{i18n._(NEXT_DESCRIPTOR)}
+						</Button>
+					</div>
+				)}
+			</>
+		);
+	}
+	return (
+		<div className={styles.purchasesLog} data-flx="user.creator-tab.purchases-log">
+			<p className={styles.codeLabel} data-flx="user.creator-tab.purchases-title">
+				{i18n._(PURCHASES_TITLE_DESCRIPTOR)}
+			</p>
+			{body}
+		</div>
+	);
 }
 
 /**
@@ -278,6 +443,7 @@ const CreatorTab = observer(function CreatorTab() {
 						<Trans>Creator program terms</Trans>
 					</a>
 				</p>
+				<CreatorPurchasesLog />
 			</SettingsSection>
 		</SettingsTabContainer>
 	);

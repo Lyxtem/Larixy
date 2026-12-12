@@ -468,6 +468,12 @@ export const PremiumPolarState = z.object({
 	gift_1_year: z
 		.boolean()
 		.describe('Whether a Polar product for the 1 year gift is configured and gift purchases are available'),
+	gift_1_month_price: PremiumPolarPrice.nullable().describe(
+		'Current Polar price of the 1 month gift, null when the gift is not configured or the price could not be loaded',
+	),
+	gift_1_year_price: PremiumPolarPrice.nullable().describe(
+		'Current Polar price of the 1 year gift, null when the gift is not configured or the price could not be loaded',
+	),
 });
 
 export type PremiumPolarState = z.infer<typeof PremiumPolarState>;
@@ -538,12 +544,16 @@ export const CreatorCodeSummaryResponse = z.object({
 	total_cents: z.number().describe('Total commission earned, in cents'),
 	available_cents: z
 		.number()
-		.describe('Unpaid commission available to withdraw in cents: purchases at least 20 days old, minus what was already paid'),
+		.describe(
+			'Unpaid commission available to withdraw in cents: purchases at least 20 days old, minus what was already paid',
+		),
 	processing_cents: z.number().describe('Unpaid commission still inside the 20-day availability window, in cents'),
 	next_available_at: z
 		.string()
 		.nullable()
-		.describe('ISO timestamp when the oldest processing commission becomes available, or null when nothing is processing'),
+		.describe(
+			'ISO timestamp when the oldest processing commission becomes available, or null when nothing is processing',
+		),
 	attributed_purchases: z.number().describe('Number of attributed purchases'),
 	payout_eligible: z.boolean().describe('Whether the available balance reaches the payout minimum'),
 	payout_method: CreatorPayoutMethod.nullable().describe('Saved payout method, or null when none is saved'),
@@ -588,12 +598,16 @@ export const AdminCreatorCodeListItem = z.object({
 	total_cents: z.number().describe('Total commission earned, in cents'),
 	available_cents: z
 		.number()
-		.describe('Unpaid commission available to withdraw in cents: purchases at least 20 days old, minus what was already paid'),
+		.describe(
+			'Unpaid commission available to withdraw in cents: purchases at least 20 days old, minus what was already paid',
+		),
 	processing_cents: z.number().describe('Unpaid commission still inside the 20-day availability window, in cents'),
 	next_available_at: z
 		.string()
 		.nullable()
-		.describe('ISO timestamp when the oldest processing commission becomes available, or null when nothing is processing'),
+		.describe(
+			'ISO timestamp when the oldest processing commission becomes available, or null when nothing is processing',
+		),
 	payout_eligible: z.boolean().describe('Whether the available balance reaches the payout minimum'),
 	payout_method: CreatorPayoutMethod.nullable().describe('Saved payout method, or null when none is saved'),
 	paypal_email: z.string().nullable().describe('Saved PayPal email for payouts, or null when none is saved'),
@@ -602,6 +616,38 @@ export const AdminCreatorCodeListItem = z.object({
 export const AdminCreatorCodeListResponse = z.object({
 	codes: z.array(AdminCreatorCodeListItem).describe('Every creator code with its commission summary'),
 });
+
+export const ListCreatorPurchasesQuery = z.object({
+	page: z.coerce.number().int().min(1).default(1).describe('Page of attributed purchases, newest first'),
+	limit: z.coerce.number().int().min(1).max(50).default(10).describe('Purchases per page'),
+});
+
+export type ListCreatorPurchasesQuery = z.infer<typeof ListCreatorPurchasesQuery>;
+
+export const CreatorPurchaseStatus = z.enum(['processing', 'available', 'paid']);
+
+export type CreatorPurchaseStatus = z.infer<typeof CreatorPurchaseStatus>;
+
+export const CreatorPurchaseEntry = z.object({
+	purchased_at: z.string().describe('ISO timestamp of the attributed purchase'),
+	commission_cents: z.number().describe('Commission earned on this purchase, in cents'),
+	status: CreatorPurchaseStatus.describe(
+		'Processing until 20 days after purchase, then available to withdraw, then paid once the manual payout is made',
+	),
+	available_at: z.string().describe('ISO timestamp when this commission can be withdrawn, 20 days after purchase'),
+});
+
+export type CreatorPurchaseEntry = z.infer<typeof CreatorPurchaseEntry>;
+
+export const CreatorPurchasesResponse = z.object({
+	purchases: z.array(CreatorPurchaseEntry).describe('Attributed purchases on this page, newest first'),
+	page: z.number().describe('Current page, clamped to the available range'),
+	limit: z.number().describe('Purchases per page'),
+	total: z.number().describe('Total attributed purchases'),
+	total_pages: z.number().describe('Total pages at this page size'),
+});
+
+export type CreatorPurchasesResponse = z.infer<typeof CreatorPurchasesResponse>;
 
 export const ValidateCreatorCodeRequest = z.object({
 	code: z.string().min(1).max(32).describe('Creator code typed by the buyer'),

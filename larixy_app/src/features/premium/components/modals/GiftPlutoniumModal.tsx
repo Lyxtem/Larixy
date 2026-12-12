@@ -29,15 +29,15 @@ import {yearlySavingsPercent} from '@app/features/premium/utils/PremiumSavings';
 import {areGiftPurchasesAvailable, getPremiumProductName} from '@app/features/premium/utils/PremiumUtils';
 import {Button} from '@app/features/ui/button/Button';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
-import {RadioGroup, type RadioOption} from '@app/features/ui/radio_group/RadioGroup';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
 import Users from '@app/features/user/state/Users';
+import LarixyLogoAsset from '@app/media/images/larixy-logo-color.svg?react';
 import {type PurchaseBlockedReason, PurchaseBlockedReasons} from '@larixy/constants/src/AccountTierConstants';
 import type {MessageDescriptor} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useState} from 'react';
 
 type GiftPlan = 'gift_1_month' | 'gift_1_year';
 
@@ -63,6 +63,28 @@ const ONE_TIME_PAYMENT_DESCRIPTOR = msg({
 	comment:
 		'Gift purchase dialog price label for a gift bought through Polar. The exact price is set on the Polar product and shown at checkout, so the dialog shows this instead of an amount.',
 });
+const POPULAR_DESCRIPTOR = msg({
+	message: 'Popular',
+	comment: 'Badge on the one-year gift card in the gift purchase dialog.',
+});
+const GIFT_BENEFITS: ReadonlyArray<MessageDescriptor> = [
+	msg({
+		message: 'Larger file uploads, up to 1.5 GB',
+		comment: 'Premium benefit listed on the gift cards in the gift purchase dialog.',
+	}),
+	msg({
+		message: 'Animated avatar and profile banner',
+		comment: 'Premium benefit listed on the gift cards in the gift purchase dialog.',
+	}),
+	msg({
+		message: 'Custom profile colors',
+		comment: 'Premium benefit listed on the gift cards in the gift purchase dialog.',
+	}),
+	msg({
+		message: 'Premium badge on their profile',
+		comment: 'Premium benefit listed on the gift cards in the gift purchase dialog.',
+	}),
+];
 const CLAIM_TO_GIFT_DESCRIPTOR = msg({
 	message: 'Claim your account to buy gifts.',
 	comment: 'Note in the gift purchase dialog for unclaimed accounts.',
@@ -83,7 +105,9 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 	const currentUser = Users.currentUser;
 	const premiumState = PremiumState.loadedForUserId === currentUser?.id ? PremiumState.state : null;
 	const countryCode = GeoIP.countryCode;
-	const {priceIds, giftMonthlyPrice, giftYearlyPrice} = usePremiumData({premiumState});
+	const {priceIds, giftMonthlyPrice, giftYearlyPrice, polarGiftMonthlyPrice, polarGiftYearlyPrice} = usePremiumData({
+		premiumState,
+	});
 	const {loadingCheckout, handleSelectPlan} = useCheckoutActions(priceIds, countryCode, MobileLayout.enabled);
 	const [plan, setPlan] = useState<GiftPlan>('gift_1_year');
 	const [isBusiness, setIsBusiness] = useState(false);
@@ -117,6 +141,8 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 		(effectivePlan === 'gift_1_month' ? polarState?.gift_1_month === true : polarState?.gift_1_year === true);
 	const planPriceLabel = (giftPlan: GiftPlan, stripePrice: string): string => {
 		if (priceIds?.[giftPlan] != null) return stripePrice;
+		const polarPrice = giftPlan === 'gift_1_month' ? polarGiftMonthlyPrice : polarGiftYearlyPrice;
+		if (polarPrice) return polarPrice;
 		const polarConfigured = giftPlan === 'gift_1_month' ? polarState?.gift_1_month : polarState?.gift_1_year;
 		return polarConfigured ? i18n._(ONE_TIME_PAYMENT_DESCRIPTOR) : stripePrice;
 	};
@@ -148,16 +174,13 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 	const percent = yearlySavingsPercent(priceIds?.gift_1_month_amount_minor, priceIds?.gift_1_year_amount_minor);
 	const giftYearlyPriceLabel = planPriceLabel('gift_1_year', giftYearlyPrice);
 	const giftMonthlyPriceLabel = planPriceLabel('gift_1_month', giftMonthlyPrice);
-	const options = useMemo<ReadonlyArray<RadioOption<GiftPlan>>>(
-		() => [
-			{value: 'gift_1_year', name: i18n._(ONE_YEAR_DESCRIPTOR), desc: giftYearlyPriceLabel},
-			{value: 'gift_1_month', name: i18n._(ONE_MONTH_DESCRIPTOR), desc: giftMonthlyPriceLabel},
-		],
-		[giftMonthlyPriceLabel, giftYearlyPriceLabel, i18n],
-	);
+	const cards: ReadonlyArray<{plan: GiftPlan; name: string; price: string; popular: boolean}> = [
+		{plan: 'gift_1_year', name: i18n._(ONE_YEAR_DESCRIPTOR), price: giftYearlyPriceLabel, popular: true},
+		{plan: 'gift_1_month', name: i18n._(ONE_MONTH_DESCRIPTOR), price: giftMonthlyPriceLabel, popular: false},
+	];
 	const title = i18n._(GIFT_PREMIUM_DESCRIPTOR, {premiumProductName: getPremiumProductName()});
 	return (
-		<Modal.Root size="small" centered data-flx="premium.gift-plutonium-modal.modal-root">
+		<Modal.Root size="medium" centered data-flx="premium.gift-plutonium-modal.modal-root">
 			<Modal.Header title={title} data-flx="premium.gift-plutonium-modal.modal-header" />
 			<Modal.Content data-flx="premium.gift-plutonium-modal.modal-content">
 				<Modal.ContentLayout data-flx="premium.gift-plutonium-modal.content-layout">
@@ -166,29 +189,62 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 							<Modal.Description data-flx="premium.gift-plutonium-modal.description">
 								{i18n._(GIFT_DESCRIPTION_DESCRIPTOR)}
 							</Modal.Description>
-							<RadioGroup
-								options={options}
-								value={effectivePlan}
-								onChange={setPlan}
-								disabled={loadingCheckout}
+							<div
+								className={styles.cards}
+								role="radiogroup"
 								aria-label={i18n._(GIFT_PLAN_LABEL_DESCRIPTOR)}
-								renderContent={(option) => (
-									<div className={styles.option} data-flx="premium.gift-plutonium-modal.option">
-										<span className={styles.optionName} data-flx="premium.gift-plutonium-modal.option-name">
-											<span data-flx="premium.gift-plutonium-modal.span">{option.name}</span>
-											{option.value === 'gift_1_year' && percent != null && (
-												<span className={styles.saving} data-flx="premium.gift-plutonium-modal.saving">
-													{i18n._(SAVE_PERCENT_DESCRIPTOR, {percent})}
+								data-flx="premium.gift-plutonium-modal.cards"
+							>
+								{cards.map((card) => {
+									const selected = effectivePlan === card.plan;
+									const available = planAvailable[card.plan];
+									return (
+										<button
+											key={card.plan}
+											type="button"
+											role="radio"
+											aria-checked={selected}
+											disabled={!available || loadingCheckout}
+											onClick={() => setPlan(card.plan)}
+											className={`${styles.card} ${selected ? styles.cardSelected : ''} ${card.popular ? styles.cardPopular : ''}`}
+											data-flx={`premium.gift-plutonium-modal.card.${card.plan}`}
+										>
+											{card.popular && (
+												<span className={styles.popularBadge} data-flx="premium.gift-plutonium-modal.popular-badge">
+													{i18n._(POPULAR_DESCRIPTOR)}
 												</span>
 											)}
-										</span>
-										<span className={styles.optionPrice} data-flx="premium.gift-plutonium-modal.option-price">
-											{option.desc}
-										</span>
-									</div>
-								)}
-								data-flx="premium.gift-plutonium-modal.radio-group.set-plan"
-							/>
+											<span className={styles.cardHeader} data-flx="premium.gift-plutonium-modal.card-header">
+												<LarixyLogoAsset className={styles.cardLogo} aria-hidden="true" />
+												<span className={styles.cardName} data-flx="premium.gift-plutonium-modal.card-name">
+													{getPremiumProductName()}
+												</span>
+											</span>
+											<span className={styles.cardDuration} data-flx="premium.gift-plutonium-modal.card-duration">
+												{card.name}
+												{card.plan === 'gift_1_year' && percent != null && (
+													<span className={styles.saving} data-flx="premium.gift-plutonium-modal.saving">
+														{i18n._(SAVE_PERCENT_DESCRIPTOR, {percent})}
+													</span>
+												)}
+											</span>
+											<span className={styles.cardPrice} data-flx="premium.gift-plutonium-modal.card-price">
+												{card.price}
+											</span>
+											<span className={styles.cardNote} data-flx="premium.gift-plutonium-modal.card-note">
+												{i18n._(ONE_TIME_PAYMENT_DESCRIPTOR)}
+											</span>
+											<ul className={styles.benefits} data-flx="premium.gift-plutonium-modal.benefits">
+												{GIFT_BENEFITS.map((benefit) => (
+													<li key={benefit.id ?? benefit.message} data-flx="premium.gift-plutonium-modal.benefit">
+														{i18n._(benefit)}
+													</li>
+												))}
+											</ul>
+										</button>
+									);
+								})}
+							</div>
 							{!effectivePlanUsesPolar && (
 								<BusinessPurchaseField
 									checked={isBusiness}
@@ -214,7 +270,11 @@ export const GiftPlutoniumModal = observer(({chatChannelId}: {chatChannelId?: st
 									{blockedNote}
 								</p>
 							)}
-							<PurchaseDisclaimer align="left" data-flx="premium.gift-plutonium-modal.disclaimer" />
+							<PurchaseDisclaimer
+								align="left"
+								paymentProviderName={effectivePlanUsesPolar ? 'Polar' : undefined}
+								data-flx="premium.gift-plutonium-modal.disclaimer"
+							/>
 						</>
 					) : (
 						<Modal.Description data-flx="premium.gift-plutonium-modal.unavailable">

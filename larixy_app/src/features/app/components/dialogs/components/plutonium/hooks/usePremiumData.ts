@@ -40,6 +40,8 @@ export interface PremiumData {
 	polarPromoPrice: string | null;
 	giftMonthlyPrice: string;
 	giftYearlyPrice: string;
+	polarGiftMonthlyPrice: string | null;
+	polarGiftYearlyPrice: string | null;
 	currentSubscriptionPrice: CurrentSubscriptionPrice | null;
 	currentSubscriptionPriceLabel: string | null;
 	currentSubscriptionListPriceLabel: string | null;
@@ -84,6 +86,22 @@ export const usePremiumData = ({
 			countryCode,
 		);
 	}, [countryCode, locale, premiumState?.polar?.promo_price]);
+	const polarGiftMonthlyPrice = useMemo(() => {
+		return formatOptionalPriceLabel(
+			premiumState?.polar?.gift_1_month_price?.amount_minor,
+			premiumState?.polar?.gift_1_month_price?.currency,
+			locale,
+			countryCode,
+		);
+	}, [countryCode, locale, premiumState?.polar?.gift_1_month_price]);
+	const polarGiftYearlyPrice = useMemo(() => {
+		return formatOptionalPriceLabel(
+			premiumState?.polar?.gift_1_year_price?.amount_minor,
+			premiumState?.polar?.gift_1_year_price?.currency,
+			locale,
+			countryCode,
+		);
+	}, [countryCode, locale, premiumState?.polar?.gift_1_year_price]);
 	const giftMonthlyPrice = useMemo(() => {
 		return formatPriceLabel(priceIds?.gift_1_month_amount_minor, priceIds?.gift_currency, locale, countryCode);
 	}, [countryCode, locale, priceIds?.gift_1_month_amount_minor, priceIds?.gift_currency]);
@@ -120,6 +138,8 @@ export const usePremiumData = ({
 		polarPromoPrice,
 		giftMonthlyPrice,
 		giftYearlyPrice,
+		polarGiftMonthlyPrice,
+		polarGiftYearlyPrice,
 		currentSubscriptionPrice,
 		currentSubscriptionPriceLabel,
 		currentSubscriptionListPriceLabel,

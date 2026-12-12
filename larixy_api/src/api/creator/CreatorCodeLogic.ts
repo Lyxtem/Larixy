@@ -151,3 +151,64 @@ export function summarizeCommissions(
 		payout_eligible: available >= CREATOR_PAYOUT_MINIMUM_CENTS,
 	};
 }
+
+export type CreatorPurchaseStatus = 'processing' | 'available' | 'paid';
+
+export interface CreatorPurchaseEntry {
+	purchased_at: string;
+	commission_cents: number;
+	status: CreatorPurchaseStatus;
+	available_at: string;
+}
+
+export interface CreatorPurchasePage {
+	purchases: Array<CreatorPurchaseEntry>;
+	page: number;
+	limit: number;
+	total: number;
+	total_pages: number;
+}
+
+/**
+ * One page of attributed purchases, newest first, for the creator's own
+ * log. Reversed commissions are left out, matching the balances: a
+ * refunded purchase earns nothing and does not count as attributed.
+ * Status mirrors the balance split: paid once marked paid, available
+ * once the purchase is at least CREATOR_AVAILABILITY_DAYS old, and
+ * processing until then, with the date it can be withdrawn.
+ */
+export function listCommissionPurchases(
+	rows: ReadonlyArray<{status: string; commission_cents: number; created_at?: Date | string}>,
+	page: number,
+	limit: number,
+	now: Date = new Date(),
+): CreatorPurchasePage {
+	const counted = rows
+		.filter((row) => row.status === 'pending' || row.status === 'paid')
+		.map((row) => {
+			const createdAtMs = row.created_at ? new Date(row.created_at).getTime() : 0;
+			return {...row, createdAtMs: Number.isFinite(createdAtMs) ? createdAtMs : 0};
+		})
+		.sort((a, b) => b.createdAtMs - a.createdAtMs);
+	const safeLimit = Math.min(Math.max(Math.trunc(limit) || 10, 1), 50);
+	const total = counted.length;
+	const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+	const safePage = Math.min(Math.max(Math.trunc(page) || 1, 1), totalPages);
+	const start = (safePage - 1) * safeLimit;
+	const purchases = counted.slice(start, start + safeLimit).map((row) => {
+		const availableAtMs = row.createdAtMs + AVAILABILITY_MS;
+		let status: CreatorPurchaseStatus = 'processing';
+		if (row.status === 'paid') {
+			status = 'paid';
+		} else if (availableAtMs <= now.getTime()) {
+			status = 'available';
+		}
+		return {
+			purchased_at: new Date(row.createdAtMs).toISOString(),
+			commission_cents: row.commission_cents,
+			status,
+			available_at: new Date(availableAtMs).toISOString(),
+		};
+	});
+	return {purchases, page: safePage, limit: safeLimit, total, total_pages: totalPages};
+}

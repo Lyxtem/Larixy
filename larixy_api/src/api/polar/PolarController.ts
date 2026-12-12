@@ -12,6 +12,8 @@ import {
 	CreatorCodeSummaryResponseNullable,
 	CreatorCodeValidationResponse,
 	CreatorPayoutMethodResponse,
+	CreatorPurchasesResponse,
+	ListCreatorPurchasesQuery,
 	SaveCreatorCodeRequest,
 	SaveCreatorPayoutMethodRequest,
 	SavedCreatorCodeResponse,
@@ -169,6 +171,29 @@ export function PolarController(app: HonoApp) {
 				payout_method: summary.payout_method?.method ?? null,
 				paypal_email: summary.payout_method?.paypal_email ?? null,
 			});
+		},
+	);
+
+	app.get(
+		'/users/@me/creator-code/purchases',
+		RateLimitMiddleware(RateLimitConfigs.CREATOR_CODE_READ),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'list_own_creator_purchases',
+			summary: 'List own attributed creator purchases',
+			description:
+				'Returns one page of purchases attributed to the current user creator code, newest first, with the commission, its status and the date it can be withdrawn. Commission becomes available 20 days after each purchase.',
+			responseSchema: CreatorPurchasesResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('query', ListCreatorPurchasesQuery),
+		async (ctx) => {
+			const {page, limit} = ctx.req.valid('query');
+			const result = await ctx.get('creatorCodeService').purchasesForOwner(ctx.get('user').id, page, limit);
+			return ctx.json(result);
 		},
 	);
 
