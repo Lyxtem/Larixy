@@ -202,6 +202,18 @@ async function refreshAttachmentUrl(url: string): Promise<string> {
 	return apiAttachmentFileTokens.linkUrl(await AttachmentUrlRefresher.refresh(url));
 }
 
+function openInNewTabOrSameTab(safeUrl: string, target: string): void {
+	const opened = window.open(safeUrl, target, 'noopener,noreferrer');
+	if (!opened) {
+		// The popup was blocked, which happens when this runs after an
+		// await and outside the original click gesture (strict browsers
+		// such as mobile Safari). Navigating the current tab is a
+		// visible fallback; silently doing nothing is not.
+		logger.warn('External popup blocked, navigating current tab instead');
+		window.location.assign(safeUrl);
+	}
+}
+
 export async function openExternalUrl(url: string, target: string = '_blank') {
 	const safeUrl = getSafeExternalUrl(url);
 	if (!safeUrl) return;
@@ -210,12 +222,12 @@ export async function openExternalUrl(url: string, target: string = '_blank') {
 		const opened = window.open('about:blank', target);
 		if (opened) opened.opener = null;
 		const scopedUrl = await refreshAttachmentUrl(safeUrl);
-		if (opened) opened.location.replace(scopedUrl);
-		else window.open(scopedUrl, target, 'noopener,noreferrer');
+		if (opened && !opened.closed) opened.location.replace(scopedUrl);
+		else openInNewTabOrSameTab(scopedUrl, target);
 		return;
 	}
 	if (!electronApi && !attachmentUrlMayNeedRefresh(safeUrl, Date.now())) {
-		window.open(safeUrl, target, 'noopener,noreferrer');
+		openInNewTabOrSameTab(safeUrl, target);
 		return;
 	}
 	const refreshedUrl = await refreshAttachmentUrl(safeUrl);
@@ -228,7 +240,53 @@ export async function openExternalUrl(url: string, target: string = '_blank') {
 			return;
 		}
 	}
-	window.open(refreshedUrl, target, 'noopener,noreferrer');
+	openInNewTabOrSameTab(refreshedUrl, target);
+}
+
+export interface PendingExternalNavigation {
+	/** Navigate the reserved window (or fall back) to the final URL. */
+	open(url: string): Promise<void>;
+	/** Close the reserved blank window, e.g. when creating the URL failed. */
+	cancel(): void;
+}
+
+/**
+ * Reserve a blank tab synchronously inside a click handler, before any
+ * await, so the browser still counts it as user-initiated. Call `open`
+ * with the final URL once it is known (e.g. a checkout session created
+ * over the network); strict browsers block `window.open` after that
+ * await, which used to make checkout clicks silently do nothing. If the
+ * blank tab itself was blocked, `open` navigates the current tab
+ * instead. On Electron nothing is reserved: `open` goes through the
+ * native external opener as before.
+ */
+export function reserveExternalNavigation(): PendingExternalNavigation {
+	if (isElectron()) {
+		return {
+			open: (url) => openExternalUrl(url),
+			cancel: () => {},
+		};
+	}
+	const pending = window.open('about:blank', '_blank');
+	if (pending) pending.opener = null;
+	return {
+		open: async (url) => {
+			const safeUrl = getSafeExternalUrl(url);
+			if (!safeUrl) {
+				if (pending && !pending.closed) pending.close();
+				throw new Error('External navigation URL is invalid');
+			}
+			if (pending && !pending.closed) {
+				pending.location.replace(safeUrl);
+				return;
+			}
+			logger.warn('Reserved external tab unavailable, navigating current tab instead');
+			window.location.assign(safeUrl);
+		},
+		cancel: () => {
+			if (pending && !pending.closed) pending.close();
+		},
+	};
 }
 
 export type NativeDownloadOutcome = 'success' | 'canceled' | 'checksum-mismatch' | 'failed' | 'unavailable';
