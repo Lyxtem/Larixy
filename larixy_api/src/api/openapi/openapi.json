@@ -21561,8 +21561,65 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Returns the creator code owned by the current user with its commission balance, or null when the account has no creator code. Payouts are manual and coordinated with the instance team once the balance reaches the minimum.",
+				"description": "Returns the creator code owned by the current user with its commission balances, or null when the account has no creator code. Commission becomes available 20 days after each purchase; payouts are manual, to the saved PayPal email, once the available balance reaches the minimum.",
 				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/creator-code/payout-method": {
+			"put": {
+				"operationId": "save_creator_payout_method",
+				"summary": "Save creator payout method",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreatorPayoutMethodResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Saves where manual creator payouts should be sent. PayPal is the only method today; the email is stored on the account and shown to the instance team in the admin panel when a payout is due.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SaveCreatorPayoutMethodRequest"}}}
+				}
 			}
 		},
 		"/users/@me/creator-code/saved": {
@@ -35304,6 +35361,37 @@
 				"required": ["code"],
 				"additionalProperties": false
 			},
+			"SaveCreatorPayoutMethodRequest": {
+				"type": "object",
+				"properties": {
+					"method": {
+						"description": "Payout method to save; PayPal is the only method today",
+						"$ref": "#/components/schemas/CreatorPayoutMethod"
+					},
+					"paypal_email": {
+						"type": "string",
+						"maxLength": 254,
+						"pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+						"description": "PayPal email where manual creator payouts should be sent"
+					}
+				},
+				"required": ["method", "paypal_email"]
+			},
+			"CreatorPayoutMethodResponse": {
+				"type": "object",
+				"properties": {
+					"method": {
+						"anyOf": [{"$ref": "#/components/schemas/CreatorPayoutMethod"}, {"type": "null"}],
+						"description": "Saved payout method, or null when none is saved"
+					},
+					"paypal_email": {
+						"description": "Saved PayPal email for payouts, or null when none is saved",
+						"type": ["string", "null"]
+					}
+				},
+				"required": ["method", "paypal_email"],
+				"additionalProperties": false
+			},
 			"CreatorCodeSummaryResponseNullable": {
 				"anyOf": [
 					{
@@ -35318,10 +35406,30 @@
 							"pending_cents": {"type": "number", "description": "Unpaid commission balance in cents"},
 							"paid_cents": {"type": "number", "description": "Commission already paid out, in cents"},
 							"total_cents": {"type": "number", "description": "Total commission earned, in cents"},
+							"available_cents": {
+								"type": "number",
+								"description": "Unpaid commission available to withdraw in cents: purchases at least 20 days old, minus what was already paid"
+							},
+							"processing_cents": {
+								"type": "number",
+								"description": "Unpaid commission still inside the 20-day availability window, in cents"
+							},
+							"next_available_at": {
+								"description": "ISO timestamp when the oldest processing commission becomes available, or null when nothing is processing",
+								"type": ["string", "null"]
+							},
 							"attributed_purchases": {"type": "number", "description": "Number of attributed purchases"},
 							"payout_eligible": {
 								"type": "boolean",
-								"description": "Whether the pending balance reaches the payout minimum"
+								"description": "Whether the available balance reaches the payout minimum"
+							},
+							"payout_method": {
+								"anyOf": [{"$ref": "#/components/schemas/CreatorPayoutMethod"}, {"type": "null"}],
+								"description": "Saved payout method, or null when none is saved"
+							},
+							"paypal_email": {
+								"description": "Saved PayPal email for payouts, or null when none is saved",
+								"type": ["string", "null"]
 							}
 						},
 						"required": [
@@ -35331,8 +35439,13 @@
 							"pending_cents",
 							"paid_cents",
 							"total_cents",
+							"available_cents",
+							"processing_cents",
+							"next_available_at",
 							"attributed_purchases",
-							"payout_eligible"
+							"payout_eligible",
+							"payout_method",
+							"paypal_email"
 						],
 						"additionalProperties": false
 					},
@@ -51452,6 +51565,7 @@
 					}
 				]
 			},
+			"CreatorPayoutMethod": {"type": "string", "enum": ["paypal"]},
 			"ResolvedGifEntrySchema": {
 				"type": "object",
 				"properties": {

@@ -3283,7 +3283,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Lists every creator code with its owner, commission percent, attributed purchases and pending balance. Requires GIFT_CODES_GENERATE permission.",
+				"description": "Lists every creator code with its owner, commission percent, attributed purchases, available and processing balances and saved PayPal email. Commission becomes available 20 days after each purchase. Requires GIFT_CODES_GENERATE permission.",
 				"security": [{"adminApiKey": []}]
 			},
 			"post": {
@@ -24966,9 +24966,32 @@
 					"pending_cents": {"type": "number", "description": "Unpaid commission balance in cents"},
 					"paid_cents": {"type": "number", "description": "Commission already paid out, in cents"},
 					"total_cents": {"type": "number", "description": "Total commission earned, in cents"},
+					"available_cents": {
+						"type": "number",
+						"description": "Unpaid commission available to withdraw in cents: purchases at least 20 days old, minus what was already paid"
+					},
+					"processing_cents": {
+						"type": "number",
+						"description": "Unpaid commission still inside the 20-day availability window, in cents"
+					},
+					"next_available_at": {
+						"nullable": true,
+						"description": "ISO timestamp when the oldest processing commission becomes available, or null when nothing is processing",
+						"type": "string"
+					},
 					"payout_eligible": {
 						"type": "boolean",
-						"description": "Whether the pending balance reaches the payout minimum"
+						"description": "Whether the available balance reaches the payout minimum"
+					},
+					"payout_method": {
+						"nullable": true,
+						"description": "Saved payout method, or null when none is saved",
+						"allOf": [{"$ref": "#/components/schemas/CreatorPayoutMethod"}]
+					},
+					"paypal_email": {
+						"nullable": true,
+						"description": "Saved PayPal email for payouts, or null when none is saved",
+						"type": "string"
 					}
 				},
 				"required": [
@@ -24980,10 +25003,16 @@
 					"pending_cents",
 					"paid_cents",
 					"total_cents",
-					"payout_eligible"
+					"available_cents",
+					"processing_cents",
+					"next_available_at",
+					"payout_eligible",
+					"payout_method",
+					"paypal_email"
 				],
 				"additionalProperties": false
 			},
+			"CreatorPayoutMethod": {"type": "string", "enum": ["paypal"]},
 			"DiscoveryAdminPendingApplicationResponse": {
 				"type": "object",
 				"properties": {
