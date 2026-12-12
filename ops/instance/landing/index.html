@@ -195,6 +195,18 @@
 
     .faq-chevron { transition: transform 0.2s ease; }
   </style>
+  <script>
+    // Enlace de creador: la raíz es la landing; el código vive en la app.
+    (function () {
+      try {
+        var code = new URLSearchParams(window.location.search).get('creador');
+        if (code && code.trim()) {
+          try { window.localStorage.setItem('larixy_creator_code', code.trim()); } catch (e) {}
+          window.location.replace('/app?creador=' + encodeURIComponent(code.trim()));
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="font-sans selection:bg-brand selection:text-white">
   <div class="top-grad"></div>
