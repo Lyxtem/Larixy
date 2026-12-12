@@ -23,6 +23,7 @@ const USER_SETTINGS_TAB_TYPES = new Set<UserSettingsTabType>([
 	'subscriptions',
 	'operator_pass',
 	'gift_inventory',
+	'creator',
 	'payments',
 	'privacy_safety',
 	'authorized_apps',

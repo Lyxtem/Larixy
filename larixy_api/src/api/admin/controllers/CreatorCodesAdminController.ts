@@ -10,6 +10,7 @@ import type {HonoApp} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {AdminACLs} from '@larixy/constants/src/AdminACLs';
 import {
+	AdminCreatorCodeListResponse,
 	CreateCreatorCodeRequest,
 	CreatorCodeParam,
 	CreatorCodeResponse,
@@ -24,6 +25,37 @@ import {
  * the pending balance was settled outside the system.
  */
 export function CreatorCodesAdminController(app: HonoApp) {
+	app.get(
+		'/admin/creator-codes',
+		RateLimitMiddleware(RateLimitConfigs.ADMIN_CODE_GENERATION),
+		requireAdminACL(AdminACLs.GIFT_CODES_GENERATE),
+		OpenAPI({
+			operationId: 'list_admin_creator_codes',
+			summary: 'List creator codes',
+			description:
+				'Lists every creator code with its owner, commission percent, attributed purchases and pending balance. Requires GIFT_CODES_GENERATE permission.',
+			responseSchema: AdminCreatorCodeListResponse,
+			statusCode: 200,
+			security: 'adminApiKey',
+			tags: 'Admin',
+		}),
+		async (ctx) => {
+			const codes = await ctx.get('creatorCodeService').listAllForAdmin();
+			return ctx.json({
+				codes: codes.map((entry) => ({
+					code: entry.code,
+					owner_user_id: entry.owner_user_id,
+					commission_percent: entry.commission_percent,
+					active: entry.active,
+					attributed_purchases: entry.summary.attributed_purchases,
+					pending_cents: entry.summary.pending_cents,
+					paid_cents: entry.summary.paid_cents,
+					total_cents: entry.summary.total_cents,
+					payout_eligible: entry.summary.payout_eligible,
+				})),
+			});
+		},
+	);
 	app.post(
 		'/admin/creator-codes',
 		RateLimitMiddleware(RateLimitConfigs.ADMIN_CODE_GENERATION),

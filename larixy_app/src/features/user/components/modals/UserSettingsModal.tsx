@@ -7,6 +7,7 @@ import {SettingsModalContainer} from '@app/features/app/components/dialogs/share
 import settingsModalStyles from '@app/features/app/components/dialogs/shared/SettingsModalLayout.module.css';
 import {ComponentBus} from '@app/features/platform/utils/ComponentBus';
 import * as PlutoniumPageCommands from '@app/features/premium/commands/PlutoniumPageCommands';
+import CreatorCodeState from '@app/features/premium/state/CreatorCodeState';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import * as UnsavedChangesCommands from '@app/features/ui/commands/UnsavedChangesCommands';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
@@ -39,6 +40,11 @@ interface UserSettingsModalProps {
 export const UserSettingsModal: React.FC<UserSettingsModalProps> = observer(
 	({initialTab, initialSubtab, initialGuildId}) => {
 		const {i18n} = useLingui();
+		useEffect(() => {
+			// The Creator tab only appears for accounts with a creator code;
+			// loading here makes it show up as soon as the answer arrives.
+			CreatorCodeState.ensureLoaded();
+		}, []);
 		const isMobileExperience = isMobileExperienceEnabled();
 		const settingsTabs = getSettingsTabs(i18n);
 		const initialAccountSection =

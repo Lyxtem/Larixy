@@ -19,6 +19,10 @@ export interface CreatorCodeSummary {
 	summary: CommissionSummary;
 }
 
+export interface AdminCreatorCodeSummary extends CreatorCodeSummary {
+	owner_user_id: string;
+}
+
 export class CreatorCodeService {
 	constructor(private readonly repository: CreatorCodeRepository) {}
 
@@ -61,6 +65,23 @@ export class CreatorCodeService {
 			commission_percent: row.commission_percent,
 			summary: summarizeCommissions(commissions),
 		};
+	}
+
+	/** Every code with its commission summary, for the admin panel listing. */
+	async listAllForAdmin(): Promise<Array<AdminCreatorCodeSummary>> {
+		const rows = await this.repository.listCodes();
+		const summaries: Array<AdminCreatorCodeSummary> = [];
+		for (const row of rows) {
+			const commissions = await this.repository.listCommissionsByOwner(row.owner_user_id);
+			summaries.push({
+				code: row.code,
+				owner_user_id: row.owner_user_id.toString(),
+				active: row.active,
+				commission_percent: row.commission_percent,
+				summary: summarizeCommissions(commissions.filter((commission) => commission.code === row.code)),
+			});
+		}
+		return summaries.sort((a, b) => a.code.localeCompare(b.code));
 	}
 
 	async createCode(params: {code: string; ownerUserId: UserID; commissionPercent?: number}): Promise<CreatorCodeRow> {

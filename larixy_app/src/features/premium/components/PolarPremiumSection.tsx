@@ -19,7 +19,6 @@ import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
 import LarixyLogoAsset from '@app/media/images/larixy-logo-color.svg?react';
 import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
-import type {CreatorCodeSummaryResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
@@ -135,7 +134,6 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 			return '';
 		}
 	});
-	const [creatorSummary, setCreatorSummary] = useState<CreatorCodeSummaryResponse | null>(null);
 	const [creatorCodeStatus, setCreatorCodeStatus] = useState<
 		'idle' | 'checking' | 'valid' | 'invalid' | 'own' | 'error'
 	>('idle');
@@ -169,17 +167,6 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		}, 500);
 		return () => window.clearTimeout(timer);
 	}, [creatorCode, validateCreatorCodeNow]);
-	useEffect(() => {
-		let cancelled = false;
-		PolarCommands.fetchCreatorCodeSummary()
-			.then((summary) => {
-				if (!cancelled) setCreatorSummary(summary);
-			})
-			.catch(() => undefined);
-		return () => {
-			cancelled = true;
-		};
-	}, []);
 	const handleCreatorCodeChange = useCallback((value: string) => {
 		setCreatorCode(value);
 		try {
@@ -301,11 +288,14 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		</div>
 	);
 	const creatorCodeSavedField = (
-		<div>
+		<div className={styles.creatorCodeBlock}>
+			<p className={styles.creatorCodeLabel}>
+				<Trans>Creator code (optional)</Trans>
+			</p>
 			<p className={styles.note}>
 				<Trans>
-					Creator code (optional). Save a code here and it will be filled in for you when you buy Premium. A valid code
-					gives you 10% off your first Premium purchase.
+					Save a code here and it will be filled in for you when you buy Premium. A valid code gives you 10% off your
+					first Premium purchase.
 				</Trans>
 			</p>
 			{creatorCodeInput}
@@ -313,13 +303,15 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 	);
 	const purchaseContent = (
 		<div data-flx="user.subscriptions-tab.polar-premium.purchase">
-			<p className={styles.note}>
-				<Trans>Get Premium billed through Polar. You finish your purchase on Polar's secure checkout page.</Trans>
-			</p>
-			<p className={styles.note}>
-				<Trans>Creator code (optional). A valid code gives you 10% off your first Premium purchase.</Trans>
-			</p>
-			{creatorCodeInput}
+			<div className={styles.creatorCodeBlock}>
+				<p className={styles.creatorCodeLabel}>
+					<Trans>Creator code (optional)</Trans>
+				</p>
+				<p className={styles.note}>
+					<Trans>A valid code gives you 10% off your first Premium purchase.</Trans>
+				</p>
+				{creatorCodeInput}
+			</div>
 			<div className={styles.plans}>
 				<div className={styles.plan} data-flx="user.subscriptions-tab.polar-premium.plan.monthly">
 					<div className={styles.planName}>
@@ -380,10 +372,6 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		// A real Polar subscription: manage it here, never sell a second one.
 		content = (
 			<div data-flx="user.subscriptions-tab.polar-premium.status">
-				<p className={styles.statusLine}>
-					<strong>{planLabel}</strong>
-				</p>
-				{statusNote && <p className={styles.note}>{statusNote}</p>}
 				<div className={styles.actions} data-flx="user.subscriptions-tab.polar-premium.actions">
 					<Button
 						small
@@ -418,10 +406,6 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 		// the subscription period by the backend grant logic.
 		content = (
 			<div data-flx="user.subscriptions-tab.polar-premium.gift-status">
-				<p className={styles.statusLine}>
-					<strong>{planLabel}</strong>
-				</p>
-				{statusNote && <p className={styles.note}>{statusNote}</p>}
 				<p className={styles.note}>
 					<Trans>
 						Your current Premium time is kept: if you subscribe, your remaining gift time is added after the
@@ -460,7 +444,6 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 					<p className={styles.note}>
 						<Trans>Premium is billed through Polar. You finish your purchase on Polar's secure checkout page.</Trans>
 					</p>
-					{statusNote && <p className={styles.note}>{statusNote}</p>}
 				</div>
 				<div className={styles.paymentCard}>
 					<p className={styles.paymentTitle}>
@@ -491,18 +474,6 @@ export const PolarPremiumSection: React.FC<PolarPremiumSectionProps> = observer(
 					)}
 				</div>
 			</div>
-			{creatorSummary && (
-				<div data-flx="user.subscriptions-tab.polar-premium.creator-summary">
-					<p className={styles.note}>
-						<Trans>
-							Your creator code is {creatorSummary.code}. Pending balance: US$
-							{(creatorSummary.pending_cents / 100).toFixed(2)} from {creatorSummary.attributed_purchases} attributed
-							purchases. Total earned: US${(creatorSummary.total_cents / 100).toFixed(2)}. Payouts are manual once your
-							balance reaches US$20.
-						</Trans>
-					</p>
-				</div>
-			)}
 		</SettingsSection>
 	);
 });

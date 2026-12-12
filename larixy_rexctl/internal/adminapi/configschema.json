@@ -512,6 +512,38 @@
     "help": "Replaces the whole provider list. Only self-hosted instances can have providers"
   },
   {
+    "key": "integrations.dodo.api_key",
+    "type": "secret",
+    "help": "Dodo API key",
+    "secret_set": "integrations.dodo.api_key_set",
+    "nullable": true
+  },
+  {
+    "key": "integrations.dodo.enabled",
+    "type": "boolean",
+    "help": "Dodo enabled",
+    "nullable": true
+  },
+  {
+    "key": "integrations.dodo.product_id",
+    "type": "string",
+    "help": "Dodo product ID",
+    "nullable": true
+  },
+  {
+    "key": "integrations.dodo.test_mode",
+    "type": "boolean",
+    "help": "Dodo test mode",
+    "nullable": true
+  },
+  {
+    "key": "integrations.dodo.webhook_secret",
+    "type": "secret",
+    "help": "Dodo webhook secret",
+    "secret_set": "integrations.dodo.webhook_secret_set",
+    "nullable": true
+  },
+  {
     "key": "integrations.email.delivery",
     "type": "string",
     "help": "How the instance sends email, or null to use the environment",
@@ -581,6 +613,88 @@
     "type": "secret",
     "help": "GIF klipy API key",
     "secret_set": "integrations.gif.klipy_api_key_set",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.access_token",
+    "type": "secret",
+    "help": "Polar access token",
+    "secret_set": "integrations.polar.access_token_set",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.enabled",
+    "type": "boolean",
+    "help": "Polar enabled",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.gift_1_month_product_id",
+    "type": "string",
+    "help": "Polar gift 1 month product ID",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.gift_1_year_product_id",
+    "type": "string",
+    "help": "Polar gift 1 year product ID",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.monthly_product_id",
+    "type": "string",
+    "help": "Polar monthly product ID",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.promo_product_id",
+    "type": "string",
+    "help": "Polar promo product ID",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.test_mode",
+    "type": "boolean",
+    "help": "Polar test mode",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.webhook_secret",
+    "type": "secret",
+    "help": "Polar webhook secret",
+    "secret_set": "integrations.polar.webhook_secret_set",
+    "nullable": true
+  },
+  {
+    "key": "integrations.polar.yearly_product_id",
+    "type": "string",
+    "help": "Polar yearly product ID",
+    "nullable": true
+  },
+  {
+    "key": "integrations.streamer.kick_client_id",
+    "type": "string",
+    "help": "Streamer kick client ID",
+    "nullable": true
+  },
+  {
+    "key": "integrations.streamer.kick_client_secret",
+    "type": "secret",
+    "help": "Streamer kick client secret",
+    "secret_set": "integrations.streamer.kick_client_secret_set",
+    "nullable": true
+  },
+  {
+    "key": "integrations.streamer.twitch_client_id",
+    "type": "string",
+    "help": "Streamer twitch client ID",
+    "nullable": true
+  },
+  {
+    "key": "integrations.streamer.twitch_client_secret",
+    "type": "secret",
+    "help": "Streamer twitch client secret",
+    "secret_set": "integrations.streamer.twitch_client_secret_set",
     "nullable": true
   },
   {
@@ -728,6 +842,11 @@
     "help": "Policy single community name"
   },
   {
+    "key": "premium_gift_campaign.enabled",
+    "type": "boolean",
+    "help": "Master switch for the premium gift campaign: when on, the system account DMs every non-Premium user (and every new registration) a bound gift link worth 3 months of Premium"
+  },
+  {
     "key": "push_relay.relay_consent_accepted",
     "type": "boolean",
     "help": "Push relay relay consent accepted"
@@ -848,6 +967,26 @@
     "key": "sso.username_from_provider",
     "type": "boolean",
     "help": "Each SSO sign-in sets the username from the provider, and people can't change it in Larixy. Only on username instances"
+  },
+  {
+    "key": "streamer_mode.enabled",
+    "type": "boolean",
+    "help": "Kill switch for the streamer mode experiment"
+  },
+  {
+    "key": "streamer_mode.included_guild_ids",
+    "type": "list",
+    "help": "Guilds where streamer mode is active"
+  },
+  {
+    "key": "streamer_mode.included_user_ids",
+    "type": "list",
+    "help": "Accounts that can create and manage streamer guilds"
+  },
+  {
+    "key": "streamer_mode.open_to_everyone",
+    "type": "boolean",
+    "help": "When true, streamer mode is available to every account and every guild, ignoring the included lists"
   },
   {
     "key": "voice_p2p.enabled",

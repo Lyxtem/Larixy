@@ -563,6 +563,22 @@ export const MarkCreatorCodePaidResponse = z.object({
 	marked_paid: z.number().describe('Number of pending commissions marked as paid'),
 });
 
+export const AdminCreatorCodeListItem = z.object({
+	code: z.string().describe('The creator code'),
+	owner_user_id: z.string().describe('User ID of the creator who owns the code'),
+	commission_percent: z.number().describe('Commission percent earned on attributed purchases'),
+	active: z.boolean().describe('Whether the code currently attributes purchases'),
+	attributed_purchases: z.number().describe('Number of attributed purchases'),
+	pending_cents: z.number().describe('Unpaid commission balance in cents'),
+	paid_cents: z.number().describe('Commission already paid out, in cents'),
+	total_cents: z.number().describe('Total commission earned, in cents'),
+	payout_eligible: z.boolean().describe('Whether the pending balance reaches the payout minimum'),
+});
+
+export const AdminCreatorCodeListResponse = z.object({
+	codes: z.array(AdminCreatorCodeListItem).describe('Every creator code with its commission summary'),
+});
+
 export const ValidateCreatorCodeRequest = z.object({
 	code: z.string().min(1).max(32).describe('Creator code typed by the buyer'),
 });

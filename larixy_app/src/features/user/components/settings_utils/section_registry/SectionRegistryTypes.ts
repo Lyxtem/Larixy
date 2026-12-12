@@ -17,6 +17,7 @@ export type UserSettingsTabType =
 	| 'subscriptions'
 	| 'operator_pass'
 	| 'gift_inventory'
+	| 'creator'
 	| 'payments'
 	| 'privacy_safety'
 	| 'authorized_apps'

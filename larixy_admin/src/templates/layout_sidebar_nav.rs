@@ -280,6 +280,12 @@ pub const NAV_SECTIONS: &[NavSection] = &[
                 [acl::GIFT_CODES_GENERATE]
             ),
             item!(
+                "Códigos de Creador",
+                "/creator-codes",
+                "creator-codes",
+                [acl::GIFT_CODES_GENERATE]
+            ),
+            item!(
                 "Muro de Operadores",
                 "/operator-pass-wall",
                 "operator-pass-wall",
