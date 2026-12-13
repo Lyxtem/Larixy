@@ -39,6 +39,7 @@ import {
 	measureSkeletonTextWidthPx,
 	useSkeletonLayoutReport,
 } from '@app/features/app/hooks/useSkeletonLayoutMemoryCapture';
+import {GuildBoostPill} from '@app/features/boost/components/GuildBoostPill';
 import type {Channel} from '@app/features/channel/models/Channel';
 import Channels from '@app/features/channel/state/Channels';
 import {hasForumUnread} from '@app/features/forum/state/ForumReadState';
@@ -552,6 +553,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 						/>
 					)}
 					<GuildDetachedBanner guild={guild} data-flx="app.channel-list-content.guild-detached-banner" />
+					<GuildBoostPill guild={guild} data-flx="app.channel-list-content.guild-boost-pill" />
 					<div className={styles.topDropZone} data-flx="app.channel-list-content.top-drop-zone">
 						<NullSpaceDropIndicator
 							isDraggingAnything={isDraggingAnything}

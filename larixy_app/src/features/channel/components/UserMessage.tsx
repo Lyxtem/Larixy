@@ -2,6 +2,7 @@
 
 import Accessibility from '@app/features/accessibility/state/Accessibility';
 import {SILENT_MENTION} from '@app/features/app/config/I18nDisplayConstants';
+import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
 import {UserTag} from '@app/features/channel/components/ChannelUserTag';
 import {CompactAuthorPrefix, CompactMessageLayout} from '@app/features/channel/components/CompactMessageLayout';
 import {CrosspostPublishNudge} from '@app/features/channel/components/CrosspostPublishNudge';
@@ -537,6 +538,7 @@ export const UserMessage = observer(() => {
 							data-flx="channel.user-message.user-tag-offset--2"
 						/>
 					)}
+					<ServerTagChip tag={author.primaryGuildTag} data-flx="channel.user-message.server-tag-chip" />
 					{isOriginalPoster(message.channelId, author.id) && (
 						<UserTag
 							className={styles.userTagOffset}

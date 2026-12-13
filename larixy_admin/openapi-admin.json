@@ -24322,6 +24322,21 @@
 					"mention_flags": {
 						"description": "The user's account-wide reply mention preference. Omitted when the user has no preference set (treated as NO_PREFERENCE).",
 						"allOf": [{"$ref": "#/components/schemas/MentionReplyPreferences"}]
+					},
+					"primary_guild_tag": {
+						"description": "The server tag this user shows next to their name, resolved server-side and present only while it is still valid (member of the guild, guild at the tag level, tag configured). Null when the user shows no tag; omitted by older servers and by partials that do not resolve it.",
+						"nullable": true,
+						"type": "object",
+						"properties": {
+							"guild_id": {
+								"description": "Guild whose server tag this is",
+								"allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]
+							},
+							"text": {"type": "string", "description": "Tag text, at most 4 characters"},
+							"icon": {"nullable": true, "description": "Tag icon emoji, or null for a text-only tag", "type": "string"}
+						},
+						"required": ["guild_id", "text", "icon"],
+						"additionalProperties": false
 					}
 				},
 				"required": ["id", "username", "discriminator", "global_name", "avatar", "avatar_color", "flags"],

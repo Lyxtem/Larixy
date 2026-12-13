@@ -37,8 +37,30 @@ export const BoostSlotResponse = z.object({
 
 export type BoostSlotResponse = z.infer<typeof BoostSlotResponse>;
 
+/**
+ * The server tag a user currently shows next to their name, resolved
+ * server-side: it is only present while the user is still a member of
+ * that guild, the guild still reaches the tag level (3 boosts) and a
+ * tag is configured. The stored choice (primary_guild_id) survives
+ * dropping below the level, so the tag returns on its own.
+ */
+export const PrimaryGuildTagResponse = z.object({
+	guild_id: z.string().describe('Guild whose server tag this is'),
+	text: z.string().describe('Tag text, at most 4 characters'),
+	icon: z.string().nullable().describe('Tag icon emoji, or null when the guild configured text only'),
+});
+
+export type PrimaryGuildTagResponse = z.infer<typeof PrimaryGuildTagResponse>;
+
 export const UserBoostsResponse = z.object({
 	boosts: z.array(BoostSlotResponse).describe('Every live boost slot the current user owns'),
+	primary_guild_id: z
+		.string()
+		.nullable()
+		.describe('Guild whose server tag the current user chose to show, or null when none is chosen'),
+	primary_guild_tag: PrimaryGuildTagResponse.nullable().describe(
+		'The chosen server tag resolved right now, or null when it is not currently valid (guild below the tag level, tag not configured, or no longer a member)',
+	),
 	boost_available: z
 		.boolean()
 		.describe('Whether extra boost subscriptions can be bought on this instance through Polar'),
@@ -104,3 +126,42 @@ export const GuildBoostsResponse = z.object({
 });
 
 export type GuildBoostsResponse = z.infer<typeof GuildBoostsResponse>;
+
+export const UpdateGuildTagRequest = z.object({
+	text: z
+		.string()
+		.min(1)
+		.max(16)
+		.describe('Server tag text: 1 to 4 characters, letters and numbers only. Requires the guild to reach 3 boosts.'),
+	icon: z.string().max(16).nullish().describe('Server tag icon: a single emoji, or null/omitted for a text-only tag'),
+});
+
+export type UpdateGuildTagRequest = z.infer<typeof UpdateGuildTagRequest>;
+
+export const GuildTagResponse = z.object({
+	guild_id: z.string().describe('The guild whose tag was configured'),
+	text: z.string().nullable().describe('Configured server tag text'),
+	icon: z.string().nullable().describe('Configured server tag icon emoji'),
+	unlocked: z.boolean().describe('Whether the guild currently reaches the server tag level'),
+});
+
+export type GuildTagResponse = z.infer<typeof GuildTagResponse>;
+
+export const SetPrimaryGuildRequest = z.object({
+	guild_id: z
+		.string()
+		.regex(/^\d+$/)
+		.nullable()
+		.describe(
+			'Guild whose server tag to show next to your name, or null to stop showing one. You must be a member and the guild must have its tag unlocked and configured.',
+		),
+});
+
+export type SetPrimaryGuildRequest = z.infer<typeof SetPrimaryGuildRequest>;
+
+export const PrimaryGuildResponse = z.object({
+	primary_guild_id: z.string().nullable().describe('Guild whose server tag is now chosen, or null when cleared'),
+	primary_guild_tag: PrimaryGuildTagResponse.nullable().describe('The chosen tag resolved right now, or null'),
+});
+
+export type PrimaryGuildResponse = z.infer<typeof PrimaryGuildResponse>;

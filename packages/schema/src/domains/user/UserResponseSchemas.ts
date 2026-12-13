@@ -71,6 +71,17 @@ export const UserPartialResponse = z.object({
 		.describe(
 			"The user's account-wide reply mention preference. Omitted when the user has no preference set (treated as NO_PREFERENCE).",
 		),
+	primary_guild_tag: z
+		.object({
+			guild_id: SnowflakeStringType.describe('Guild whose server tag this is'),
+			text: z.string().describe('Tag text, at most 4 characters'),
+			icon: z.string().nullable().describe('Tag icon emoji, or null for a text-only tag'),
+		})
+		.nullable()
+		.optional()
+		.describe(
+			'The server tag this user shows next to their name, resolved server-side and present only while it is still valid (member of the guild, guild at the tag level, tag configured). Null when the user shows no tag; omitted by older servers and by partials that do not resolve it.',
+		),
 });
 
 export type UserPartialResponse = z.infer<typeof UserPartialResponse>;
@@ -137,6 +148,11 @@ export const UserPrivateResponse = UserPartialResponse.extend({
 	premium_badge_sequence_hidden: z
 		.boolean()
 		.describe('Deprecated, use hidden_profile_badges. Whether visionary_number is in that list'),
+	primary_guild_id: SnowflakeStringType.nullable()
+		.optional()
+		.describe(
+			'Guild whose server tag the current user chose to show next to their name, or null when none is chosen. Only present on the current user response. Older servers omit it',
+		),
 	premium_purchase_disabled: z.boolean().describe('Whether premium purchases are disabled for this account'),
 	premium_enabled_override: z.boolean().describe('Whether premium features are enabled via override'),
 	premium_perks_disabled: z.boolean().describe('Whether premium perks are temporarily disabled for this account'),
@@ -557,6 +573,11 @@ export interface UserPartial {
 	readonly system?: boolean;
 	readonly flags: number;
 	readonly mention_flags?: MentionReplyPreference;
+	readonly primary_guild_tag?: {
+		readonly guild_id: string;
+		readonly text: string;
+		readonly icon: string | null;
+	} | null;
 }
 
 export interface UserPrivate extends UserPartial, UserProfile {
@@ -581,6 +602,7 @@ export interface UserPrivate extends UserPartial, UserProfile {
 	readonly premium_badge_masked: boolean;
 	readonly premium_badge_timestamp_hidden: boolean;
 	readonly premium_badge_sequence_hidden: boolean;
+	readonly primary_guild_id?: string | null;
 	readonly premium_purchase_disabled: boolean;
 	readonly premium_enabled_override: boolean;
 	readonly premium_perks_disabled: boolean;

@@ -18,7 +18,9 @@ use crate::udt;
 use base64::prelude::{BASE64_STANDARD, Engine};
 use chrono::{DateTime, Utc};
 use larixy_common::time::{unix_millis, unix_seconds};
-use larixy_common::user_partial::{LARIXY_SYSTEM_USER_ID, UserPartialFields, larixy_system_user};
+use larixy_common::user_partial::{
+    LARIXY_SYSTEM_USER_ID, PrimaryGuildTag, UserPartialFields, larixy_system_user,
+};
 use larixy_svc::shard::ShardService;
 use larixy_svc::transport::Transport;
 use larixy_svc::{postgres, postgres::BigIntBound, postgres::KeyPart};
@@ -261,6 +263,8 @@ struct UserPartialServiceResponse {
     content_hidden_since: Option<i64>,
     #[serde(default)]
     hidden_profile_badges: Vec<String>,
+    #[serde(default)]
+    primary_guild_tag: Option<PrimaryGuildTag>,
 }
 
 #[derive(Debug, Default)]
@@ -1492,6 +1496,7 @@ impl<T: Transport> MessagesShard<T> {
                 system: None,
                 flags: 0,
                 mention_flags: None,
+                primary_guild_tag: None,
             };
         }
         deleted_user(0, &options.instance_name)
@@ -2943,6 +2948,7 @@ fn map_user_partial(partial: UserPartialServiceResponse) -> ApiUserPartial {
         flags: partial.flags,
         hidden_profile_badges: partial.hidden_profile_badges,
         mention_flags: partial.mention_flags,
+        primary_guild_tag: partial.primary_guild_tag,
     })
 }
 
@@ -2961,6 +2967,7 @@ fn deleted_user(user_id: i64, instance_name: &str) -> ApiUserPartial {
         system: None,
         flags: 0,
         mention_flags: None,
+        primary_guild_tag: None,
     }
 }
 

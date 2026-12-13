@@ -10,7 +10,9 @@ import {
 	inferLegacyVanitySource,
 	isExtraSlotPeriodExpired,
 	removeVanitySource,
+	resolvePrimaryGuildTag,
 	slotCountsTowardGuild,
+	validateServerTag,
 	vanityGraceTransition,
 } from '../BoostLogic';
 
@@ -188,5 +190,48 @@ describe('vanity sources', () => {
 		expect(inferLegacyVanitySource(['VANITY_URL', 'VERIFIED'])).toBe('verified');
 		expect(inferLegacyVanitySource(['VANITY_URL', 'PARTNERED', 'VERIFIED'])).toBe('partner');
 		expect(inferLegacyVanitySource(['VANITY_URL'])).toBe('manual');
+	});
+});
+
+describe('server tag validation', () => {
+	it('normalizes text to uppercase and keeps a single emoji icon', () => {
+		expect(validateServerTag({text: 'anime', icon: '🔥'})).toEqual({ok: false, reason: 'tag_text_invalid'});
+		expect(validateServerTag({text: 'ani', icon: '🔥'})).toEqual({ok: true, text: 'ANI', icon: '🔥'});
+		expect(validateServerTag({text: 'KAGE'})).toEqual({ok: true, text: 'KAGE', icon: null});
+		expect(validateServerTag({text: '  mv  ', icon: ''})).toEqual({ok: true, text: 'MV', icon: null});
+	});
+
+	it('rejects long, spaced and symbol text', () => {
+		expect(validateServerTag({text: 'ABCDE'}).ok).toBe(false);
+		expect(validateServerTag({text: 'A B'}).ok).toBe(false);
+		expect(validateServerTag({text: 'A!'}).ok).toBe(false);
+		expect(validateServerTag({text: ''}).ok).toBe(false);
+	});
+
+	it('blocks impersonation words', () => {
+		expect(validateServerTag({text: 'MOD'})).toEqual({ok: false, reason: 'tag_text_blocked'});
+		expect(validateServerTag({text: 'ADM'})).toEqual({ok: true, text: 'ADM', icon: null});
+	});
+
+	it('rejects non-emoji and multi-emoji icons', () => {
+		expect(validateServerTag({text: 'ANI', icon: 'x'}).ok).toBe(false);
+		expect(validateServerTag({text: 'ANI', icon: '🔥⭐'}).ok).toBe(false);
+		expect(validateServerTag({text: 'ANI', icon: '🇩🇴'}).ok).toBe(true);
+	});
+});
+
+describe('primary guild tag resolution', () => {
+	const live = {boost_count: 3, tag_text: 'ANI', tag_icon: '🔥'};
+
+	it('paints only for members while the guild holds the level', () => {
+		expect(resolvePrimaryGuildTag({guildId: '9', isMember: true, state: live})).toEqual({
+			guild_id: '9',
+			text: 'ANI',
+			icon: '🔥',
+		});
+		expect(resolvePrimaryGuildTag({guildId: '9', isMember: false, state: live})).toBeNull();
+		expect(resolvePrimaryGuildTag({guildId: '9', isMember: true, state: {...live, boost_count: 2}})).toBeNull();
+		expect(resolvePrimaryGuildTag({guildId: '9', isMember: true, state: {...live, tag_text: null}})).toBeNull();
+		expect(resolvePrimaryGuildTag({guildId: '9', isMember: true, state: null})).toBeNull();
 	});
 });

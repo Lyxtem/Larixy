@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import Authentication from '@app/features/auth/state/Authentication';
+import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
 import {UserTag} from '@app/features/channel/components/ChannelUserTag';
 import {CompactMemberCustomStatus} from '@app/features/channel/components/CompactMemberCustomStatus';
 import styles from '@app/features/channel/components/MemberListItem.module.css';
@@ -240,6 +241,7 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 										</Tooltip>
 									</div>
 								)}
+								<ServerTagChip tag={user.primaryGuildTag} data-flx="channel.member-list-item.server-tag-chip" />
 								{user.bot && (
 									<UserTag
 										className={styles.userTag}

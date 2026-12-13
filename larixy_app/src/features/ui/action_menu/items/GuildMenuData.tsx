@@ -4,6 +4,7 @@ import {Routes} from '@app/app/Routes';
 import {GuildSettingsModal, UserSettingsModal} from '@app/features/app/components/dialogs/LoadableSettingsModals';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import Authentication from '@app/features/auth/state/Authentication';
+import {GuildBoostsModal} from '@app/features/boost/components/GuildBoostsModal';
 import {CategoryCreateModal} from '@app/features/channel/components/modals/CategoryCreateModal';
 import {ChannelCreateModal} from '@app/features/channel/components/modals/ChannelCreateModal';
 import Channels from '@app/features/channel/state/Channels';
@@ -84,6 +85,7 @@ import {Permissions} from '@larixy/constants/src/ChannelConstants';
 import {ContentWarningLevel} from '@larixy/constants/src/GuildConstants';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
+import {FlameIcon} from '@phosphor-icons/react';
 import {useMemo} from 'react';
 
 const COMMUNITY_DEBUG_DESCRIPTOR = msg({
@@ -97,6 +99,10 @@ const INVITE_MEMBERS_DESCRIPTOR = msg({
 const EDIT_COMMUNITY_PROFILE_DESCRIPTOR = msg({
 	message: 'Edit community profile',
 	comment: 'Action that opens the community profile editor for the current member.',
+});
+const SERVER_BOOSTS_DESCRIPTOR = msg({
+	message: 'Server boosts',
+	comment: 'Guild menu action that opens the server boosts levels screen. Visible to every member.',
 });
 const DEBUG_COMMUNITY_DESCRIPTOR = msg({
 	message: 'Debug community',
@@ -182,6 +188,17 @@ export function useGuildMenuData(guild: Guild, options: UseGuildMenuDataOptions)
 						<InviteModal
 							channelId={invitableChannelId ?? ''}
 							data-flx="ui.action-menu.items.guild-menu-data.handle-invite-members.invite-modal"
+						/>
+					)),
+				);
+			},
+			handleServerBoosts: () => {
+				ModalCommands.pushAfterBottomSheetClose(
+					onClose,
+					modal(() => (
+						<GuildBoostsModal
+							guild={guild}
+							data-flx="ui.action-menu.items.guild-menu-data.handle-server-boosts.guild-boosts-modal"
 						/>
 					)),
 				);
@@ -360,6 +377,11 @@ export function useGuildMenuData(guild: Guild, options: UseGuildMenuDataOptions)
 				onClick: handlers.handleInviteMembers,
 			});
 		}
+		quickActions.push({
+			icon: <FlameIcon size={20} data-flx="ui.action-menu.items.guild-menu-data.groups.server-boosts-icon" />,
+			label: i18n._(SERVER_BOOSTS_DESCRIPTOR),
+			onClick: handlers.handleServerBoosts,
+		});
 		if (canAccessGuildSettings) {
 			const settingsSubItems: Array<MenuItemType> = availableSettingsTabs.map((tab) => ({
 				id: tab.type,

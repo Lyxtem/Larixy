@@ -17,7 +17,8 @@ partial_user_fields() ->
         <<"bot">>,
         <<"system">>,
         <<"flags">>,
-        <<"mention_flags">>
+        <<"mention_flags">>,
+        <<"primary_guild_tag">>
     ].
 
 -spec normalize_user(map() | term()) -> map().

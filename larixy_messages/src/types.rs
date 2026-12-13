@@ -785,6 +785,7 @@ mod tests {
             system: None,
             flags: 0,
             mention_flags: None,
+            primary_guild_tag: None,
         };
         ApiMessageResponse {
             id: "2".to_string(),

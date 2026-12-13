@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {UserID} from '@app/api/BrandedTypes';
+import type {GuildID, UserID} from '@app/api/BrandedTypes';
 import {LocalDate} from '@app/api/database/LocalDate';
 import type {UserRow} from '@app/api/database/types/UserTypes';
 import {checkIsPremium, getEffectivePremiumUntil} from '@app/api/user/UserHelpers';
@@ -79,6 +79,7 @@ export class User {
 	readonly giftInventoryClientSeq: number | null;
 	readonly premiumOnboardingDismissedAt: Date | null;
 	readonly mentionFlags: MentionReplyPreference;
+	readonly primaryGuildId: GuildID | null;
 	readonly lastVoiceActivitySharingChangeAt: Date | null;
 	readonly attestedAgeFloor: AttestedAgeFloor | null;
 	readonly ageAttestedAt: Date | null;
@@ -152,6 +153,7 @@ export class User {
 		this.giftInventoryClientSeq = row.gift_inventory_client_seq ?? null;
 		this.premiumOnboardingDismissedAt = row.premium_onboarding_dismissed_at ?? null;
 		this.mentionFlags = row.mention_flags ?? 0;
+		this.primaryGuildId = row.primary_guild_id ?? null;
 		this.lastVoiceActivitySharingChangeAt = row.last_voice_activity_sharing_change_at ?? null;
 		this.attestedAgeFloor = isAttestedAgeFloor(row.attested_age_floor) ? row.attested_age_floor : null;
 		this.ageAttestedAt = row.age_attested_at ?? null;
@@ -239,6 +241,7 @@ export class User {
 			gift_inventory_client_seq: this.giftInventoryClientSeq,
 			premium_onboarding_dismissed_at: this.premiumOnboardingDismissedAt,
 			mention_flags: this.mentionFlags,
+			primary_guild_id: this.primaryGuildId,
 			last_voice_activity_sharing_change_at: this.lastVoiceActivitySharingChangeAt,
 			attested_age_floor: this.attestedAgeFloor,
 			age_attested_at: this.ageAttestedAt,

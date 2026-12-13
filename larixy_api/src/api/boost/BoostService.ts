@@ -5,9 +5,13 @@ import {
 	boostLevelForCount,
 	canMoveSlot,
 	exceedsPerGuildCap,
+	guildTagIsLive,
 	isExtraSlotPeriodExpired,
+	resolvePrimaryGuildTag,
+	type ServerTag,
 	slotCountsTowardGuild,
 	slotMoveAvailableAt,
+	validateServerTag,
 	vanityGraceTransition,
 } from '@app/api/boost/BoostLogic';
 import type {BoostRepository} from '@app/api/boost/BoostRepository';
@@ -22,6 +26,7 @@ import type {Guild} from '@app/api/models/Guild';
 import type {User} from '@app/api/models/User';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {checkHasActivePaidPremium} from '@app/api/user/UserHelpers';
+import {mapUserToPrivateResponse} from '@app/api/user/UserMappers';
 import type {WorkerTaskName} from '@app/api/worker/WorkerLaneConfig';
 import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {
@@ -50,6 +55,8 @@ export interface BoostServiceDeps {
 	generateSlotId: () => Promise<string>;
 	/** Optional: queues system-DM notices to guild owners. */
 	workerService?: Pick<IWorkerService<WorkerTaskName>, 'addJob'>;
+	/** Optional: drops the cached user partial so a tag change paints at once. */
+	invalidateUserPartial?: (userId: UserID) => Promise<void>;
 }
 
 export interface GuildBoostSummary {
@@ -443,6 +450,137 @@ export class BoostService {
 			);
 		}
 		return nextState;
+	}
+
+	/**
+	 * Configures the guild server tag (PR D). The caller must already
+	 * hold MANAGE_GUILD (checked in the controller, like discovery);
+	 * here the guild must currently reach the tag level. The stored
+	 * configuration survives dropping below 3 boosts: it stops
+	 * painting (see resolvePrimaryGuildTag) and returns on its own.
+	 */
+	async configureGuildTag(params: {
+		guildId: GuildID;
+		text: string;
+		icon?: string | null;
+		now?: Date;
+	}): Promise<{guild_id: string; text: string | null; icon: string | null; unlocked: boolean}> {
+		const now = params.now ?? new Date();
+		const guild = await this.deps.guildRepository.findUnique(params.guildId);
+		if (!guild) throw new UnknownGuildError();
+		const validation = validateServerTag({text: params.text, icon: params.icon});
+		if (!validation.ok) {
+			let message = 'The tag text must be 1 to 4 letters or numbers';
+			if (validation.reason === 'tag_text_blocked') message = 'That tag text is not allowed';
+			if (validation.reason === 'tag_icon_invalid') message = 'The tag icon must be a single emoji';
+			throw new BadRequestError({
+				code: APIErrorCodes.BAD_REQUEST,
+				message,
+				data: {reason: validation.reason},
+			});
+		}
+		// Recalculate first so the level check uses the live count, not
+		// a cached state from before a slot expired.
+		const state = await this.recalculateGuild(params.guildId, {now});
+		const count = state?.boost_count ?? 0;
+		if (count < BOOST_TAG_REQUIRED_COUNT) {
+			throw new ConflictError({
+				code: APIErrorCodes.CONFLICT,
+				message: `The server tag unlocks at ${BOOST_TAG_REQUIRED_COUNT} boosts`,
+				data: {reason: 'tag_locked', boost_count: count, required: BOOST_TAG_REQUIRED_COUNT},
+			});
+		}
+		const base = state ?? defaultGuildBoostState(params.guildId, now);
+		await this.deps.boostRepository.upsertGuildState({
+			...base,
+			tag_text: validation.text,
+			tag_icon: validation.icon,
+			tag_updated_at: now,
+			updated_at: now,
+		});
+		// Nudge connected clients: member partials carry the resolved
+		// tag, and a guild update makes them refetch what they show.
+		await this.deps.gatewayService.dispatchGuild({
+			guildId: params.guildId,
+			event: 'GUILD_UPDATE',
+			data: mapGuildToGuildResponse(guild),
+		});
+		return {
+			guild_id: params.guildId.toString(),
+			text: validation.text,
+			icon: validation.icon,
+			unlocked: true,
+		};
+	}
+
+	/**
+	 * The tag the user currently shows, resolved against live state:
+	 * still a member (or owner) of the chosen guild and its tag live.
+	 * The main serialization path resolves this in the Rust users
+	 * service for every partial; this is the API-side resolution for
+	 * the user's own endpoints.
+	 */
+	async resolveUserPrimaryTag(user: User): Promise<ServerTag | null> {
+		if (user.primaryGuildId == null) return null;
+		const guildId = user.primaryGuildId;
+		const [guild, member, state] = await Promise.all([
+			this.deps.guildRepository.findUnique(guildId),
+			this.deps.guildRepository.getMember(guildId, user.id),
+			this.deps.boostRepository.findGuildState(guildId),
+		]);
+		if (!guild) return null;
+		return resolvePrimaryGuildTag({
+			guildId: guildId.toString(),
+			isMember: member != null || guild.ownerId === user.id,
+			state,
+		});
+	}
+
+	/**
+	 * Chooses (or clears, with guildId null) the guild whose server
+	 * tag the user shows next to their name. Choosing requires
+	 * membership and a live, configured tag; the stored choice is
+	 * kept even if the guild later drops below the level.
+	 */
+	async setPrimaryGuild(params: {
+		user: User;
+		guildId: GuildID | null;
+		now?: Date;
+	}): Promise<{primary_guild_id: string | null; primary_guild_tag: ServerTag | null}> {
+		const {user, guildId} = params;
+		if (guildId != null) {
+			const guild = await this.deps.guildRepository.findUnique(guildId);
+			if (!guild) throw new UnknownGuildError();
+			const member = await this.deps.guildRepository.getMember(guildId, user.id);
+			if (!member && guild.ownerId !== user.id) {
+				throw new ForbiddenError({
+					code: APIErrorCodes.MISSING_ACCESS,
+					message: 'You can only show the tag of a server you are a member of',
+					data: {reason: 'tag_not_member'},
+				});
+			}
+			const state = await this.recalculateGuild(guildId, {now: params.now});
+			if (!guildTagIsLive(state)) {
+				throw new ConflictError({
+					code: APIErrorCodes.CONFLICT,
+					message: 'That server does not have a server tag available yet',
+					data: {
+						reason: 'tag_not_available',
+						boost_count: state?.boost_count ?? 0,
+						required: BOOST_TAG_REQUIRED_COUNT,
+					},
+				});
+			}
+		}
+		const updated = await this.deps.userRepository.patchUpsert(user.id, {primary_guild_id: guildId}, user.toRow());
+		const tag = await this.resolveUserPrimaryTag(updated);
+		await this.deps.invalidateUserPartial?.(user.id).catch(() => {});
+		await this.deps.gatewayService.dispatchPresence({
+			userId: user.id,
+			event: 'USER_UPDATE',
+			data: {...mapUserToPrivateResponse(updated), primary_guild_tag: tag},
+		});
+		return {primary_guild_id: guildId?.toString() ?? null, primary_guild_tag: tag};
 	}
 
 	async getGuildBoosts(params: {user: User; guildId: GuildID; now?: Date}): Promise<GuildBoostSummary> {

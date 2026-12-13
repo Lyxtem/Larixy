@@ -7,6 +7,7 @@ import {useSubscriptionActions} from '@app/features/app/components/dialogs/compo
 import {SubscriptionCard} from '@app/features/app/components/dialogs/components/plutonium/SubscriptionCard';
 import {SettingsTabContainer} from '@app/features/app/components/dialogs/shared/SettingsTabLayout';
 import GeoIP from '@app/features/app/state/GeoIP';
+import {UserBoostsSection} from '@app/features/boost/components/UserBoostsSection';
 import Guilds from '@app/features/guild/state/Guilds';
 import {ComponentBus} from '@app/features/platform/utils/ComponentBus';
 import * as PlutoniumPageCommands from '@app/features/premium/commands/PlutoniumPageCommands';
@@ -126,6 +127,7 @@ const SubscriptionsTab = observer(function SubscriptionsTab() {
 	return (
 		<SettingsTabContainer data-flx="user.subscriptions-tab.settings-tab-container">
 			<PolarPremiumSection data-flx="user.subscriptions-tab.polar-premium-section" />
+			<UserBoostsSection data-flx="user.subscriptions-tab.user-boosts-section" />
 			<SubscriptionCard
 				locale={locale}
 				isVisionary={subscriptionStatus.isVisionary}

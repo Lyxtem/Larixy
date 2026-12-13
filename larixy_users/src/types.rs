@@ -6,7 +6,7 @@ use crate::pseudonym::pseudonym;
 use larixy_common::user_flags::AccountStanding;
 #[cfg(test)]
 use larixy_common::user_flags::USER_FLAG_STAFF;
-pub use larixy_common::user_partial::ApiUserPartial;
+pub use larixy_common::user_partial::{ApiUserPartial, PrimaryGuildTag};
 use larixy_common::user_partial::{
     LARIXY_SYSTEM_USER_ID, UserPartialFields, default_instance_name,
 };
@@ -103,6 +103,10 @@ pub struct UserPartial {
     pub content_hidden_since: Option<i64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hidden_profile_badges: Vec<String>,
+    /// Resolved server tag, explicit null when the user shows none so
+    /// consumers clear a tag that stopped being valid.
+    #[serde(default)]
+    pub primary_guild_tag: Option<PrimaryGuildTag>,
 }
 
 impl UserPartial {
@@ -120,6 +124,7 @@ impl UserPartial {
             banner_color: None,
             accent_color: None,
             avatar_color: None,
+            primary_guild_tag: None,
             ..self
         }
     }
@@ -137,6 +142,7 @@ impl UserPartial {
             flags: self.flags,
             hidden_profile_badges: self.hidden_profile_badges.clone(),
             mention_flags: self.mention_flags,
+            primary_guild_tag: self.primary_guild_tag.clone(),
         })
     }
 }
@@ -180,6 +186,7 @@ mod tests {
             mention_flags: Some(0),
             content_hidden_since: None,
             hidden_profile_badges: Vec::new(),
+            primary_guild_tag: None,
         }
     }
 
