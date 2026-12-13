@@ -156,7 +156,10 @@ export class PolarService {
 		// yearly plan keep selling.
 		let productId: string | null;
 		if (plan === 'promo') {
-			productId = config.promoProductId;
+			// The launch promo is disabled: no new promo checkout can be
+			// created. The webhook still recognises the promo product so
+			// an order paid before this change still grants its term.
+			productId = null;
 		} else if (plan === 'yearly') {
 			productId = config.yearlyProductId;
 		} else if (plan === 'monthly') {
