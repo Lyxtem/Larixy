@@ -121,6 +121,18 @@ import {
 	type BillingSubscriptionRow,
 } from '@app/api/database/types/BillingTypes';
 import {
+	BOOST_SLOT_BY_GUILD_COLUMNS,
+	BOOST_SLOT_BY_POLAR_SUBSCRIPTION_COLUMNS,
+	BOOST_SLOT_BY_USER_COLUMNS,
+	BOOST_SLOT_COLUMNS,
+	type BoostSlotByGuildRow,
+	type BoostSlotByPolarSubscriptionRow,
+	type BoostSlotByUserRow,
+	type BoostSlotRow,
+	GUILD_BOOST_STATE_COLUMNS,
+	type GuildBoostStateRow,
+} from '@app/api/database/types/BoostTypes';
+import {
 	CHANNEL_COLUMNS,
 	CHANNELS_BY_GUILD_COLUMNS,
 	type ChannelRow,
@@ -147,15 +159,15 @@ import {
 	CREATOR_CODE_BY_OWNER_COLUMNS,
 	CREATOR_CODE_COLUMNS,
 	CREATOR_CODE_SAVE_COLUMNS,
-	CREATOR_PAYOUT_METHOD_COLUMNS,
 	CREATOR_COMMISSION_BY_OWNER_COLUMNS,
 	CREATOR_COMMISSION_COLUMNS,
+	CREATOR_PAYOUT_METHOD_COLUMNS,
 	type CreatorCodeByOwnerRow,
 	type CreatorCodeRow,
 	type CreatorCodeSaveRow,
-	type CreatorPayoutMethodRow,
 	type CreatorCommissionByOwnerRow,
 	type CreatorCommissionRow,
+	type CreatorPayoutMethodRow,
 } from '@app/api/database/types/CreatorCodeTypes';
 import {CUSTOM_BADGE_COLUMNS, type CustomBadgeRow} from '@app/api/database/types/CustomBadgeTypes';
 import {
@@ -1097,6 +1109,38 @@ export const CreatorCommissionsByOwner = defineTable<
 	columns: CREATOR_COMMISSION_BY_OWNER_COLUMNS,
 	primaryKey: ['owner_user_id', 'order_id'],
 	partitionKey: ['owner_user_id'],
+});
+
+export const BoostSlots = defineTable<BoostSlotRow, 'slot_id'>({
+	name: 'boost_slots',
+	columns: BOOST_SLOT_COLUMNS,
+	primaryKey: ['slot_id'],
+});
+
+export const BoostSlotsByUser = defineTable<BoostSlotByUserRow, 'user_id' | 'slot_id', 'user_id'>({
+	name: 'boost_slots_by_user',
+	columns: BOOST_SLOT_BY_USER_COLUMNS,
+	primaryKey: ['user_id', 'slot_id'],
+	partitionKey: ['user_id'],
+});
+
+export const BoostSlotsByGuild = defineTable<BoostSlotByGuildRow, 'guild_id' | 'slot_id', 'guild_id'>({
+	name: 'boost_slots_by_guild',
+	columns: BOOST_SLOT_BY_GUILD_COLUMNS,
+	primaryKey: ['guild_id', 'slot_id'],
+	partitionKey: ['guild_id'],
+});
+
+export const BoostSlotsByPolarSubscription = defineTable<BoostSlotByPolarSubscriptionRow, 'polar_subscription_id'>({
+	name: 'boost_slots_by_polar_subscription',
+	columns: BOOST_SLOT_BY_POLAR_SUBSCRIPTION_COLUMNS,
+	primaryKey: ['polar_subscription_id'],
+});
+
+export const GuildBoostStates = defineTable<GuildBoostStateRow, 'guild_id'>({
+	name: 'guild_boost_state',
+	columns: GUILD_BOOST_STATE_COLUMNS,
+	primaryKey: ['guild_id'],
 });
 
 export const StorePurchases = defineTable<StorePurchaseRow, 'store_key'>({

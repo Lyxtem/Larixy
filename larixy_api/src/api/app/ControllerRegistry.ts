@@ -11,6 +11,7 @@ import {OriginHandoffController} from '@app/api/auth/OriginHandoffController';
 import {PasskeyBridgeController} from '@app/api/auth/PasskeyBridgeController';
 import {BillingDocumentController} from '@app/api/billing_documents/BillingDocumentController';
 import {BlueskyOAuthController} from '@app/api/bluesky/BlueskyOAuthController';
+import {BoostController} from '@app/api/boost/BoostController';
 import {registerChannelControllers} from '@app/api/channel/controllers/index';
 import type {APIConfig} from '@app/api/config/APIConfig';
 import {ConnectionController} from '@app/api/connection/ConnectionController';
@@ -109,5 +110,6 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	StripeController(routes);
 	DodoController(routes);
 	PolarController(routes);
+	BoostController(routes);
 	AttachmentMediaController(routes);
 }

@@ -58,13 +58,13 @@ import pollAppStoreNotificationHistory from '@app/api/worker/tasks/PollAppStoreN
 import pollGooglePlayVoidedPurchases from '@app/api/worker/tasks/PollGooglePlayVoidedPurchases';
 import processAppStoreNotification from '@app/api/worker/tasks/ProcessAppStoreNotification';
 import processAssetDeletionQueue from '@app/api/worker/tasks/ProcessAssetDeletionQueue';
+import processBoostSweep from '@app/api/worker/tasks/ProcessBoostSweep';
 import processCachePurgeQueue from '@app/api/worker/tasks/ProcessCachePurgeQueue';
 import processExpiredPremiumSweep from '@app/api/worker/tasks/ProcessExpiredPremiumSweep';
 import processGooglePlayNotification from '@app/api/worker/tasks/ProcessGooglePlayNotification';
 import processInactivityDeletions from '@app/api/worker/tasks/ProcessInactivityDeletions';
 import processPendingBulkMessageDeletions from '@app/api/worker/tasks/ProcessPendingBulkMessageDeletions';
 import processPremiumGiftCampaignSweep from '@app/api/worker/tasks/ProcessPremiumGiftCampaignSweep';
-import snapshotApplicationGuildCounts from '@app/api/worker/tasks/SnapshotApplicationGuildCounts';
 import processPremiumGiftCampaignUser from '@app/api/worker/tasks/ProcessPremiumGiftCampaignUser';
 import processPremiumStateReconciliationQueue from '@app/api/worker/tasks/ProcessPremiumStateReconciliationQueue';
 import processStorePurchaseRefreshQueue from '@app/api/worker/tasks/ProcessStorePurchaseRefreshQueue';
@@ -84,6 +84,7 @@ import seedThreadPermissions from '@app/api/worker/tasks/SeedThreadPermissions';
 import sendBillingEmail from '@app/api/worker/tasks/SendBillingEmail';
 import sendOperatorPassWithdrawalReceipt from '@app/api/worker/tasks/SendOperatorPassWithdrawalReceipt';
 import {sendSystemDm} from '@app/api/worker/tasks/SendSystemDm';
+import snapshotApplicationGuildCounts from '@app/api/worker/tasks/SnapshotApplicationGuildCounts';
 import sweepFilesystemStorage from '@app/api/worker/tasks/SweepFilesystemStorage';
 import sweepVoiceParticipants from '@app/api/worker/tasks/SweepVoiceParticipants';
 import syncCrosspostCopies from '@app/api/worker/tasks/SyncCrosspostCopies';
@@ -165,6 +166,7 @@ export const workerTasks: Record<WorkerTaskName, WorkerTaskHandler> = {
 	processCachePurgeQueue,
 	processStripeWebhook,
 	processExpiredPremiumSweep,
+	processBoostSweep,
 	processInactivityDeletions,
 	processPendingBulkMessageDeletions,
 	processPremiumGiftCampaignSweep,

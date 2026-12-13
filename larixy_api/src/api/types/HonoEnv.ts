@@ -10,6 +10,7 @@ import type {DesktopHandoffService} from '@app/api/auth/services/DesktopHandoffS
 import type {SsoService} from '@app/api/auth/services/SsoService';
 import type {ApplicationID, UserID} from '@app/api/BrandedTypes';
 import type {IBlueskyOAuthService} from '@app/api/bluesky/IBlueskyOAuthService';
+import type {BoostService} from '@app/api/boost/BoostService';
 import type {ChannelRepository} from '@app/api/channel/ChannelRepository';
 import type {ChannelRequestService} from '@app/api/channel/services/ChannelRequestService';
 import type {ChannelService} from '@app/api/channel/services/ChannelService';
@@ -19,6 +20,7 @@ import type {ThreadService} from '@app/api/channel/services/thread/ThreadService
 import type {ConnectionRequestService} from '@app/api/connection/ConnectionRequestService';
 import type {ConnectionService} from '@app/api/connection/ConnectionService';
 import type {OAuthConnectionService} from '@app/api/connection/OAuthConnectionService';
+import type {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import type {DodoService} from '@app/api/dodo/DodoService';
 import type {DonationService} from '@app/api/donation/DonationService';
 import type {NetworkBlock} from '@app/api/enforcement/NetworkBlockError';
@@ -61,7 +63,6 @@ import type {OAuth2Service} from '@app/api/oauth/OAuth2Service';
 import type {OAuth2TokenRepository} from '@app/api/oauth/repositories/OAuth2TokenRepository';
 import type {OperatorPassCheckoutService} from '@app/api/operator_pass/OperatorPassCheckoutService';
 import type {OperatorPassEntitlementService} from '@app/api/operator_pass/OperatorPassEntitlementService';
-import type {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import type {PolarService} from '@app/api/polar/PolarService';
 import type {ReadStateRequestService} from '@app/api/read_state/ReadStateRequestService';
 import type {ReadStateService} from '@app/api/read_state/ReadStateService';
@@ -201,6 +202,7 @@ export interface HonoEnv {
 		dodoService: DodoService;
 		polarService: PolarService;
 		creatorCodeService: CreatorCodeService;
+		boostService: BoostService;
 		storeEntitlementService: StoreEntitlementService;
 		applicationService: ApplicationService;
 		oauth2Service: OAuth2Service;

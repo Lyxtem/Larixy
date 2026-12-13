@@ -67,9 +67,9 @@ import {createWorkerProcessErrorHandler} from '@app/api/worker/WorkerProcessErro
 import {WorkerRunner} from '@app/api/worker/WorkerRunner';
 import {WorkerService} from '@app/api/worker/WorkerService';
 import {workerTasks} from '@app/api/worker/WorkerTaskRegistry';
+import type {ServerType} from '@hono/node-server';
 import {createRegisteredMetricsHandler} from '@larixy/hono/src/middleware/Metrics';
 import {createServer, setupGracefulShutdown} from '@larixy/hono/src/Server';
-import type {ServerType} from '@hono/node-server';
 import {BACKGROUND_READ_TIMEOUT_MS, getClient, initCassandra, shutdownCassandra} from '@pkgs/cassandra/src/Client';
 import type {IKVProvider} from '@pkgs/kv_client/src/IKVProvider';
 import {JetStreamConnectionManager} from '@pkgs/nats/src/JetStreamConnectionManager';
@@ -102,6 +102,7 @@ function registerCronJobs(cron: CronScheduler, jobsStreamMaxAgeMs: number, kvCli
 		enabled: () => getStripeClient() !== null,
 	});
 	cron.upsert('processExpiredPremiumSweep', 'processExpiredPremiumSweep', {}, '0 0 * * * *', {ledger: false});
+	cron.upsert('processBoostSweep', 'processBoostSweep', {}, '0 20 * * * *', {ledger: false});
 	cron.upsert('processPremiumGiftCampaignSweep', 'processPremiumGiftCampaignSweep', {}, '0 15 * * * *', {
 		ledger: false,
 	});

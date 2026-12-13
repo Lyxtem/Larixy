@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {GuildID, UserID} from '@app/api/BrandedTypes';
+import {BoostRepository} from '@app/api/boost/BoostRepository';
+import {changeVanitySource} from '@app/api/boost/VanitySources';
 import {Config} from '@app/api/Config';
 import type {
 	GuildPartnerApplicationRow,
@@ -12,8 +14,10 @@ import type {GuildPartnerApplicationRepository} from '@app/api/guild/repositorie
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {contentModerationService} from '@app/api/infrastructure/ContentModerationService';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
+import type {InviteRepository} from '@app/api/invite/InviteRepository';
 import type {Guild} from '@app/api/models/Guild';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
+import {VanitySources} from '@larixy/constants/src/BoostConstants';
 import {GuildFeatures} from '@larixy/constants/src/GuildConstants';
 import {
 	PARTNER_ACTIVITY_MIN_ACTIVE_WEEKS,
@@ -21,9 +25,9 @@ import {
 	PARTNER_RETENTION_MIN_COHORT,
 	PARTNER_RETENTION_WINDOW_WEEKS,
 	PartnerApplicationStatus,
+	type PartnerChecklistKey,
 	PartnerChecklistKeys,
 	PartnerChecklistStatus,
-	type PartnerChecklistKey,
 	type PartnerChecklistStatus as PartnerChecklistStatusType,
 	type PartnerCommunityType,
 } from '@larixy/constants/src/PartnerProgramConstants';
@@ -73,6 +77,7 @@ export class GuildPartnerProgramService {
 		private readonly guildRepository: GuildRepository,
 		private readonly userRepository: UserRepository,
 		private readonly gatewayService: IGatewayService,
+		private readonly inviteRepository: InviteRepository,
 	) {}
 
 	async getOverview(guildId: GuildID): Promise<PartnerProgramOverview> {
@@ -116,9 +121,7 @@ export class GuildPartnerProgramService {
 		}
 
 		const guildAgeDays = Math.floor((now.getTime() - snowflakeToDate(guildId).getTime()) / DAY_MS);
-		const activeWeeks = weeklyJoins
-			.slice(0, PARTNER_ACTIVITY_WINDOW_WEEKS)
-			.filter((joins) => joins > 0).length;
+		const activeWeeks = weeklyJoins.slice(0, PARTNER_ACTIVITY_WINDOW_WEEKS).filter((joins) => joins > 0).length;
 		const owners = await this.userRepository.listUsers([guild.ownerId]);
 		const owner = owners[0] ?? null;
 
@@ -131,7 +134,12 @@ export class GuildPartnerProgramService {
 		};
 
 		const checklist: Array<PartnerChecklistItem> = [
-			checklistItem(PartnerChecklistKeys.MEMBERS, guild.memberCount >= cfg.minMemberCount, guild.memberCount, cfg.minMemberCount),
+			checklistItem(
+				PartnerChecklistKeys.MEMBERS,
+				guild.memberCount >= cfg.minMemberCount,
+				guild.memberCount,
+				cfg.minMemberCount,
+			),
 			checklistItem(
 				PartnerChecklistKeys.SERVER_AGE,
 				guildAgeDays >= cfg.minAgeWeeks * 7,
@@ -157,7 +165,12 @@ export class GuildPartnerProgramService {
 						retentionPercent,
 						cfg.minRetentionPercent,
 					),
-			checklistItem(PartnerChecklistKeys.RULES_CHANNEL, guild.rulesChannelId !== null, guild.rulesChannelId !== null, true),
+			checklistItem(
+				PartnerChecklistKeys.RULES_CHANNEL,
+				guild.rulesChannelId !== null,
+				guild.rulesChannelId !== null,
+				true,
+			),
 			checklistItem(PartnerChecklistKeys.MODERATION_2FA, guild.mfaLevel >= 1, guild.mfaLevel, 1),
 			checklistItem(
 				PartnerChecklistKeys.OWNER_STANDING,
@@ -338,17 +351,33 @@ export class GuildPartnerProgramService {
 	private async setPartneredFeature(guildId: GuildID, enabled: boolean): Promise<void> {
 		const guild: Guild | null = await this.guildRepository.findUnique(guildId);
 		if (!guild) return;
-		const newFeatures = new Set(guild.features);
+		// Vanity first, while PARTNERED still reflects the old state, so
+		// the legacy-origin backfill infers correctly. Partner only adds
+		// or removes its own vanity source: a vanity also granted by
+		// boosts, verification or an admin survives leaving Partner.
+		const vanitySynced = await changeVanitySource(
+			{
+				boostRepository: new BoostRepository(),
+				guildRepository: this.guildRepository,
+				inviteRepository: this.inviteRepository,
+			},
+			guild,
+			VanitySources.PARTNER,
+			enabled,
+		);
+		const newFeatures = new Set(vanitySynced.features);
 		if (enabled) {
 			newFeatures.add(GuildFeatures.PARTNERED);
-			newFeatures.add(GuildFeatures.VANITY_URL);
 			newFeatures.add(GuildFeatures.DISCOVERABLE);
 		} else {
 			newFeatures.delete(GuildFeatures.PARTNERED);
-			newFeatures.delete(GuildFeatures.VANITY_URL);
 			newFeatures.delete(GuildFeatures.DISCOVERABLE);
 		}
-		const updatedGuild = await this.guildRepository.upsertPartial(guildId, {features: newFeatures}, guild.toRow());
+		const updatedGuild = await this.guildRepository.upsertPartial(
+			guildId,
+			{features: newFeatures},
+			vanitySynced.toRow(),
+		);
 		await this.gatewayService.dispatchGuild({
 			guildId,
 			event: 'GUILD_UPDATE',

@@ -7,6 +7,8 @@ import {AuthRequestService} from '@app/api/auth/AuthRequestService';
 import {DesktopHandoffService} from '@app/api/auth/services/DesktopHandoffService';
 import {SsoService} from '@app/api/auth/services/SsoService';
 import type {IBlueskyOAuthService} from '@app/api/bluesky/IBlueskyOAuthService';
+import {BoostRepository} from '@app/api/boost/BoostRepository';
+import {BoostService} from '@app/api/boost/BoostService';
 import {Config} from '@app/api/Config';
 import {createApiContext} from '@app/api/CreateApiContext';
 import {ChannelRepository} from '@app/api/channel/ChannelRepository';
@@ -20,6 +22,8 @@ import {ThreadService} from '@app/api/channel/services/thread/ThreadService';
 import {ConnectionRequestService} from '@app/api/connection/ConnectionRequestService';
 import {ConnectionService} from '@app/api/connection/ConnectionService';
 import {OAuthConnectionService} from '@app/api/connection/OAuthConnectionService';
+import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
+import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import {DodoRepository} from '@app/api/dodo/DodoRepository';
 import {DodoService} from '@app/api/dodo/DodoService';
 import {DonationService} from '@app/api/donation/DonationService';
@@ -140,8 +144,6 @@ import {OAuth2RequestService} from '@app/api/oauth/OAuth2RequestService';
 import {OAuth2Service} from '@app/api/oauth/OAuth2Service';
 import {OperatorPassCheckoutService} from '@app/api/operator_pass/OperatorPassCheckoutService';
 import type {OperatorPassEntitlementService} from '@app/api/operator_pass/OperatorPassEntitlementService';
-import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
-import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
 import {PolarRepository} from '@app/api/polar/PolarRepository';
 import {PolarService} from '@app/api/polar/PolarService';
 import {ReportRequestService} from '@app/api/report/ReportRequestService';
@@ -284,6 +286,7 @@ class RequestServices implements RequestScopedServices {
 	private cachedDodoService: DodoService | undefined;
 	private cachedPolarService: PolarService | undefined;
 	private cachedCreatorCodeService: CreatorCodeService | undefined;
+	private cachedBoostService: BoostService | undefined;
 	private cachedOperatorPassCheckoutService: OperatorPassCheckoutService | undefined;
 	private cachedUserService: UserService | undefined;
 	private cachedUserAccountRequestService: UserAccountRequestService | undefined;
@@ -1023,6 +1026,19 @@ class RequestServices implements RequestScopedServices {
 	get creatorCodeService(): CreatorCodeService {
 		this.cachedCreatorCodeService ??= new CreatorCodeService(new CreatorCodeRepository());
 		return this.cachedCreatorCodeService;
+	}
+
+	get boostService(): BoostService {
+		this.cachedBoostService ??= new BoostService({
+			boostRepository: new BoostRepository(),
+			guildRepository: getGuildRepository(),
+			inviteRepository: getInviteRepository(),
+			gatewayService: this.gatewayService,
+			userRepository: getUserRepository(),
+			generateSlotId: async () => (await getSnowflakeService().generate()).toString(),
+			workerService: getWorkerService(),
+		});
+		return this.cachedBoostService;
 	}
 
 	get polarService(): PolarService {

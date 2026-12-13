@@ -10,9 +10,12 @@ import {
 	type UserID,
 	vanityCodeToInviteCode,
 } from '@app/api/BrandedTypes';
+import {BoostRepository} from '@app/api/boost/BoostRepository';
+import {changeVanitySource} from '@app/api/boost/VanitySources';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {enqueueEndGuildVisitsForCode} from '@app/api/guild/visits/GuildVisitLifecycle';
 import type {InviteRepository} from '@app/api/invite/InviteRepository';
+import {VanitySources} from '@larixy/constants/src/BoostConstants';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
 import {UnknownGuildError} from '@larixy/errors/src/domains/guild/UnknownGuildError';
@@ -50,10 +53,19 @@ export class AdminGuildVanityService {
 			await inviteRepository.releaseVanityInvite(vanityCodeToInviteCode(oldVanity), guildId);
 			await enqueueEndGuildVisitsForCode(guildId, vanityCodeToInviteCode(oldVanity));
 		}
-		const updatedGuild = await guildRepository.upsertPartial(
+		const codeUpdatedGuild = await guildRepository.upsertPartial(
 			guildId,
 			{vanity_url_code: data.vanity_url_code ? createVanityURLCode(data.vanity_url_code) : null},
 			guild.toRow(),
+		);
+		// An admin grant is the manual vanity origin; clearing the code
+		// removes only that origin, so a vanity also held via Partner,
+		// verification or boosts keeps its feature.
+		const updatedGuild = await changeVanitySource(
+			{boostRepository: new BoostRepository(), guildRepository, inviteRepository},
+			codeUpdatedGuild,
+			VanitySources.MANUAL,
+			Boolean(data.vanity_url_code),
 		);
 		await updatePropagator.dispatchGuildUpdate(guildId, updatedGuild);
 		await auditService.createAuditLog({
