@@ -671,6 +671,7 @@ function toIntegrationsPatch(
 				promo_product_id: readOptionalField(integrations.polar, 'promo_product_id'),
 				gift_1_month_product_id: readOptionalField(integrations.polar, 'gift_1_month_product_id'),
 				gift_1_year_product_id: readOptionalField(integrations.polar, 'gift_1_year_product_id'),
+				boost_product_id: readOptionalField(integrations.polar, 'boost_product_id'),
 			})
 		: undefined;
 	return patch;

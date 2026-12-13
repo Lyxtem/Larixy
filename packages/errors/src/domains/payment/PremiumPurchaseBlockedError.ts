@@ -6,7 +6,7 @@ import type {LarixyErrorData} from '@larixy/errors/src/LarixyError';
 
 type PremiumPurchaseBlockedReason = 'lifetime' | 'existing_subscription' | 'purchase_disabled' | 'payment_dispute_open';
 
-type PremiumPurchaseBlockingProvider = 'stripe' | 'app_store' | 'google_play';
+type PremiumPurchaseBlockingProvider = 'stripe' | 'app_store' | 'google_play' | 'polar';
 
 interface PremiumPurchaseBlockedData extends LarixyErrorData {
 	provider?: PremiumPurchaseBlockingProvider;

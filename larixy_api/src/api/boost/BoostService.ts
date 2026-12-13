@@ -232,6 +232,128 @@ export class BoostService {
 		return updated;
 	}
 
+	/** The user's slot by id, or null when it does not exist or is not theirs. */
+	async getOwnedSlot(userId: UserID, slotId: string): Promise<BoostSlotRow | null> {
+		const slot = await this.deps.boostRepository.findSlot(slotId);
+		return slot && slot.user_id === userId ? slot : null;
+	}
+
+	/**
+	 * Creates or updates the extra slot owned by one Polar boost
+	 * subscription (PR C). The slot id is deterministic
+	 * (extra:<subscription_id>), so repeated webhook events for the same
+	 * subscription always land on the same slot and never mint a second
+	 * boost. status expired unapplies and recalculates the guild; any
+	 * other status preserves where the slot is applied. applyGuildId is
+	 * honoured only when the slot is first created (the buyer picked the
+	 * guild at checkout): it applies only if the user is a member and
+	 * the per-user-per-guild cap allows it, otherwise the slot is left
+	 * unapplied for the user to place themselves.
+	 */
+	async syncExtraSlot(params: {
+		userId: UserID;
+		polarSubscriptionId: string;
+		status: string;
+		currentPeriodEnd: Date | null;
+		applyGuildId?: GuildID | null;
+		now?: Date;
+	}): Promise<BoostSlotRow> {
+		const now = params.now ?? new Date();
+		const slotId = `extra:${params.polarSubscriptionId}`;
+		const existing = await this.deps.boostRepository.findSlot(slotId);
+		if (params.status === BoostSlotStatuses.EXPIRED) {
+			if (existing && existing.status !== BoostSlotStatuses.EXPIRED) {
+				await this.expireSlot(existing, now);
+				return {...existing, status: BoostSlotStatuses.EXPIRED, guild_id: null, applied_at: null, updated_at: now};
+			}
+			if (existing) {
+				return existing;
+			}
+			// Tombstone: a terminal event for a subscription we never saw
+			// create (bought before this code, or events out of order)
+			// still records the slot as expired instead of dropping it.
+			const tombstone: BoostSlotRow = {
+				slot_id: slotId,
+				user_id: params.userId,
+				source: BoostSlotSources.EXTRA_SUBSCRIPTION,
+				polar_subscription_id: params.polarSubscriptionId,
+				status: BoostSlotStatuses.EXPIRED,
+				current_period_end: params.currentPeriodEnd,
+				guild_id: null,
+				applied_at: null,
+				last_moved_at: null,
+				created_at: now,
+				updated_at: now,
+			};
+			await this.deps.boostRepository.upsertSlot(tombstone);
+			return tombstone;
+		}
+		if (!existing) {
+			let guildId: GuildID | null = null;
+			if (params.applyGuildId != null) {
+				guildId = await this.resolveCheckoutGuild(params.userId, slotId, params.applyGuildId, now);
+			}
+			const row: BoostSlotRow = {
+				slot_id: slotId,
+				user_id: params.userId,
+				source: BoostSlotSources.EXTRA_SUBSCRIPTION,
+				polar_subscription_id: params.polarSubscriptionId,
+				status: params.status,
+				current_period_end: params.currentPeriodEnd,
+				guild_id: guildId,
+				applied_at: guildId == null ? null : now,
+				last_moved_at: guildId == null ? null : now,
+				created_at: now,
+				updated_at: now,
+			};
+			await this.deps.boostRepository.upsertSlot(row);
+			if (guildId != null) {
+				await this.recalculateGuild(guildId, {now, dispatch: true});
+			}
+			return row;
+		}
+		const updated: BoostSlotRow = {
+			...existing,
+			// A resumed subscription reactivates its slot unapplied: the
+			// guild it used to boost was already recalculated without it.
+			guild_id: existing.status === BoostSlotStatuses.EXPIRED ? null : existing.guild_id,
+			applied_at: existing.status === BoostSlotStatuses.EXPIRED ? null : existing.applied_at,
+			status: params.status,
+			current_period_end: params.currentPeriodEnd ?? existing.current_period_end,
+			updated_at: now,
+		};
+		await this.deps.boostRepository.upsertSlot(updated, existing);
+		if (updated.guild_id != null && updated.status !== existing.status) {
+			// Counting statuses (active/past_due/cancel_at_period_end) all
+			// count, so this only keeps the cached guild state honest; a
+			// feature change inside still dispatches GUILD_UPDATE.
+			await this.recalculateGuild(updated.guild_id, {now});
+		}
+		return updated;
+	}
+
+	/**
+	 * The guild a just-bought boost auto-applies to, or null when the
+	 * buyer is not a member (or the guild is gone) or already counts the
+	 * per-user-per-guild cap there.
+	 */
+	private async resolveCheckoutGuild(
+		userId: UserID,
+		slotId: string,
+		guildId: GuildID,
+		now: Date,
+	): Promise<GuildID | null> {
+		const guild = await this.deps.guildRepository.findUnique(guildId);
+		if (!guild) return null;
+		const member = await this.deps.guildRepository.getMember(guildId, userId);
+		if (!member && guild.ownerId !== userId) return null;
+		const guildSlots = await this.deps.boostRepository.listSlotsByGuild(guildId);
+		if (exceedsPerGuildCap({guildSlots, userId: userId.toString(), movingSlotId: slotId, now})) {
+			return null;
+		}
+		return guildId;
+	}
+
 	/** Expires a slot, unapplying it and recalculating its guild. */
 	async expireSlot(slot: BoostSlotRow, now: Date = new Date()): Promise<void> {
 		const previousGuildId = slot.guild_id;

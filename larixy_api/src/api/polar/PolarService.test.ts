@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {createTestAccount, type TestAccount} from '@app/api/auth/tests/AuthTestUtils';
-import {createUserID, type UserID} from '@app/api/BrandedTypes';
+import {createGuildID, createUserID, type UserID} from '@app/api/BrandedTypes';
+import {BoostRepository} from '@app/api/boost/BoostRepository';
 import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
 import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
+import {createGuild} from '@app/api/guild/tests/GuildTestUtils';
 import {getGatewayService} from '@app/api/middleware/ServiceRegistry';
 import {getInstanceConfigRepository, getUserRepository} from '@app/api/middleware/ServiceSingletons';
 import {PolarRepository} from '@app/api/polar/PolarRepository';
@@ -17,6 +19,7 @@ import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {PolarNotAvailableError} from '@larixy/errors/src/domains/payment/PolarNotAvailableError';
 import {PolarWebhookSignatureInvalidError} from '@larixy/errors/src/domains/payment/PolarWebhookSignatureInvalidError';
 import {PolarWebhookSignatureMissingError} from '@larixy/errors/src/domains/payment/PolarWebhookSignatureMissingError';
+import {PremiumPurchaseBlockedError} from '@larixy/errors/src/domains/payment/PremiumPurchaseBlockedError';
 import type {UrlResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {HttpResponse, http} from 'msw';
 import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it} from 'vitest';
@@ -27,6 +30,8 @@ const YEARLY_PRODUCT_ID = 'yearly-product-test';
 const PROMO_PRODUCT_ID = 'promo-product-test';
 const GIFT_1_MONTH_PRODUCT_ID = 'gift-1-month-product-test';
 const GIFT_1_YEAR_PRODUCT_ID = 'gift-1-year-product-test';
+const BOOST_PRODUCT_ID = 'boost-product-test';
+const BOOST_SUBSCRIPTION_ID = 'sub_polar_boost_test';
 const UNKNOWN_PRODUCT_ID = 'unknown-product-test';
 const CUSTOMER_ID = 'cust_polar_test';
 const SUBSCRIPTION_ID = 'sub_polar_test';
@@ -56,6 +61,15 @@ function subscriptionData(userId: UserID, overrides: Record<string, unknown> = {
 		metadata: {larixy_user_id: userId.toString()},
 		...overrides,
 	};
+}
+
+function boostSubscriptionData(userId: UserID, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+	return subscriptionData(userId, {
+		id: BOOST_SUBSCRIPTION_ID,
+		product_id: BOOST_PRODUCT_ID,
+		metadata: {larixy_user_id: userId.toString(), larixy_boost: '1'},
+		...overrides,
+	});
 }
 
 function orderData(userId: UserID, overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -122,6 +136,7 @@ describe('PolarService webhook handling', () => {
 				promo_product_id: PROMO_PRODUCT_ID,
 				gift_1_month_product_id: GIFT_1_MONTH_PRODUCT_ID,
 				gift_1_year_product_id: GIFT_1_YEAR_PRODUCT_ID,
+				boost_product_id: BOOST_PRODUCT_ID,
 				...overrides,
 			},
 		});
@@ -398,6 +413,79 @@ describe('PolarService webhook handling', () => {
 		expect(state.premiumUntil?.getTime()).toBe(nextPeriodEnd.getTime());
 	});
 
+	it('creates an extra boost slot from a boost subscription without touching premium or its link', async () => {
+		await enablePolar();
+		await deliver('subscription.active', subscriptionData(userId));
+		await deliver('subscription.active', boostSubscriptionData(userId));
+		const slot = await new BoostRepository().findSlot(`extra:${BOOST_SUBSCRIPTION_ID}`);
+		expect(slot?.status).toBe('active');
+		expect(slot?.source).toBe('extra_subscription');
+		expect(slot?.guild_id).toBeNull();
+		expect(slot?.current_period_end?.getTime()).toBe(PERIOD_END.getTime());
+		const row = await new PolarRepository().findBoostSubscription(BOOST_SUBSCRIPTION_ID);
+		expect(row?.user_id).toBe(userId);
+		expect(row?.status).toBe('active');
+		// The Premium link still points at the Premium subscription, and
+		// premium still ends with the Premium period.
+		const link = await new PolarRepository().findLinkByUser(userId);
+		expect(link?.polar_subscription_id).toBe(SUBSCRIPTION_ID);
+		const state = await premiumState();
+		expect(state.premiumUntil?.getTime()).toBe(PERIOD_END.getTime());
+	});
+
+	it('auto-applies a boost bought for a guild the buyer belongs to', async () => {
+		await enablePolar();
+		const guild = await createGuild(harness, account.token, 'Boost Target');
+		await deliver(
+			'subscription.active',
+			boostSubscriptionData(userId, {
+				metadata: {larixy_user_id: userId.toString(), larixy_boost: '1', larixy_boost_guild_id: guild.id},
+			}),
+		);
+		const slot = await new BoostRepository().findSlot(`extra:${BOOST_SUBSCRIPTION_ID}`);
+		expect(slot?.guild_id?.toString()).toBe(guild.id);
+		const guildState = await new BoostRepository().findGuildState(createGuildID(BigInt(guild.id)));
+		expect(guildState?.boost_count).toBe(1);
+	});
+
+	it('keeps the boost slot through past_due and end-of-period cancellation, then expires it on revoke', async () => {
+		await enablePolar();
+		await deliver('subscription.active', boostSubscriptionData(userId));
+		await deliver('subscription.updated', boostSubscriptionData(userId, {status: 'past_due'}));
+		let slot = await new BoostRepository().findSlot(`extra:${BOOST_SUBSCRIPTION_ID}`);
+		expect(slot?.status).toBe('past_due');
+		await deliver(
+			'subscription.canceled',
+			boostSubscriptionData(userId, {status: 'active', cancel_at_period_end: true}),
+		);
+		slot = await new BoostRepository().findSlot(`extra:${BOOST_SUBSCRIPTION_ID}`);
+		expect(slot?.status).toBe('cancel_at_period_end');
+		await deliver('subscription.revoked', boostSubscriptionData(userId, {status: 'canceled'}));
+		slot = await new BoostRepository().findSlot(`extra:${BOOST_SUBSCRIPTION_ID}`);
+		expect(slot?.status).toBe('expired');
+	});
+
+	it('expires the boost slot immediately when its order is refunded', async () => {
+		await enablePolar();
+		await deliver('subscription.active', boostSubscriptionData(userId));
+		await deliver(
+			'order.refunded',
+			orderData(userId, {product_id: BOOST_PRODUCT_ID, subscription_id: BOOST_SUBSCRIPTION_ID, status: 'refunded'}),
+		);
+		const slot = await new BoostRepository().findSlot(`extra:${BOOST_SUBSCRIPTION_ID}`);
+		expect(slot?.status).toBe('expired');
+	});
+
+	it('seeds only the customer id for a boost-only buyer, without a premium subscription link', async () => {
+		await enablePolar();
+		await deliver('subscription.active', boostSubscriptionData(userId));
+		const link = await new PolarRepository().findLinkByUser(userId);
+		expect(link?.polar_customer_id).toBe(CUSTOMER_ID);
+		expect(link?.polar_subscription_id).toBeNull();
+		const state = await premiumState();
+		expect(state.premiumType).toBeNull();
+	});
+
 	describe('checkout sessions', () => {
 		const checkoutRequests: Array<Record<string, unknown>> = [];
 
@@ -610,6 +698,79 @@ describe('PolarService webhook handling', () => {
 			expect(response.url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
 			expect(checkoutRequests).toHaveLength(1);
 			expect(checkoutRequests[0]?.products).toEqual([GIFT_1_YEAR_PRODUCT_ID]);
+		});
+
+		it('checks out the boost product with boost metadata and no creator code', async () => {
+			await enablePolar();
+			const creatorService = new CreatorCodeService(new CreatorCodeRepository());
+			const owner = await createTestAccount(harness);
+			await creatorService.createCode({
+				code: 'STREAMER',
+				ownerUserId: createUserID(BigInt(owner.userId)),
+				commissionPercent: 40,
+			});
+			await creatorService.saveCodeForUser(userId, 'STREAMER');
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createBoostCheckoutSession(user, createGuildID(123456789n));
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([BOOST_PRODUCT_ID]);
+			expect(checkoutRequests[0]?.discount_id).toBeUndefined();
+			expect(checkoutRequests[0]?.metadata).toEqual({
+				larixy_user_id: userId.toString(),
+				larixy_boost: '1',
+				larixy_boost_guild_id: '123456789',
+			});
+		});
+
+		it('rejects a boost checkout when the boost product is not configured', async () => {
+			await enablePolar({boost_product_id: null});
+			const user = await getUserRepository().findUniqueAssert(userId);
+			await expect(service.createBoostCheckoutSession(user)).rejects.toBeInstanceOf(PolarNotAvailableError);
+			expect(checkoutRequests).toHaveLength(0);
+		});
+
+		it('rejects a second premium checkout while a Polar premium subscription is live', async () => {
+			await enablePolar();
+			await deliver('subscription.active', subscriptionData(userId));
+			const user = await getUserRepository().findUniqueAssert(userId);
+			await expect(service.createCheckoutSession(user, 'monthly')).rejects.toBeInstanceOf(PremiumPurchaseBlockedError);
+			expect(checkoutRequests).toHaveLength(0);
+		});
+
+		it('does not block a premium checkout for a gift buyer with only a customer link', async () => {
+			await enablePolar();
+			await deliver('order.paid', giftOrderData(userId));
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const url = await service.createCheckoutSession(user, 'monthly');
+			expect(url).toBe('https://sandbox.polar.sh/checkout/checkout_polar_test');
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.products).toEqual([PRODUCT_ID]);
+		});
+
+		it('cancels an extra boost at period end through the Polar API', async () => {
+			await enablePolar();
+			await deliver('subscription.active', boostSubscriptionData(userId));
+			const patchRequests: Array<Record<string, unknown>> = [];
+			server.use(
+				http.patch(`https://sandbox-api.polar.sh/v1/subscriptions/${BOOST_SUBSCRIPTION_ID}`, async ({request}) => {
+					patchRequests.push((await request.json()) as Record<string, unknown>);
+					return HttpResponse.json({
+						id: BOOST_SUBSCRIPTION_ID,
+						customer_id: CUSTOMER_ID,
+						product_id: BOOST_PRODUCT_ID,
+						status: 'active',
+						cancel_at_period_end: true,
+						current_period_end: PERIOD_END.toISOString(),
+					});
+				}),
+			);
+			const user = await getUserRepository().findUniqueAssert(userId);
+			const slot = await service.cancelBoostSubscription(user, `extra:${BOOST_SUBSCRIPTION_ID}`);
+			expect(patchRequests).toEqual([{cancel_at_period_end: true}]);
+			expect(slot.status).toBe('cancel_at_period_end');
+			const row = await new PolarRepository().findBoostSubscription(BOOST_SUBSCRIPTION_ID);
+			expect(row?.cancel_at_period_end).toBe(true);
 		});
 	});
 });

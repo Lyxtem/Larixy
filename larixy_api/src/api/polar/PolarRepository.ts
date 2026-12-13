@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {UserID} from '@app/api/BrandedTypes';
-import {BatchBuilder, fetchOne} from '@app/api/database/CassandraQueryExecution';
-import type {PolarSubscriptionRow, PolarWebhookEventRow} from '@app/api/database/types/PolarTypes';
+import {BatchBuilder, fetchMany, fetchOne} from '@app/api/database/CassandraQueryExecution';
+import type {
+	PolarBoostSubscriptionRow,
+	PolarSubscriptionRow,
+	PolarWebhookEventRow,
+} from '@app/api/database/types/PolarTypes';
 import {
+	PolarBoostSubscriptions,
+	PolarBoostSubscriptionsByUser,
 	PolarSubscriptions,
 	PolarSubscriptionsByCustomer,
 	PolarSubscriptionsBySubscription,
@@ -25,6 +31,15 @@ const FETCH_LINK_USER_BY_SUBSCRIPTION_QUERY = PolarSubscriptionsBySubscription.s
 	columns: ['user_id'],
 	where: PolarSubscriptionsBySubscription.where.eq('polar_subscription_id'),
 	limit: 1,
+});
+
+const FETCH_BOOST_SUBSCRIPTION_QUERY = PolarBoostSubscriptions.selectCql({
+	where: PolarBoostSubscriptions.where.eq('polar_subscription_id'),
+	limit: 1,
+});
+
+const LIST_BOOST_SUBSCRIPTIONS_BY_USER_QUERY = PolarBoostSubscriptionsByUser.selectCql({
+	where: PolarBoostSubscriptionsByUser.where.eq('user_id'),
 });
 
 const FETCH_EVENT_BY_ID_QUERY = PolarWebhookEvents.selectCql({
@@ -96,6 +111,31 @@ export class PolarRepository {
 				}),
 			);
 		}
+		await batch.execute();
+		return next;
+	}
+
+	async findBoostSubscription(polarSubscriptionId: string): Promise<PolarBoostSubscriptionRow | null> {
+		return fetchOne<PolarBoostSubscriptionRow>(FETCH_BOOST_SUBSCRIPTION_QUERY, {
+			polar_subscription_id: polarSubscriptionId,
+		});
+	}
+
+	async listBoostSubscriptionsByUser(userId: UserID): Promise<Array<PolarBoostSubscriptionRow>> {
+		return fetchMany<PolarBoostSubscriptionRow>(LIST_BOOST_SUBSCRIPTIONS_BY_USER_QUERY, {user_id: userId});
+	}
+
+	/**
+	 * Writes one extra boost subscription and its by-user mirror. Boost
+	 * subscriptions never touch the Premium link row: with several
+	 * subscriptions per customer, upsertLink would overwrite the Premium
+	 * subscription id with a boost one.
+	 */
+	async upsertBoostSubscription(row: PolarBoostSubscriptionRow): Promise<PolarBoostSubscriptionRow> {
+		const next = {...row, updated_at: new Date()};
+		const batch = new BatchBuilder();
+		batch.addPrepared(PolarBoostSubscriptions.insert(next));
+		batch.addPrepared(PolarBoostSubscriptionsByUser.insert(next));
 		await batch.execute();
 		return next;
 	}

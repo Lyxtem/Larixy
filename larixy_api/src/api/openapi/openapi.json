@@ -20809,8 +20809,127 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Returns every live boost slot the current user owns, ensuring the Premium-included slot exists while Premium is active. A boost counts toward one guild at a time; 3 boosts unlock a server tag and 7 a vanity URL.",
+				"description": "Returns every live boost slot the current user owns, ensuring the Premium-included slot exists while Premium is active, plus whether extra boosts can be bought and their current price. A boost counts toward one guild at a time; 3 boosts unlock a server tag and 7 a vanity URL.",
 				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/boosts/polar/checkout": {
+			"post": {
+				"operationId": "create_boost_checkout_session",
+				"summary": "Create extra boost checkout session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Polar checkout session for one extra server boost subscription. Each purchase is its own recurring subscription and becomes one boost slot once paid; creator codes do not apply to boosts. The optional guild_id names the guild the boost applies to on payment, when the buyer is a member and under the per-guild cap.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": false,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreateBoostCheckoutRequest"}}}
+				}
+			}
+		},
+		"/users/@me/boosts/{slot_id}/cancel": {
+			"post": {
+				"operationId": "cancel_boost_subscription",
+				"summary": "Cancel an extra boost subscription",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/BoostSlotResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Cancels the Polar subscription behind one of the current user extra boost slots at the end of its paid period. The boost keeps counting toward its guild until then. The Premium-included boost cannot be cancelled here; it ends with Premium.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "slot_id",
+						"in": "path",
+						"required": true,
+						"schema": {"type": "string", "minLength": 1, "maxLength": 64, "description": "The boost slot to move"},
+						"description": "The boost slot to move"
+					}
+				]
 			}
 		},
 		"/users/@me/boosts/{slot_id}/guild": {
@@ -36130,6 +36249,15 @@
 				],
 				"additionalProperties": false
 			},
+			"CreateBoostCheckoutRequest": {
+				"type": "object",
+				"properties": {
+					"guild_id": {
+						"description": "Guild to apply the boost to once the purchase completes, when the buyer is a member and under the per-guild cap; omit to leave the boost unapplied",
+						"anyOf": [{"type": "string", "pattern": "^\\d+$"}, {"type": "null"}]
+					}
+				}
+			},
 			"UserBoostsResponse": {
 				"type": "object",
 				"properties": {
@@ -36137,9 +36265,17 @@
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/BoostSlotResponse"},
 						"description": "Every live boost slot the current user owns"
+					},
+					"boost_available": {
+						"type": "boolean",
+						"description": "Whether extra boost subscriptions can be bought on this instance through Polar"
+					},
+					"boost_price": {
+						"anyOf": [{"$ref": "#/components/schemas/PremiumPolarPrice"}, {"type": "null"}],
+						"description": "Current Polar price of one extra boost subscription, null when boosts are not available or the price could not be loaded"
 					}
 				},
-				"required": ["boosts"],
+				"required": ["boosts", "boost_available", "boost_price"],
 				"additionalProperties": false
 			},
 			"BillingDocumentFileResponse": {
