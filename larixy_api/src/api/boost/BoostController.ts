@@ -9,13 +9,18 @@ import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
+import {Permissions} from '@larixy/constants/src/ChannelConstants';
 import {
 	BoostSlotParam,
 	BoostSlotResponse,
 	CreateBoostCheckoutRequest,
 	GuildBoostParam,
 	GuildBoostsResponse,
+	GuildTagResponse,
 	MoveBoostSlotRequest,
+	PrimaryGuildResponse,
+	SetPrimaryGuildRequest,
+	UpdateGuildTagRequest,
 	UserBoostsResponse,
 } from '@larixy/schema/src/domains/premium/BoostSchemas';
 import {UrlResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
@@ -51,12 +56,16 @@ export function BoostController(app: HonoApp) {
 		}),
 		async (ctx) => {
 			const now = new Date();
-			const [slots, offer] = await Promise.all([
-				ctx.get('boostService').listUserBoosts(ctx.get('user'), now),
+			const user = ctx.get('user');
+			const [slots, offer, primaryTag] = await Promise.all([
+				ctx.get('boostService').listUserBoosts(user, now),
 				ctx.get('polarService').getBoostOffer(ctx.get('cacheService')),
+				ctx.get('boostService').resolveUserPrimaryTag(user),
 			]);
 			return ctx.json({
 				boosts: slots.map((slot) => mapSlot(slot, now)),
+				primary_guild_id: user.primaryGuildId?.toString() ?? null,
+				primary_guild_tag: primaryTag,
 				boost_available: offer.available,
 				boost_price: offer.price,
 			});
@@ -165,6 +174,62 @@ export function BoostController(app: HonoApp) {
 				guildId: createGuildID(BigInt(guildId)),
 			});
 			return ctx.json(summary);
+		},
+	);
+
+	app.put(
+		'/guilds/:guild_id/boosts/tag',
+		RateLimitMiddleware(RateLimitConfigs.BOOST_WRITE),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'configure_guild_server_tag',
+			summary: 'Configure the guild server tag',
+			description:
+				'Sets the server tag (text of 1 to 4 letters or numbers, plus an optional single-emoji icon) members can show next to their name. Requires MANAGE_GUILD and the guild reaching 3 boosts. The configuration is kept if the guild later drops below 3; it just stops painting until the level returns.',
+			responseSchema: GuildTagResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('param', GuildBoostParam),
+		Validator('json', UpdateGuildTagRequest),
+		async (ctx) => {
+			const {guild_id: guildIdParam} = ctx.req.valid('param');
+			const guildId = createGuildID(BigInt(guildIdParam));
+			const {checkPermission} = await ctx
+				.get('guildService')
+				.getGuildAuthenticated({userId: ctx.get('user').id, guildId});
+			await checkPermission(Permissions.MANAGE_GUILD);
+			const {text, icon} = ctx.req.valid('json');
+			const tag = await ctx.get('boostService').configureGuildTag({guildId, text, icon: icon ?? null});
+			return ctx.json(tag);
+		},
+	);
+
+	app.put(
+		'/users/@me/primary-guild',
+		RateLimitMiddleware(RateLimitConfigs.BOOST_WRITE),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'set_primary_guild',
+			summary: 'Choose the server tag to show',
+			description:
+				'Chooses the guild whose server tag shows next to your name, or clears it with guild_id null. You must be a member of the guild and its tag must be unlocked (3 boosts) and configured. The choice is kept if the guild later drops below the level; the tag simply stops painting until it returns.',
+			responseSchema: PrimaryGuildResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('json', SetPrimaryGuildRequest),
+		async (ctx) => {
+			const {guild_id: guildId} = ctx.req.valid('json');
+			const result = await ctx.get('boostService').setPrimaryGuild({
+				user: ctx.get('user'),
+				guildId: guildId == null ? null : createGuildID(BigInt(guildId)),
+			});
+			return ctx.json(result);
 		},
 	);
 }

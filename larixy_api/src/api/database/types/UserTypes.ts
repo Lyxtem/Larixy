@@ -86,6 +86,8 @@ export interface UserRow {
 	gift_inventory_client_seq: number | null;
 	premium_onboarding_dismissed_at: Date | null;
 	mention_flags?: MentionReplyPreference | null;
+	/** Guild whose server tag the user chose to show; validated at serialization time. */
+	primary_guild_id?: GuildID | null;
 	last_voice_activity_sharing_change_at: Date | null;
 	attested_age_floor?: string | null;
 	age_attested_at?: Date | null;
@@ -156,6 +158,7 @@ export const USER_COLUMNS = [
 	'gift_inventory_client_seq',
 	'premium_onboarding_dismissed_at',
 	'mention_flags',
+	'primary_guild_id',
 	'last_voice_activity_sharing_change_at',
 	'attested_age_floor',
 	'age_attested_at',
@@ -225,6 +228,7 @@ export const EMPTY_USER_ROW: UserRow = {
 	gift_inventory_client_seq: null,
 	premium_onboarding_dismissed_at: null,
 	mention_flags: null,
+	primary_guild_id: null,
 	last_voice_activity_sharing_change_at: null,
 	attested_age_floor: null,
 	age_attested_at: null,

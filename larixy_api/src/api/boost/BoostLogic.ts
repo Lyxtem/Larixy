@@ -7,6 +7,8 @@ import {
 	BOOST_VANITY_GRACE_DAYS,
 	BOOST_VANITY_REQUIRED_COUNT,
 	BoostSlotStatuses,
+	SERVER_TAG_ICON_MAX_CODE_UNITS,
+	SERVER_TAG_TEXT_MAX_LENGTH,
 	type VanitySource,
 	VanitySources,
 } from '@larixy/constants/src/BoostConstants';
@@ -196,4 +198,96 @@ export function vanityGraceTransition(params: {
 	}
 	sources.delete(VanitySources.BOOST);
 	return {sources: Array.from(sources), grace_until: null, action: 'expire_grace'};
+}
+
+export interface ServerTag {
+	guild_id: string;
+	text: string;
+	icon: string | null;
+}
+
+export type ServerTagValidation =
+	| {ok: true; text: string; icon: string | null}
+	| {ok: false; reason: 'tag_text_invalid' | 'tag_text_blocked' | 'tag_icon_invalid'};
+
+/**
+ * Words a server tag may not impersonate. Deliberately short: this is
+ * the impersonation guard, not a profanity filter; an offensive tag
+ * can still be cleared by an admin without touching boosts.
+ */
+const BLOCKED_TAG_WORDS = [
+	'mod',
+	'larixy',
+	'staff',
+	'admin',
+	'oficial',
+	'official',
+	'soporte',
+	'support',
+	'sistema',
+	'system',
+];
+
+function graphemes(value: string): Array<string> {
+	const segmenter = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
+	return Array.from(segmenter.segment(value), (part) => part.segment);
+}
+
+/**
+ * Normalizes and validates a server tag configuration. Text is 1-4
+ * graphemes of letters/numbers (stored uppercase, like a clan tag);
+ * icon is a single emoji grapheme or null for a text-only tag.
+ */
+export function validateServerTag(params: {text: string; icon?: string | null}): ServerTagValidation {
+	const text = params.text.trim().toUpperCase();
+	if (text.length === 0 || graphemes(text).length > SERVER_TAG_TEXT_MAX_LENGTH || !/^[\p{L}\p{N}]+$/u.test(text)) {
+		return {ok: false, reason: 'tag_text_invalid'};
+	}
+	const lowered = text.toLowerCase();
+	if (BLOCKED_TAG_WORDS.some((word) => lowered === word)) {
+		return {ok: false, reason: 'tag_text_blocked'};
+	}
+	const rawIcon = params.icon?.trim() ?? '';
+	if (rawIcon.length === 0) {
+		return {ok: true, text, icon: null};
+	}
+	if (
+		rawIcon.length > SERVER_TAG_ICON_MAX_CODE_UNITS ||
+		graphemes(rawIcon).length !== 1 ||
+		!/(\p{Extended_Pictographic}|\p{Regional_Indicator}|[#*0-9]\uFE0F?\u20E3)/u.test(rawIcon)
+	) {
+		return {ok: false, reason: 'tag_icon_invalid'};
+	}
+	return {ok: true, text, icon: rawIcon};
+}
+
+/**
+ * Whether a guild's configured tag may be shown right now: the guild
+ * reaches the tag level and has a tag configured. Below the level the
+ * configuration is kept, it just does not paint.
+ */
+export function guildTagIsLive(state: {boost_count: number; tag_text: string | null} | null): boolean {
+	return (
+		state != null &&
+		state.boost_count >= BOOST_TAG_REQUIRED_COUNT &&
+		state.tag_text != null &&
+		state.tag_text.length > 0
+	);
+}
+
+/**
+ * The tag a user shows, resolved from their chosen guild: only while
+ * they are still a member and the guild tag is live. Returns null
+ * otherwise without touching the stored choice, so the tag returns on
+ * its own when the guild recovers the level.
+ */
+export function resolvePrimaryGuildTag(params: {
+	guildId: string;
+	isMember: boolean;
+	state: {boost_count: number; tag_text: string | null; tag_icon: string | null} | null;
+}): ServerTag | null {
+	if (!params.isMember || !guildTagIsLive(params.state) || params.state?.tag_text == null) {
+		return null;
+	}
+	return {guild_id: params.guildId, text: params.state.tag_text, icon: params.state.tag_icon};
 }

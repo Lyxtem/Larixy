@@ -23,6 +23,10 @@ export const BOOST_MAX_PER_USER_PER_GUILD = 2;
 export const BOOST_EXTRA_PRICE_CENTS = 299;
 /** Boost slots included with any active Premium (subscription, gift or lifetime). */
 export const BOOST_INCLUDED_WITH_PREMIUM_COUNT = 1;
+/** Server tag text length cap, in grapheme clusters (what a reader sees as characters). */
+export const SERVER_TAG_TEXT_MAX_LENGTH = 4;
+/** Server tag icon is one emoji; this caps its encoded length in UTF-16 code units. */
+export const SERVER_TAG_ICON_MAX_CODE_UNITS = 16;
 
 export const BoostSlotSources = {
 	PREMIUM_INCLUDED: 'premium_included',

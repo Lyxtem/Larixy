@@ -4,6 +4,7 @@ import {GuildSettingsModal, UserSettingsModal} from '@app/features/app/component
 import {useRovingFocusList} from '@app/features/app/hooks/useRovingFocusList';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import Authentication from '@app/features/auth/state/Authentication';
+import {GuildBoostsModal} from '@app/features/boost/components/GuildBoostsModal';
 import {CategoryCreateModal} from '@app/features/channel/components/modals/CategoryCreateModal';
 import {ChannelCreateModal} from '@app/features/channel/components/modals/ChannelCreateModal';
 import {DELETE_MY_MESSAGES_DESCRIPTOR} from '@app/features/channel/utils/ChannelMessageDescriptors';
@@ -47,6 +48,7 @@ import {useLingui} from '@lingui/react/macro';
 import {
 	BellIcon,
 	DoorOpenIcon,
+	FlameIcon,
 	FolderPlusIcon,
 	GearIcon,
 	type Icon,
@@ -65,6 +67,10 @@ import {useCallback} from 'react';
 const INVITE_MEMBERS_DESCRIPTOR = msg({
 	message: 'Invite members',
 	comment: 'Button or menu action label in the guild header popout. Keep it concise.',
+});
+const SERVER_BOOSTS_DESCRIPTOR = msg({
+	message: 'Server boosts',
+	comment: 'Guild header menu action that opens the server boosts levels screen. Visible to every member.',
 });
 const EDIT_COMMUNITY_PROFILE_DESCRIPTOR = msg({
 	message: 'Edit community profile',
@@ -252,6 +258,16 @@ export const GuildHeaderPopout = observer(({guild}: {guild: Guild}) => {
 					data-flx="guild.guild-header-popout.guild-header-popout-item.push"
 				/>
 			)}
+			<GuildHeaderPopoutItem
+				icon={FlameIcon}
+				title={i18n._(SERVER_BOOSTS_DESCRIPTOR)}
+				onClick={() => {
+					ModalCommands.push(
+						modal(() => <GuildBoostsModal guild={guild} data-flx="guild.guild-header-popout.guild-boosts-modal" />),
+					);
+				}}
+				data-flx="guild.guild-header-popout.guild-header-popout-item.server-boosts"
+			/>
 			{canAccessGuildSettings && (
 				<GuildHeaderPopoutItem
 					icon={GearIcon}

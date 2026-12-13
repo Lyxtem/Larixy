@@ -144,6 +144,8 @@ export class User {
 	readonly system: boolean;
 	readonly flags: number;
 	readonly mentionFlags: MentionReplyPreference;
+	readonly primaryGuildTag: {guild_id: string; text: string; icon: string | null} | null;
+	readonly primaryGuildId: string | null | undefined;
 	readonly avatarColor: number | null | undefined;
 	private readonly _isStaff: boolean | undefined;
 	private readonly _email: string | null | undefined;
@@ -204,6 +206,8 @@ export class User {
 		this.system = user.system ?? false;
 		this.flags = user.flags;
 		this.mentionFlags = user.mention_flags ?? 0;
+		this.primaryGuildTag = user.primary_guild_tag ?? null;
+		this.primaryGuildId = hasKey(user, 'primary_guild_id') ? (user.primary_guild_id ?? null) : undefined;
 		this.avatarColor = hasKey(user, 'avatar_color') ? user.avatar_color : undefined;
 		this._isStaff = hasKey(user, 'is_staff') ? user.is_staff : undefined;
 		this._email = hasKey(user, 'email') ? (user.email ?? null) : undefined;
@@ -409,6 +413,12 @@ export class User {
 			system: u.system ?? this.system,
 			flags: u.flags ?? this.flags,
 			mention_flags: hasKey(u, 'mention_flags') ? u.mention_flags : this.mentionFlags || undefined,
+			// Only a payload that carries the key may change the tag:
+			// resolved partials send an explicit null to clear it, while
+			// partials that do not resolve it omit the key and must not
+			// wipe the last resolved tag.
+			primary_guild_tag: hasKey(u, 'primary_guild_tag') ? (u.primary_guild_tag ?? null) : this.primaryGuildTag,
+			primary_guild_id: hasKey(u, 'primary_guild_id') ? (u.primary_guild_id ?? null) : this.primaryGuildId,
 		};
 		const isStaff = pickField(this._isStaff, u, 'is_staff', opts);
 		if (isStaff !== undefined) result.is_staff = isStaff;
@@ -702,6 +712,10 @@ export class User {
 			this.system === other.system &&
 			this.flags === other.flags &&
 			this.mentionFlags === other.mentionFlags &&
+			this.primaryGuildId === other.primaryGuildId &&
+			(this.primaryGuildTag?.guild_id ?? null) === (other.primaryGuildTag?.guild_id ?? null) &&
+			(this.primaryGuildTag?.text ?? null) === (other.primaryGuildTag?.text ?? null) &&
+			(this.primaryGuildTag?.icon ?? null) === (other.primaryGuildTag?.icon ?? null) &&
 			this._isStaff === other._isStaff &&
 			this._email === other._email &&
 			this._emailBounced === other._emailBounced &&
@@ -764,6 +778,7 @@ export class User {
 			system: this.system,
 			flags: this.flags,
 			mention_flags: this.mentionFlags || undefined,
+			primary_guild_tag: this.primaryGuildTag,
 		};
 		const privateFields: Record<string, unknown> = {};
 		const setOptional = <K extends keyof UserPrivate>(key: K, value: UserPrivate[K] | undefined): void => {

@@ -5,7 +5,7 @@ use crate::app_attest::service::AppAttestService;
 use crate::app_attest::store::AppAttestStore;
 use crate::play_integrity::PlayIntegrityConfig;
 use crate::play_integrity::service::PlayIntegrityService;
-use crate::types::{ApiUserPartial, UserPartial, UserRequest, UserResponse};
+use crate::types::{ApiUserPartial, PrimaryGuildTag, UserPartial, UserRequest, UserResponse};
 #[cfg(feature = "scylla")]
 use chrono::{DateTime, Utc};
 use larixy_common::time::unix_millis;
@@ -43,6 +43,10 @@ const PARTIAL_USER_COLUMNS: &str = "\
     mention_flags, temp_banned_until, pending_deletion_at, deletion_reason_code, \
     content_hidden_since, hidden_profile_badges";
 const USER_BATCH_SIZE: usize = 128;
+/// Boosts needed for the server tag level. Mirrors
+/// BOOST_TAG_REQUIRED_COUNT in packages/constants/src/BoostConstants.ts;
+/// the API owns the rule, this service only resolves the tag to paint.
+const BOOST_TAG_REQUIRED_COUNT: i64 = 3;
 const USER_BATCH_CONCURRENCY: usize = 8;
 const USER_CACHE_MIN_GENERATION_STRIPES: usize = 4096;
 const USER_CACHE_MAX_GENERATION_STRIPES: usize = 1 << 20;
@@ -110,6 +114,8 @@ struct PartialUserDbRow {
     content_hidden_since: Option<i64>,
     #[serde(default)]
     hidden_profile_badges: Option<Vec<String>>,
+    #[serde(default)]
+    primary_guild_id: Option<i64>,
 }
 
 #[cfg(feature = "scylla")]
@@ -157,6 +163,9 @@ impl From<PartialUserScyllaRow> for PartialUserDbRow {
             deletion_reason_code: row.deletion_reason_code,
             content_hidden_since: optional_timestamp_millis(row.content_hidden_since),
             hidden_profile_badges: row.hidden_profile_badges,
+            // Server tags resolve from the Postgres KV boost state;
+            // Scylla-backed instances do not paint them yet.
+            primary_guild_id: None,
         }
     }
 }
@@ -428,7 +437,9 @@ impl PostgresUsersStorage {
         let Some(row) = self.kv.get_row("users", &key).await? else {
             return Ok(None);
         };
-        decode_postgres_user_partial(row).map(Some)
+        let mut entries = vec![decode_postgres_user_partial(row)?];
+        self.resolve_primary_guild_tags(&mut entries).await;
+        Ok(entries.into_iter().next().map(|(partial, _)| partial))
     }
 
     async fn fetch_partial_batch(&self, user_ids: Vec<i64>) -> anyhow::Result<Vec<UserPartial>> {
@@ -437,9 +448,112 @@ impl PostgresUsersStorage {
             .map(|user_id| postgres::kv_key(&[KeyPart::BigInt(*user_id)]))
             .collect::<anyhow::Result<Vec<_>>>()?;
         let rows = self.kv.get_rows("users", &keys).await?;
-        rows.into_iter()
+        let mut entries = rows
+            .into_iter()
             .map(|(_, row)| decode_postgres_user_partial(row))
-            .collect()
+            .collect::<anyhow::Result<Vec<_>>>()?;
+        self.resolve_primary_guild_tags(&mut entries).await;
+        Ok(entries.into_iter().map(|(partial, _)| partial).collect())
+    }
+
+    /// Resolves each partial's server tag in place. Only users who
+    /// chose a primary guild cost extra reads: one batched read of
+    /// guild_boost_state for the distinct guilds, one of guild_members
+    /// for the live candidates, and guilds only for the owner
+    /// fallback. A resolution failure leaves tags unset instead of
+    /// failing the partials themselves; the 30s partial cache bounds
+    /// how stale a painted tag can be when a guild crosses the level.
+    async fn resolve_primary_guild_tags(&self, entries: &mut [(UserPartial, Option<i64>)]) {
+        if let Err(error) = self.try_resolve_primary_guild_tags(entries).await {
+            tracing::warn!(error = %error, "server tag resolution failed, painting no tags");
+        }
+    }
+
+    async fn try_resolve_primary_guild_tags(
+        &self,
+        entries: &mut [(UserPartial, Option<i64>)],
+    ) -> anyhow::Result<()> {
+        let mut guild_ids: Vec<i64> = entries.iter().filter_map(|(_, guild_id)| *guild_id).collect();
+        if guild_ids.is_empty() {
+            return Ok(());
+        }
+        guild_ids.sort_unstable();
+        guild_ids.dedup();
+        let state_keys = guild_ids
+            .iter()
+            .map(|guild_id| postgres::kv_key(&[KeyPart::BigInt(*guild_id)]))
+            .collect::<anyhow::Result<Vec<_>>>()?;
+        let state_rows = self.kv.get_rows("guild_boost_state", &state_keys).await?;
+        let mut live_tags: HashMap<i64, PrimaryGuildTag> = HashMap::new();
+        for (_, row) in state_rows {
+            let row = postgres::decode_row_dates_as_millis(row)?;
+            if let Some((guild_id, tag)) = parse_live_guild_tag(&row) {
+                live_tags.insert(guild_id, tag);
+            }
+        }
+        if live_tags.is_empty() {
+            return Ok(());
+        }
+        // Membership for the live candidates, batched by row key.
+        let mut member_keys: Vec<String> = Vec::new();
+        let mut member_key_of: HashMap<i64, String> = HashMap::new();
+        for (partial, guild_id) in entries.iter() {
+            let Some(guild_id) = guild_id else { continue };
+            if !live_tags.contains_key(guild_id) {
+                continue;
+            }
+            let key = postgres::kv_key(&[KeyPart::BigInt(*guild_id), KeyPart::BigInt(partial.user_id)])?;
+            member_keys.push(key.clone());
+            member_key_of.insert(partial.user_id, key);
+        }
+        let member_rows = self.kv.get_rows("guild_members", &member_keys).await?;
+        let present_members: std::collections::HashSet<String> =
+            member_rows.into_iter().map(|(key, _)| key).collect();
+        // Owner fallback: an owner without a member row still shows
+        // their own guild's tag, matching the API-side resolution.
+        let mut owner_of: HashMap<i64, i64> = HashMap::new();
+        let needs_owner_check: Vec<i64> = entries
+            .iter()
+            .filter(|(partial, guild_id)| {
+                guild_id.is_some_and(|guild_id| live_tags.contains_key(&guild_id))
+                    && !member_key_of
+                        .get(&partial.user_id)
+                        .is_some_and(|key| present_members.contains(key))
+            })
+            .filter_map(|(_, guild_id)| *guild_id)
+            .collect();
+        if !needs_owner_check.is_empty() {
+            let mut guild_keys: Vec<String> = Vec::new();
+            let mut seen: Vec<i64> = Vec::new();
+            for guild_id in needs_owner_check {
+                if seen.contains(&guild_id) {
+                    continue;
+                }
+                seen.push(guild_id);
+                guild_keys.push(postgres::kv_key(&[KeyPart::BigInt(guild_id)])?);
+            }
+            for (_, row) in self.kv.get_rows("guilds", &guild_keys).await? {
+                let row = postgres::decode_row_dates_as_millis(row)?;
+                if let (Some(guild_id), Some(owner_id)) = (
+                    row.get("guild_id").and_then(serde_json::Value::as_i64),
+                    row.get("owner_id").and_then(serde_json::Value::as_i64),
+                ) {
+                    owner_of.insert(guild_id, owner_id);
+                }
+            }
+        }
+        for (partial, guild_id) in entries.iter_mut() {
+            let Some(guild_id) = guild_id else { continue };
+            let Some(tag) = live_tags.get(guild_id) else { continue };
+            let is_member = member_key_of
+                .get(&partial.user_id)
+                .is_some_and(|key| present_members.contains(key))
+                || owner_of.get(guild_id) == Some(&partial.user_id);
+            if is_member {
+                partial.primary_guild_tag = Some(tag.clone());
+            }
+        }
+        Ok(())
     }
 }
 
@@ -473,10 +587,49 @@ impl ScyllaUsersStorage {
     }
 }
 
-fn decode_postgres_user_partial(row: serde_json::Value) -> anyhow::Result<UserPartial> {
+fn decode_postgres_user_partial(
+    row: serde_json::Value,
+) -> anyhow::Result<(UserPartial, Option<i64>)> {
     let row = postgres::decode_row_dates_as_millis(row)?;
     let row: PartialUserDbRow = serde_json::from_value(row)?;
-    Ok(row.into())
+    // A hidden profile paints no tag either: drop the choice before
+    // resolution so it cannot leak through the pseudonym partial.
+    let standing = AccountStanding {
+        flags: row.flags.unwrap_or_default(),
+        temp_banned_until_ms: row.temp_banned_until,
+        pending_deletion_at_ms: row.pending_deletion_at,
+        deletion_reason_code: row.deletion_reason_code,
+    };
+    let primary_guild_id = if standing.profile_hidden(unix_millis()) {
+        None
+    } else {
+        row.primary_guild_id
+    };
+    Ok((row.into(), primary_guild_id))
+}
+
+/// A guild's configured tag when it may paint right now: the guild
+/// reaches the tag level and has tag text configured. Below the level
+/// the configuration is kept in the row, it just does not paint.
+fn parse_live_guild_tag(row: &serde_json::Value) -> Option<(i64, PrimaryGuildTag)> {
+    let guild_id = row.get("guild_id")?.as_i64()?;
+    let boost_count = row.get("boost_count")?.as_i64()?;
+    let text = row.get("tag_text")?.as_str()?;
+    if boost_count < BOOST_TAG_REQUIRED_COUNT || text.is_empty() {
+        return None;
+    }
+    let icon = row
+        .get("tag_icon")
+        .and_then(serde_json::Value::as_str)
+        .map(ToOwned::to_owned);
+    Some((
+        guild_id,
+        PrimaryGuildTag {
+            guild_id: guild_id.to_string(),
+            text: text.to_owned(),
+            icon,
+        },
+    ))
 }
 
 fn system_user_partial(instance_name: &str) -> UserPartial {
@@ -496,6 +649,7 @@ fn system_user_partial(instance_name: &str) -> UserPartial {
         mention_flags: None,
         content_hidden_since: None,
         hidden_profile_badges: Vec::new(),
+        primary_guild_tag: None,
     }
 }
 
@@ -646,6 +800,9 @@ impl From<PartialUserDbRow> for UserPartial {
             mention_flags: row.mention_flags,
             content_hidden_since: row.content_hidden_since,
             hidden_profile_badges: row.hidden_profile_badges.unwrap_or_default(),
+            // Resolved after decode on the Postgres path; see
+            // resolve_primary_guild_tags.
+            primary_guild_tag: None,
         }
         .visible_to_others(&standing, unix_millis())
     }
@@ -675,6 +832,7 @@ mod tests {
             deletion_reason_code: None,
             content_hidden_since: None,
             hidden_profile_badges: None,
+            primary_guild_id: None,
         }
     }
 
@@ -739,5 +897,31 @@ mod tests {
             assert_eq!(user.username, "Ada");
             assert_eq!(user.avatar_hash.as_deref(), Some("avatar_hash"));
         }
+    }
+
+    #[test]
+    fn live_guild_tag_needs_the_level_and_configured_text() {
+        let live = serde_json::json!({
+            "guild_id": 9,
+            "boost_count": 3,
+            "tag_text": "ANI",
+            "tag_icon": "🔥",
+        });
+        let (guild_id, tag) = parse_live_guild_tag(&live).expect("live tag");
+        assert_eq!(guild_id, 9);
+        assert_eq!(tag.guild_id, "9");
+        assert_eq!(tag.text, "ANI");
+        assert_eq!(tag.icon.as_deref(), Some("🔥"));
+
+        // Below the level the configuration is kept but does not paint.
+        let below = serde_json::json!({"guild_id": 9, "boost_count": 2, "tag_text": "ANI"});
+        assert_eq!(parse_live_guild_tag(&below), None);
+        let unconfigured = serde_json::json!({"guild_id": 9, "boost_count": 7, "tag_text": null});
+        assert_eq!(parse_live_guild_tag(&unconfigured), None);
+        let text_only = serde_json::json!({"guild_id": 9, "boost_count": 5, "tag_text": "MV"});
+        assert_eq!(
+            parse_live_guild_tag(&text_only).map(|(_, tag)| tag.icon),
+            Some(None)
+        );
     }
 }

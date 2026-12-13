@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {reportSkeletonCompactTimestampWidth} from '@app/features/app/components/skeleton/SkeletonLayoutMemory';
+import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
 import {UserTag} from '@app/features/channel/components/ChannelUserTag';
 import {MessageAvatar} from '@app/features/channel/components/MessageAvatar';
 import {MessageTimeoutIndicator} from '@app/features/channel/components/MessageTimeoutIndicator';
@@ -233,6 +234,10 @@ export function CompactAuthorPrefix({
 						previewColor={previewOverrides?.usernameColor}
 						previewName={previewOverrides?.displayName}
 						data-flx="channel.compact-message-layout.compact-author-prefix.message-username"
+					/>
+					<ServerTagChip
+						tag={author.primaryGuildTag}
+						data-flx="channel.compact-message-layout.compact-author-prefix.server-tag-chip"
 					/>
 					{iconRole && (
 						<RoleIcon

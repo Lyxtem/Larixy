@@ -13,6 +13,8 @@ import {
 	userIdToChannelId,
 	vanityCodeToInviteCode,
 } from '@app/api/BrandedTypes';
+import {resolvePrimaryGuildTag, type ServerTag} from '@app/api/boost/BoostLogic';
+import {BoostRepository} from '@app/api/boost/BoostRepository';
 import {Config} from '@app/api/Config';
 import {mapChannelToResponse} from '@app/api/channel/ChannelMappers';
 import type {ChannelRepository} from '@app/api/channel/ChannelRepository';
@@ -260,6 +262,33 @@ export class RpcService {
 			return operatorPassPrivateFields(user, await getOperatorPassEntitlementService().getHolder(user));
 		} catch (error) {
 			Logger.warn({userId: user.id, error}, 'Failed to load Operator Pass holder for session start');
+			return null;
+		}
+	}
+
+	/**
+	 * The current user's server tag for the READY payload, so their
+	 * own chip paints from the first frame. Costs reads only when a
+	 * primary guild is chosen; failure paints no tag, never blocks
+	 * session start.
+	 */
+	private async loadPrimaryGuildTag(user: User): Promise<ServerTag | null> {
+		if (user.primaryGuildId == null) return null;
+		const guildId = user.primaryGuildId;
+		try {
+			const [guild, member, state] = await Promise.all([
+				this.guildRepository.findUnique(guildId),
+				this.guildRepository.getMember(guildId, user.id),
+				new BoostRepository().findGuildState(guildId),
+			]);
+			if (!guild) return null;
+			return resolvePrimaryGuildTag({
+				guildId: guildId.toString(),
+				isMember: member != null || guild.ownerId === user.id,
+				state,
+			});
+		} catch (error) {
+			Logger.warn({userId: user.id, error}, 'Failed to resolve primary guild tag for session start');
 			return null;
 		}
 	}
@@ -1066,7 +1095,7 @@ export class RpcService {
 			preloadUserPartialsStartedAtNs,
 			preloadUserPartialsSteps,
 		);
-		const [privateChannels, relationships, guilds, operatorPassFields] = await Promise.all([
+		const [privateChannels, relationships, guilds, operatorPassFields, primaryGuildTag] = await Promise.all([
 			timeRpcStep(readyPayloadSteps, 'map_private_channels', async () =>
 				this.mapRpcSessionPrivateChannels({
 					channels: userData.privateChannels,
@@ -1085,6 +1114,7 @@ export class RpcService {
 				userData.guildIds.map((guildId) => ({id: guildId.toString()})),
 			),
 			timeRpcStep(readyPayloadSteps, 'load_operator_pass', async () => this.loadOperatorPassFields(user)),
+			timeRpcStep(readyPayloadSteps, 'load_primary_guild_tag', async () => this.loadPrimaryGuildTag(user)),
 		]);
 		timings.record('map_ready_payloads', readyPayloadStartedAtNs, readyPayloadSteps);
 		const rtcRegions = timings.timeSync('build_rtc_regions', () => {
@@ -1157,6 +1187,7 @@ export class RpcService {
 			user: timeRpcStepSync(responseBuildSteps, 'map_user', () => ({
 				...mapUserToPrivateResponse(user),
 				...operatorPassFields,
+				primary_guild_tag: primaryGuildTag,
 			})),
 			user_settings: timeRpcStepSync(responseBuildSteps, 'map_user_settings', () =>
 				userData.settings

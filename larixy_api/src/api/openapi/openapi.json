@@ -9111,6 +9111,72 @@
 				]
 			}
 		},
+		"/guilds/{guild_id}/boosts/tag": {
+			"put": {
+				"operationId": "configure_guild_server_tag",
+				"summary": "Configure the guild server tag",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildTagResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Sets the server tag (text of 1 to 4 letters or numbers, plus an optional single-emoji icon) members can show next to their name. Requires MANAGE_GUILD and the guild reaching 3 boosts. The configuration is kept if the guild later drops below 3; it just stops painting until the level returns.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"type": "string", "pattern": "^\\d+$", "description": "The guild to read boost state for"},
+						"description": "The guild to read boost state for"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UpdateGuildTagRequest"}}}
+				}
+			}
+		},
 		"/guilds/{guild_id}/channels": {
 			"get": {
 				"operationId": "list_guild_channels",
@@ -27151,6 +27217,63 @@
 				"security": [{"sessionToken": []}]
 			}
 		},
+		"/users/@me/primary-guild": {
+			"put": {
+				"operationId": "set_primary_guild",
+				"summary": "Choose the server tag to show",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/PrimaryGuildResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Chooses the guild whose server tag shows next to your name, or clears it with guild_id null. You must be a member of the guild and its tag must be unlocked (3 boosts) and configured. The choice is kept if the guild later drops below the level; the tag simply stops painting until it returns.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SetPrimaryGuildRequest"}}}
+				}
+			}
+		},
 		"/users/@me/profile-badges/preview": {
 			"post": {
 				"operationId": "preview_profile_badges",
@@ -32417,6 +32540,25 @@
 					"mention_flags": {
 						"description": "The user's account-wide reply mention preference. Omitted when the user has no preference set (treated as NO_PREFERENCE).",
 						"$ref": "#/components/schemas/MentionReplyPreferences"
+					},
+					"primary_guild_tag": {
+						"description": "The server tag this user shows next to their name, resolved server-side and present only while it is still valid (member of the guild, guild at the tag level, tag configured). Null when the user shows no tag; omitted by older servers and by partials that do not resolve it.",
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"guild_id": {
+										"description": "Guild whose server tag this is",
+										"$ref": "#/components/schemas/SnowflakeStringType"
+									},
+									"text": {"type": "string", "description": "Tag text, at most 4 characters"},
+									"icon": {"description": "Tag icon emoji, or null for a text-only tag", "type": ["string", "null"]}
+								},
+								"required": ["guild_id", "text", "icon"],
+								"additionalProperties": false
+							},
+							{"type": "null"}
+						]
 					}
 				},
 				"required": ["id", "username", "discriminator", "global_name", "avatar", "avatar_color", "flags"],
@@ -32684,6 +32826,25 @@
 						"description": "The user's account-wide reply mention preference. Omitted when the user has no preference set (treated as NO_PREFERENCE).",
 						"$ref": "#/components/schemas/MentionReplyPreferences"
 					},
+					"primary_guild_tag": {
+						"description": "The server tag this user shows next to their name, resolved server-side and present only while it is still valid (member of the guild, guild at the tag level, tag configured). Null when the user shows no tag; omitted by older servers and by partials that do not resolve it.",
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"guild_id": {
+										"description": "Guild whose server tag this is",
+										"$ref": "#/components/schemas/SnowflakeStringType"
+									},
+									"text": {"type": "string", "description": "Tag text, at most 4 characters"},
+									"icon": {"description": "Tag icon emoji, or null for a text-only tag", "type": ["string", "null"]}
+								},
+								"required": ["guild_id", "text", "icon"],
+								"additionalProperties": false
+							},
+							{"type": "null"}
+						]
+					},
 					"is_staff": {"type": "boolean", "description": "Whether the user has staff permissions"},
 					"acls": {
 						"type": "array",
@@ -32776,6 +32937,10 @@
 					"premium_badge_sequence_hidden": {
 						"type": "boolean",
 						"description": "Deprecated, use hidden_profile_badges. Whether visionary_number is in that list"
+					},
+					"primary_guild_id": {
+						"description": "Guild whose server tag the current user chose to show next to their name, or null when none is chosen. Only present on the current user response. Older servers omit it",
+						"anyOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}, {"type": "null"}]
 					},
 					"premium_purchase_disabled": {
 						"type": "boolean",
@@ -33718,6 +33883,31 @@
 					}
 				},
 				"required": ["profile_badges", "own_badges"],
+				"additionalProperties": false
+			},
+			"SetPrimaryGuildRequest": {
+				"type": "object",
+				"properties": {
+					"guild_id": {
+						"anyOf": [{"type": "string", "pattern": "^\\d+$"}, {"type": "null"}],
+						"description": "Guild whose server tag to show next to your name, or null to stop showing one. You must be a member and the guild must have its tag unlocked and configured."
+					}
+				},
+				"required": ["guild_id"]
+			},
+			"PrimaryGuildResponse": {
+				"type": "object",
+				"properties": {
+					"primary_guild_id": {
+						"description": "Guild whose server tag is now chosen, or null when cleared",
+						"type": ["string", "null"]
+					},
+					"primary_guild_tag": {
+						"anyOf": [{"$ref": "#/components/schemas/PrimaryGuildTagResponse"}, {"type": "null"}],
+						"description": "The chosen tag resolved right now, or null"
+					}
+				},
+				"required": ["primary_guild_id", "primary_guild_tag"],
 				"additionalProperties": false
 			},
 			"UrlResponse": {
@@ -36266,6 +36456,14 @@
 						"items": {"$ref": "#/components/schemas/BoostSlotResponse"},
 						"description": "Every live boost slot the current user owns"
 					},
+					"primary_guild_id": {
+						"description": "Guild whose server tag the current user chose to show, or null when none is chosen",
+						"type": ["string", "null"]
+					},
+					"primary_guild_tag": {
+						"anyOf": [{"$ref": "#/components/schemas/PrimaryGuildTagResponse"}, {"type": "null"}],
+						"description": "The chosen server tag resolved right now, or null when it is not currently valid (guild below the tag level, tag not configured, or no longer a member)"
+					},
 					"boost_available": {
 						"type": "boolean",
 						"description": "Whether extra boost subscriptions can be bought on this instance through Polar"
@@ -36275,7 +36473,7 @@
 						"description": "Current Polar price of one extra boost subscription, null when boosts are not available or the price could not be loaded"
 					}
 				},
-				"required": ["boosts", "boost_available", "boost_price"],
+				"required": ["boosts", "primary_guild_id", "primary_guild_tag", "boost_available", "boost_price"],
 				"additionalProperties": false
 			},
 			"BillingDocumentFileResponse": {
@@ -36539,6 +36737,25 @@
 						"description": "The user's account-wide reply mention preference. Omitted when the user has no preference set (treated as NO_PREFERENCE).",
 						"$ref": "#/components/schemas/MentionReplyPreferences"
 					},
+					"primary_guild_tag": {
+						"description": "The server tag this user shows next to their name, resolved server-side and present only while it is still valid (member of the guild, guild at the tag level, tag configured). Null when the user shows no tag; omitted by older servers and by partials that do not resolve it.",
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"guild_id": {
+										"description": "Guild whose server tag this is",
+										"$ref": "#/components/schemas/SnowflakeStringType"
+									},
+									"text": {"type": "string", "description": "Tag text, at most 4 characters"},
+									"icon": {"description": "Tag icon emoji, or null for a text-only tag", "type": ["string", "null"]}
+								},
+								"required": ["guild_id", "text", "icon"],
+								"additionalProperties": false
+							},
+							{"type": "null"}
+						]
+					},
 					"is_staff": {"type": "boolean", "description": "Whether the user has staff permissions"},
 					"acls": {
 						"type": "array",
@@ -36631,6 +36848,10 @@
 					"premium_badge_sequence_hidden": {
 						"type": "boolean",
 						"description": "Deprecated, use hidden_profile_badges. Whether visionary_number is in that list"
+					},
+					"primary_guild_id": {
+						"description": "Guild whose server tag the current user chose to show next to their name, or null when none is chosen. Only present on the current user response. Older servers omit it",
+						"anyOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}, {"type": "null"}]
 					},
 					"premium_purchase_disabled": {
 						"type": "boolean",
@@ -40924,6 +41145,33 @@
 					{"$ref": "#/components/schemas/GuildForumChannelCreateRequest"},
 					{"$ref": "#/components/schemas/GuildMediaChannelCreateRequest"}
 				]
+			},
+			"UpdateGuildTagRequest": {
+				"type": "object",
+				"properties": {
+					"text": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 16,
+						"description": "Server tag text: 1 to 4 characters, letters and numbers only. Requires the guild to reach 3 boosts."
+					},
+					"icon": {
+						"description": "Server tag icon: a single emoji, or null/omitted for a text-only tag",
+						"anyOf": [{"type": "string", "maxLength": 16}, {"type": "null"}]
+					}
+				},
+				"required": ["text"]
+			},
+			"GuildTagResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"type": "string", "description": "The guild whose tag was configured"},
+					"text": {"description": "Configured server tag text", "type": ["string", "null"]},
+					"icon": {"description": "Configured server tag icon emoji", "type": ["string", "null"]},
+					"unlocked": {"type": "boolean", "description": "Whether the guild currently reaches the server tag level"}
+				},
+				"required": ["guild_id", "text", "icon", "unlocked"],
+				"additionalProperties": false
 			},
 			"GuildBoostsResponse": {
 				"type": "object",
@@ -52055,6 +52303,19 @@
 				"type": "string",
 				"const": "adult",
 				"description": "Age floor that was accepted, which is always adult"
+			},
+			"PrimaryGuildTagResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"type": "string", "description": "Guild whose server tag this is"},
+					"text": {"type": "string", "description": "Tag text, at most 4 characters"},
+					"icon": {
+						"description": "Tag icon emoji, or null when the guild configured text only",
+						"type": ["string", "null"]
+					}
+				},
+				"required": ["guild_id", "text", "icon"],
+				"additionalProperties": false
 			},
 			"BoostSlotStatusSchema": {"type": "string", "enum": ["active", "past_due", "cancel_at_period_end", "expired"]},
 			"BoostSlotSourceSchema": {"type": "string", "enum": ["premium_included", "extra_subscription"]},

@@ -11,6 +11,18 @@ pub fn default_instance_name() -> String {
     UPSTREAM_INSTANCE_NAME.to_owned()
 }
 
+/// The server tag a user shows next to their name, resolved by the
+/// users service: present only while the user is still a member of
+/// that guild, the guild reaches the tag level (3 boosts) and a tag
+/// is configured. Serialized as an explicit null when absent so
+/// clients clear a tag that stopped being valid.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PrimaryGuildTag {
+    pub guild_id: String,
+    pub text: String,
+    pub icon: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApiUserPartial {
     pub id: String,
@@ -26,6 +38,8 @@ pub struct ApiUserPartial {
     pub flags: i32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mention_flags: Option<i32>,
+    #[serde(default)]
+    pub primary_guild_tag: Option<PrimaryGuildTag>,
 }
 
 pub struct UserPartialFields {
@@ -40,6 +54,7 @@ pub struct UserPartialFields {
     pub flags: Option<i64>,
     pub hidden_profile_badges: Vec<String>,
     pub mention_flags: Option<i32>,
+    pub primary_guild_tag: Option<PrimaryGuildTag>,
 }
 
 impl From<UserPartialFields> for ApiUserPartial {
@@ -61,6 +76,7 @@ impl From<UserPartialFields> for ApiUserPartial {
                 &partial.hidden_profile_badges,
             ),
             mention_flags: partial.mention_flags.filter(|flags| *flags != 0),
+            primary_guild_tag: partial.primary_guild_tag,
         }
     }
 }
@@ -77,5 +93,6 @@ pub fn larixy_system_user(instance_name: String) -> ApiUserPartial {
         system: Some(true),
         flags: USER_FLAG_STAFF as i32,
         mention_flags: None,
+        primary_guild_tag: None,
     }
 }

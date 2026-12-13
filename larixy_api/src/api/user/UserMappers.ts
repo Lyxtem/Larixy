@@ -76,6 +76,15 @@ function sortUserIds(userIds: Iterable<UserID>): Array<string> {
 		.map((userId) => userId.toString());
 }
 
+/**
+ * Synchronous partial: it deliberately omits primary_guild_tag, which
+ * needs the guild boost state and membership to resolve. The main
+ * serialization path (message authors, members, mentions, presence)
+ * goes through the Rust users service, which resolves the tag for
+ * every partial; the user's own endpoints resolve it in BoostService.
+ * Omitting the key here means clients keep the last resolved tag
+ * instead of clearing it on unrelated updates.
+ */
 export function mapUserToPartialResponse(user: User): UserPartialResponse {
 	const partial = mapUserToOwnPartialResponse(user);
 	if (isProfileHidden(user) && !isDeletedForDisplay(user)) return hiddenUserPartial(partial);
@@ -177,6 +186,7 @@ export function mapUserToPrivateResponse(user: User): UserPrivateResponse {
 		premium_badge_masked: !!(user.premiumFlags & PremiumFlags.BADGE_MASKED),
 		premium_badge_timestamp_hidden: !!(user.premiumFlags & PremiumFlags.BADGE_TIMESTAMP_HIDDEN),
 		premium_badge_sequence_hidden: deprecatedHideFields.premium_badge_sequence_hidden,
+		primary_guild_id: user.primaryGuildId?.toString() ?? null,
 		premium_purchase_disabled: !!(user.premiumFlags & PremiumFlags.PURCHASE_DISABLED),
 		premium_enabled_override: !!(user.premiumFlags & PremiumFlags.ENABLED_OVERRIDE),
 		premium_perks_disabled: !!(user.premiumFlags & PremiumFlags.PERKS_DISABLED),
