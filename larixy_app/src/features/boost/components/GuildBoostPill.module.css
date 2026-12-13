@@ -1,53 +1,67 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
+/* A proper section row, like Members: icon, title, goal, progress. */
 .wrapper {
-	padding: 0.5rem 0.75rem 0.25rem;
+	padding: 0.25rem 0.5rem 0.125rem;
 }
-
 .pill {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: 0.625rem;
 	width: 100%;
-	padding: 0.5rem 0.75rem;
-	border: 0.0625rem solid rgba(139, 92, 246, 0.45);
-	border-radius: 999px;
-	background: linear-gradient(135deg, rgba(79, 124, 255, 0.16), rgba(139, 92, 246, 0.16));
+	padding: 0.5rem 0.625rem;
+	border: 0;
+	border-radius: 0.5rem;
+	background: transparent;
 	color: var(--text-primary);
-	font-size: 0.875rem;
-	font-weight: 600;
 	cursor: pointer;
+	text-align: start;
 }
-
 .pill:hover {
-	background: linear-gradient(135deg, rgba(79, 124, 255, 0.24), rgba(139, 92, 246, 0.24));
+	background: var(--background-modifier-hover);
 }
-
-.pillGrace {
-	border-color: rgba(217, 119, 6, 0.55);
-	background: rgba(217, 119, 6, 0.14);
-}
-
 .icon {
 	flex-shrink: 0;
-	width: 1.125rem;
-	height: 1.125rem;
-	color: #8b5cf6;
+	width: 1.375rem;
+	height: 1.375rem;
 }
-
-.pillGrace .icon {
-	color: var(--status-warning, #d97706);
-}
-
-.label {
+.texts {
 	flex: 1;
 	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+.title {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.25rem;
+}
+.label {
+	color: var(--text-primary-muted);
+	font-size: 0.8125rem;
+	font-weight: 600;
 	overflow: hidden;
-	text-align: start;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-
+.pillGrace .label {
+	color: var(--status-warning, #d97706);
+}
+.track {
+	display: block;
+	height: 0.25rem;
+	border-radius: 999px;
+	background: var(--background-modifier-accent);
+	overflow: hidden;
+	margin-top: 0.25rem;
+}
+.fill {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #4f7cff, #8b00ff);
+}
 .caret {
 	flex-shrink: 0;
 	width: 1rem;

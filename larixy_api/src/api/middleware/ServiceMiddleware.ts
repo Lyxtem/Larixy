@@ -1038,6 +1038,8 @@ class RequestServices implements RequestScopedServices {
 			generateSlotId: async () => (await getSnowflakeService().generate()).toString(),
 			workerService: getWorkerService(),
 			invalidateUserPartial: (userId) => getUserCacheService().invalidateUserCache(userId),
+			announceBoost: (guildId, userId) => this.channelService.messages.system.sendBoostSystemMessage({guildId, userId}),
+			userCacheService: getUserCacheService(),
 		});
 		return this.cachedBoostService;
 	}

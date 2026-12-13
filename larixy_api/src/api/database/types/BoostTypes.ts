@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {GuildID, UserID} from '@app/api/BrandedTypes';
+import type {GuildID, RoleID, UserID} from '@app/api/BrandedTypes';
 
 /**
  * One boost a user owns. A slot counts toward exactly one guild at a
@@ -77,6 +77,8 @@ export interface GuildBoostStateRow {
 	tag_text: string | null;
 	tag_icon: string | null;
 	tag_updated_at: Date | null;
+	/** Automatic booster role, created on first boost; null until then. */
+	booster_role_id: RoleID | null;
 	updated_at: Date;
 }
 
@@ -90,5 +92,6 @@ export const GUILD_BOOST_STATE_COLUMNS = [
 	'tag_text',
 	'tag_icon',
 	'tag_updated_at',
+	'booster_role_id',
 	'updated_at',
 ] as const satisfies ReadonlyArray<keyof GuildBoostStateRow>;

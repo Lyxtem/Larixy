@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import {createRoleID, type GuildID, guildIdToRoleId, type RoleID, type UserID} from '@app/api/BrandedTypes';
+import {BoostRepository} from '@app/api/boost/BoostRepository';
 import {valuesEqual} from '@app/api/database/CassandraVersionedUpdate';
 import type {GuildRoleRow} from '@app/api/database/types/GuildTypes';
 import type {ThreadViewer} from '@app/api/experiment/ChannelThreadsGate';
@@ -387,6 +388,11 @@ export class GuildRoleService {
 		const role = await this.guildRepository.getRole(roleId, guildId);
 		if (!role || role.id === guildIdToRoleId(guildId)) {
 			throw new UnknownGuildRoleError();
+		}
+		// The automatic Booster role cannot be deleted; boosts manage it.
+		const boostState = await new BoostRepository().findGuildState(guildId).catch(() => null);
+		if (boostState?.booster_role_id === roleId) {
+			throw new ResourceLockedError('The Booster role is managed automatically by server boosts');
 		}
 		const isOwner = guildData && guildData.owner_id === userId.toString();
 		if (!isOwner) {

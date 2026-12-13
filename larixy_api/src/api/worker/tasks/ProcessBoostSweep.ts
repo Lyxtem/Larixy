@@ -15,7 +15,8 @@ import type {WorkerTaskHandler} from '@pkgs/worker/src/contracts/WorkerTask';
  */
 const processBoostSweep: WorkerTaskHandler = async (_payload, helpers) => {
 	helpers.logger.debug('Processing boost sweep task');
-	const {userRepository, guildRepository, gatewayService, workerService, snowflakeService} = getWorkerDependencies();
+	const {userRepository, guildRepository, gatewayService, workerService, snowflakeService, userCacheService} =
+		getWorkerDependencies();
 	const boostService = new BoostService({
 		boostRepository: new BoostRepository(),
 		guildRepository,
@@ -24,6 +25,7 @@ const processBoostSweep: WorkerTaskHandler = async (_payload, helpers) => {
 		userRepository,
 		generateSlotId: async () => (await snowflakeService.generate()).toString(),
 		workerService,
+		userCacheService,
 	});
 	const result = await boostService.sweep();
 	Logger.info(result, 'Completed boost sweep');

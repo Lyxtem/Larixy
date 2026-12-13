@@ -94,7 +94,8 @@ export class BoostRepository {
 
 	async upsertGuildState(row: GuildBoostStateRow): Promise<void> {
 		const batch = new BatchBuilder();
-		batch.addPrepared(GuildBoostStates.insert(row));
+		// Rows written before the booster role existed lack the column.
+		batch.addPrepared(GuildBoostStates.insert({...row, booster_role_id: row.booster_role_id ?? null}));
 		await batch.execute();
 	}
 }

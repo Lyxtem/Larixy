@@ -448,6 +448,39 @@ describe('PolarService webhook handling', () => {
 		expect(guildState?.boost_count).toBe(1);
 	});
 
+	it('mints one slot per boost in a multi-boost purchase and expires them together', async () => {
+		await enablePolar();
+		const guild = await createGuild(harness, account.token, 'Multi Boost');
+		await deliver(
+			'subscription.active',
+			boostSubscriptionData(userId, {
+				metadata: {
+					larixy_user_id: userId.toString(),
+					larixy_boost: '1',
+					larixy_boost_quantity: '3',
+					larixy_boost_guild_id: guild.id,
+				},
+			}),
+		);
+		const repo = new BoostRepository();
+		const slots = await repo.listSlotsByUser(userId);
+		expect(slots).toHaveLength(3);
+		// Per-user-per-guild cap is 2: two auto-apply, the third stays free.
+		expect(slots.filter((slot) => slot.guild_id != null)).toHaveLength(2);
+		const guildState = await repo.findGuildState(createGuildID(BigInt(guild.id)));
+		expect(guildState?.boost_count).toBe(2);
+		expect(guildState?.booster_role_id).not.toBeNull();
+		await deliver(
+			'subscription.revoked',
+			boostSubscriptionData(userId, {
+				status: 'canceled',
+				metadata: {larixy_user_id: userId.toString(), larixy_boost: '1', larixy_boost_quantity: '3'},
+			}),
+		);
+		const after = await repo.listSlotsByUser(userId);
+		expect(after.every((slot) => slot.status === 'expired')).toBe(true);
+	});
+
 	it('keeps the boost slot through past_due and end-of-period cancellation, then expires it on revoke', async () => {
 		await enablePolar();
 		await deliver('subscription.active', boostSubscriptionData(userId));
@@ -719,8 +752,28 @@ describe('PolarService webhook handling', () => {
 			expect(checkoutRequests[0]?.metadata).toEqual({
 				larixy_user_id: userId.toString(),
 				larixy_boost: '1',
+				larixy_boost_quantity: '1',
 				larixy_boost_guild_id: '123456789',
 			});
+		});
+
+		it('checks out multiple boosts as one subscription at the ad-hoc total price', async () => {
+			await enablePolar();
+			server.use(
+				http.get(`https://sandbox-api.polar.sh/v1/products/${BOOST_PRODUCT_ID}`, () =>
+					HttpResponse.json({
+						id: BOOST_PRODUCT_ID,
+						prices: [{amount_type: 'fixed', price_amount: 299, price_currency: 'usd'}],
+					}),
+				),
+			);
+			const user = await getUserRepository().findUniqueAssert(userId);
+			await service.createBoostCheckoutSession(user, null, 3);
+			expect(checkoutRequests).toHaveLength(1);
+			expect(checkoutRequests[0]?.prices).toEqual({
+				[BOOST_PRODUCT_ID]: [{amount_type: 'fixed', price_amount: 897, price_currency: 'usd'}],
+			});
+			expect((checkoutRequests[0]?.metadata as Record<string, string> | undefined)?.larixy_boost_quantity).toBe('3');
 		});
 
 		it('rejects a boost checkout when the boost product is not configured', async () => {

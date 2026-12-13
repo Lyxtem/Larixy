@@ -23,6 +23,11 @@ export const BOOST_MAX_PER_USER_PER_GUILD = 2;
 export const BOOST_EXTRA_PRICE_CENTS = 299;
 /** Boost slots included with any active Premium (subscription, gift or lifetime). */
 export const BOOST_INCLUDED_WITH_PREMIUM_COUNT = 1;
+/** Max extra boosts in one purchase (one Polar subscription, N slots). */
+export const BOOST_MAX_PURCHASE_QUANTITY = 10;
+/** Name/color of the automatic, non-deletable booster role. */
+export const BOOSTER_ROLE_NAME = 'Booster';
+export const BOOSTER_ROLE_COLOR = 0x8b00ff;
 /** Server tag text length cap, in grapheme clusters (what a reader sees as characters). */
 export const SERVER_TAG_TEXT_MAX_LENGTH = 4;
 /** Server tag icon is one emoji; this caps its encoded length in UTF-16 code units. */

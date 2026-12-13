@@ -4,6 +4,7 @@ import {GuildSettingsModal, UserSettingsModal} from '@app/features/app/component
 import {useRovingFocusList} from '@app/features/app/hooks/useRovingFocusList';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import Authentication from '@app/features/auth/state/Authentication';
+import {BoostIcon} from '@app/features/boost/components/BoostIcon';
 import {GuildBoostsModal} from '@app/features/boost/components/GuildBoostsModal';
 import {CategoryCreateModal} from '@app/features/channel/components/modals/CategoryCreateModal';
 import {ChannelCreateModal} from '@app/features/channel/components/modals/ChannelCreateModal';
@@ -48,7 +49,6 @@ import {useLingui} from '@lingui/react/macro';
 import {
 	BellIcon,
 	DoorOpenIcon,
-	FlameIcon,
 	FolderPlusIcon,
 	GearIcon,
 	type Icon,
@@ -259,7 +259,7 @@ export const GuildHeaderPopout = observer(({guild}: {guild: Guild}) => {
 				/>
 			)}
 			<GuildHeaderPopoutItem
-				icon={FlameIcon}
+				icon={BoostIcon as Icon}
 				title={i18n._(SERVER_BOOSTS_DESCRIPTOR)}
 				onClick={() => {
 					ModalCommands.push(

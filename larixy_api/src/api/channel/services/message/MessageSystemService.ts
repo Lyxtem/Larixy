@@ -37,4 +37,24 @@ export class MessageSystemService {
 		});
 		await dispatchMessageCreateBroadcast({gatewayService: this.gatewayService, channel: systemChannel, message});
 	}
+
+	/** Announces a member boosting the guild in the system channel. */
+	async sendBoostSystemMessage({guildId, userId}: {guildId: GuildID; userId: UserID}): Promise<void> {
+		const guild = await this.guildRepository.findUnique(guildId);
+		if (!guild?.systemChannelId) return;
+		const systemChannel = await this.channelRepository.channelData.findUnique(guild.systemChannelId);
+		if (!systemChannel) return;
+		const messageId = createMessageID(await this.snowflakeService.generateForChannel(systemChannel.id));
+		const {message} = await this.persistenceService.createMessage({
+			messageId,
+			channelId: systemChannel.id,
+			userId,
+			type: MessageTypes.GUILD_BOOST,
+			content: null,
+			flags: 0,
+			guildId,
+			channel: systemChannel,
+		});
+		await dispatchMessageCreateBroadcast({gatewayService: this.gatewayService, channel: systemChannel, message});
+	}
 }

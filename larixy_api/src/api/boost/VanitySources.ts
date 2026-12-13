@@ -27,6 +27,7 @@ export function defaultGuildBoostState(guildId: GuildBoostStateRow['guild_id'], 
 		tag_text: null,
 		tag_icon: null,
 		tag_updated_at: null,
+		booster_role_id: null,
 		updated_at: now,
 	};
 }
