@@ -95,6 +95,7 @@ export const GuildFeatureSchema = withOpenApiType(
 			[GuildFeatures.UNLIMITED_STICKERS, 'UNLIMITED_STICKERS', 'Guild has unlimited sticker slots'],
 			[GuildFeatures.EXPRESSION_PURGE_ALLOWED, 'EXPRESSION_PURGE_ALLOWED', 'Guild allows purging expressions'],
 			[GuildFeatures.VANITY_URL, 'VANITY_URL', 'Guild can have a vanity URL'],
+			[GuildFeatures.SERVER_TAG, 'SERVER_TAG', 'Guild reached the boost level for a server tag'],
 			[GuildFeatures.DISCOVERABLE, 'DISCOVERABLE', 'Guild is listed in the public discovery directory'],
 			[GuildFeatures.PARTNERED, 'PARTNERED', 'Guild is a partnered guild'],
 			[GuildFeatures.VERIFIED, 'VERIFIED', 'Guild is verified'],

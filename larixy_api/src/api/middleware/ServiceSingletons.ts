@@ -21,8 +21,8 @@ import {createNatsGifProvider} from '@app/api/gif/NatsGifProvider';
 import {GuildAuditLogService} from '@app/api/guild/GuildAuditLogService';
 import {GuildDiscoveryRepository} from '@app/api/guild/repositories/GuildDiscoveryRepository';
 import {GuildPartnerApplicationRepository} from '@app/api/guild/repositories/GuildPartnerApplicationRepository';
-import {GuildVerificationApplicationRepository} from '@app/api/guild/repositories/GuildVerificationApplicationRepository';
 import {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
+import {GuildVerificationApplicationRepository} from '@app/api/guild/repositories/GuildVerificationApplicationRepository';
 import {GuildDiscoveryService} from '@app/api/guild/services/GuildDiscoveryService';
 import {GuildPartnerProgramService} from '@app/api/guild/services/GuildPartnerProgramService';
 import {GuildVerificationService} from '@app/api/guild/services/GuildVerificationService';
@@ -70,10 +70,10 @@ import {
 import {clearSingletonsForTesting, keyedSingleton, singleton} from '@app/api/middleware/Singleton';
 import {BotAuthService} from '@app/api/oauth/BotAuthService';
 import {BotMfaMirrorService} from '@app/api/oauth/BotMfaMirrorService';
-import {ApplicationRepository} from '@app/api/oauth/repositories/ApplicationRepository';
-import {DeveloperTeamRepository} from '@app/api/oauth/repositories/DeveloperTeamRepository';
 import {ApplicationAnalyticsRepository} from '@app/api/oauth/repositories/ApplicationAnalyticsRepository';
 import {ApplicationDirectoryRepository} from '@app/api/oauth/repositories/ApplicationDirectoryRepository';
+import {ApplicationRepository} from '@app/api/oauth/repositories/ApplicationRepository';
+import {DeveloperTeamRepository} from '@app/api/oauth/repositories/DeveloperTeamRepository';
 import {OAuth2TokenRepository} from '@app/api/oauth/repositories/OAuth2TokenRepository';
 import {OperatorPassEntitlementService} from '@app/api/operator_pass/OperatorPassEntitlementService';
 import {OperatorPassRepository} from '@app/api/operator_pass/OperatorPassRepository';
@@ -488,6 +488,7 @@ export const getGuildPartnerProgramService = singleton(
 			getGuildRepository(),
 			getUserRepository(),
 			getGatewayService(),
+			getInviteRepository(),
 		),
 );
 export const getGuildVerificationService = singleton(

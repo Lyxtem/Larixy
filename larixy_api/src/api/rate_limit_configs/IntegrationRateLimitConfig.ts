@@ -139,4 +139,12 @@ export const IntegrationRateLimitConfigs = {
 		bucket: 'polar:webhook',
 		config: {limit: 300, windowMs: ms('1 minute'), exemptFromGlobal: true},
 	} as RouteRateLimitConfig,
+	BOOST_READ: {
+		bucket: 'boost:read',
+		config: {limit: 60, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
+	BOOST_WRITE: {
+		bucket: 'boost:write',
+		config: {limit: 10, windowMs: ms('1 minute')},
+	} as RouteRateLimitConfig,
 } as const;

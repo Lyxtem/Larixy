@@ -9049,6 +9049,68 @@
 				]
 			}
 		},
+		"/guilds/{guild_id}/boosts": {
+			"get": {
+				"operationId": "get_guild_boosts",
+				"summary": "Get guild boost state",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildBoostsResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns the guild boost count, level (1 server tag at 3 boosts, 2 vanity at 7), current boosters, vanity grace deadline and sources, and the configured server tag. Members only.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "guild_id",
+						"in": "path",
+						"required": true,
+						"schema": {"type": "string", "pattern": "^\\d+$", "description": "The guild to read boost state for"},
+						"description": "The guild to read boost state for"
+					}
+				]
+			}
+		},
 		"/guilds/{guild_id}/channels": {
 			"get": {
 				"operationId": "list_guild_channels",
@@ -20696,6 +20758,125 @@
 						"description": "The document ID"
 					}
 				]
+			}
+		},
+		"/users/@me/boosts": {
+			"get": {
+				"operationId": "list_own_boosts",
+				"summary": "List own boost slots",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserBoostsResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns every live boost slot the current user owns, ensuring the Premium-included slot exists while Premium is active. A boost counts toward one guild at a time; 3 boosts unlock a server tag and 7 a vanity URL.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/boosts/{slot_id}/guild": {
+			"put": {
+				"operationId": "move_boost_slot",
+				"summary": "Apply, move or remove a boost slot",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/BoostSlotResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Applies the boost to the given guild, moves it there, or removes it when guild_id is null (payment keeps running). Moving to a different guild is allowed once every 3 days, counted from the last move even while the slot is unapplied, and at most 2 boosts from the same user count in one guild.",
+				"security": [{"sessionToken": []}],
+				"parameters": [
+					{
+						"name": "slot_id",
+						"in": "path",
+						"required": true,
+						"schema": {"type": "string", "minLength": 1, "maxLength": 64, "description": "The boost slot to move"},
+						"description": "The boost slot to move"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/MoveBoostSlotRequest"}}}
+				}
 			}
 		},
 		"/users/@me/channels": {
@@ -35894,6 +36075,73 @@
 				"additionalProperties": false
 			},
 			"ChannelListResponse": {"type": "array", "items": {"$ref": "#/components/schemas/ChannelResponse"}},
+			"MoveBoostSlotRequest": {
+				"type": "object",
+				"properties": {
+					"guild_id": {
+						"anyOf": [{"type": "string", "pattern": "^\\d+$"}, {"type": "null"}],
+						"description": "Guild to apply the boost to, or null to remove it without cancelling payment"
+					}
+				},
+				"required": ["guild_id"]
+			},
+			"BoostSlotResponse": {
+				"type": "object",
+				"properties": {
+					"slot_id": {"type": "string", "description": "The unique identifier of this boost slot"},
+					"source": {
+						"description": "premium_included for the boost included with Premium, extra_subscription for a separately purchased boost",
+						"$ref": "#/components/schemas/BoostSlotSourceSchema"
+					},
+					"status": {
+						"description": "Slot status; past_due still counts toward the guild level while the payment retries",
+						"$ref": "#/components/schemas/BoostSlotStatusSchema"
+					},
+					"guild_id": {
+						"description": "Guild the boost is applied to, or null when unapplied",
+						"type": ["string", "null"]
+					},
+					"applied_at": {
+						"description": "ISO timestamp when the boost was applied to its guild",
+						"type": ["string", "null"]
+					},
+					"last_moved_at": {
+						"description": "ISO timestamp of the last move; the 3-day move cooldown runs from here",
+						"type": ["string", "null"]
+					},
+					"can_move_at": {
+						"description": "ISO timestamp when the boost may move to another guild, or null when it may move now",
+						"type": ["string", "null"]
+					},
+					"current_period_end": {
+						"description": "ISO timestamp when the paid period of an extra boost ends, or null for the included boost",
+						"type": ["string", "null"]
+					}
+				},
+				"required": [
+					"slot_id",
+					"source",
+					"status",
+					"guild_id",
+					"applied_at",
+					"last_moved_at",
+					"can_move_at",
+					"current_period_end"
+				],
+				"additionalProperties": false
+			},
+			"UserBoostsResponse": {
+				"type": "object",
+				"properties": {
+					"boosts": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/BoostSlotResponse"},
+						"description": "Every live boost slot the current user owns"
+					}
+				},
+				"required": ["boosts"],
+				"additionalProperties": false
+			},
 			"BillingDocumentFileResponse": {
 				"type": "string",
 				"format": "binary",
@@ -40540,6 +40788,49 @@
 					{"$ref": "#/components/schemas/GuildForumChannelCreateRequest"},
 					{"$ref": "#/components/schemas/GuildMediaChannelCreateRequest"}
 				]
+			},
+			"GuildBoostsResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"type": "string", "description": "The guild these boosts belong to"},
+					"boost_count": {"type": "number", "description": "Boosts currently counting toward the guild level"},
+					"level": {
+						"type": "number",
+						"description": "Boost level: 0 below 3 boosts, 1 (server tag) at 3, 2 (vanity) at 7"
+					},
+					"boosters": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/GuildBoosterResponse"},
+						"description": "Members whose boosts currently count, oldest first"
+					},
+					"vanity_grace_until": {
+						"description": "ISO timestamp when the vanity grace period ends, or null when not in grace",
+						"type": ["string", "null"]
+					},
+					"vanity_sources": {
+						"type": "array",
+						"items": {"type": "string"},
+						"description": "Paths currently granting the vanity URL: boost, partner, manual or verified"
+					},
+					"tag": {
+						"type": "object",
+						"properties": {
+							"text": {
+								"description": "Configured server tag text, kept while below the tag level",
+								"type": ["string", "null"]
+							},
+							"icon": {
+								"description": "Configured server tag icon, kept while below the tag level",
+								"type": ["string", "null"]
+							},
+							"unlocked": {"type": "boolean", "description": "Whether the guild currently reaches the server tag level"}
+						},
+						"required": ["text", "icon", "unlocked"],
+						"additionalProperties": false
+					}
+				},
+				"required": ["guild_id", "boost_count", "level", "boosters", "vanity_grace_until", "vanity_sources", "tag"],
+				"additionalProperties": false
 			},
 			"GuildBanCreateRequest": {
 				"type": "object",
@@ -45774,7 +46065,7 @@
 				"description": "IDs of the custom badges assigned to it"
 			},
 			"GuildFeatureSchema": {
-				"description": "A guild feature flag Known values: ANIMATED_ICON, ANIMATED_BANNER, AUDIO_BITRATE_128_KBPS, AUDIO_BITRATE_256_KBPS, AUDIO_BITRATE_384_KBPS, BANNER, CLONE_EMOJI_DISABLED, CLONE_EMOJI_ENABLED, CLONE_STICKER_DISABLED, CLONE_STICKER_ENABLED, DETACHED_BANNER, INVITE_SPLASH, INVITES_DISABLED, RAID_DETECTED, TEXT_CHANNEL_FLEXIBLE_NAMES, HIDE_OWNER_CROWN, MORE_EMOJI, MORE_STICKERS, UNLIMITED_EMOJI, UNLIMITED_STICKERS, EXPRESSION_PURGE_ALLOWED, VANITY_URL, DISCOVERABLE, PARTNERED, VERIFIED, VIP_VOICE, VOICE_E2EE, UNAVAILABLE_FOR_EVERYONE, UNAVAILABLE_FOR_EVERYONE_BUT_STAFF, UNAVAILABLE_HIDDEN, VISIONARY, LARGE_GUILD_OVERRIDE, VERY_LARGE_GUILD, ANNOUNCEMENT_CHANNELS_DISABLED, VISITS_ENABLED, MEMBER_DMS_DISABLED, PLANNED_JOIN_WAVES (other values allowed)",
+				"description": "A guild feature flag Known values: ANIMATED_ICON, ANIMATED_BANNER, AUDIO_BITRATE_128_KBPS, AUDIO_BITRATE_256_KBPS, AUDIO_BITRATE_384_KBPS, BANNER, CLONE_EMOJI_DISABLED, CLONE_EMOJI_ENABLED, CLONE_STICKER_DISABLED, CLONE_STICKER_ENABLED, DETACHED_BANNER, INVITE_SPLASH, INVITES_DISABLED, RAID_DETECTED, TEXT_CHANNEL_FLEXIBLE_NAMES, HIDE_OWNER_CROWN, MORE_EMOJI, MORE_STICKERS, UNLIMITED_EMOJI, UNLIMITED_STICKERS, EXPRESSION_PURGE_ALLOWED, VANITY_URL, SERVER_TAG, DISCOVERABLE, PARTNERED, VERIFIED, VIP_VOICE, VOICE_E2EE, UNAVAILABLE_FOR_EVERYONE, UNAVAILABLE_FOR_EVERYONE_BUT_STAFF, UNAVAILABLE_HIDDEN, VISIONARY, LARGE_GUILD_OVERRIDE, VERY_LARGE_GUILD, ANNOUNCEMENT_CHANNELS_DISABLED, VISITS_ENABLED, MEMBER_DMS_DISABLED, PLANNED_JOIN_WAVES (other values allowed)",
 				"x-enumNames": [
 					"ANIMATED_ICON",
 					"ANIMATED_BANNER",
@@ -45798,6 +46089,7 @@
 					"UNLIMITED_STICKERS",
 					"EXPRESSION_PURGE_ALLOWED",
 					"VANITY_URL",
+					"SERVER_TAG",
 					"DISCOVERABLE",
 					"PARTNERED",
 					"VERIFIED",
@@ -45837,6 +46129,7 @@
 					"Guild has unlimited sticker slots",
 					"Guild allows purging expressions",
 					"Guild can have a vanity URL",
+					"Guild reached the boost level for a server tag",
 					"Guild is listed in the public discovery directory",
 					"Guild is a partnered guild",
 					"Guild is verified",
@@ -48274,6 +48567,15 @@
 					"Thread was updated",
 					"Thread was deleted"
 				]
+			},
+			"GuildBoosterResponse": {
+				"type": "object",
+				"properties": {
+					"user_id": {"type": "string", "description": "User who applied this boost"},
+					"applied_at": {"description": "ISO timestamp when this boost was applied", "type": ["string", "null"]}
+				},
+				"required": ["user_id", "applied_at"],
+				"additionalProperties": false
 			},
 			"GuildMediaChannelCreateRequest": {
 				"type": "object",
@@ -51618,6 +51920,8 @@
 				"const": "adult",
 				"description": "Age floor that was accepted, which is always adult"
 			},
+			"BoostSlotStatusSchema": {"type": "string", "enum": ["active", "past_due", "cancel_at_period_end", "expired"]},
+			"BoostSlotSourceSchema": {"type": "string", "enum": ["premium_included", "extra_subscription"]},
 			"ConfirmEmailClaimAccountResponse": {
 				"type": "object",
 				"properties": {
