@@ -553,7 +553,6 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 						/>
 					)}
 					<GuildDetachedBanner guild={guild} data-flx="app.channel-list-content.guild-detached-banner" />
-					<GuildBoostPill guild={guild} data-flx="app.channel-list-content.guild-boost-pill" />
 					<div className={styles.topDropZone} data-flx="app.channel-list-content.top-drop-zone">
 						<NullSpaceDropIndicator
 							isDraggingAnything={isDraggingAnything}
@@ -562,45 +561,44 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 							data-flx="app.channel-list-content.null-space-drop-indicator"
 						/>
 					</div>
-					{canViewMembers && (
-						<>
-							<div className={styles.membersSection} data-flx="app.channel-list-content.members-section">
-								<GenericChannelItem
-									containerClassName={channelItemStyles.container}
-									className={clsx(
-										channelItemStyles.channelItem,
-										channelItemStyles.channelItemRegular,
-										isMembersSelected && channelItemStyles.channelItemSelected,
-										!isMembersSelected && channelItemStyles.channelItemHoverable,
-									)}
-									isSelected={isMembersSelected}
-									aria-label={isMembersSelected ? i18n._(MEMBERS_SELECTED_DESCRIPTOR) : i18n._(MEMBERS_DESCRIPTOR)}
-									aria-current={isMembersSelected ? 'page' : undefined}
-									onClick={handleMembersClick}
-									onKeyDown={handleMembersKeyDown}
-									data-flx="app.channel-list-content.generic-channel-item.members-click"
-								>
-									<ChannelItemContent
-										icon={
-											<UsersIcon
-												size={remFromPx(20)}
-												className={clsx(
-													channelItemStyles.channelItemIcon,
-													isMembersSelected
-														? channelItemStyles.channelItemIconSelected
-														: channelItemStyles.channelItemIconUnselected,
-												)}
-												data-flx="app.channel-list-content.users-icon"
-											/>
-										}
-										name={i18n._(MEMBERS_DESCRIPTOR)}
-										data-flx="app.channel-list-content.channel-item-content"
-									/>
-								</GenericChannelItem>
-							</div>
-							<div className={styles.membersSeparator} data-flx="app.channel-list-content.members-separator" />
-						</>
-					)}
+					<div className={styles.membersSection} data-flx="app.channel-list-content.members-section">
+						{canViewMembers && (
+							<GenericChannelItem
+								containerClassName={channelItemStyles.container}
+								className={clsx(
+									channelItemStyles.channelItem,
+									channelItemStyles.channelItemRegular,
+									isMembersSelected && channelItemStyles.channelItemSelected,
+									!isMembersSelected && channelItemStyles.channelItemHoverable,
+								)}
+								isSelected={isMembersSelected}
+								aria-label={isMembersSelected ? i18n._(MEMBERS_SELECTED_DESCRIPTOR) : i18n._(MEMBERS_DESCRIPTOR)}
+								aria-current={isMembersSelected ? 'page' : undefined}
+								onClick={handleMembersClick}
+								onKeyDown={handleMembersKeyDown}
+								data-flx="app.channel-list-content.generic-channel-item.members-click"
+							>
+								<ChannelItemContent
+									icon={
+										<UsersIcon
+											size={remFromPx(20)}
+											className={clsx(
+												channelItemStyles.channelItemIcon,
+												isMembersSelected
+													? channelItemStyles.channelItemIconSelected
+													: channelItemStyles.channelItemIconUnselected,
+											)}
+											data-flx="app.channel-list-content.users-icon"
+										/>
+									}
+									name={i18n._(MEMBERS_DESCRIPTOR)}
+									data-flx="app.channel-list-content.channel-item-content"
+								/>
+							</GenericChannelItem>
+						)}
+						<GuildBoostPill guild={guild} data-flx="app.channel-list-content.guild-boost-pill" />
+					</div>
+					<div className={styles.membersSeparator} data-flx="app.channel-list-content.members-separator" />
 					<div
 						ref={channelGroupsContainerRef}
 						className={styles.channelGroupsContainer}
