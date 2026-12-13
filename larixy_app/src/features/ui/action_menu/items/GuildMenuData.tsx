@@ -4,13 +4,13 @@ import {Routes} from '@app/app/Routes';
 import {GuildSettingsModal, UserSettingsModal} from '@app/features/app/components/dialogs/LoadableSettingsModals';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import Authentication from '@app/features/auth/state/Authentication';
+import {BoostIcon} from '@app/features/boost/components/BoostIcon';
 import {GuildBoostsModal} from '@app/features/boost/components/GuildBoostsModal';
 import {CategoryCreateModal} from '@app/features/channel/components/modals/CategoryCreateModal';
 import {ChannelCreateModal} from '@app/features/channel/components/modals/ChannelCreateModal';
 import Channels from '@app/features/channel/state/Channels';
 import {DELETE_MY_MESSAGES_DESCRIPTOR} from '@app/features/channel/utils/ChannelMessageDescriptors';
 import {COMMUNITY_RECORD_DESCRIPTOR, RecordDebugModal} from '@app/features/devtools/components/debug/RecordDebugModal';
-
 import {hasForumUnread} from '@app/features/forum/state/ForumReadState';
 import {joinVisitedGuild, leaveVisit} from '@app/features/guild/commands/GuildVisitCommands';
 import {GuildNotificationSettingsModal} from '@app/features/guild/components/modals/GuildNotificationSettingsModal';
@@ -85,7 +85,6 @@ import {Permissions} from '@larixy/constants/src/ChannelConstants';
 import {ContentWarningLevel} from '@larixy/constants/src/GuildConstants';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {FlameIcon} from '@phosphor-icons/react';
 import {useMemo} from 'react';
 
 const COMMUNITY_DEBUG_DESCRIPTOR = msg({
@@ -378,7 +377,7 @@ export function useGuildMenuData(guild: Guild, options: UseGuildMenuDataOptions)
 			});
 		}
 		quickActions.push({
-			icon: <FlameIcon size={20} data-flx="ui.action-menu.items.guild-menu-data.groups.server-boosts-icon" />,
+			icon: <BoostIcon size={20} data-flx="ui.action-menu.items.guild-menu-data.groups.server-boosts-icon" />,
 			label: i18n._(SERVER_BOOSTS_DESCRIPTOR),
 			onClick: handlers.handleServerBoosts,
 		});

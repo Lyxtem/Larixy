@@ -4,6 +4,8 @@ import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
 import {GuildSettingsModal} from '@app/features/app/components/dialogs/LoadableSettingsModals';
 import * as Modal from '@app/features/app/components/dialogs/Modal';
 import * as BoostCommands from '@app/features/boost/commands/BoostCommands';
+import {BoostIcon} from '@app/features/boost/components/BoostIcon';
+import {BoostPurchaseModal} from '@app/features/boost/components/BoostPurchaseModal';
 import styles from '@app/features/boost/components/GuildBoostsModal.module.css';
 import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
 import BoostState from '@app/features/boost/state/BoostState';
@@ -23,7 +25,7 @@ import {Permissions} from '@larixy/constants/src/ChannelConstants';
 import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
-import {CheckIcon, FlameIcon, LinkIcon, SparkleIcon, TagIcon, UsersIcon} from '@phosphor-icons/react';
+import {CheckIcon, LinkIcon, SparkleIcon, TagIcon, UsersIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import {type ReactNode, useCallback, useEffect, useState} from 'react';
@@ -81,12 +83,18 @@ const ALREADY_BOOSTING_DESCRIPTOR = msg({
 	comment: 'Note in the guild boosts modal when the user cannot add another of their boosts here.',
 });
 const MOVE_COOLDOWN_DESCRIPTOR = msg({
-	message: 'Your boost can change server in {count, plural, one {# day} other {# days}}.',
+	message:
+		'Your included boost can change server in {count, plural, one {# day} other {# days}}. You can still buy an extra boost for this server right now.',
 	comment: 'Note in the guild boosts modal while the 3-day move cooldown runs; count is days left.',
 });
-const TAG_CONFIG_TITLE_DESCRIPTOR = msg({
-	message: 'Server tag',
-	comment: 'Heading of the server tag configuration section in the guild boosts modal.',
+const BUY_EXTRA_DESCRIPTOR = msg({
+	message: 'Buy an extra boost',
+	comment:
+		'Secondary button in the guild boosts modal that opens the purchase screen even when a free boost can be applied.',
+});
+const HERO_COUNT_DESCRIPTOR = msg({
+	message: '{count, plural, one {# boost} other {# boosts}} · goal {goal}',
+	comment: 'Hero line in the guild boosts modal with current count and vanity goal.',
 });
 const TAG_TEXT_PLACEHOLDER_DESCRIPTOR = msg({
 	message: 'Tag text (up to 4 letters)',
@@ -115,10 +123,6 @@ const WEAR_TAG_DESCRIPTOR = msg({
 const STOP_WEARING_TAG_DESCRIPTOR = msg({
 	message: 'Stop wearing this tag',
 	comment: 'Button in the guild boosts modal to stop showing this guild tag next to your name.',
-});
-const VANITY_TITLE_DESCRIPTOR = msg({
-	message: 'Custom link',
-	comment: 'Heading of the vanity URL section in the guild boosts modal.',
 });
 const VANITY_ACTIVE_DESCRIPTOR = msg({
 	message: 'Your custom link is larixy.xyz/{code}.',
@@ -220,6 +224,18 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 	const buyUnavailable = !freeSlot && !movableSlot && userBoosts != null && !userBoosts.boost_available;
 	const wearingThisTag = userBoosts?.primary_guild_id === guild.id && userBoosts?.primary_guild_tag != null;
 
+	const openPurchase = useCallback(() => {
+		ModalCommands.push(
+			modal(() => (
+				<BoostPurchaseModal
+					guildId={guild.id}
+					guildName={guild.name}
+					data-flx="boost.guild-boosts-modal.purchase-modal"
+				/>
+			)),
+		);
+	}, [guild.id, guild.name]);
+
 	const handleBoost = useCallback(() => {
 		if (atCapHere) return;
 		if (freeSlot) {
@@ -249,12 +265,10 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 			);
 			return;
 		}
-		// No slot to apply: buy one for this guild. Called synchronously
-		// from the click so the checkout tab reservation is not blocked.
-		void BoostCommands.startBoostCheckout(guild.id).catch(() => {
-			ToastCommands.error(i18n._(ACTION_FAILED_DESCRIPTOR));
-		});
-	}, [atCapHere, freeSlot, movableSlot, guild.id, guild.name, i18n, runAction]);
+		// No slot to apply (including while the included boost cools
+		// down elsewhere): buying an extra never depends on that slot.
+		openPurchase();
+	}, [atCapHere, freeSlot, movableSlot, guild.id, guild.name, i18n, openPurchase, runAction]);
 
 	const levelCard = (params: {
 		level: 1 | 2;
@@ -265,13 +279,14 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 		footer: ReactNode;
 		footerTone: 'enabled' | 'missing' | 'grace';
 		highlighted: boolean;
+		extra?: ReactNode;
 	}) => (
 		<section
 			className={clsx(styles.levelCard, params.highlighted && styles.levelCardHighlighted)}
 			data-flx={`boost.guild-boosts-modal.level-card-${params.level}`}
 		>
 			<div className={styles.medallion} data-flx="boost.guild-boosts-modal.medallion">
-				<FlameIcon weight="fill" className={styles.medallionIcon} data-flx="boost.guild-boosts-modal.flame-icon" />
+				<BoostIcon className={styles.medallionIcon} data-flx="boost.guild-boosts-modal.rocket-icon" />
 			</div>
 			<p className={styles.levelName}>{params.name}</p>
 			<h3 className={styles.levelTitle}>{params.title}</h3>
@@ -285,6 +300,7 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 					</li>
 				))}
 			</ul>
+			{params.extra}
 			<p
 				className={clsx(
 					styles.levelFooter,
@@ -315,11 +331,149 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 		Math.max(0, Math.min(count, BOOST_VANITY_REQUIRED_COUNT) - BOOST_TAG_REQUIRED_COUNT) /
 		(BOOST_VANITY_REQUIRED_COUNT - BOOST_TAG_REQUIRED_COUNT);
 
+	const tagPanel = (
+		<div className={styles.cardPanel} data-flx="boost.guild-boosts-modal.tag-panel">
+			{summary?.tag.text && (
+				<p className={styles.note}>
+					<ServerTagChip
+						tag={{guild_id: guild.id, text: summary.tag.text, icon: summary.tag.icon}}
+						data-flx="boost.guild-boosts-modal.tag-preview"
+					/>
+				</p>
+			)}
+			{!tagUnlocked && summary?.tag.text && (
+				<p className={styles.note}>{i18n._(TAG_KEPT_DESCRIPTOR, {count: BOOST_TAG_REQUIRED_COUNT})}</p>
+			)}
+			{tagUnlocked && summary?.tag.text && (
+				<div className={styles.actions}>
+					<Button
+						small
+						variant="secondary"
+						fitContent
+						disabled={busy}
+						onClick={() =>
+							void runAction(async () => {
+								await BoostCommands.setPrimaryGuild(wearingThisTag ? null : guild.id);
+								await BoostCommands.fetchUserBoosts();
+							})
+						}
+						data-flx="boost.guild-boosts-modal.button.wear-tag"
+					>
+						{wearingThisTag ? i18n._(STOP_WEARING_TAG_DESCRIPTOR) : i18n._(WEAR_TAG_DESCRIPTOR)}
+					</Button>
+				</div>
+			)}
+			{canManageGuild && tagUnlocked && (
+				<div className={styles.tagForm} data-flx="boost.guild-boosts-modal.tag-form">
+					<div className={styles.tagFields}>
+						<Input
+							value={tagText}
+							onChange={(event) => setTagText(event.target.value.toUpperCase().slice(0, 4))}
+							maxLength={4}
+							placeholder={i18n._(TAG_TEXT_PLACEHOLDER_DESCRIPTOR)}
+							autoComplete="off"
+							data-flx="boost.guild-boosts-modal.tag-text-input"
+						/>
+						<Input
+							value={tagIcon}
+							onChange={(event) => setTagIcon(event.target.value.slice(0, 16))}
+							maxLength={16}
+							placeholder={i18n._(TAG_ICON_PLACEHOLDER_DESCRIPTOR)}
+							autoComplete="off"
+							data-flx="boost.guild-boosts-modal.tag-icon-input"
+						/>
+					</div>
+					<div className={styles.tagPresets} data-flx="boost.guild-boosts-modal.tag-presets">
+						{TAG_ICON_PRESETS.map((preset) => (
+							<button
+								key={preset}
+								type="button"
+								className={clsx(styles.tagPreset, tagIcon === preset && styles.tagPresetSelected)}
+								onClick={() => setTagIcon(preset)}
+								data-flx="boost.guild-boosts-modal.tag-preset"
+							>
+								{preset}
+							</button>
+						))}
+					</div>
+					<div className={styles.actions}>
+						<Button
+							small
+							variant="primary"
+							fitContent
+							disabled={busy || tagText.trim().length === 0}
+							onClick={() =>
+								void runAction(async () => {
+									await BoostCommands.configureGuildTag(guild.id, tagText.trim(), tagIcon.trim() || null);
+								}, i18n._(TAG_SAVED_DESCRIPTOR))
+							}
+							data-flx="boost.guild-boosts-modal.button.save-tag"
+						>
+							{i18n._(SAVE_TAG_DESCRIPTOR)}
+						</Button>
+					</div>
+				</div>
+			)}
+		</div>
+	);
+	const vanityPanel = (
+		<div className={styles.cardPanel} data-flx="boost.guild-boosts-modal.vanity-panel">
+			{inGrace && (
+				<p className={clsx(styles.note, styles.noteGrace)}>
+					{i18n._(VANITY_GRACE_DESCRIPTOR, {
+						count: BOOST_VANITY_REQUIRED_COUNT,
+						days: graceDays ?? 0,
+					})}
+				</p>
+			)}
+			<p className={styles.note}>
+				{guild.vanityURLCode
+					? i18n._(VANITY_ACTIVE_DESCRIPTOR, {code: guild.vanityURLCode})
+					: i18n._(VANITY_NONE_DESCRIPTOR)}
+			</p>
+			{canManageGuild && (vanityUnlocked || inGrace || guild.vanityURLCode) && (
+				<div className={styles.actions}>
+					<Button
+						small
+						variant="secondary"
+						fitContent
+						onClick={() =>
+							ModalCommands.push(
+								modal(
+									() => (
+										<GuildSettingsModal
+											guildId={guild.id}
+											initialTab="vanity_url"
+											data-flx="boost.guild-boosts-modal.guild-settings-modal"
+										/>
+									),
+									'guild-settings',
+								),
+							)
+						}
+						data-flx="boost.guild-boosts-modal.button.configure-vanity"
+					>
+						{i18n._(CONFIGURE_VANITY_DESCRIPTOR)}
+					</Button>
+				</div>
+			)}
+		</div>
+	);
+
 	return (
 		<Modal.Root size="large" data-flx="boost.guild-boosts-modal.modal-root">
 			<Modal.Header title={i18n._(TITLE_DESCRIPTOR)} data-flx="boost.guild-boosts-modal.modal-header" />
 			<Modal.Content data-flx="boost.guild-boosts-modal.modal-content">
 				<div className={styles.container} data-flx="boost.guild-boosts-modal.container">
+					<div className={styles.hero} data-flx="boost.guild-boosts-modal.hero">
+						<BoostIcon className={styles.heroRocket} data-flx="boost.guild-boosts-modal.hero-rocket" />
+						<div>
+							<h2 className={styles.heading}>{guild.name}</h2>
+							<p className={styles.heroCount}>
+								{i18n._(HERO_COUNT_DESCRIPTOR, {count, goal: BOOST_VANITY_REQUIRED_COUNT})}
+							</p>
+						</div>
+					</div>
 					<h2 className={styles.heading}>{i18n._(LEVELS_DESCRIPTOR)}</h2>
 					<p className={styles.subtitle}>
 						{i18n._(SUBTITLE_DESCRIPTOR, {
@@ -366,6 +520,7 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 										: i18n._(MISSING_DESCRIPTOR, {count: BOOST_TAG_REQUIRED_COUNT - count}),
 									footerTone: tagUnlocked ? 'enabled' : 'missing',
 									highlighted: !tagUnlocked,
+									extra: tagPanel,
 								})}
 								{levelCard({
 									level: 2,
@@ -378,7 +533,7 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 											text: <Trans>A custom invite link: larixy.xyz/yourname</Trans>,
 										},
 										{
-											icon: <FlameIcon data-flx="boost.guild-boosts-modal.flame-icon--2" />,
+											icon: <BoostIcon size={18} data-flx="boost.guild-boosts-modal.rocket-icon--2" />,
 											text: <Trans>Kept while the server holds the level</Trans>,
 										},
 										{
@@ -389,6 +544,7 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 									footer: vanityFooter,
 									footerTone: vanityFooterTone,
 									highlighted: tagUnlocked && !vanityUnlocked,
+									extra: vanityPanel,
 								})}
 							</div>
 
@@ -396,12 +552,24 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 								<Button
 									variant="primary"
 									onClick={handleBoost}
-									disabled={busy || atCapHere || buyUnavailable || (!freeSlot && !movableSlot && cooldownSlot != null)}
+									disabled={busy || atCapHere || buyUnavailable}
 									data-flx="boost.guild-boosts-modal.button.boost"
 								>
-									<FlameIcon weight="fill" data-flx="boost.guild-boosts-modal.button.flame-icon" />
+									<BoostIcon size={20} data-flx="boost.guild-boosts-modal.button.rocket-icon" />
 									{i18n._(BOOST_THIS_SERVER_DESCRIPTOR)}
 								</Button>
+								{(freeSlot || movableSlot) && !atCapHere && userBoosts?.boost_available && (
+									<Button
+										variant="secondary"
+										fitContent
+										disabled={busy}
+										onClick={openPurchase}
+										data-flx="boost.guild-boosts-modal.button.buy-extra"
+									>
+										<BoostIcon size={20} data-flx="boost.guild-boosts-modal.button.buy-extra-rocket" />
+										{i18n._(BUY_EXTRA_DESCRIPTOR)}
+									</Button>
+								)}
 								{atCapHere && <p className={styles.note}>{i18n._(ALREADY_BOOSTING_DESCRIPTOR)}</p>}
 								{!atCapHere && !freeSlot && !movableSlot && cooldownSlot?.can_move_at && (
 									<p className={styles.note}>
@@ -435,134 +603,6 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 											);
 										})}
 									</ul>
-								)}
-							</section>
-
-							<section className={styles.section} data-flx="boost.guild-boosts-modal.tag-section">
-								<h3 className={styles.sectionTitle}>{i18n._(TAG_CONFIG_TITLE_DESCRIPTOR)}</h3>
-								{summary?.tag.text && (
-									<p className={styles.note}>
-										<ServerTagChip
-											tag={{guild_id: guild.id, text: summary.tag.text, icon: summary.tag.icon}}
-											data-flx="boost.guild-boosts-modal.tag-preview"
-										/>
-									</p>
-								)}
-								{!tagUnlocked && summary?.tag.text && (
-									<p className={styles.note}>{i18n._(TAG_KEPT_DESCRIPTOR, {count: BOOST_TAG_REQUIRED_COUNT})}</p>
-								)}
-								{tagUnlocked && summary?.tag.text && (
-									<div className={styles.actions}>
-										<Button
-											small
-											variant="secondary"
-											fitContent
-											disabled={busy}
-											onClick={() =>
-												void runAction(async () => {
-													await BoostCommands.setPrimaryGuild(wearingThisTag ? null : guild.id);
-													await BoostCommands.fetchUserBoosts();
-												})
-											}
-											data-flx="boost.guild-boosts-modal.button.wear-tag"
-										>
-											{wearingThisTag ? i18n._(STOP_WEARING_TAG_DESCRIPTOR) : i18n._(WEAR_TAG_DESCRIPTOR)}
-										</Button>
-									</div>
-								)}
-								{canManageGuild && tagUnlocked && (
-									<div className={styles.tagForm} data-flx="boost.guild-boosts-modal.tag-form">
-										<div className={styles.tagFields}>
-											<Input
-												value={tagText}
-												onChange={(event) => setTagText(event.target.value.toUpperCase().slice(0, 4))}
-												maxLength={4}
-												placeholder={i18n._(TAG_TEXT_PLACEHOLDER_DESCRIPTOR)}
-												autoComplete="off"
-												data-flx="boost.guild-boosts-modal.tag-text-input"
-											/>
-											<Input
-												value={tagIcon}
-												onChange={(event) => setTagIcon(event.target.value.slice(0, 16))}
-												maxLength={16}
-												placeholder={i18n._(TAG_ICON_PLACEHOLDER_DESCRIPTOR)}
-												autoComplete="off"
-												data-flx="boost.guild-boosts-modal.tag-icon-input"
-											/>
-										</div>
-										<div className={styles.tagPresets} data-flx="boost.guild-boosts-modal.tag-presets">
-											{TAG_ICON_PRESETS.map((preset) => (
-												<button
-													key={preset}
-													type="button"
-													className={clsx(styles.tagPreset, tagIcon === preset && styles.tagPresetSelected)}
-													onClick={() => setTagIcon(preset)}
-													data-flx="boost.guild-boosts-modal.tag-preset"
-												>
-													{preset}
-												</button>
-											))}
-										</div>
-										<div className={styles.actions}>
-											<Button
-												small
-												variant="primary"
-												fitContent
-												disabled={busy || tagText.trim().length === 0}
-												onClick={() =>
-													void runAction(async () => {
-														await BoostCommands.configureGuildTag(guild.id, tagText.trim(), tagIcon.trim() || null);
-													}, i18n._(TAG_SAVED_DESCRIPTOR))
-												}
-												data-flx="boost.guild-boosts-modal.button.save-tag"
-											>
-												{i18n._(SAVE_TAG_DESCRIPTOR)}
-											</Button>
-										</div>
-									</div>
-								)}
-							</section>
-
-							<section className={styles.section} data-flx="boost.guild-boosts-modal.vanity-section">
-								<h3 className={styles.sectionTitle}>{i18n._(VANITY_TITLE_DESCRIPTOR)}</h3>
-								{inGrace && (
-									<p className={clsx(styles.note, styles.noteGrace)}>
-										{i18n._(VANITY_GRACE_DESCRIPTOR, {
-											count: BOOST_VANITY_REQUIRED_COUNT,
-											days: graceDays ?? 0,
-										})}
-									</p>
-								)}
-								<p className={styles.note}>
-									{guild.vanityURLCode
-										? i18n._(VANITY_ACTIVE_DESCRIPTOR, {code: guild.vanityURLCode})
-										: i18n._(VANITY_NONE_DESCRIPTOR)}
-								</p>
-								{canManageGuild && (vanityUnlocked || inGrace || guild.vanityURLCode) && (
-									<div className={styles.actions}>
-										<Button
-											small
-											variant="secondary"
-											fitContent
-											onClick={() =>
-												ModalCommands.push(
-													modal(
-														() => (
-															<GuildSettingsModal
-																guildId={guild.id}
-																initialTab="vanity_url"
-																data-flx="boost.guild-boosts-modal.guild-settings-modal"
-															/>
-														),
-														'guild-settings',
-													),
-												)
-											}
-											data-flx="boost.guild-boosts-modal.button.configure-vanity"
-										>
-											{i18n._(CONFIGURE_VANITY_DESCRIPTOR)}
-										</Button>
-									</div>
 								)}
 							</section>
 						</>

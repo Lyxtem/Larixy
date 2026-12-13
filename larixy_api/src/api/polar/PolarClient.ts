@@ -84,6 +84,8 @@ export class PolarClient {
 		metadata: Record<string, string>;
 		successUrl: string;
 		discountId?: string;
+		/** Ad-hoc fixed price for this session only (multi-boost totals). */
+		adHocPrice?: {amountMinor: number; currency: string};
 	}): Promise<PolarCheckoutSessionResponse> {
 		return this.request<PolarCheckoutSessionResponse>('POST', '/v1/checkouts/', {
 			products: [params.productId],
@@ -95,6 +97,19 @@ export class PolarClient {
 			// A preset discount is applied automatically; locking code entry
 			// keeps the buyer from replacing it and hides the empty field.
 			...(params.discountId ? {discount_id: params.discountId, allow_discount_codes: false} : {}),
+			...(params.adHocPrice
+				? {
+						prices: {
+							[params.productId]: [
+								{
+									amount_type: 'fixed',
+									price_amount: params.adHocPrice.amountMinor,
+									price_currency: params.adHocPrice.currency,
+								},
+							],
+						},
+					}
+				: {}),
 		});
 	}
 

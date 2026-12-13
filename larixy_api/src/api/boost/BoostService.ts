@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {GuildID, UserID} from '@app/api/BrandedTypes';
+import type {GuildID, RoleID, UserID} from '@app/api/BrandedTypes';
+import {createRoleID} from '@app/api/BrandedTypes';
 import {
 	boostLevelForCount,
 	canMoveSlot,
@@ -17,11 +18,13 @@ import {
 import type {BoostRepository} from '@app/api/boost/BoostRepository';
 import {backfilledVanitySources, defaultGuildBoostState, syncGuildVanityFeature} from '@app/api/boost/VanitySources';
 import type {BoostSlotRow, GuildBoostStateRow} from '@app/api/database/types/BoostTypes';
-import {mapGuildToGuildResponse} from '@app/api/guild/GuildModel';
+import {mapGuildMemberToResponse, mapGuildRoleToResponse, mapGuildToGuildResponse} from '@app/api/guild/GuildModel';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
+import type {UserCacheService} from '@app/api/infrastructure/UserCacheService';
 import type {InviteRepository} from '@app/api/invite/InviteRepository';
 import {Logger} from '@app/api/Logger';
+import {createRequestCache} from '@app/api/middleware/RequestCacheMiddleware';
 import type {Guild} from '@app/api/models/Guild';
 import type {User} from '@app/api/models/User';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
@@ -32,6 +35,8 @@ import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {
 	BOOST_MAX_PER_USER_PER_GUILD,
 	BOOST_TAG_REQUIRED_COUNT,
+	BOOSTER_ROLE_COLOR,
+	BOOSTER_ROLE_NAME,
 	BoostSlotSources,
 	BoostSlotStatuses,
 	VanitySources,
@@ -57,6 +62,10 @@ export interface BoostServiceDeps {
 	workerService?: Pick<IWorkerService<WorkerTaskName>, 'addJob'>;
 	/** Optional: drops the cached user partial so a tag change paints at once. */
 	invalidateUserPartial?: (userId: UserID) => Promise<void>;
+	/** Optional: posts the guild-boost system message to the system channel. */
+	announceBoost?: (guildId: GuildID, userId: UserID) => Promise<void>;
+	/** Optional: resolves member partials for GUILD_MEMBER_UPDATE dispatches. */
+	userCacheService?: Pick<UserCacheService, 'getUserPartialResponse'>;
 }
 
 export interface GuildBoostSummary {
@@ -232,11 +241,19 @@ export class BoostService {
 		await this.deps.boostRepository.upsertSlot(updated, slot);
 		if (slot.guild_id != null) {
 			await this.recalculateGuild(slot.guild_id, {now, dispatch: true});
+			await this.syncBoosterRole(slot.guild_id, user.id, now);
 		}
 		if (guildId != null) {
 			await this.recalculateGuild(guildId, {now, dispatch: true});
+			await this.afterBoostApplied(guildId, user.id, now);
 		}
 		return updated;
+	}
+
+	/** How many slots one Polar subscription carries for this user. */
+	async countSlotsByPolarSubscription(userId: UserID, polarSubscriptionId: string): Promise<number> {
+		const slots = await this.deps.boostRepository.listSlotsByUser(userId);
+		return slots.filter((slot) => slot.polar_subscription_id === polarSubscriptionId).length;
 	}
 
 	/** The user's slot by id, or null when it does not exist or is not theirs. */
@@ -263,10 +280,15 @@ export class BoostService {
 		status: string;
 		currentPeriodEnd: Date | null;
 		applyGuildId?: GuildID | null;
+		/** 0-based index inside a multi-boost purchase; 0 keeps the legacy slot id. */
+		slotIndex?: number;
 		now?: Date;
 	}): Promise<BoostSlotRow> {
 		const now = params.now ?? new Date();
-		const slotId = `extra:${params.polarSubscriptionId}`;
+		const slotId =
+			params.slotIndex != null && params.slotIndex > 0
+				? `extra:${params.polarSubscriptionId}:${params.slotIndex + 1}`
+				: `extra:${params.polarSubscriptionId}`;
 		const existing = await this.deps.boostRepository.findSlot(slotId);
 		if (params.status === BoostSlotStatuses.EXPIRED) {
 			if (existing && existing.status !== BoostSlotStatuses.EXPIRED) {
@@ -316,6 +338,7 @@ export class BoostService {
 			await this.deps.boostRepository.upsertSlot(row);
 			if (guildId != null) {
 				await this.recalculateGuild(guildId, {now, dispatch: true});
+				await this.afterBoostApplied(guildId, params.userId, now);
 			}
 			return row;
 		}
@@ -337,6 +360,29 @@ export class BoostService {
 			await this.recalculateGuild(updated.guild_id, {now});
 		}
 		return updated;
+	}
+
+	/**
+	 * Syncs every slot of a multi-boost purchase: one Polar subscription
+	 * bought with quantity N carries N slots (deterministic ids), all
+	 * sharing the subscription status and period. Auto-apply runs per
+	 * slot, so the per-user-per-guild cap leaves extras unapplied.
+	 */
+	async syncExtraSlots(params: {
+		userId: UserID;
+		polarSubscriptionId: string;
+		status: string;
+		currentPeriodEnd: Date | null;
+		applyGuildId?: GuildID | null;
+		quantity: number;
+		now?: Date;
+	}): Promise<Array<BoostSlotRow>> {
+		const quantity = Math.max(1, Math.min(10, Math.floor(params.quantity) || 1));
+		const slots: Array<BoostSlotRow> = [];
+		for (let index = 0; index < quantity; index++) {
+			slots.push(await this.syncExtraSlot({...params, slotIndex: index}));
+		}
+		return slots;
 	}
 
 	/**
@@ -374,6 +420,83 @@ export class BoostService {
 		await this.deps.boostRepository.upsertSlot(updated, slot);
 		if (previousGuildId != null) {
 			await this.recalculateGuild(previousGuildId, {now, dispatch: true});
+			await this.syncBoosterRole(previousGuildId, slot.user_id, now);
+		}
+	}
+
+	/**
+	 * Keeps the automatic Booster role in step with one member: created
+	 * (once, recorded in guild boost state, non-deletable through the
+	 * role service) and granted while the member has a counting boost
+	 * in this guild, removed when they no longer do. Best-effort: a role
+	 * failure never rolls back the boost itself.
+	 */
+	async syncBoosterRole(guildId: GuildID, userId: UserID, now: Date = new Date()): Promise<void> {
+		try {
+			const slots = await this.deps.boostRepository.listSlotsByGuild(guildId);
+			const boosting = slots.some((slot) => slot.user_id === userId && slotCountsTowardGuild(slot, now));
+			const state = await this.deps.boostRepository.findGuildState(guildId);
+			let roleId: RoleID | null = state?.booster_role_id ?? null;
+			if (boosting && roleId != null) {
+				const existingRole = await this.deps.guildRepository.getRole(roleId, guildId);
+				if (!existingRole) roleId = null;
+			}
+			if (boosting && roleId == null) {
+				roleId = createRoleID(BigInt(await this.deps.generateSlotId()));
+				const role = await this.deps.guildRepository.upsertRole({
+					guild_id: guildId,
+					role_id: roleId,
+					name: BOOSTER_ROLE_NAME,
+					permissions: 0n,
+					position: 1,
+					hoist_position: null,
+					color: BOOSTER_ROLE_COLOR,
+					icon_hash: null,
+					unicode_emoji: null,
+					hoist: true,
+					mentionable: false,
+					version: 1,
+				});
+				const base = state ?? defaultGuildBoostState(guildId, now);
+				await this.deps.boostRepository.upsertGuildState({...base, booster_role_id: roleId, updated_at: now});
+				await this.deps.gatewayService.dispatchGuild({
+					guildId,
+					event: 'GUILD_ROLE_CREATE',
+					data: {role: mapGuildRoleToResponse(role)},
+				});
+			}
+			if (roleId == null) return;
+			const member = await this.deps.guildRepository.getMember(guildId, userId);
+			if (!member) return;
+			const hasRole = member.roleIds.has(roleId);
+			if (boosting === hasRole) return;
+			const roleIds = new Set(member.roleIds);
+			if (boosting) roleIds.add(roleId);
+			else roleIds.delete(roleId);
+			const previousRow = member.toRow();
+			const updated = await this.deps.guildRepository.upsertMember(
+				{...previousRow, role_ids: roleIds.size > 0 ? roleIds : null},
+				previousRow,
+			);
+			if (this.deps.userCacheService) {
+				await this.deps.gatewayService.dispatchGuild({
+					guildId,
+					event: 'GUILD_MEMBER_UPDATE',
+					data: await mapGuildMemberToResponse(updated, this.deps.userCacheService, createRequestCache()),
+				});
+			}
+		} catch (error) {
+			Logger.warn({error, guildId: guildId.toString(), userId: userId.toString()}, 'Failed to sync booster role');
+		}
+	}
+
+	/** System-channel announcement + booster role after a slot lands in a guild. */
+	private async afterBoostApplied(guildId: GuildID, userId: UserID, now: Date): Promise<void> {
+		await this.syncBoosterRole(guildId, userId, now);
+		try {
+			await this.deps.announceBoost?.(guildId, userId);
+		} catch (error) {
+			Logger.warn({error, guildId: guildId.toString()}, 'Failed to announce guild boost');
 		}
 	}
 
@@ -411,6 +534,7 @@ export class BoostService {
 			vanity_unlocked_at: transition.sources.includes(VanitySources.BOOST) ? (state.vanity_unlocked_at ?? now) : null,
 			vanity_grace_until: transition.grace_until,
 			vanity_sources: transition.sources.length > 0 ? new Set(transition.sources) : null,
+			booster_role_id: state.booster_role_id ?? null,
 			updated_at: now,
 		};
 		await this.deps.boostRepository.upsertGuildState(nextState);

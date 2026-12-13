@@ -52,6 +52,7 @@ const POLAR_CREATOR_CODE_METADATA_KEY = 'larixy_creator_code';
 // boosts, so no creator metadata (and no discount) rides along.
 const POLAR_BOOST_METADATA_KEY = 'larixy_boost';
 const POLAR_BOOST_GUILD_METADATA_KEY = 'larixy_boost_guild_id';
+const POLAR_BOOST_QUANTITY_METADATA_KEY = 'larixy_boost_quantity';
 
 // The promo product is a one-time purchase that grants this many calendar
 // months of premium from the moment the order is paid.
@@ -148,6 +149,14 @@ function extractMetadataGuildId(data: Record<string, unknown>): GuildID | null {
 	} catch {
 		return null;
 	}
+}
+
+function extractMetadataBoostQuantity(data: Record<string, unknown>): number {
+	const metadata = data.metadata;
+	if (metadata === null || typeof metadata !== 'object') return 1;
+	const raw = readString((metadata as Record<string, unknown>)[POLAR_BOOST_QUANTITY_METADATA_KEY]);
+	const parsed = raw ? Number.parseInt(raw, 10) : 1;
+	return Number.isFinite(parsed) ? Math.max(1, Math.min(10, parsed)) : 1;
 }
 
 function extractExternalCustomerId(data: Record<string, unknown>): UserID | null {
@@ -294,7 +303,8 @@ export class PolarService {
 	 * commission. guildId, when given, is where the boost auto-applies
 	 * once paid (membership and the per-guild cap are re-checked then).
 	 */
-	async createBoostCheckoutSession(user: User, guildId?: GuildID | null): Promise<string> {
+	async createBoostCheckoutSession(user: User, guildId?: GuildID | null, quantity = 1): Promise<string> {
+		const boostQuantity = Math.max(1, Math.min(10, Math.floor(quantity) || 1));
 		const config = await this.requireAvailableConfig();
 		if (!config.boostProductId) {
 			throw new PolarNotAvailableError();
@@ -304,8 +314,23 @@ export class PolarService {
 		assertUserCanPurchase(user);
 		const link = await this.polarRepository.findLinkByUser(user.id);
 		const client = new PolarClient(config.accessToken, config.testMode);
+		// Polar has no quantity for fixed-price products (seats/units need
+		// seat/unit pricing), so a multi-boost purchase is one subscription
+		// at an ad-hoc total price; the quantity rides in metadata and the
+		// webhook mints that many slots for the subscription.
+		let adHocPrice: {amountMinor: number; currency: string} | undefined;
+		if (boostQuantity > 1) {
+			const price = await getCachedPolarPriceSummary({
+				client,
+				cacheService: null,
+				productId: config.boostProductId,
+			});
+			if (!price) throw new PolarNotAvailableError();
+			adHocPrice = {amountMinor: price.amount_minor * boostQuantity, currency: price.currency};
+		}
 		const session: PolarCheckoutSessionResponse = await client.createCheckoutSession({
 			productId: config.boostProductId,
+			adHocPrice,
 			customerId: link?.polar_customer_id ?? undefined,
 			externalCustomerId: user.id.toString(),
 			customerEmail: user.email ?? undefined,
@@ -313,6 +338,7 @@ export class PolarService {
 			metadata: {
 				[POLAR_USER_ID_METADATA_KEY]: user.id.toString(),
 				[POLAR_BOOST_METADATA_KEY]: '1',
+				[POLAR_BOOST_QUANTITY_METADATA_KEY]: String(boostQuantity),
 				...(guildId != null ? {[POLAR_BOOST_GUILD_METADATA_KEY]: guildId.toString()} : {}),
 			},
 			successUrl: `${Config.endpoints.webApp}/premium-callback?status=success`,
@@ -360,12 +386,21 @@ export class PolarService {
 			current_period_end: currentPeriodEnd,
 			updated_at: new Date(),
 		});
-		const synced = await this.boosts.syncExtraSlot({
+		// One subscription may carry several slots (multi-boost purchase):
+		// cancelling it cancels every slot it carries.
+		const owned = await this.boosts.listUserBoosts(user);
+		const quantity = Math.max(
+			1,
+			owned.filter((ownedSlot) => ownedSlot.polar_subscription_id === subscriptionId).length,
+		);
+		const syncedSlots = await this.boosts.syncExtraSlots({
 			userId: user.id,
 			polarSubscriptionId: subscriptionId,
 			status: BoostSlotStatuses.CANCEL_AT_PERIOD_END,
 			currentPeriodEnd,
+			quantity,
 		});
+		const synced = syncedSlots.find((syncedSlot) => syncedSlot.slot_id === slotId) ?? syncedSlots[0];
 		Logger.debug({userId: user.id, subscriptionId, slotId}, 'Polar boost subscription set to cancel at period end');
 		return synced;
 	}
@@ -784,16 +819,17 @@ export class PolarService {
 			);
 			return;
 		}
-		const slot = await this.boosts.syncExtraSlot({
+		const slots = await this.boosts.syncExtraSlots({
 			userId,
 			polarSubscriptionId: subscriptionId,
 			status: action.kind === 'expire' ? BoostSlotStatuses.EXPIRED : action.status,
 			currentPeriodEnd: periodEnd,
 			applyGuildId: extractMetadataGuildId(data),
+			quantity: extractMetadataBoostQuantity(data),
 		});
 		Logger.info(
-			{type: eventType, subscriptionId, userId, slotId: slot.slot_id, slotStatus: slot.status, guildId: slot.guild_id},
-			'Polar boost subscription event applied to boost slot',
+			{type: eventType, subscriptionId, userId, slotCount: slots.length, slotStatus: slots[0]?.status},
+			'Polar boost subscription event applied to boost slots',
 		);
 	}
 
@@ -825,13 +861,17 @@ export class PolarService {
 				updated_at: new Date(),
 			});
 		}
-		await this.boosts.syncExtraSlot({
+		await this.boosts.syncExtraSlots({
 			userId: resolved.userId,
 			polarSubscriptionId: subscriptionId,
 			status: BoostSlotStatuses.EXPIRED,
 			currentPeriodEnd: row?.current_period_end ?? null,
+			quantity: Math.max(
+				extractMetadataBoostQuantity(data),
+				await this.boosts.countSlotsByPolarSubscription(resolved.userId, subscriptionId),
+			),
 		});
-		Logger.info({subscriptionId, userId: resolved.userId}, 'Polar boost refund expired the boost slot');
+		Logger.info({subscriptionId, userId: resolved.userId}, 'Polar boost refund expired the boost slots');
 	}
 
 	/**

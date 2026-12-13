@@ -3,6 +3,8 @@
 import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
 import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
 import * as BoostCommands from '@app/features/boost/commands/BoostCommands';
+import {BoostIcon} from '@app/features/boost/components/BoostIcon';
+import {BoostPurchaseModal} from '@app/features/boost/components/BoostPurchaseModal';
 import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
 import styles from '@app/features/boost/components/UserBoostsSection.module.css';
 import BoostState from '@app/features/boost/state/BoostState';
@@ -20,7 +22,6 @@ import {formatMinorUnitPrice} from '@larixy/number_utils/src/PriceFormatting';
 import type {BoostSlotResponse} from '@larixy/schema/src/domains/premium/BoostSchemas';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
-import {FlameIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import {useCallback, useEffect, useState} from 'react';
@@ -265,7 +266,7 @@ export const UserBoostsSection = observer(function UserBoostsSection(props: {'da
 				<div className={styles.container} data-flx="boost.user-boosts-section.container">
 					{!hasIncluded && (
 						<div className={styles.inviteCard} data-flx="boost.user-boosts-section.premium-invite">
-							<FlameIcon weight="fill" className={styles.inviteIcon} data-flx="boost.user-boosts-section.flame-icon" />
+							<BoostIcon className={styles.inviteIcon} data-flx="boost.user-boosts-section.rocket-icon" />
 							<p className={styles.note}>{i18n._(PREMIUM_INVITE_DESCRIPTOR)}</p>
 						</div>
 					)}
@@ -277,7 +278,7 @@ export const UserBoostsSection = observer(function UserBoostsSection(props: {'da
 						return (
 							<div key={slot.slot_id} className={styles.slotCard} data-flx="boost.user-boosts-section.slot-card">
 								<div className={styles.slotHeader}>
-									<FlameIcon weight="fill" className={styles.slotIcon} data-flx="boost.user-boosts-section.slot-icon" />
+									<BoostIcon className={styles.slotIcon} data-flx="boost.user-boosts-section.slot-icon" />
 									<p className={styles.slotTitle}>
 										{slot.source === 'premium_included' ? i18n._(INCLUDED_DESCRIPTOR) : i18n._(EXTRA_DESCRIPTOR)}
 									</p>
@@ -421,15 +422,14 @@ export const UserBoostsSection = observer(function UserBoostsSection(props: {'da
 							<Button
 								variant="primary"
 								fitContent
-								onClick={() => {
-									// Synchronous call: reserves the checkout tab inside the click.
-									void BoostCommands.startBoostCheckout().catch(() => {
-										ToastCommands.error(i18n._(ACTION_FAILED_DESCRIPTOR));
-									});
-								}}
+								onClick={() =>
+									ModalCommands.push(
+										modal(() => <BoostPurchaseModal data-flx="boost.user-boosts-section.purchase-modal" />),
+									)
+								}
 								data-flx="boost.user-boosts-section.button.buy-boost"
 							>
-								<FlameIcon weight="fill" data-flx="boost.user-boosts-section.button.flame-icon" />
+								<BoostIcon size={20} data-flx="boost.user-boosts-section.button.rocket-icon" />
 								{i18n._(BUY_BOOST_DESCRIPTOR)}
 							</Button>
 							{priceLabel && <span className={styles.price}>{priceLabel}</span>}

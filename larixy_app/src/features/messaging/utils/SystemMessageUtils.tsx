@@ -93,6 +93,10 @@ const YOU_VE_ARRIVED_LET_S_GET_STARTED_DESCRIPTOR = msg({
 	comment:
 		'Randomly selected welcome message that appears as a system message when a user joins a community. Plural placeholder is the new member username. Tone is friendly and warm; keep variety across these strings.',
 });
+const BOOSTED_THE_SERVER_DESCRIPTOR = msg({
+	message: '{username} boosted the server.',
+	comment: 'System message in a channel when a user boosts the server. username is the booster.',
+});
 const PINNED_A_MESSAGE_TO_THIS_CHANNEL_DESCRIPTOR = msg({
 	message: '{username} pinned a message to this channel.',
 	comment: 'System message shown inline in a channel when a user pins a message. username is the actor.',
@@ -202,6 +206,8 @@ export const SystemMessageUtils = {
 				const messageGenerator = messageList[messageIndex];
 				return messageGenerator(username);
 			}
+			case MessageTypes.GUILD_BOOST:
+				return i18n._(BOOSTED_THE_SERVER_DESCRIPTOR, {username});
 			case MessageTypes.CHANNEL_PINNED_MESSAGE:
 				return i18n._(PINNED_A_MESSAGE_TO_THIS_CHANNEL_DESCRIPTOR, {username});
 			case MessageTypes.RECIPIENT_ADD: {

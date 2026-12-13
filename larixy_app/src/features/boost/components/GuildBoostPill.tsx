@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import * as BoostCommands from '@app/features/boost/commands/BoostCommands';
+import {BoostIcon} from '@app/features/boost/components/BoostIcon';
 import styles from '@app/features/boost/components/GuildBoostPill.module.css';
 import {GuildBoostsModal} from '@app/features/boost/components/GuildBoostsModal';
 import BoostState from '@app/features/boost/state/BoostState';
@@ -11,11 +12,15 @@ import {modal} from '@app/features/ui/commands/ModalCommands';
 import {BOOST_VANITY_REQUIRED_COUNT} from '@larixy/constants/src/BoostConstants';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {CaretRightIcon, FlameIcon} from '@phosphor-icons/react';
+import {CaretRightIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import {useEffect} from 'react';
 
+const TITLE_DESCRIPTOR = msg({
+	message: 'Server boosts',
+	comment: 'Section row under the guild banner, styled like the Members row, opening the boosts screen.',
+});
 const GOAL_DESCRIPTOR = msg({
 	message: 'Boost goal · {count}/{goal}',
 	comment: 'Goal pill under the guild banner showing boost progress toward the vanity level.',
@@ -68,8 +73,17 @@ export const GuildBoostPill = observer(function GuildBoostPill({
 				}
 				data-flx="boost.guild-boost-pill.button.open"
 			>
-				<FlameIcon weight="fill" className={styles.icon} data-flx="boost.guild-boost-pill.flame-icon" />
-				<span className={styles.label}>{label}</span>
+				<BoostIcon className={styles.icon} data-flx="boost.guild-boost-pill.rocket-icon" />
+				<span className={styles.texts}>
+					<span className={styles.title}>{i18n._(TITLE_DESCRIPTOR)}</span>
+					<span className={styles.label}>{label}</span>
+					<span className={styles.track} aria-hidden="true">
+						<span
+							className={styles.fill}
+							style={{width: `${Math.min(100, (count / BOOST_VANITY_REQUIRED_COUNT) * 100)}%`}}
+						/>
+					</span>
+				</span>
 				<CaretRightIcon weight="bold" className={styles.caret} data-flx="boost.guild-boost-pill.caret-icon" />
 			</button>
 		</div>

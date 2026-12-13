@@ -20928,7 +20928,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Creates a Polar checkout session for one extra server boost subscription. Each purchase is its own recurring subscription and becomes one boost slot once paid; creator codes do not apply to boosts. The optional guild_id names the guild the boost applies to on payment, when the buyer is a member and under the per-guild cap.",
+				"description": "Creates a Polar checkout session for extra server boosts. Each purchase is its own recurring subscription carrying quantity boost slots (default 1) once paid; creator codes do not apply to boosts. The optional guild_id names the guild the boosts apply to on payment, when the buyer is a member and under the per-guild cap.",
 				"security": [{"sessionToken": []}],
 				"requestBody": {
 					"required": false,
@@ -36442,6 +36442,13 @@
 			"CreateBoostCheckoutRequest": {
 				"type": "object",
 				"properties": {
+					"quantity": {
+						"default": 1,
+						"description": "How many extra boosts to buy in this purchase; one recurring subscription carrying that many boost slots",
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 10
+					},
 					"guild_id": {
 						"description": "Guild to apply the boost to once the purchase completes, when the buyer is a member and under the per-guild cap; omit to leave the boost unapplied",
 						"anyOf": [{"type": "string", "pattern": "^\\d+$"}, {"type": "null"}]

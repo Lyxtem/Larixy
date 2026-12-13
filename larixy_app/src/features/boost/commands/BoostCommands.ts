@@ -51,17 +51,18 @@ export async function cancelBoostSlot(slotId: string): Promise<BoostSlotResponse
 }
 
 /**
- * Starts the Polar checkout for one extra boost. Must be called
+ * Starts the Polar checkout for extra boosts (quantity in one
+ * recurring subscription). Must be called
  * synchronously from the click handler: the checkout tab is reserved
  * inside the click gesture, because opening it after the session
  * request resolves gets popup-blocked. guildId names the guild the
  * boost applies to once paid.
  */
-export async function startBoostCheckout(guildId?: string | null): Promise<void> {
+export async function startBoostCheckout(guildId?: string | null, quantity = 1): Promise<void> {
 	const pendingCheckout = reserveExternalNavigation();
 	try {
 		const response = await http.post<UrlResponse>(Endpoints.BOOST_CHECKOUT, {
-			body: guildId ? {guild_id: guildId} : {},
+			body: {...(guildId ? {guild_id: guildId} : {}), quantity},
 		});
 		await pendingCheckout.open(response.body.url);
 		logger.debug('Boost checkout session created', {guildId: guildId ?? null});

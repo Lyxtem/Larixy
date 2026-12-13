@@ -4,6 +4,7 @@ import {CallMessage} from '@app/features/channel/components/CallMessage';
 import {ChannelFollowAddMessage} from '@app/features/channel/components/ChannelFollowAddMessage';
 import {ChannelIconChangeMessage} from '@app/features/channel/components/ChannelIconChangeMessage';
 import {ChannelNameChangeMessage} from '@app/features/channel/components/ChannelNameChangeMessage';
+import {GuildBoostMessage} from '@app/features/channel/components/GuildBoostMessage';
 import {GuildJoinMessage} from '@app/features/channel/components/GuildJoinMessage';
 import {PinSystemMessage} from '@app/features/channel/components/PinSystemMessage';
 import {RecipientAddMessage} from '@app/features/channel/components/RecipientAddMessage';
@@ -35,6 +36,13 @@ export function getMessageComponent(
 				<GuildJoinMessage
 					message={message}
 					data-flx="messaging.message-component-utils.get-message-component.guild-join-message"
+				/>
+			);
+		case MessageTypes.GUILD_BOOST:
+			return (
+				<GuildBoostMessage
+					message={message}
+					data-flx="messaging.message-component-utils.get-message-component.guild-boost-message"
 				/>
 			);
 		case MessageTypes.CHANNEL_PINNED_MESSAGE:

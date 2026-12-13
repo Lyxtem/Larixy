@@ -70,6 +70,15 @@ export const UserBoostsResponse = z.object({
 });
 
 export const CreateBoostCheckoutRequest = z.object({
+	quantity: z
+		.number()
+		.int()
+		.min(1)
+		.max(10)
+		.default(1)
+		.describe(
+			'How many extra boosts to buy in this purchase; one recurring subscription carrying that many boost slots',
+		),
 	guild_id: z
 		.string()
 		.regex(/^\d+$/)
