@@ -11,6 +11,8 @@ export interface PushPayload {
 	icon?: string;
 	badge?: string;
 	tag?: string;
+	actions?: Array<{action: string; title: string}>;
+	require_interaction?: boolean;
 	data?: Record<string, unknown>;
 	notification?: PushPayload;
 	web_push?: number;
@@ -166,4 +168,21 @@ export const isNotificationClearPayload = (payload: PushPayload): boolean => {
 		payload.notification?.data?.type === 'notification_clear' ||
 		payload.notification?.data?.action === 'clear_channel'
 	);
+};
+export const isCallRingPayload = (payload: PushPayload): boolean =>
+	payload.type === 'call_ring' ||
+	payload.data?.type === 'call_ring' ||
+	payload.notification?.data?.type === 'call_ring';
+export const isCallRingExpired = (payload: PushPayload, nowMs: number): boolean => {
+	const expiresAt = payload.data?.expires_at_ms;
+	const expiresAtMs = typeof expiresAt === 'number' ? expiresAt : Number(expiresAt);
+	return Number.isFinite(expiresAtMs) && expiresAtMs > 0 && expiresAtMs <= nowMs;
+};
+export const resolveCallRingUrl = (payload: PushPayload): string | undefined => {
+	const url = payload.data?.url;
+	if (typeof url === 'string' && url.length > 0) {
+		return url;
+	}
+	const channelId = resolvePushChannelId(payload);
+	return channelId ? `/channels/@me/${channelId}` : undefined;
 };
