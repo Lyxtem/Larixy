@@ -12,11 +12,13 @@ import {Validator} from '@app/api/Validator';
 import {
 	BoostSlotParam,
 	BoostSlotResponse,
+	CreateBoostCheckoutRequest,
 	GuildBoostParam,
 	GuildBoostsResponse,
 	MoveBoostSlotRequest,
 	UserBoostsResponse,
 } from '@larixy/schema/src/domains/premium/BoostSchemas';
+import {UrlResponse} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 
 function mapSlot(slot: BoostSlotRow, now: Date) {
 	return {
@@ -41,7 +43,7 @@ export function BoostController(app: HonoApp) {
 			operationId: 'list_own_boosts',
 			summary: 'List own boost slots',
 			description:
-				'Returns every live boost slot the current user owns, ensuring the Premium-included slot exists while Premium is active. A boost counts toward one guild at a time; 3 boosts unlock a server tag and 7 a vanity URL.',
+				'Returns every live boost slot the current user owns, ensuring the Premium-included slot exists while Premium is active, plus whether extra boosts can be bought and their current price. A boost counts toward one guild at a time; 3 boosts unlock a server tag and 7 a vanity URL.',
 			responseSchema: UserBoostsResponse,
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
@@ -49,8 +51,63 @@ export function BoostController(app: HonoApp) {
 		}),
 		async (ctx) => {
 			const now = new Date();
-			const slots = await ctx.get('boostService').listUserBoosts(ctx.get('user'), now);
-			return ctx.json({boosts: slots.map((slot) => mapSlot(slot, now))});
+			const [slots, offer] = await Promise.all([
+				ctx.get('boostService').listUserBoosts(ctx.get('user'), now),
+				ctx.get('polarService').getBoostOffer(ctx.get('cacheService')),
+			]);
+			return ctx.json({
+				boosts: slots.map((slot) => mapSlot(slot, now)),
+				boost_available: offer.available,
+				boost_price: offer.price,
+			});
+		},
+	);
+
+	app.post(
+		'/users/@me/boosts/polar/checkout',
+		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'create_boost_checkout_session',
+			summary: 'Create extra boost checkout session',
+			description:
+				'Creates a Polar checkout session for one extra server boost subscription. Each purchase is its own recurring subscription and becomes one boost slot once paid; creator codes do not apply to boosts. The optional guild_id names the guild the boost applies to on payment, when the buyer is a member and under the per-guild cap.',
+			responseSchema: UrlResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('json', CreateBoostCheckoutRequest),
+		async (ctx) => {
+			const {guild_id: guildId} = ctx.req.valid('json');
+			const url = await ctx
+				.get('polarService')
+				.createBoostCheckoutSession(ctx.get('user'), guildId == null ? null : createGuildID(BigInt(guildId)));
+			return ctx.json({url});
+		},
+	);
+
+	app.post(
+		'/users/@me/boosts/:slot_id/cancel',
+		RateLimitMiddleware(RateLimitConfigs.POLAR_CANCEL),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'cancel_boost_subscription',
+			summary: 'Cancel an extra boost subscription',
+			description:
+				'Cancels the Polar subscription behind one of the current user extra boost slots at the end of its paid period. The boost keeps counting toward its guild until then. The Premium-included boost cannot be cancelled here; it ends with Premium.',
+			responseSchema: BoostSlotResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('param', BoostSlotParam),
+		async (ctx) => {
+			const {slot_id: slotId} = ctx.req.valid('param');
+			const slot = await ctx.get('polarService').cancelBoostSubscription(ctx.get('user'), slotId);
+			return ctx.json(mapSlot(slot, new Date()));
 		},
 	);
 

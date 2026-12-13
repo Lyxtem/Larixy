@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {PremiumPolarPrice} from '@larixy/schema/src/domains/premium/PremiumSchemas';
 import {z} from 'zod';
 
 export const BoostSlotSourceSchema = z.enum(['premium_included', 'extra_subscription']);
@@ -38,7 +39,25 @@ export type BoostSlotResponse = z.infer<typeof BoostSlotResponse>;
 
 export const UserBoostsResponse = z.object({
 	boosts: z.array(BoostSlotResponse).describe('Every live boost slot the current user owns'),
+	boost_available: z
+		.boolean()
+		.describe('Whether extra boost subscriptions can be bought on this instance through Polar'),
+	boost_price: PremiumPolarPrice.nullable().describe(
+		'Current Polar price of one extra boost subscription, null when boosts are not available or the price could not be loaded',
+	),
 });
+
+export const CreateBoostCheckoutRequest = z.object({
+	guild_id: z
+		.string()
+		.regex(/^\d+$/)
+		.nullish()
+		.describe(
+			'Guild to apply the boost to once the purchase completes, when the buyer is a member and under the per-guild cap; omit to leave the boost unapplied',
+		),
+});
+
+export type CreateBoostCheckoutRequest = z.infer<typeof CreateBoostCheckoutRequest>;
 
 export type UserBoostsResponse = z.infer<typeof UserBoostsResponse>;
 

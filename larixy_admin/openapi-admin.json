@@ -19271,6 +19271,7 @@
 									"promo_product_id": {"nullable": true, "type": "string"},
 									"gift_1_month_product_id": {"nullable": true, "type": "string"},
 									"gift_1_year_product_id": {"nullable": true, "type": "string"},
+									"boost_product_id": {"nullable": true, "type": "string"},
 									"effective_available": {"type": "boolean"}
 								},
 								"required": [
@@ -19283,6 +19284,7 @@
 									"promo_product_id",
 									"gift_1_month_product_id",
 									"gift_1_year_product_id",
+									"boost_product_id",
 									"effective_available"
 								],
 								"additionalProperties": false
@@ -19910,7 +19912,8 @@
 									"yearly_product_id": {"nullable": true, "type": "string", "maxLength": 256},
 									"promo_product_id": {"nullable": true, "type": "string", "maxLength": 256},
 									"gift_1_month_product_id": {"nullable": true, "type": "string", "maxLength": 256},
-									"gift_1_year_product_id": {"nullable": true, "type": "string", "maxLength": 256}
+									"gift_1_year_product_id": {"nullable": true, "type": "string", "maxLength": 256},
+									"boost_product_id": {"nullable": true, "type": "string", "maxLength": 256}
 								}
 							},
 							"connection_providers": {

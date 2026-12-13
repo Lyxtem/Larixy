@@ -1,25 +1,37 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {UserID} from '@app/api/BrandedTypes';
-import {createUserID} from '@app/api/BrandedTypes';
+import type {GuildID, UserID} from '@app/api/BrandedTypes';
+import {createGuildID, createUserID} from '@app/api/BrandedTypes';
+import {BoostRepository} from '@app/api/boost/BoostRepository';
+import {BoostService} from '@app/api/boost/BoostService';
 import {Config} from '@app/api/Config';
 import {CREATOR_DISCOUNT_PERCENT, isDiscountEligible} from '@app/api/creator/CreatorCodeLogic';
 import {CreatorCodeRepository} from '@app/api/creator/CreatorCodeRepository';
 import {CreatorCodeService} from '@app/api/creator/CreatorCodeService';
+import type {BoostSlotRow} from '@app/api/database/types/BoostTypes';
 import type {PolarSubscriptionRow} from '@app/api/database/types/PolarTypes';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {InstanceConfigRepository} from '@app/api/instance/InstanceConfigRepository';
 import {Logger} from '@app/api/Logger';
+import {getSnowflakeService, getWorkerService} from '@app/api/middleware/ServiceRegistry';
+import {getGuildRepository, getInviteRepository} from '@app/api/middleware/ServiceSingletons';
 import {createGiftCodeRow, generateUniqueGiftCode, mapGiftDurationMonthsToFields} from '@app/api/models/GiftCode';
 import type {User} from '@app/api/models/User';
+import {assertUserCanPurchase} from '@app/api/stripe/services/StripeCheckoutService';
 import {bumpGiftInventory} from '@app/api/user/GiftInventory';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {getPremiumPaymentRecoveryGraceMs} from '@app/api/user/UserHelpers';
+import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
+import {BoostSlotStatuses} from '@larixy/constants/src/BoostConstants';
+import {NotFoundError} from '@larixy/errors/src/domains/core/NotFoundError';
 import {PolarNoSubscriptionError} from '@larixy/errors/src/domains/payment/PolarNoSubscriptionError';
 import {PolarNotAvailableError} from '@larixy/errors/src/domains/payment/PolarNotAvailableError';
 import {PolarWebhookSignatureInvalidError} from '@larixy/errors/src/domains/payment/PolarWebhookSignatureInvalidError';
 import {PolarWebhookSignatureMissingError} from '@larixy/errors/src/domains/payment/PolarWebhookSignatureMissingError';
-import type {PolarGiftDuration} from '@larixy/schema/src/domains/premium/PremiumSchemas';
+import {PremiumPurchaseBlockedError} from '@larixy/errors/src/domains/payment/PremiumPurchaseBlockedError';
+import type {PolarGiftDuration, PremiumPolarPrice} from '@larixy/schema/src/domains/premium/PremiumSchemas';
+import type {ICacheService} from '@pkgs/cache/src/ICacheService';
+import {isLivePolarPremiumLink, mapPolarBoostSubscriptionEvent} from './PolarBoostLogic';
 import {
 	type PolarCheckoutSessionResponse,
 	PolarClient,
@@ -27,12 +39,19 @@ import {
 	type PolarSubscriptionResponse,
 } from './PolarClient';
 import {PolarPremiumService} from './PolarPremiumService';
+import {getCachedPolarPriceSummary} from './PolarPriceSummaryCache';
 import type {PolarRepository} from './PolarRepository';
 import {verifyPolarWebhookSignature} from './PolarWebhookSignature';
 
 const POLAR_USER_ID_METADATA_KEY = 'larixy_user_id';
 const POLAR_GIFT_DURATION_METADATA_KEY = 'larixy_gift_duration_months';
 const POLAR_CREATOR_CODE_METADATA_KEY = 'larixy_creator_code';
+// Extra server boosts are their own Polar subscription product. The
+// checkout metadata marks the purchase as a boost and optionally names
+// the guild to apply it to once paid. Creator codes never apply to
+// boosts, so no creator metadata (and no discount) rides along.
+const POLAR_BOOST_METADATA_KEY = 'larixy_boost';
+const POLAR_BOOST_GUILD_METADATA_KEY = 'larixy_boost_guild_id';
 
 // The promo product is a one-time purchase that grants this many calendar
 // months of premium from the moment the order is paid.
@@ -51,6 +70,7 @@ interface PolarProductIds {
 	promoProductId: string | null;
 	gift1MonthProductId: string | null;
 	gift1YearProductId: string | null;
+	boostProductId: string | null;
 }
 
 interface ResolvedPolarConfig extends PolarProductIds {
@@ -114,6 +134,22 @@ function extractMetadataUserId(data: Record<string, unknown>): UserID | null {
 	return parseUserId(readString((metadata as Record<string, unknown>)[POLAR_USER_ID_METADATA_KEY]));
 }
 
+function extractMetadataGuildId(data: Record<string, unknown>): GuildID | null {
+	const metadata = data.metadata;
+	if (metadata === null || typeof metadata !== 'object') {
+		return null;
+	}
+	const raw = readString((metadata as Record<string, unknown>)[POLAR_BOOST_GUILD_METADATA_KEY]);
+	if (!raw || !/^\d+$/.test(raw)) {
+		return null;
+	}
+	try {
+		return createGuildID(BigInt(raw));
+	} catch {
+		return null;
+	}
+}
+
 function extractExternalCustomerId(data: Record<string, unknown>): UserID | null {
 	const direct = parseUserId(readString(data.customer_external_id));
 	if (direct) {
@@ -131,6 +167,7 @@ export type PolarCheckoutPlan = 'monthly' | 'yearly' | 'promo';
 
 export class PolarService {
 	private readonly premiumService: PolarPremiumService;
+	private cachedBoostService: BoostService | null = null;
 	// Discounts already widened to the full product set in this process,
 	// so repeat checkouts skip the Polar PATCH.
 	private readonly widenedDiscountIds = new Set<string>();
@@ -141,8 +178,24 @@ export class PolarService {
 		private instanceConfigRepository: InstanceConfigRepository,
 		private polarRepository: PolarRepository,
 		private creatorCodeService: CreatorCodeService = new CreatorCodeService(new CreatorCodeRepository()),
+		private boostService?: BoostService,
 	) {
 		this.premiumService = new PolarPremiumService(userRepository, gatewayService);
+	}
+
+	private get boosts(): BoostService {
+		this.cachedBoostService ??=
+			this.boostService ??
+			new BoostService({
+				boostRepository: new BoostRepository(),
+				guildRepository: getGuildRepository(),
+				inviteRepository: getInviteRepository(),
+				gatewayService: this.gatewayService,
+				userRepository: this.userRepository,
+				generateSlotId: async () => (await getSnowflakeService().generate()).toString(),
+				workerService: getWorkerService(),
+			});
+		return this.cachedBoostService;
 	}
 
 	async createCheckoutSession(user: User, plan?: PolarCheckoutPlan, creatorCode?: string): Promise<string> {
@@ -171,6 +224,14 @@ export class PolarService {
 			throw new PolarNotAvailableError();
 		}
 		const link = await this.polarRepository.findLinkByUser(user.id);
+		// With Polar's "allow multiple subscriptions" on (needed so one
+		// customer can hold Premium plus boost subscriptions), Polar no
+		// longer stops a second Premium subscription, so this checkout
+		// refuses while a live Premium link exists. Premium from a gift
+		// code or lifetime has no live link and never blocks buying.
+		if (isLivePolarPremiumLink(link, new Date())) {
+			throw new PremiumPurchaseBlockedError('existing_subscription', {provider: 'polar'});
+		}
 		const client = new PolarClient(config.accessToken, config.testMode);
 		const {codeRow, discountId} = await this.resolveCreatorDiscount(user, client, config, plan, creatorCode);
 		const session: PolarCheckoutSessionResponse = await client.createCheckoutSession({
@@ -221,6 +282,113 @@ export class PolarService {
 			discountId,
 		});
 		return session.url;
+	}
+
+	/**
+	 * Creates a checkout session for one extra server boost: its own
+	 * recurring Polar subscription (US$2.99/month), separate from the
+	 * Premium subscription of the same customer. Each purchase is one
+	 * subscription and therefore one boost slot, created by the webhook.
+	 * Creator codes do not apply to boosts: no discount is attached and
+	 * no creator metadata rides along, so the paid order records no
+	 * commission. guildId, when given, is where the boost auto-applies
+	 * once paid (membership and the per-guild cap are re-checked then).
+	 */
+	async createBoostCheckoutSession(user: User, guildId?: GuildID | null): Promise<string> {
+		const config = await this.requireAvailableConfig();
+		if (!config.boostProductId) {
+			throw new PolarNotAvailableError();
+		}
+		// Same purchase gate as Premium checkout: verified email (and no
+		// purchase-disabled flag) before any money moves.
+		assertUserCanPurchase(user);
+		const link = await this.polarRepository.findLinkByUser(user.id);
+		const client = new PolarClient(config.accessToken, config.testMode);
+		const session: PolarCheckoutSessionResponse = await client.createCheckoutSession({
+			productId: config.boostProductId,
+			customerId: link?.polar_customer_id ?? undefined,
+			externalCustomerId: user.id.toString(),
+			customerEmail: user.email ?? undefined,
+			customerName: user.globalName ?? user.username,
+			metadata: {
+				[POLAR_USER_ID_METADATA_KEY]: user.id.toString(),
+				[POLAR_BOOST_METADATA_KEY]: '1',
+				...(guildId != null ? {[POLAR_BOOST_GUILD_METADATA_KEY]: guildId.toString()} : {}),
+			},
+			successUrl: `${Config.endpoints.webApp}/premium-callback?status=success`,
+		});
+		return session.url;
+	}
+
+	/**
+	 * Cancels one extra boost subscription at the end of its paid
+	 * period. The slot keeps counting until then; the webhook (or the
+	 * hourly sweep) expires it when the period ends. Only the owner's
+	 * own extra slots can be cancelled this way: the Premium-included
+	 * slot ends with Premium, not here.
+	 */
+	async cancelBoostSubscription(user: User, slotId: string): Promise<BoostSlotRow> {
+		const slot = await this.boosts.getOwnedSlot(user.id, slotId);
+		const subscriptionId = slot?.polar_subscription_id;
+		if (!slot || !subscriptionId) {
+			throw new NotFoundError({
+				code: APIErrorCodes.BAD_REQUEST,
+				message: 'Boost slot not found',
+				data: {reason: 'boost_slot_not_found'},
+			});
+		}
+		if (slot.status === BoostSlotStatuses.EXPIRED) {
+			throw new NotFoundError({
+				code: APIErrorCodes.BAD_REQUEST,
+				message: 'This boost has already expired',
+				data: {reason: 'boost_slot_expired'},
+			});
+		}
+		const config = await this.requireAvailableConfig();
+		const client = new PolarClient(config.accessToken, config.testMode);
+		const updated: PolarSubscriptionResponse = await client.updateSubscription(subscriptionId, {
+			cancel_at_period_end: true,
+		});
+		const currentPeriodEnd = readDate(updated.current_period_end) ?? slot.current_period_end;
+		const existingRow = await this.polarRepository.findBoostSubscription(subscriptionId);
+		await this.polarRepository.upsertBoostSubscription({
+			polar_subscription_id: subscriptionId,
+			user_id: user.id,
+			polar_customer_id: extractCustomerId(updated) ?? existingRow?.polar_customer_id ?? '',
+			status: updated.status,
+			cancel_at_period_end: true,
+			current_period_end: currentPeriodEnd,
+			updated_at: new Date(),
+		});
+		const synced = await this.boosts.syncExtraSlot({
+			userId: user.id,
+			polarSubscriptionId: subscriptionId,
+			status: BoostSlotStatuses.CANCEL_AT_PERIOD_END,
+			currentPeriodEnd,
+		});
+		Logger.debug({userId: user.id, subscriptionId, slotId}, 'Polar boost subscription set to cancel at period end');
+		return synced;
+	}
+
+	/**
+	 * Whether extra boosts can be bought on this instance, and the
+	 * current Polar price for display. Best-effort like the Premium
+	 * prices: a Polar outage reports a null price, never a failed read.
+	 */
+	async getBoostOffer(
+		cacheService: ICacheService | null,
+	): Promise<{available: boolean; price: PremiumPolarPrice | null}> {
+		const effective = await this.instanceConfigRepository.getEffectivePolarConfig();
+		if (!effective.boost_available || !effective.boost_product_id || !effective.access_token) {
+			return {available: false, price: null};
+		}
+		const client = new PolarClient(effective.access_token, effective.test_mode);
+		const price = await getCachedPolarPriceSummary({
+			client,
+			cacheService,
+			productId: effective.boost_product_id,
+		});
+		return {available: true, price};
 	}
 
 	/**
@@ -373,6 +541,7 @@ export class PolarService {
 			promoProductId: effective.promo_product_id,
 			gift1MonthProductId: effective.gift_1_month_product_id,
 			gift1YearProductId: effective.gift_1_year_product_id,
+			boostProductId: effective.boost_product_id,
 		});
 		await this.polarRepository.recordProcessedEvent(params.webhookId, event.type);
 	}
@@ -388,6 +557,9 @@ export class PolarService {
 				if (orderId) {
 					await this.creatorCodeService.reverseCommissionForOrder(orderId);
 				}
+				// A refunded boost order ends the boost immediately, unlike
+				// a normal cancellation which runs to the period end.
+				await this.expireBoostForRefund(data, products);
 			} else {
 				Logger.info(
 					{subscriptionId: readString(data.subscription_id), orderId: readString(data.id)},
@@ -398,6 +570,16 @@ export class PolarService {
 		}
 		if (!event.type.startsWith('subscription.')) {
 			Logger.info({type: event.type}, 'Polar webhook event ignored');
+			return;
+		}
+
+		// Extra boost subscriptions are additional subscriptions of the
+		// same customer, distinguished only by product id. They branch
+		// off before the premium mapping below, and their handler never
+		// writes the Premium link row (upsertLink would overwrite the
+		// Premium subscription id with a boost one).
+		if (this.isBoostProduct(readString(data.product_id), products)) {
+			await this.handleBoostSubscriptionEvent(event.type, data);
 			return;
 		}
 
@@ -530,6 +712,157 @@ export class PolarService {
 				break;
 			}
 		}
+	}
+
+	/**
+	 * Whether a product id is the configured extra-boost product. A
+	 * boost product id accidentally set to a Premium product id never
+	 * steals Premium events: the Premium mapping wins.
+	 */
+	private isBoostProduct(productId: string | null, products: PolarProductIds): boolean {
+		return (
+			productId !== null &&
+			products.boostProductId !== null &&
+			productId === products.boostProductId &&
+			productId !== products.monthlyProductId &&
+			productId !== products.yearlyProductId
+		);
+	}
+
+	/**
+	 * Applies one Polar boost subscription event to its boost slot and
+	 * billing row. The slot id is deterministic per subscription, so
+	 * redeliveries and repeated events update the same slot. The
+	 * Premium link row is never written here, except seeding the Polar
+	 * customer id when the account has none yet (a boost-only buyer
+	 * still needs the billing portal); the Premium subscription fields
+	 * are left exactly as they were.
+	 */
+	private async handleBoostSubscriptionEvent(eventType: string, data: Record<string, unknown>): Promise<void> {
+		const subscriptionId = readString(data.id);
+		if (!subscriptionId) {
+			Logger.info({type: eventType}, 'Polar boost subscription event had no subscription id');
+			return;
+		}
+		const resolved = await this.resolveBoostUser(data, subscriptionId);
+		if (!resolved) {
+			Logger.info(
+				{type: eventType, subscriptionId, customerId: extractCustomerId(data)},
+				'Polar boost subscription event could not be linked to a user',
+			);
+			return;
+		}
+		const {userId, link} = resolved;
+		const customerId = extractCustomerId(data);
+		const periodEnd = readDate(data.current_period_end);
+		const cancelAtPeriodEnd = data.cancel_at_period_end === true;
+		const status = readString(data.status);
+		const existingRow = await this.polarRepository.findBoostSubscription(subscriptionId);
+		await this.polarRepository.upsertBoostSubscription({
+			polar_subscription_id: subscriptionId,
+			user_id: userId,
+			polar_customer_id: customerId ?? existingRow?.polar_customer_id ?? link?.polar_customer_id ?? '',
+			status: status ?? existingRow?.status ?? null,
+			cancel_at_period_end: cancelAtPeriodEnd,
+			current_period_end: periodEnd ?? existingRow?.current_period_end ?? null,
+			updated_at: new Date(),
+		});
+		if (customerId && !link?.polar_customer_id) {
+			await this.polarRepository.upsertLink(userId, {polar_customer_id: customerId});
+		}
+		const action = mapPolarBoostSubscriptionEvent({
+			eventType,
+			status,
+			cancelAtPeriodEnd,
+			currentPeriodEnd: periodEnd,
+			now: new Date(),
+		});
+		if (action.kind === 'ignore') {
+			Logger.info(
+				{type: eventType, subscriptionId, status},
+				'Polar boost subscription event recorded without slot change',
+			);
+			return;
+		}
+		const slot = await this.boosts.syncExtraSlot({
+			userId,
+			polarSubscriptionId: subscriptionId,
+			status: action.kind === 'expire' ? BoostSlotStatuses.EXPIRED : action.status,
+			currentPeriodEnd: periodEnd,
+			applyGuildId: extractMetadataGuildId(data),
+		});
+		Logger.info(
+			{type: eventType, subscriptionId, userId, slotId: slot.slot_id, slotStatus: slot.status, guildId: slot.guild_id},
+			'Polar boost subscription event applied to boost slot',
+		);
+	}
+
+	/**
+	 * Expires the boost slot behind a refunded order, immediately. The
+	 * subscription id identifies the slot; a refund payload without one
+	 * (or for a non-boost product) leaves slots untouched and the
+	 * subscription.canceled/revoked that follows a refund still ends it.
+	 */
+	private async expireBoostForRefund(data: Record<string, unknown>, products: PolarProductIds): Promise<void> {
+		const subscriptionId = readString(data.subscription_id);
+		if (!subscriptionId) {
+			return;
+		}
+		const row = await this.polarRepository.findBoostSubscription(subscriptionId);
+		if (!row && !this.isBoostProduct(readString(data.product_id), products)) {
+			return;
+		}
+		const resolved = row ? {userId: row.user_id} : await this.resolveBoostUser(data, subscriptionId);
+		if (!resolved) {
+			Logger.info({subscriptionId}, 'Polar boost refund could not be linked to a user');
+			return;
+		}
+		if (row) {
+			await this.polarRepository.upsertBoostSubscription({
+				...row,
+				status: 'canceled',
+				cancel_at_period_end: false,
+				updated_at: new Date(),
+			});
+		}
+		await this.boosts.syncExtraSlot({
+			userId: resolved.userId,
+			polarSubscriptionId: subscriptionId,
+			status: BoostSlotStatuses.EXPIRED,
+			currentPeriodEnd: row?.current_period_end ?? null,
+		});
+		Logger.info({subscriptionId, userId: resolved.userId}, 'Polar boost refund expired the boost slot');
+	}
+
+	/**
+	 * Resolves the owner of a boost subscription payload: checkout
+	 * metadata, the customer's external id, the stored boost row, then
+	 * the Premium link stored for the customer. Also returns the
+	 * Premium link (when any) so the handler can seed the customer id
+	 * without ever overwriting Premium subscription fields.
+	 */
+	private async resolveBoostUser(
+		data: Record<string, unknown>,
+		subscriptionId: string,
+	): Promise<{userId: UserID; link: PolarSubscriptionRow | null} | null> {
+		let userId: UserID | null = extractMetadataUserId(data) ?? extractExternalCustomerId(data);
+		if (!userId) {
+			const row = await this.polarRepository.findBoostSubscription(subscriptionId);
+			userId = row?.user_id ?? null;
+		}
+		const customerId = extractCustomerId(data);
+		let link: PolarSubscriptionRow | null = null;
+		if (!userId && customerId) {
+			link = await this.polarRepository.findLinkByCustomerId(customerId);
+			userId = link?.user_id ?? null;
+		}
+		if (!userId) {
+			return null;
+		}
+		if (!link) {
+			link = await this.polarRepository.findLinkByUser(userId);
+		}
+		return {userId, link};
 	}
 
 	/**
@@ -751,7 +1084,8 @@ export class PolarService {
 			(!effective.monthly_product_id &&
 				!effective.yearly_product_id &&
 				!effective.gift_1_month_product_id &&
-				!effective.gift_1_year_product_id)
+				!effective.gift_1_year_product_id &&
+				!effective.boost_product_id)
 		) {
 			throw new PolarNotAvailableError();
 		}
@@ -763,6 +1097,7 @@ export class PolarService {
 			promoProductId: effective.promo_product_id,
 			gift1MonthProductId: effective.gift_1_month_product_id,
 			gift1YearProductId: effective.gift_1_year_product_id,
+			boostProductId: effective.boost_product_id,
 			testMode: effective.test_mode,
 		};
 	}

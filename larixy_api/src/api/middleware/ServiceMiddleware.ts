@@ -1047,6 +1047,8 @@ class RequestServices implements RequestScopedServices {
 			this.gatewayService,
 			getInstanceConfigRepository(),
 			new PolarRepository(),
+			undefined,
+			this.boostService,
 		);
 		return this.cachedPolarService;
 	}

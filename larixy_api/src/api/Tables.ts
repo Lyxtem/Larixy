@@ -317,10 +317,14 @@ import {
 	type VisionarySlotRow,
 } from '@app/api/database/types/PaymentTypes';
 import {
+	POLAR_BOOST_SUBSCRIPTION_BY_USER_COLUMNS,
+	POLAR_BOOST_SUBSCRIPTION_COLUMNS,
 	POLAR_SUBSCRIPTION_BY_CUSTOMER_COLUMNS,
 	POLAR_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
 	POLAR_SUBSCRIPTION_COLUMNS,
 	POLAR_WEBHOOK_EVENT_COLUMNS,
+	type PolarBoostSubscriptionByUserRow,
+	type PolarBoostSubscriptionRow,
 	type PolarSubscriptionByCustomerRow,
 	type PolarSubscriptionBySubscriptionRow,
 	type PolarSubscriptionRow,
@@ -1062,6 +1066,23 @@ export const PolarSubscriptionsBySubscription = defineTable<
 	name: 'polar_subscriptions_by_subscription',
 	columns: POLAR_SUBSCRIPTION_BY_SUBSCRIPTION_COLUMNS,
 	primaryKey: ['polar_subscription_id'],
+});
+
+export const PolarBoostSubscriptions = defineTable<PolarBoostSubscriptionRow, 'polar_subscription_id'>({
+	name: 'polar_boost_subscriptions',
+	columns: POLAR_BOOST_SUBSCRIPTION_COLUMNS,
+	primaryKey: ['polar_subscription_id'],
+});
+
+export const PolarBoostSubscriptionsByUser = defineTable<
+	PolarBoostSubscriptionByUserRow,
+	'user_id' | 'polar_subscription_id',
+	'user_id'
+>({
+	name: 'polar_boost_subscriptions_by_user',
+	columns: POLAR_BOOST_SUBSCRIPTION_BY_USER_COLUMNS,
+	primaryKey: ['user_id', 'polar_subscription_id'],
+	partitionKey: ['user_id'],
 });
 
 export const PolarWebhookEvents = defineTable<PolarWebhookEventRow, 'event_id'>({
