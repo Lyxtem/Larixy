@@ -25,10 +25,13 @@ import {
 	getBadgeCount,
 	getPushNotificationClientState,
 	type InstanceManifestSources,
+	isCallRingExpired,
+	isCallRingPayload,
 	isNotificationClearPayload,
 	isPushNotificationReadThrough,
 	matchesPushChannelNotification,
 	normalizePushPayload,
+	resolveCallRingUrl,
 	resolvePushChannelId,
 	resolvePushMessageId,
 	resolvePushNotificationTag,
@@ -375,6 +378,44 @@ self.addEventListener('push', (event: PushEvent) => {
 				await log('warn', 'push ignored in native desktop service worker', {badgeCount});
 				return;
 			}
+			if (isCallRingPayload(payload)) {
+				if (isCallRingExpired(payload, Date.now())) {
+					await log('info', 'push call ring dropped past its ring window', {tag});
+					return;
+				}
+				const ringTitle = await resolvePushTitle(payload, instanceManifestSources);
+				const ringUrl = resolveCallRingUrl(payload);
+				const ringOptions: NotificationOptions & {
+					renotify?: boolean;
+					requireInteraction?: boolean;
+					actions?: Array<{action: string; title: string}>;
+					vibrate?: Array<number>;
+				} = {
+					body: payload.body ?? '',
+					icon: payload.icon ?? undefined,
+					tag: tag ?? (resolvePushChannelId(payload) ? `call:${resolvePushChannelId(payload)}` : undefined),
+					renotify: true,
+					requireInteraction: true,
+					vibrate: [300, 150, 300, 150, 300],
+					actions: payload.actions?.length
+						? payload.actions
+						: [
+								{action: 'answer', title: 'Contestar'},
+								{action: 'decline', title: 'Rechazar'},
+							],
+					data: {...(payload.data ?? {}), ...(ringUrl ? {url: ringUrl} : {})},
+				};
+				await log('info', 'push call ring received', {title: ringTitle, tag: ringOptions.tag});
+				try {
+					await self.registration.showNotification(ringTitle, ringOptions);
+				} catch (error) {
+					await log('error', 'push call ring: showNotification failed, showing fallback', {
+						error: describeError(error),
+					});
+					await self.registration.showNotification(ringTitle, {body: payload.body ?? '', tag: ringOptions.tag});
+				}
+				return;
+			}
 			const title = await resolvePushTitle(payload, instanceManifestSources);
 			const body = payload.body ?? '';
 			let clientState = getPushNotificationClientState([]);
@@ -431,6 +472,10 @@ self.addEventListener('push', (event: PushEvent) => {
 
 self.addEventListener('notificationclick', (event: NotificationEvent) => {
 	event.notification.close();
+	if (event.action === 'decline') {
+		event.waitUntil(log('info', 'notificationclick: call declined', {tag: event.notification.tag}));
+		return;
+	}
 	const targetUrl = resolveTargetUrl(event.notification.data?.url as string | undefined);
 	const targetUserId = event.notification.data?.target_user_id as string | undefined;
 	event.waitUntil(

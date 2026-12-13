@@ -67,11 +67,10 @@ impl Audience {
     }
 
     fn rings(subscription: &Subscription) -> bool {
-        match subscription.platform() {
-            Some(Platform::IosApnsVoip) => true,
-            Some(Platform::AndroidFcm) => subscription.is_web_push_registration(),
-            _ => false,
-        }
+        matches!(
+            subscription.platform(),
+            Some(Platform::WebPush | Platform::AndroidFcm | Platform::IosApnsVoip)
+        )
     }
 }
 

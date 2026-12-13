@@ -37,6 +37,7 @@ const IDENTITY_DATA_KEYS: [&str; 6] = [
 ];
 const NOTIF_TYPE_KEY: &str = "notif_type_id";
 const FORUM_THREAD_CREATED_NOTIF_TYPE: u64 = 9;
+const FCM_CALLS_CHANNEL_ID: &str = "larixy_calls";
 const FCM_DEFAULT_CHANNEL_ID: &str = "larixy_default_push";
 const FCM_FORUM_THREAD_CREATED_CHANNEL_ID: &str = "larixy_forum_thread_created";
 const MINIMAL_DATA_KEYS: [&str; 11] = [
@@ -171,6 +172,14 @@ pub fn web_push_clear(job: &ClearJob, badge_count: u32) -> Value {
 }
 
 pub fn web_push_call_ring(job: &RingJob) -> Value {
+    let tag = format!("call:{}", job.channel_id);
+    let url = format!("/channels/@me/{}", job.channel_id);
+    let title = match job.caller_name.as_deref().filter(|name| !name.is_empty()) {
+        Some(caller) => format!("Llamada entrante de {caller}"),
+        None => "Llamada entrante".to_owned(),
+    };
+    let body = "Toca para contestar";
+    let icon = job.caller_avatar_url.as_deref();
     let mut data = json!({
         "type": RING_TYPE,
         "channel_id": job.channel_id,
@@ -178,13 +187,36 @@ pub fn web_push_call_ring(job: &RingJob) -> Value {
         "target_user_id": job.user_id,
         "started_at_ms": job.started_at_ms,
         "expires_at_ms": job.expires_at_ms,
+        "notification_tag": tag,
+        "url": url,
     });
     put_caller(&mut data, job);
-    json!({
+    let actions = json!([
+        {"action": "answer", "title": "Contestar"},
+        {"action": "decline", "title": "Rechazar"},
+    ]);
+    let mut notification = json!({
+        "title": title,
+        "body": body,
+        "tag": tag,
+        "navigate": url,
+        "require_interaction": true,
+        "actions": actions,
+        "data": data,
+    });
+    insert_present(&mut notification, "icon", icon);
+    let mut envelope = json!({
         "web_push": WEB_PUSH_MARKER,
         "type": RING_TYPE,
+        "title": title,
+        "body": body,
+        "tag": tag,
+        "actions": actions,
         "data": data,
-    })
+        "notification": notification,
+    });
+    insert_present(&mut envelope, "icon", icon);
+    envelope
 }
 
 fn put_caller(data: &mut Value, job: &RingJob) {
@@ -207,7 +239,54 @@ pub fn fcm_message(device_token: &str, envelope: &Value) -> Value {
     if is_clear(envelope) {
         return fcm_clear_message(device_token, envelope);
     }
+    if matches!(record_kind(envelope), RecordKind::Ring) {
+        return fcm_ring_message(device_token, envelope);
+    }
     fcm_notification_message(device_token, envelope)
+}
+
+fn fcm_ring_message(device_token: &str, envelope: &Value) -> Value {
+    let notification = envelope.get("notification");
+    let title = sanitized_text(fcm_text(notification, envelope, "title", "Llamada entrante"));
+    let body = sanitized_text(fcm_text(notification, envelope, "body", ""));
+    let channel_id = envelope
+        .get("data")
+        .and_then(|data| field(data, "channel_id"))
+        .unwrap_or_default();
+    let tag = format!("call:{channel_id}");
+    let expires_at_ms = envelope
+        .get("data")
+        .and_then(|data| data.get("expires_at_ms"))
+        .and_then(Value::as_i64)
+        .unwrap_or_default();
+    let ttl_seconds = (expires_at_ms / 1000 - unix_seconds()).clamp(0, 120);
+    let mut data = stringified_data(envelope.get("data"));
+    data.insert("type".to_owned(), RING_TYPE.into());
+    data.insert("title".to_owned(), title.as_str().into());
+    data.insert("body".to_owned(), body.as_str().into());
+    data.insert("tag".to_owned(), tag.as_str().into());
+    json!({
+        "message": {
+            "token": device_token,
+            "notification": {"title": title, "body": body},
+            "data": data,
+            "android": {
+                "priority": "HIGH",
+                "ttl": format!("{ttl_seconds}s"),
+                "collapse_key": tag,
+                "notification": {
+                    "channel_id": FCM_CALLS_CHANNEL_ID,
+                    "tag": tag,
+                    "click_action": FCM_CLICK_ACTION,
+                    "notification_priority": "PRIORITY_MAX",
+                    "visibility": "PUBLIC",
+                    "default_sound": true,
+                    "default_vibrate_timings": true,
+                },
+            },
+            "fcm_options": {"analytics_label": RING_TYPE},
+        },
+    })
 }
 
 fn fcm_clear_message(device_token: &str, envelope: &Value) -> Value {
@@ -351,12 +430,23 @@ pub fn apns_payload(envelope: &Value) -> Value {
 
 pub fn apns_delivery_headers(envelope: &Value) -> Vec<(String, String)> {
     let clear = is_clear(envelope);
-    let expiration = unix_seconds()
-        + if clear {
-            APNS_BACKGROUND_EXPIRATION_SECONDS
-        } else {
-            APNS_ALERT_EXPIRATION_SECONDS
-        };
+    let ring_expiration = matches!(record_kind(envelope), RecordKind::Ring)
+        .then(|| {
+            envelope
+                .get("data")
+                .and_then(|data| data.get("expires_at_ms"))
+                .and_then(Value::as_i64)
+                .map(|expires_at_ms| expires_at_ms / 1000)
+        })
+        .flatten();
+    let expiration = ring_expiration.unwrap_or_else(|| {
+        unix_seconds()
+            + if clear {
+                APNS_BACKGROUND_EXPIRATION_SECONDS
+            } else {
+                APNS_ALERT_EXPIRATION_SECONDS
+            }
+    });
     let mut headers = vec![
         (
             "apns-push-type".to_owned(),
@@ -507,6 +597,7 @@ pub fn fit(envelope: &Value, budget: usize) -> (Vec<u8>, Option<PayloadShrink>) 
 fn fit_ring(envelope: &Value, budget: usize) -> (Vec<u8>, Option<PayloadShrink>) {
     let mut working = envelope.clone();
     drop_keys(&mut working, &RING_AVATAR_KEYS);
+    drop_keys(&mut working, &["icon"]);
     let serialized = serialize(&working);
     if serialized.len() <= budget {
         return (serialized, Some(PayloadShrink::Icons));
@@ -720,6 +811,53 @@ mod tests {
             message["message"]["android"]["notification"]["click_action"],
             json!("LARIXY_MESSAGE")
         );
+    }
+
+    fn ring_job() -> RingJob {
+        RingJob {
+            v: 1,
+            user_id: USER_ID.to_owned(),
+            channel_id: CHANNEL_ID.to_owned(),
+            message_id: MESSAGE_ID.to_owned(),
+            started_at_ms: 0,
+            expires_at_ms: (unix_seconds() + 30) * 1000,
+            caller_id: Some("555".to_owned()),
+            caller_name: Some("Elias".to_owned()),
+            caller_avatar_url: None,
+        }
+    }
+
+    #[test]
+    fn the_ring_envelope_carries_title_tag_and_actions() {
+        let envelope = web_push_call_ring(&ring_job());
+        assert_eq!(envelope["title"], json!("Llamada entrante de Elias"));
+        assert_eq!(envelope["tag"], json!(format!("call:{CHANNEL_ID}")));
+        assert_eq!(envelope["data"]["type"], json!("call_ring"));
+        assert_eq!(
+            envelope["notification"]["actions"][0]["action"],
+            json!("answer")
+        );
+        assert_eq!(envelope["notification"]["require_interaction"], json!(true));
+    }
+
+    #[test]
+    fn the_fcm_ring_uses_the_calls_channel_and_a_short_ttl() {
+        let message = fcm_message("device-token", &web_push_call_ring(&ring_job()));
+        let android = &message["message"]["android"];
+        assert_eq!(android["priority"], json!("HIGH"));
+        assert_eq!(android["collapse_key"], json!(format!("call:{CHANNEL_ID}")));
+        assert_eq!(
+            android["notification"]["channel_id"],
+            json!("larixy_calls")
+        );
+        let ttl = android["ttl"].as_str().expect("ttl is a string");
+        let seconds: i64 = ttl
+            .strip_suffix('s')
+            .expect("ttl ends in s")
+            .parse()
+            .expect("ttl is numeric");
+        assert!((0..=30).contains(&seconds), "ttl was {ttl}");
+        assert_eq!(message["message"]["data"]["type"], json!("call_ring"));
     }
 
     #[test]
