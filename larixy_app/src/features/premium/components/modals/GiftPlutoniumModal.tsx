@@ -69,7 +69,7 @@ const POPULAR_DESCRIPTOR = msg({
 });
 const GIFT_BENEFITS: ReadonlyArray<MessageDescriptor> = [
 	msg({
-		message: 'Larger file uploads, up to 1.5 GB',
+		message: 'Larger file uploads, up to 500 MB',
 		comment: 'Premium benefit listed on the gift cards in the gift purchase dialog.',
 	}),
 	msg({

@@ -376,7 +376,9 @@ export class PremiumStateService {
 		const polar = await this.instanceConfigRepository.getEffectivePolarConfig();
 		const monthly = polar.available && polar.monthly_product_id !== null;
 		const yearly = polar.available && polar.yearly_product_id !== null;
-		const promo = polar.available && polar.promo_product_id !== null;
+		// The launch promo is disabled: never advertise it, even while
+		// its Polar product stays configured for webhook recognition.
+		const promo = false;
 		const gift1Month = polar.gifts_available && polar.gift_1_month_product_id !== null;
 		const gift1Year = polar.gifts_available && polar.gift_1_year_product_id !== null;
 		const client =
