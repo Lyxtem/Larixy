@@ -623,6 +623,12 @@
     "nullable": true
   },
   {
+    "key": "integrations.polar.boost_product_id",
+    "type": "string",
+    "help": "Polar boost product ID",
+    "nullable": true
+  },
+  {
     "key": "integrations.polar.enabled",
     "type": "boolean",
     "help": "Polar enabled",
