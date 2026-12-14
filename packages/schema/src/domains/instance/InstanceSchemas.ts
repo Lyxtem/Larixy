@@ -595,3 +595,41 @@ export const InstanceAccountIdentityResponse = z.object({
 });
 
 export type InstanceAccountIdentityResponse = z.infer<typeof InstanceAccountIdentityResponse>;
+
+export const InstanceStatsResponse = z.object({
+	users: z.number().int().nonnegative().describe('Registered human accounts on this instance'),
+	guilds: z.number().int().nonnegative().describe('Communities (guilds) on this instance'),
+	generated_at: z.string().describe('When these totals were counted, as an ISO 8601 timestamp'),
+});
+
+export type InstanceStatsResponse = z.infer<typeof InstanceStatsResponse>;
+
+export const InstanceStatsHistoryQuery = z.object({
+	range: z
+		.enum(['day', 'month', 'year', 'all'])
+		.optional()
+		.describe(
+			'How much history to return: day is the last 7 days, month the last 30 days, year the last 365 days, all everything since the instance began. Points are always aggregated by day',
+		),
+});
+
+export type InstanceStatsHistoryQuery = z.infer<typeof InstanceStatsHistoryQuery>;
+
+export const InstanceStatsHistoryPointSchema = z.object({
+	date: z.string().describe('UTC day of this point, as YYYY-MM-DD'),
+	users: z.number().int().nonnegative().describe('Registered human accounts at the end of this day'),
+	guilds: z.number().int().nonnegative().describe('Communities (guilds) at the end of this day'),
+	reconstructed: z
+		.boolean()
+		.describe('True when this day was rebuilt from account and community creation times instead of counted live'),
+});
+
+export type InstanceStatsHistoryPoint = z.infer<typeof InstanceStatsHistoryPointSchema>;
+
+export const InstanceStatsHistoryResponse = z.object({
+	range: z.enum(['day', 'month', 'year', 'all']).describe('The range that was returned'),
+	granularity: z.literal('day').describe('Points are aggregated by UTC day'),
+	points: z.array(InstanceStatsHistoryPointSchema).describe('Daily totals, oldest first'),
+});
+
+export type InstanceStatsHistoryResponse = z.infer<typeof InstanceStatsHistoryResponse>;

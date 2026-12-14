@@ -2571,6 +2571,7 @@ type InstanceConfigResponse struct {
 		} `json:"gif"`
 		Polar struct {
 			AccessTokenSet      bool    `json:"access_token_set"`
+			BoostProductId      *string `json:"boost_product_id"`
 			EffectiveAvailable  bool    `json:"effective_available"`
 			Enabled             bool    `json:"enabled"`
 			Gift1MonthProductId *string `json:"gift_1_month_product_id"`
@@ -2826,6 +2827,7 @@ type InstanceConfigUpdateRequest struct {
 		} `json:"gif,omitempty"`
 		Polar *struct {
 			AccessToken         *string `json:"access_token,omitempty"`
+			BoostProductId      *string `json:"boost_product_id,omitempty"`
 			Enabled             *bool   `json:"enabled,omitempty"`
 			Gift1MonthProductId *string `json:"gift_1_month_product_id,omitempty"`
 			Gift1YearProductId  *string `json:"gift_1_year_product_id,omitempty"`

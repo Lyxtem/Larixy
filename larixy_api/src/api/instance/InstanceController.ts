@@ -14,6 +14,7 @@ import {
 } from '@app/api/instance/DiscoveryValidators';
 import {customBadgeImageUrl} from '@app/api/instance/InstanceAssetReferences';
 import type {BuiltInBadgeImages} from '@app/api/instance/InstanceConfigRepository';
+import {getInstanceStatsService} from '@app/api/instance/InstanceStatsService';
 import {assertSetupToken} from '@app/api/instance/SetupToken';
 import {getStatusPageDetector} from '@app/api/instance/StatusPageDetector';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
@@ -39,11 +40,13 @@ import {
 	TagStyles,
 } from '@larixy/constants/src/AccountIdentityConstants';
 import {resolveEffectiveVerificationBasis, resolveIdentifierFirst} from '@larixy/constants/src/AccountTierRules';
+import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {API_CODE_VERSION} from '@larixy/constants/src/AppConstants';
 import {BUILT_IN_GUILD_BADGE_KINDS, type HideableBuiltInBadgeKind} from '@larixy/constants/src/BadgeConstants';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
 import {AccountIdentityLockedError} from '@larixy/errors/src/domains/auth/AccountIdentityLockedError';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
+import {NotFoundError} from '@larixy/errors/src/domains/core/NotFoundError';
 import {buildDiscoveryResponse, type DiscoveryStaticInput} from '@larixy/instance_bootstrap/src/BuildDiscovery';
 import type {InstanceAppPublic} from '@larixy/instance_bootstrap/src/Types';
 import type {AccountsConfig, AuthConfig} from '@larixy/schema/src/domains/admin/AccountsConfigSchemas';
@@ -61,6 +64,9 @@ import {
 	type InstanceBuiltInGuildBadgeImages,
 	type InstanceHiddenBuiltInGuildBadges,
 	InstanceSetupTokenCheckRequest,
+	InstanceStatsHistoryQuery,
+	InstanceStatsHistoryResponse,
+	InstanceStatsResponse,
 	WellKnownLarixyResponse,
 } from '@larixy/schema/src/domains/instance/InstanceSchemas';
 import type {Hono} from 'hono';
@@ -374,6 +380,58 @@ export function InstanceController(app: Hono<HonoEnv>) {
 				return ctx.body(null, 304);
 			}
 			return ctx.json(response);
+		},
+	);
+	app.get(
+		'/.well-known/larixy-stats',
+		RateLimitMiddleware(RateLimitConfigs.INSTANCE_STATS),
+		OpenAPI({
+			operationId: 'get_well_known_larixy_stats',
+			summary: 'Get public instance statistics',
+			responseSchema: InstanceStatsResponse,
+			statusCode: 200,
+			security: [],
+			tags: ['Instance'],
+			description:
+				'Returns how many registered human accounts and communities this instance has. Only available when the operator has turned public statistics on; otherwise it answers 404 like an unknown route. Totals are counted at most once an hour and cached for five minutes.',
+		}),
+		async (ctx) => {
+			if (!Config.publicStats?.enabled) {
+				throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
+			}
+			ctx.header('Access-Control-Allow-Origin', '*');
+			ctx.header('Cache-Control', 'public, max-age=300');
+			const stats = await getInstanceStatsService().getCurrentStats();
+			return ctx.json({
+				users: stats.users,
+				guilds: stats.guilds,
+				generated_at: stats.generatedAt.toISOString(),
+			});
+		},
+	);
+	app.get(
+		'/.well-known/larixy-stats/history',
+		RateLimitMiddleware(RateLimitConfigs.INSTANCE_STATS),
+		Validator('query', InstanceStatsHistoryQuery),
+		OpenAPI({
+			operationId: 'get_well_known_larixy_stats_history',
+			summary: 'Get public instance statistics history',
+			responseSchema: InstanceStatsHistoryResponse,
+			statusCode: 200,
+			security: [],
+			tags: ['Instance'],
+			description:
+				'Returns daily user and community totals for the requested range: day is the last 7 days, month the last 30 days, year the last 365 days and all everything since the instance began. Points are always aggregated by UTC day, and days rebuilt from creation times are marked reconstructed. Only available when the operator has turned public statistics on; otherwise it answers 404 like an unknown route.',
+		}),
+		async (ctx) => {
+			if (!Config.publicStats?.enabled) {
+				throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
+			}
+			ctx.header('Access-Control-Allow-Origin', '*');
+			ctx.header('Cache-Control', 'public, max-age=300');
+			const range = ctx.req.valid('query').range ?? 'month';
+			const points = await getInstanceStatsService().getHistory(range);
+			return ctx.json({range, granularity: 'day' as const, points});
 		},
 	);
 	app.get(

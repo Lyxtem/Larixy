@@ -1311,6 +1311,10 @@ Whether community discovery is on. Use `true` or `false`. With `false`, discover
 
 How many members a community needs before it can be listed in discovery. When it's empty, Larixy uses `1`. With rexctl, use `rexctl config set LARIXY_DISCOVERY_MIN_MEMBER_COUNT`.
 
+### `LARIXY_PUBLIC_STATS_ENABLED`
+
+Whether the instance publishes its user and community totals at `/.well-known/larixy-stats` and their daily history at `/.well-known/larixy-stats/history`. Use `true` or `false`. Anyone can read them without signing in, so turn this on only if you want the size of your instance to be public. When it's empty, Larixy uses `false`. With rexctl, use `rexctl config set LARIXY_PUBLIC_STATS_ENABLED`.
+
 ### `LARIXY_DELETION_GRACE_PERIOD_HOURS`
 
 How many hours a deleted account can still be recovered before Larixy removes it. When it's empty, Larixy uses `336`, which is 14 days. With rexctl, use `rexctl config set LARIXY_DELETION_GRACE_PERIOD_HOURS`.
@@ -1446,6 +1450,14 @@ The size of the Postgres connection pool for key-value data in each api and work
 ### `LARIXY_KV_POSTGRES_MAX_BYTES`
 
 How many bytes the key-value tables may use when `LARIXY_KV_MODE` is `postgres`. Above it, writes of key-value data fail until the cleanup that runs every five minutes brings the tables under it again, like Valkey does at its memory limit. rexctl sizes this. With rexctl, use `rexctl config set LARIXY_KV_POSTGRES_MAX_BYTES`.
+
+### `LARIXY_KV_POOL_SIZE`
+
+How many Valkey connections each api and worker process opens for key-value commands when `LARIXY_KV_MODE` is `standalone` or `cluster`, at least 1. Each process also opens one connection for scans and transactions, and one for each subscription. When it's empty, the API uses `4`. With rexctl, use `rexctl config set LARIXY_KV_POOL_SIZE`.
+
+### `LARIXY_KV_COMMAND_TIMEOUT_MS`
+
+How many milliseconds the API waits for Valkey to reply to a key-value command before the command fails, at least 1. Scans and transactions wait up to 5000 milliseconds. When it's empty, the API uses `1000`. With rexctl, use `rexctl config set LARIXY_KV_COMMAND_TIMEOUT_MS`.
 
 ### `LARIXY_MALLOC_ARENA_MAX`
 

@@ -86,7 +86,7 @@ jobs:
         run: go test -count=1 ./...
 
       - name: command and environment references are current
-        run: scripts/check-references.sh
+        run: bash scripts/check-references.sh
 
   build:
     runs-on: ubuntu-24.04

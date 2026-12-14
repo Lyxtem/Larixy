@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estadísticas — Larixy</title>
+  <meta name="description" content="Cuántas personas y servidores forman parte de Larixy, y cómo crece la comunidad día a día.">
+  <link rel="canonical" href="https://larixy.xyz/stats">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Larixy">
+  <meta property="og:title" content="Estadísticas — Larixy">
+  <meta property="og:description" content="Cuántas personas y servidores forman parte de Larixy, y cómo crece la comunidad día a día.">
+  <meta property="og:url" content="https://larixy.xyz/stats">
+  <meta property="og:image" content="https://larixy.xyz/landing-assets/favicon.png">
+  <meta name="twitter:card" content="summary">
+  <!-- Mismo patrón de assets que el resto de la landing: /landing-assets/*
+       se sirve desde extra/landing/assets/ en el host (ver README.md). -->
+  <link rel="icon" type="image/png" href="/landing-assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #0a0a0c;
+      --panel-2: #101014;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #ffffff;
+      --muted: #a1a1aa;
+      --faint: #63636b;
+      --accent: #6b7cff;
+      --accent-soft: rgba(107, 124, 255, 0.16);
+      --good: #34d399;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+    html { scrollbar-color: #2a2a30 #000; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    ::selection { background: rgba(107, 124, 255, 0.45); color: #fff; }
+    a { color: inherit; }
+    .glow {
+      position: fixed; top: -260px; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 520px; pointer-events: none; z-index: 0;
+      background: radial-gradient(ellipse, rgba(88, 101, 242, 0.14), transparent 70%);
+    }
+    header, main, footer { position: relative; z-index: 1; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 1080px; width: 100%; margin: 0 auto; padding: 22px 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand img { width: 38px; height: auto; display: block; }
+    .brand span {
+      font-family: "Space Grotesk", sans-serif; font-weight: 800;
+      font-size: 24px; letter-spacing: -0.02em;
+    }
+    nav { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 600; }
+    nav a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+    nav a:hover { color: #fff; }
+    nav a.cta {
+      color: #000; background: #fff; padding: 10px 20px; border-radius: 999px;
+      transition: background 0.15s, transform 0.15s;
+    }
+    nav a.cta:hover { background: #e4e4e7; transform: translateY(-1px); }
+    main {
+      flex: 1; width: 100%; max-width: 1080px; margin: 0 auto;
+      padding: 24px 24px 72px; text-align: center;
+      animation: page-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    }
+    @keyframes page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .nox { width: clamp(110px, 18vw, 168px); height: auto; margin: 18px auto 6px; display: block; }
+    h1 {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: clamp(20px, 3.4vw, 28px); letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted); margin: 10px 0 0;
+    }
+    .big-number {
+      font-family: "Space Grotesk", sans-serif; font-weight: 800;
+      font-size: clamp(76px, 17vw, 176px); line-height: 1.02;
+      letter-spacing: -0.03em; color: #fff; margin: 4px 0 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .big-label { color: var(--muted); font-size: clamp(15px, 2.4vw, 18px); margin: 2px 0 0; }
+    .secondary { margin-top: 30px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .stat-chip {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px 26px; min-width: 190px;
+    }
+    .stat-chip .value {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums;
+    }
+    .stat-chip .label { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .updated {
+      margin-top: 22px; color: var(--faint); font-size: 13.5px;
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 999px; background: var(--good);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45); animation: pulse 2.2s ease-out infinite;
+    }
+    .dot.stale { background: var(--warn); animation: none; box-shadow: none; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .chart-card {
+      margin: 44px auto 0; max-width: 920px; text-align: left;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px 22px 14px;
+    }
+    .chart-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 6px;
+    }
+    .chart-title { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 17px; }
+    .chart-delta { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+    .chart-delta b { color: var(--good); font-weight: 700; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    .segmented {
+      display: inline-flex; background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 999px; padding: 3px;
+    }
+    .segmented button {
+      appearance: none; border: 0; background: transparent; color: var(--muted);
+      font: inherit; font-size: 13.5px; font-weight: 600;
+      padding: 7px 16px; border-radius: 999px; cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+    .segmented button:hover { color: #fff; }
+    .segmented button[aria-pressed="true"] { background: #fff; color: #000; }
+    .segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .chart-wrap { position: relative; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; }
+    .tooltip {
+      position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.12s;
+      background: #17171c; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 13px; white-space: nowrap;
+      transform: translate(-50%, calc(-100% - 14px)); z-index: 2;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .tooltip .t-date { color: var(--muted); font-size: 12px; }
+    .tooltip .t-value { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 16px; }
+    .chart-empty {
+      display: none; color: var(--muted); text-align: center;
+      padding: 56px 20px; font-size: 15px; line-height: 1.55;
+    }
+    .chart-empty.on { display: block; }
+    .note { color: var(--faint); font-size: 12.5px; margin: 14px 4px 4px; line-height: 1.55; }
+    footer {
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 13px;
+    }
+    .footer-inner {
+      max-width: 1080px; margin: 0 auto; padding: 26px 24px;
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    footer a { color: var(--muted); text-decoration: none; margin-left: 20px; }
+    footer a:hover { color: #fff; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    @media (max-width: 560px) {
+      nav a:not(.cta) { display: none; }
+      .chart-card { padding: 18px 14px 10px; }
+      .segmented button { padding: 7px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      main, .dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header>
+    <a class="brand" href="/">
+      <img src="/landing-assets/logo-transparent.svg" alt="Larixy">
+      <span>Larixy</span>
+    </a>
+    <nav>
+      <a href="/">Inicio</a>
+      <a href="/partner">Partner</a>
+      <a href="/verified">Verificados</a>
+      <a class="cta" href="/app">Abrir Larixy</a>
+    </nav>
+  </header>
+
+  <main>
+    <img class="nox" src="/landing-assets/logo-transparent.svg" alt="Nox, la mascota de Larixy">
+    <h1>Usuarios en Larixy</h1>
+    <p class="big-number" id="usersNumber" aria-live="polite">—</p>
+    <p class="big-label">personas ya tienen su cuenta</p>
+
+    <div class="secondary">
+      <div class="stat-chip">
+        <div class="value" id="guildsNumber">—</div>
+        <div class="label">servidores creados</div>
+      </div>
+    </div>
+
+    <p class="updated">
+      <span class="dot" id="statusDot" aria-hidden="true"></span>
+      <span id="updatedText">Cargando estadísticas…</span>
+    </p>
+
+    <section class="chart-card" aria-labelledby="chartTitle">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title" id="chartTitle">Crecimiento</div>
+          <div class="chart-delta" id="chartDelta"></div>
+        </div>
+        <div class="controls">
+          <div class="segmented" role="group" aria-label="Métrica">
+            <button type="button" data-metric="users" aria-pressed="true">Usuarios</button>
+            <button type="button" data-metric="guilds" aria-pressed="false">Servidores</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Periodo">
+            <button type="button" data-range="day" aria-pressed="false" title="Últimos 7 días, un punto por día">Día</button>
+            <button type="button" data-range="month" aria-pressed="true" title="Últimos 30 días, un punto por día">Mes</button>
+            <button type="button" data-range="year" aria-pressed="false" title="Último año, un punto por día">Año</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <svg id="chart" viewBox="0 0 860 340" role="img"
+             aria-label="Gráfica del crecimiento de Larixy en el periodo elegido"></svg>
+        <div class="tooltip" id="tooltip" aria-hidden="true"></div>
+        <div class="chart-empty" id="chartEmpty"></div>
+      </div>
+      <p class="note">El historial se agrega por día: cada punto es el total al cierre de ese día.
+        Solo se publican totales de usuarios y servidores, nada de actividad en tiempo real.</p>
+      <p class="sr-only" id="chartSummary"></p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>© 2026 Larixy. Todos los derechos reservados.</span>
+      <span>
+        <a href="/">Inicio</a><a href="/app">Abrir Larixy</a><a href="/terms">Términos</a><a href="/privacy">Privacidad</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    'use strict';
+
+    /*
+      Contrato con el backend (ver stats-count-plan.md y README.md de esta carpeta):
+        GET /.well-known/larixy-stats
+          -> { "users": 1234, "guilds": 56, "generated_at": "2026-12-13T22:30:00Z" }
+        GET /.well-known/larixy-stats/history?range=day|month|year
+          -> { "range": "month", "generated_at": "...",
+               "points": [ { "date": "2026-11-14", "users": 900, "guilds": 40 }, ... ] }
+      Puntos agregados por día, en orden ascendente:
+        day = últimos 7 días, month = últimos 30 días, year = últimos 365 días.
+      La normalización de abajo también acepta un array pelado o la clave
+      "history", y puntos con "t"/"timestamp" en vez de "date", por si el
+      backend cierra otra forma equivalente.
+    */
+    var STATS_URL = '/.well-known/larixy-stats';
+    var HISTORY_URL = '/.well-known/larixy-stats/history';
+    var REFRESH_MS = 60000;
+    var REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var state = {
+      range: 'month',
+      metric: 'users',
+      stats: null,          // {users, guilds, generatedAt: Date|null}
+      history: {},          // range -> [{date: Date, users, guilds}]
+      shownUsers: null,     // último valor pintado, para animar el cambio
+      shownGuilds: null,
+      lastOkAt: null,
+      loadingRange: null
+    };
+
+    var els = {
+      users: document.getElementById('usersNumber'),
+      guilds: document.getElementById('guildsNumber'),
+      updated: document.getElementById('updatedText'),
+      dot: document.getElementById('statusDot'),
+      chart: document.getElementById('chart'),
+      chartWrap: document.getElementById('chartWrap'),
+      chartEmpty: document.getElementById('chartEmpty'),
+      chartDelta: document.getElementById('chartDelta'),
+      chartSummary: document.getElementById('chartSummary'),
+      tooltip: document.getElementById('tooltip')
+    };
+
+    var fmt = new Intl.NumberFormat('es');
+    var fmtDate = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' });
+    var fmtDateShort = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
+
+    function toNumber(v) {
+      var n = typeof v === 'string' ? Number(v) : v;
+      return typeof n === 'number' && isFinite(n) && n >= 0 ? Math.round(n) : null;
+    }
+
+    function parseDate(v) {
+      if (v == null) return null;
+      var d = typeof v === 'number' ? new Date(v < 1e12 ? v * 1000 : v) : new Date(v);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function normalizeStats(json) {
+      if (!json || typeof json !== 'object') return null;
+      var users = toNumber(json.users);
+      var guilds = toNumber(json.guilds);
+      if (users == null && guilds == null) return null;
+      return {
+        users: users,
+        guilds: guilds,
+        generatedAt: parseDate(json.generated_at || json.generatedAt)
+      };
+    }
+
+    function normalizeHistory(json) {
+      var raw = Array.isArray(json) ? json
+        : (json && (json.points || json.history || json.data)) || [];
+      if (!Array.isArray(raw)) return [];
+      var byDay = {};
+      raw.forEach(function (p) {
+        if (!p || typeof p !== 'object') return;
+        var date = parseDate(p.date != null ? p.date : (p.t != null ? p.t : p.timestamp));
+        var users = toNumber(p.users != null ? p.users : p.count);
+        var guilds = toNumber(p.guilds);
+        if (!date || (users == null && guilds == null)) return;
+        // Un punto por día: si el backend mandara más, gana el último del día.
+        var key = date.toISOString().slice(0, 10);
+        byDay[key] = { date: date, users: users, guilds: guilds };
+      });
+      return Object.keys(byDay).sort().map(function (k) { return byDay[k]; });
+    }
+
+    function fetchJson(url) {
+      var controller = 'AbortController' in window ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
+      return fetch(url, {
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-cache',
+        signal: controller ? controller.signal : undefined
+      }).then(function (res) {
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }, function (err) {
+        if (timer) clearTimeout(timer);
+        throw err;
+      });
+    }
+
+
+    // ---------- Pintado de números ----------
+    function animateNumber(el, from, to) {
+      if (to == null) { el.textContent = '—'; return; }
+      if (REDUCED_MOTION || from == null || from === to) {
+        el.textContent = fmt.format(to);
+        return;
+      }
+      var start = null, duration = from === 0 ? 1400 : 700;
+      function step(ts) {
+        if (!start) start = ts;
+        var t = Math.min(1, (ts - start) / duration);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmt.format(Math.round(from + (to - from) * eased));
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function renderStats() {
+      if (!state.stats) return;
+      animateNumber(els.users, state.shownUsers == null ? 0 : state.shownUsers, state.stats.users);
+      animateNumber(els.guilds, state.shownGuilds == null ? 0 : state.shownGuilds, state.stats.guilds);
+      state.shownUsers = state.stats.users;
+      state.shownGuilds = state.stats.guilds;
+      renderUpdated();
+    }
+
+    function relativeText(date) {
+      var secs = Math.round((Date.now() - date.getTime()) / 1000);
+      if (secs < 45) return 'ahora mismo';
+      if (secs < 90) return 'hace 1 minuto';
+      if (secs < 3600) return 'hace ' + Math.round(secs / 60) + ' minutos';
+      if (secs < 5400) return 'hace 1 hora';
+      if (secs < 86400) return 'hace ' + Math.round(secs / 3600) + ' horas';
+      if (secs < 172800) return 'hace 1 día';
+      return 'hace ' + Math.round(secs / 86400) + ' días';
+    }
+
+    function renderUpdated(failed) {
+      if (state.stats && state.stats.generatedAt) {
+        els.updated.textContent = 'Actualizado ' + relativeText(state.stats.generatedAt) +
+          (failed ? ' · no se pudo refrescar, reintentando…' : '');
+        els.dot.classList.toggle('stale', !!failed);
+      } else if (state.stats) {
+        els.updated.textContent = failed
+          ? 'No se pudo refrescar, reintentando…'
+          : 'Actualizado ahora mismo';
+        els.dot.classList.toggle('stale', !!failed);
+      } else {
+        els.updated.textContent = 'Las estadísticas aún no están disponibles.';
+        els.dot.classList.add('stale');
+      }
+    }
+
+    // ---------- Curva SVG (vanilla, sin librerías) ----------
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    function svgEl(name, attrs) {
+      var el = document.createElementNS(SVG_NS, name);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    }
+
+    function smoothPath(pts) {
+      // Catmull-Rom -> Bézier, para una curva suave sin pasarse de los datos.
+      if (pts.length < 3) {
+        return 'M' + pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' L');
+      }
+      var d = 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1];
+        var p3 = pts[Math.min(pts.length - 1, i + 2)];
+        var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+        var c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+        d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' +
+             c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' +
+             p2.x.toFixed(1) + ',' + p2.y.toFixed(1);
+      }
+      return d;
+    }
+
+    var chartGeom = null; // para el tooltip
+
+    function renderChart() {
+      var points = (state.history[state.range] || []).filter(function (p) {
+        return p[state.metric] != null;
+      });
+      var metricLabel = state.metric === 'users' ? 'usuarios' : 'servidores';
+      els.tooltip.style.opacity = '0';
+      chartGeom = null;
+
+      if (!points.length) {
+        els.chart.innerHTML = '';
+        els.chart.style.display = 'none';
+        els.chartEmpty.textContent = state.loadingRange === state.range
+          ? 'Cargando el historial…'
+          : 'Todavía no hay historial para este periodo. La curva empezará a dibujarse en cuanto haya datos por día.';
+        els.chartEmpty.classList.add('on');
+        els.chartDelta.textContent = '';
+        els.chartSummary.textContent = '';
+        return;
+      }
+      els.chart.style.display = '';
+      els.chartEmpty.classList.remove('on');
+
+      var W = 860, H = 340, padL = 58, padR = 18, padT = 18, padB = 38;
+      var iw = W - padL - padR, ih = H - padT - padB;
+      var values = points.map(function (p) { return p[state.metric]; });
+      var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+      // Aire arriba y abajo; si la serie es plana, se centra.
+      var span = max - min;
+      var lo = span === 0 ? Math.max(0, min - 1) : Math.max(0, min - span * 0.18);
+      var hi = span === 0 ? max + 1 : max + span * 0.12;
+      var t0 = points[0].date.getTime(), t1 = points[points.length - 1].date.getTime();
+      if (t1 === t0) { t0 -= 43200000; t1 += 43200000; }
+
+      function x(date) { return padL + (date.getTime() - t0) / (t1 - t0) * iw; }
+      function y(v) { return padT + (hi - v) / (hi - lo) * ih; }
+
+      var pts = points.map(function (p) {
+        return { x: x(p.date), y: y(p[state.metric]), date: p.date, value: p[state.metric] };
+      });
+      chartGeom = { pts: pts, W: W, H: H, padT: padT, padB: padB };
+
+      var svg = els.chart;
+      svg.innerHTML = '';
+      var defs = svgEl('defs', {});
+      var grad = svgEl('linearGradient', { id: 'areaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+      grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#6b7cff', 'stop-opacity': '0.32' }));
+      grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#6b7cff', 'stop-opacity': '0' }));
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+
+      // Rejilla horizontal + etiquetas del eje Y (4 líneas).
+      for (var g = 0; g <= 3; g++) {
+        var gv = lo + (hi - lo) * g / 3;
+        var gy = y(gv);
+        svg.appendChild(svgEl('line', {
+          x1: padL, x2: W - padR, y1: gy, y2: gy,
+          stroke: 'rgba(255,255,255,0.07)', 'stroke-width': '1'
+        }));
+        var label = svgEl('text', {
+          x: padL - 10, y: gy + 4, 'text-anchor': 'end',
+          fill: '#63636b', 'font-size': '12', 'font-family': 'inherit'
+        });
+        label.textContent = fmt.format(Math.round(gv));
+        svg.appendChild(label);
+      }
+
+      // Etiquetas del eje X: hasta 5 fechas repartidas.
+      var ticks = Math.min(5, pts.length);
+      var seen = {};
+      for (var i = 0; i < ticks; i++) {
+        var idx = Math.round(i * (pts.length - 1) / Math.max(1, ticks - 1));
+        if (seen[idx]) continue;
+        seen[idx] = true;
+        var anchor = idx === 0 ? 'start' : (idx === pts.length - 1 ? 'end' : 'middle');
+        var xl = svgEl('text', {
+          x: pts[idx].x, y: H - 12, 'text-anchor': anchor,
+          fill: '#63636b', 'font-size': '12', 'font-family': 'inherit'
+        });
+        xl.textContent = state.range === 'year'
+          ? new Intl.DateTimeFormat('es', { month: 'short', year: '2-digit' }).format(pts[idx].date)
+          : fmtDateShort.format(pts[idx].date);
+        svg.appendChild(xl);
+      }
+
+      if (pts.length > 1) {
+        var line = smoothPath(pts);
+        var area = line + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + (H - padB) +
+                   ' L' + pts[0].x.toFixed(1) + ',' + (H - padB) + ' Z';
+        svg.appendChild(svgEl('path', { d: area, fill: 'url(#areaGrad)', stroke: 'none' }));
+        svg.appendChild(svgEl('path', {
+          d: line, fill: 'none', stroke: '#6b7cff', 'stroke-width': '2.5',
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+        }));
+      }
+
+      // Punto final destacado + capa de hover.
+      var last = pts[pts.length - 1];
+      svg.appendChild(svgEl('circle', {
+        cx: last.x, cy: last.y, r: '9', fill: 'rgba(107,124,255,0.25)'
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx: last.x, cy: last.y, r: '4.5', fill: '#fff', stroke: '#6b7cff', 'stroke-width': '2.5'
+      }));
+      var hoverLine = svgEl('line', {
+        y1: padT, y2: H - padB, stroke: 'rgba(255,255,255,0.25)',
+        'stroke-width': '1', 'stroke-dasharray': '3 4', opacity: '0'
+      });
+      hoverLine.id = 'hoverLine';
+      svg.appendChild(hoverLine);
+      var hoverDot = svgEl('circle', {
+        r: '5', fill: '#fff', stroke: '#6b7cff', 'stroke-width': '2.5', opacity: '0'
+      });
+      hoverDot.id = 'hoverDot';
+      svg.appendChild(hoverDot);
+
+      // Delta del periodo.
+      var first = values[0], lastVal = values[values.length - 1];
+      var diff = lastVal - first;
+      var rangeLabel = { day: 'en los últimos 7 días', month: 'en el último mes', year: 'en el último año' }[state.range];
+      if (points.length > 1) {
+        var pct = first > 0 ? ' (' + (diff >= 0 ? '+' : '') + (diff / first * 100).toFixed(1).replace('.', ',') + ' %)' : '';
+        els.chartDelta.innerHTML = '';
+        var b = document.createElement('b');
+        b.textContent = (diff >= 0 ? '+' : '') + fmt.format(diff) + ' ' + metricLabel;
+        if (diff < 0) b.style.color = '#f87171';
+        els.chartDelta.appendChild(b);
+        els.chartDelta.appendChild(document.createTextNode(pct + ' ' + rangeLabel));
+      } else {
+        els.chartDelta.textContent = 'Primer día con datos: ' + fmt.format(lastVal) + ' ' + metricLabel + '.';
+      }
+      els.chartSummary.textContent =
+        'De ' + fmt.format(first) + ' ' + metricLabel + ' el ' + fmtDate.format(points[0].date) +
+        ' a ' + fmt.format(lastVal) + ' el ' + fmtDate.format(points[points.length - 1].date) + '.';
+      svg.setAttribute('aria-label',
+        'Gráfica de ' + metricLabel + ' ' + rangeLabel + '. ' + els.chartSummary.textContent);
+    }
+
+    // Tooltip: punto más cercano al puntero.
+    els.chartWrap.addEventListener('pointermove', function (ev) {
+      if (!chartGeom) return;
+      var rect = els.chart.getBoundingClientRect();
+      if (!rect.width) return;
+      var sx = (ev.clientX - rect.left) / rect.width * chartGeom.W;
+      var best = null, bestDist = Infinity;
+      chartGeom.pts.forEach(function (p) {
+        var dist = Math.abs(p.x - sx);
+        if (dist < bestDist) { bestDist = dist; best = p; }
+      });
+      if (!best) return;
+      var hoverLine = document.getElementById('hoverLine');
+      var hoverDot = document.getElementById('hoverDot');
+      if (hoverLine) {
+        hoverLine.setAttribute('x1', best.x); hoverLine.setAttribute('x2', best.x);
+        hoverLine.setAttribute('opacity', '1');
+      }
+      if (hoverDot) {
+        hoverDot.setAttribute('cx', best.x); hoverDot.setAttribute('cy', best.y);
+        hoverDot.setAttribute('opacity', '1');
+      }
+      var metricLabel = state.metric === 'users' ? 'usuarios' : 'servidores';
+      els.tooltip.innerHTML = '';
+      var td = document.createElement('div');
+      td.className = 't-date'; td.textContent = fmtDate.format(best.date);
+      var tv = document.createElement('div');
+      tv.className = 't-value'; tv.textContent = fmt.format(best.value) + ' ' + metricLabel;
+      els.tooltip.appendChild(td); els.tooltip.appendChild(tv);
+      els.tooltip.style.left = (best.x / chartGeom.W * rect.width) + 'px';
+      els.tooltip.style.top = (best.y / chartGeom.H * rect.height) + 'px';
+      els.tooltip.style.opacity = '1';
+    });
+    els.chartWrap.addEventListener('pointerleave', function () {
+      els.tooltip.style.opacity = '0';
+      var hoverLine = document.getElementById('hoverLine');
+      var hoverDot = document.getElementById('hoverDot');
+      if (hoverLine) hoverLine.setAttribute('opacity', '0');
+      if (hoverDot) hoverDot.setAttribute('opacity', '0');
+    });
+
+    // ---------- Carga y refresco ----------
+    function loadStats() {
+      return fetchJson(STATS_URL).then(function (json) {
+        var stats = normalizeStats(json);
+        if (!stats) throw new Error('Respuesta sin cifras');
+        state.stats = stats;
+        state.lastOkAt = Date.now();
+        renderStats();
+      });
+    }
+
+    function loadHistory(range) {
+      state.loadingRange = range;
+      if (range === state.range && !state.history[range]) renderChart();
+      return fetchJson(HISTORY_URL + '?range=' + encodeURIComponent(range))
+        .then(function (json) {
+          state.history[range] = normalizeHistory(json);
+        })
+        .then(function () {
+          if (state.loadingRange === range) state.loadingRange = null;
+          if (range === state.range) renderChart();
+        }, function (err) {
+          if (state.loadingRange === range) state.loadingRange = null;
+          if (range === state.range) renderChart();
+          throw err;
+        });
+    }
+
+    function refresh() {
+      var jobs = [loadStats(), loadHistory(state.range)];
+      Promise.allSettled(jobs).then(function (results) {
+        var failed = results.some(function (r) { return r.status === 'rejected'; });
+        renderUpdated(failed);
+      });
+    }
+
+    function bindSegmented(attr, apply) {
+      document.querySelectorAll('[data-' + attr + ']').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-' + attr + ']').forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          apply(btn.getAttribute('data-' + attr));
+        });
+      });
+    }
+
+    bindSegmented('range', function (range) {
+      state.range = range;
+      if (state.history[range]) renderChart();
+      else loadHistory(range).catch(function () { /* renderChart ya muestra el vacío */ });
+    });
+    bindSegmented('metric', function (metric) {
+      state.metric = metric;
+      renderChart();
+    });
+
+    renderChart();
+    refresh();
+    setInterval(function () { if (!document.hidden) refresh(); }, REFRESH_MS);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && state.lastOkAt && Date.now() - state.lastOkAt > REFRESH_MS) refresh();
+    });
+    // «Actualizado hace X» se recalcula sin pedir datos nuevos.
+    setInterval(function () { if (state.stats) renderUpdated(false); }, 15000);
+  </script>
+</body>
+</html>

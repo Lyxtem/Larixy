@@ -648,6 +648,9 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 			enabled: master.discovery.enabled,
 			minMemberCount: master.discovery.min_member_count,
 		},
+		publicStats: {
+			enabled: master.public_stats?.enabled ?? false,
+		},
 		partnerProgram: {
 			enabled: master.partner_program?.enabled ?? true,
 			minMemberCount: master.partner_program?.min_member_count ?? 100,
