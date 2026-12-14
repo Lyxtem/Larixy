@@ -85,6 +85,7 @@ import sendBillingEmail from '@app/api/worker/tasks/SendBillingEmail';
 import sendOperatorPassWithdrawalReceipt from '@app/api/worker/tasks/SendOperatorPassWithdrawalReceipt';
 import {sendSystemDm} from '@app/api/worker/tasks/SendSystemDm';
 import snapshotApplicationGuildCounts from '@app/api/worker/tasks/SnapshotApplicationGuildCounts';
+import snapshotInstanceStats from '@app/api/worker/tasks/SnapshotInstanceStats';
 import sweepFilesystemStorage from '@app/api/worker/tasks/SweepFilesystemStorage';
 import sweepVoiceParticipants from '@app/api/worker/tasks/SweepVoiceParticipants';
 import syncCrosspostCopies from '@app/api/worker/tasks/SyncCrosspostCopies';
@@ -172,6 +173,7 @@ export const workerTasks: Record<WorkerTaskName, WorkerTaskHandler> = {
 	processPremiumGiftCampaignSweep,
 	processPremiumGiftCampaignUser,
 	snapshotApplicationGuildCounts,
+	snapshotInstanceStats,
 	processPremiumStateReconciliationQueue,
 	processStreamerLivePollSweep,
 	processStreamerEventSubscriptionSync,

@@ -335,6 +335,9 @@ function defaultConfig(): MasterConfig {
 			enabled: true,
 			reapply_cooldown_days: 30,
 		},
+		public_stats: {
+			enabled: false,
+		},
 		developer_program: {
 			enabled: true,
 			verification_guild_threshold: 100,

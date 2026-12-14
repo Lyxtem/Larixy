@@ -3,6 +3,7 @@
 import {createAuthHarness} from '@app/api/auth/tests/AuthTestUtils';
 import {Config} from '@app/api/Config';
 import type {InstanceConfigRepository} from '@app/api/instance/InstanceConfigRepository';
+import {getInstanceStatsService} from '@app/api/instance/InstanceStatsService';
 import {getInstanceConfigRepository} from '@app/api/middleware/ServiceSingletons';
 import type {ApiTestHarness} from '@app/api/test/ApiTestHarness';
 import {createBuilderWithoutAuth} from '@app/api/test/TestRequestBuilder';
@@ -19,6 +20,7 @@ describe('InstanceController discovery', () => {
 	let harness: ApiTestHarness;
 	let repository: InstanceConfigRepository;
 	const previousDiscoveryEnabled = Config.discovery.enabled;
+	const previousPublicStatsEnabled = Config.publicStats.enabled;
 
 	beforeAll(async () => {
 		harness = await createAuthHarness();
@@ -29,7 +31,9 @@ describe('InstanceController discovery', () => {
 	});
 	afterEach(() => {
 		Config.discovery.enabled = previousDiscoveryEnabled;
+		Config.publicStats.enabled = previousPublicStatsEnabled;
 		repository.clearCacheForTesting();
+		getInstanceStatsService().clearCacheForTesting();
 	});
 	afterAll(async () => {
 		await harness?.shutdown();
@@ -57,6 +61,49 @@ describe('InstanceController discovery', () => {
 
 		Config.discovery.enabled = true;
 		expect((await fetchDiscovery()).json.features.discovery_enabled).toBe(true);
+	});
+
+	it('hides public stats while the operator has them off', async () => {
+		Config.publicStats.enabled = false;
+		const stats = await createBuilderWithoutAuth(harness).get('/.well-known/larixy-stats').executeRaw();
+		expect(stats.response.status).toBe(404);
+		const history = await createBuilderWithoutAuth(harness)
+			.get('/.well-known/larixy-stats/history?range=month')
+			.executeRaw();
+		expect(history.response.status).toBe(404);
+	});
+
+	it('publishes user and guild totals and daily history when public stats are on', async () => {
+		Config.publicStats.enabled = true;
+		const stats = await createBuilderWithoutAuth<{
+			users: number;
+			guilds: number;
+			generated_at: string;
+		}>(harness)
+			.get('/.well-known/larixy-stats')
+			.executeRaw();
+		expect(stats.response.status).toBe(200);
+		expect(stats.response.headers.get('access-control-allow-origin')).toBe('*');
+		expect(stats.response.headers.get('cache-control')).toContain('max-age=300');
+		expect(stats.json.users).toBeGreaterThanOrEqual(0);
+		expect(stats.json.guilds).toBeGreaterThanOrEqual(0);
+		expect(Number.isNaN(Date.parse(stats.json.generated_at))).toBe(false);
+
+		const history = await createBuilderWithoutAuth<{
+			range: string;
+			granularity: string;
+			points: Array<{date: string; users: number; guilds: number; reconstructed: boolean}>;
+		}>(harness)
+			.get('/.well-known/larixy-stats/history?range=month')
+			.executeRaw();
+		expect(history.response.status).toBe(200);
+		expect(history.json.range).toBe('month');
+		expect(history.json.granularity).toBe('day');
+		expect(Array.isArray(history.json.points)).toBe(true);
+		for (const point of history.json.points) {
+			expect(point.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+			expect(typeof point.reconstructed).toBe('boolean');
+		}
 	});
 
 	it('publishes the domain migration kill switch and anonymous rollout without the targeting lists', async () => {

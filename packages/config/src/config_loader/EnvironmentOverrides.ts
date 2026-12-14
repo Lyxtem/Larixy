@@ -429,6 +429,7 @@ const NAMED_LARIXY_ENV_OVERRIDES: Record<string, NamedEnvOverride> = {
 	LARIXY_AGE_POLICY_RESTRICTED_REGIONS: {path: ['instance', 'age_policy', 'restricted_regions'], parse: parseCsv},
 	LARIXY_DISCOVERY_ENABLED: {path: ['discovery', 'enabled'], parse: parseBoolean},
 	LARIXY_DISCOVERY_MIN_MEMBER_COUNT: {path: ['discovery', 'min_member_count'], parse: parseInteger},
+	LARIXY_PUBLIC_STATS_ENABLED: {path: ['public_stats', 'enabled'], parse: parseBoolean},
 	LARIXY_DELETION_GRACE_PERIOD_HOURS: {path: ['deletion_grace_period_hours'], parse: parseInteger},
 	LARIXY_REPORT_RETENTION_DAYS: {path: ['report_retention', 'days'], parse: parseInteger},
 	LARIXY_REPORT_RETENTION_DRY_RUN: {path: ['report_retention', 'dry_run'], parse: parseBoolean},

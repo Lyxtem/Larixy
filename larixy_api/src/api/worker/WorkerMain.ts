@@ -109,6 +109,10 @@ function registerCronJobs(cron: CronScheduler, jobsStreamMaxAgeMs: number, kvCli
 	cron.upsert('snapshotApplicationGuildCounts', 'snapshotApplicationGuildCounts', {}, '0 30 3 * * *', {
 		ledger: false,
 	});
+	cron.upsert('snapshotInstanceStats', 'snapshotInstanceStats', {}, '0 5 * * * *', {
+		ledger: false,
+		enabled: () => Config.publicStats.enabled,
+	});
 	cron.upsert('processStreamerLivePollSweep', 'processStreamerLivePollSweep', {}, '0 */2 * * * *', {ledger: false});
 	cron.upsert('processStreamerEventSubscriptionSync', 'processStreamerEventSubscriptionSync', {}, '0 */10 * * * *', {
 		ledger: false,

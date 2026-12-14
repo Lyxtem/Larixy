@@ -96,6 +96,7 @@ const LANE_CONFIG = {
 			'processBoostSweep',
 			'processPremiumGiftCampaignSweep',
 			'snapshotApplicationGuildCounts',
+			'snapshotInstanceStats',
 			'processInactivityDeletions',
 			'processPendingBulkMessageDeletions',
 			'processPremiumStateReconciliationQueue',

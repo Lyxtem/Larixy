@@ -401,6 +401,9 @@ export interface MasterConfig {
 		enabled: boolean;
 		reapply_cooldown_days: number;
 	};
+	public_stats: {
+		enabled: boolean;
+	};
 	developer_program: {
 		enabled: boolean;
 		verification_guild_threshold: number;

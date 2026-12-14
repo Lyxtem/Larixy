@@ -250,6 +250,10 @@ import {
 	type InstanceConfigurationRow,
 } from '@app/api/database/types/InstanceConfigTypes';
 import {
+	INSTANCE_STATS_SNAPSHOT_COLUMNS,
+	type InstanceStatsSnapshotRow,
+} from '@app/api/database/types/InstanceStatsTypes';
+import {
 	JOB_ACTIVE_COLUMNS,
 	JOB_BY_DAY_BUCKET_COLUMNS,
 	JOB_BY_ID_COLUMNS,
@@ -1728,6 +1732,12 @@ export const CrosspostSourcesByChannel = defineTable<
 	columns: CROSSPOST_SOURCE_BY_CHANNEL_COLUMNS,
 	primaryKey: ['source_channel_id', 'source_message_id'],
 	partitionKey: ['source_channel_id'],
+});
+export const InstanceStatsSnapshots = defineTable<InstanceStatsSnapshotRow, 'scope' | 'snapshot_at', 'scope'>({
+	name: 'instance_stats_snapshots',
+	columns: INSTANCE_STATS_SNAPSHOT_COLUMNS,
+	primaryKey: ['scope', 'snapshot_at'],
+	partitionKey: ['scope'],
 });
 export const InstanceConfiguration = defineTable<InstanceConfigurationRow, 'key'>({
 	name: 'instance_configuration',
