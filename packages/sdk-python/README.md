@@ -1,4 +1,4 @@
-# larixy — the Python SDK for Larixy
+# larixy - the Python SDK for Larixy
 
 The official Python SDK for the [Larixy](https://larixy.xyz) API and
 gateway. It mirrors the TypeScript SDK (`@larixy/sdk` v1): a high-level
@@ -15,9 +15,7 @@ is fully supported.
 ## Install
 
 ```bash
-pip install larixy        # once published
-# from this source tree:
-pip install -e .
+pip install larixy
 ```
 
 ## Quick start (the guide bot)
@@ -48,7 +46,7 @@ asyncio.run(main())
 ```
 
 See `examples/ping_bot.py` for the runnable version, and
-`examples/components_bot.py` for a button → modal → ephemeral-reply flow.
+`examples/components_bot.py` for a button -> modal -> ephemeral-reply flow.
 
 ## Components and modals
 
@@ -80,7 +78,7 @@ async def on_submit(interaction):
 
 An interaction's first answer is one-shot: `reply()`, `defer()`,
 `defer_update()`, `update()`, or `show_modal()`. There is no shorter
-deadline for it — the interaction token stays valid for 15 minutes, and
+deadline for it - the interaction token stays valid for 15 minutes, and
 the answer can go out at any point in that window (users still expect a
 quick reply). After deferring, fill the answer in with
 `edit_original()`; send extras with `followup()`.
@@ -99,14 +97,14 @@ quick reply). After deferring, fill the answer in with
 ## Why httpx and websockets
 
 - **httpx** for REST: a modern async HTTP client with connection pooling,
-  timeouts, and — important for this SDK — a transport abstraction
+  timeouts, and - important for this SDK - a transport abstraction
   (`httpx.MockTransport`) that lets the whole REST layer be tested
   offline. It also gives precise control over retries: the SDK absorbs
   429s itself per bucket, so the client's automatic behavior must stay
   predictable.
 - **websockets** for the gateway: a focused, asyncio-native WebSocket
   client library with explicit frame control, which the gateway state
-  machine (HELLO → IDENTIFY/RESUME, heartbeats, zombie detection,
+  machine (HELLO -> IDENTIFY/RESUME, heartbeats, zombie detection,
   resumable reconnects) needs.
 - **aiohttp was rejected**: it bundles both HTTP and WebSocket stacks,
   which would duplicate httpx on the REST side, and its session model is

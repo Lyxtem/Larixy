@@ -150,9 +150,9 @@ Hello → identify (or resume with `session_id` + sequence) → heartbeats with 
 | Rate limiting (per-bucket queues, 429 absorb, idempotent-only retries) | Yes | Yes |
 | Gateway (identify, resume, heartbeat, backoff, fatal closes) | Yes | Yes |
 | Embed / permissions / invite builders | Yes | Yes |
-| Components (buttons, selects, action rows, layout components) | Yes | Not in v1 |
-| Interactions (reply, defer, update, follow-ups) | Yes | Not in v1 |
-| Modals and modal submits | Yes | Not in v1 |
+| Components (buttons, selects, action rows, layout components) | Yes | Yes |
+| Interactions (reply, defer, update, follow-ups) | Yes | Yes |
+| Modals and modal submits | Yes | Yes |
 | Package name | `larixy` | `@larixy/sdk` |
 
 ## Tests
