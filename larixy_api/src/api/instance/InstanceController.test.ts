@@ -31,13 +31,20 @@ describe('InstanceController discovery', () => {
 	});
 	afterEach(() => {
 		Config.discovery.enabled = previousDiscoveryEnabled;
-		Config.publicStats = {enabled: previousPublicStatsEnabled};
+		setPublicStatsEnabled(previousPublicStatsEnabled);
 		repository.clearCacheForTesting();
 		getInstanceStatsService().clearCacheForTesting();
 	});
 	afterAll(async () => {
 		await harness?.shutdown();
 	});
+
+	function setPublicStatsEnabled(enabled: boolean) {
+		if (!Config.publicStats) {
+			throw new Error('Public stats config is missing from the test config');
+		}
+		Config.publicStats.enabled = enabled;
+	}
 
 	async function fetchDiscovery() {
 		const result = await createBuilderWithoutAuth<DiscoveryResponse>(harness).get('/.well-known/larixy').executeRaw();
@@ -64,7 +71,7 @@ describe('InstanceController discovery', () => {
 	});
 
 	it('hides public stats while the operator has them off', async () => {
-		Config.publicStats = {enabled: false};
+		setPublicStatsEnabled(false);
 		const stats = await createBuilderWithoutAuth(harness).get('/.well-known/larixy-stats').executeRaw();
 		expect(stats.response.status).toBe(404);
 		const history = await createBuilderWithoutAuth(harness)
@@ -74,7 +81,7 @@ describe('InstanceController discovery', () => {
 	});
 
 	it('publishes user and guild totals and daily history when public stats are on', async () => {
-		Config.publicStats = {enabled: true};
+		setPublicStatsEnabled(true);
 		const stats = await createBuilderWithoutAuth<{
 			users: number;
 			guilds: number;

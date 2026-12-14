@@ -54,6 +54,107 @@
 				"description": "Returns the instance discovery document including API endpoints, feature flags, and limits. This is the canonical discovery endpoint for all Larixy clients."
 			}
 		},
+		"/.well-known/larixy-stats": {
+			"get": {
+				"operationId": "get_well_known_larixy_stats",
+				"summary": "Get public instance statistics",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/InstanceStatsResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns how many registered human accounts and communities this instance has. Only available when the operator has turned public statistics on; otherwise it answers 404 like an unknown route. Totals are counted at most once an hour and cached for five minutes."
+			}
+		},
+		"/.well-known/larixy-stats/history": {
+			"get": {
+				"operationId": "get_well_known_larixy_stats_history",
+				"summary": "Get public instance statistics history",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/InstanceStatsHistoryResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns daily user and community totals for the requested range: day is the last 7 days, month the last 30 days, year the last 365 days and all everything since the instance began. Points are always aggregated by UTC day, and days rebuilt from creation times are marked reconstructed. Only available when the operator has turned public statistics on; otherwise it answers 404 like an unknown route.",
+				"parameters": [
+					{
+						"name": "range",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"description": "How much history to return: day is the last 7 days, month the last 30 days, year the last 365 days, all everything since the instance began. Points are always aggregated by day",
+							"type": "string",
+							"enum": ["day", "month", "year", "all"]
+						},
+						"description": "How much history to return: day is the last 7 days, month the last 30 days, year the last 365 days, all everything since the instance began. Points are always aggregated by day"
+					}
+				]
+			}
+		},
 		"/applications/@me": {
 			"get": {
 				"operationId": "get_current_user_applications",
@@ -44515,6 +44616,44 @@
 				],
 				"additionalProperties": false
 			},
+			"InstanceStatsHistoryResponse": {
+				"type": "object",
+				"properties": {
+					"range": {
+						"type": "string",
+						"enum": ["day", "month", "year", "all"],
+						"description": "The range that was returned"
+					},
+					"granularity": {"type": "string", "const": "day", "description": "Points are aggregated by UTC day"},
+					"points": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/InstanceStatsHistoryPointSchema"},
+						"description": "Daily totals, oldest first"
+					}
+				},
+				"required": ["range", "granularity", "points"],
+				"additionalProperties": false
+			},
+			"InstanceStatsResponse": {
+				"type": "object",
+				"properties": {
+					"users": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Registered human accounts on this instance"
+					},
+					"guilds": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Communities (guilds) on this instance"
+					},
+					"generated_at": {"type": "string", "description": "When these totals were counted, as an ISO 8601 timestamp"}
+				},
+				"required": ["users", "guilds", "generated_at"],
+				"additionalProperties": false
+			},
 			"WellKnownLarixyResponse": {
 				"type": "object",
 				"properties": {
@@ -45410,6 +45549,30 @@
 				"description": "Display position of the badge. Badges are shown in ascending order of this value"
 			},
 			"SnowflakeStringType": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$", "format": "snowflake"},
+			"InstanceStatsHistoryPointSchema": {
+				"type": "object",
+				"properties": {
+					"date": {"type": "string", "description": "UTC day of this point, as YYYY-MM-DD"},
+					"users": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Registered human accounts at the end of this day"
+					},
+					"guilds": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991,
+						"description": "Communities (guilds) at the end of this day"
+					},
+					"reconstructed": {
+						"type": "boolean",
+						"description": "True when this day was rebuilt from account and community creation times instead of counted live"
+					}
+				},
+				"required": ["date", "users", "guilds", "reconstructed"],
+				"additionalProperties": false
+			},
 			"BotFlags": {
 				"type": "integer",
 				"minimum": 0,

@@ -424,7 +424,9 @@ services:
       - /bin/sh
       - -c
       - >
-        buckets="$$LARIXY_S3_BUCKET_CDN $$LARIXY_S3_BUCKET_UPLOADS $$LARIXY_S3_BUCKET_REPORTS $$LARIXY_S3_BUCKET_HARVESTS"; missing="$$buckets"; for attempt in $$(seq 1 $$LARIXY_SEAWEEDFS_INIT_ATTEMPTS); do
+        buckets="$$LARIXY_S3_BUCKET_CDN $$LARIXY_S3_BUCKET_UPLOADS $$LARIXY_S3_BUCKET_REPORTS $$LARIXY_S3_BUCKET_HARVESTS";
+        missing="$$buckets";
+        for attempt in $$(seq 1 $$LARIXY_SEAWEEDFS_INIT_ATTEMPTS); do
           if ! nc -z seaweedfs 9333 2>/dev/null; then
             sleep 2;
             continue;
@@ -456,11 +458,13 @@ services:
             echo "s3.bucket.create -name $$b" | timeout 10 weed shell -master=seaweedfs:9333 >/dev/null 2>&1;
           done;
           sleep 2;
-        done; if [ -n "$$failure" ]; then
+        done;
+        if [ -n "$$failure" ]; then
           echo "seaweedfs-init $$failure" >&2;
         else
           echo "seaweedfs-init could not verify buckets: $$missing" >&2;
-        fi; exit 1;
+        fi;
+        exit 1;
 
   livekit:
     <<: *larixy-service

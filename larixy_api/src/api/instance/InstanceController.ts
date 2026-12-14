@@ -14,8 +14,8 @@ import {
 } from '@app/api/instance/DiscoveryValidators';
 import {customBadgeImageUrl} from '@app/api/instance/InstanceAssetReferences';
 import type {BuiltInBadgeImages} from '@app/api/instance/InstanceConfigRepository';
-import {assertSetupToken} from '@app/api/instance/SetupToken';
 import {getInstanceStatsService} from '@app/api/instance/InstanceStatsService';
+import {assertSetupToken} from '@app/api/instance/SetupToken';
 import {getStatusPageDetector} from '@app/api/instance/StatusPageDetector';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
@@ -40,6 +40,7 @@ import {
 	TagStyles,
 } from '@larixy/constants/src/AccountIdentityConstants';
 import {resolveEffectiveVerificationBasis, resolveIdentifierFirst} from '@larixy/constants/src/AccountTierRules';
+import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {API_CODE_VERSION} from '@larixy/constants/src/AppConstants';
 import {BUILT_IN_GUILD_BADGE_KINDS, type HideableBuiltInBadgeKind} from '@larixy/constants/src/BadgeConstants';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
@@ -396,7 +397,7 @@ export function InstanceController(app: Hono<HonoEnv>) {
 		}),
 		async (ctx) => {
 			if (!Config.publicStats?.enabled) {
-				throw new NotFoundError();
+				throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
 			}
 			ctx.header('Access-Control-Allow-Origin', '*');
 			ctx.header('Cache-Control', 'public, max-age=300');
@@ -424,7 +425,7 @@ export function InstanceController(app: Hono<HonoEnv>) {
 		}),
 		async (ctx) => {
 			if (!Config.publicStats?.enabled) {
-				throw new NotFoundError();
+				throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
 			}
 			ctx.header('Access-Control-Allow-Origin', '*');
 			ctx.header('Cache-Control', 'public, max-age=300');
