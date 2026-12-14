@@ -401,7 +401,7 @@ export interface MasterConfig {
 		enabled: boolean;
 		reapply_cooldown_days: number;
 	};
-	public_stats: {
+	public_stats?: {
 		enabled: boolean;
 	};
 	developer_program: {

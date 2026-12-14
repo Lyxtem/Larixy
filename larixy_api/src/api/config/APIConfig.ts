@@ -357,7 +357,7 @@ export interface APIConfig {
 		enabled: boolean;
 		minMemberCount: number;
 	};
-	publicStats: {
+	publicStats?: {
 		enabled: boolean;
 	};
 	partnerProgram: {

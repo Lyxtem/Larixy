@@ -20,7 +20,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const SNAPSHOT_FRESH_MS = 90 * 60 * 1000;
 const SCAN_PAGE_SIZE = 500;
 
-export interface InstanceStats {
+interface InstanceStats {
 	users: number;
 	guilds: number;
 	generatedAt: Date;
@@ -38,7 +38,7 @@ interface CacheEntry<T> {
 	expiresAt: number;
 }
 
-export class InstanceStatsService {
+class InstanceStatsService {
 	private readonly repository = new InstanceStatsRepository();
 	private currentCache: CacheEntry<InstanceStats> | null = null;
 	private readonly historyCache = new Map<InstanceStatsHistoryRange, CacheEntry<Array<InstanceStatsHistoryPoint>>>();

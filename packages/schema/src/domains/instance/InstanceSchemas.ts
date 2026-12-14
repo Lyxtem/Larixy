@@ -607,7 +607,7 @@ export type InstanceStatsResponse = z.infer<typeof InstanceStatsResponse>;
 export const InstanceStatsHistoryQuery = z.object({
 	range: z
 		.enum(['day', 'month', 'year', 'all'])
-		.default('month')
+		.optional()
 		.describe(
 			'How much history to return: day is the last 7 days, month the last 30 days, year the last 365 days, all everything since the instance began. Points are always aggregated by day',
 		),

@@ -395,7 +395,7 @@ export function InstanceController(app: Hono<HonoEnv>) {
 				'Returns how many registered human accounts and communities this instance has. Only available when the operator has turned public statistics on; otherwise it answers 404 like an unknown route. Totals are counted at most once an hour and cached for five minutes.',
 		}),
 		async (ctx) => {
-			if (!Config.publicStats.enabled) {
+			if (!Config.publicStats?.enabled) {
 				throw new NotFoundError();
 			}
 			ctx.header('Access-Control-Allow-Origin', '*');
@@ -423,12 +423,12 @@ export function InstanceController(app: Hono<HonoEnv>) {
 				'Returns daily user and community totals for the requested range: day is the last 7 days, month the last 30 days, year the last 365 days and all everything since the instance began. Points are always aggregated by UTC day, and days rebuilt from creation times are marked reconstructed. Only available when the operator has turned public statistics on; otherwise it answers 404 like an unknown route.',
 		}),
 		async (ctx) => {
-			if (!Config.publicStats.enabled) {
+			if (!Config.publicStats?.enabled) {
 				throw new NotFoundError();
 			}
 			ctx.header('Access-Control-Allow-Origin', '*');
 			ctx.header('Cache-Control', 'public, max-age=300');
-			const {range} = ctx.req.valid('query');
+			const range = ctx.req.valid('query').range ?? 'month';
 			const points = await getInstanceStatsService().getHistory(range);
 			return ctx.json({range, granularity: 'day' as const, points});
 		},

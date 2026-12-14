@@ -20,7 +20,7 @@ function countableUser(overrides: Partial<User> = {}): User {
 		deletionStartedAt: null,
 		traits: new Set<string>(),
 		...overrides,
-	} as User;
+	} as unknown as User;
 }
 
 describe('isCountableUser', () => {
