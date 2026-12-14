@@ -6,6 +6,8 @@ import * as InteractionCommands from '@app/features/messaging/commands/Interacti
 import type {Message} from '@app/features/messaging/models/MessagingMessage';
 import InteractionState from '@app/features/messaging/state/InteractionState';
 import {Spinner} from '@app/features/ui/components/Spinner';
+import {usePortalHost} from '@app/features/ui/overlay/PortalHostContext';
+import {autoUpdate, FloatingPortal, flip, offset, shift, size, useFloating} from '@floating-ui/react';
 import {ComponentTypes} from '@larixy/constants/src/ComponentConstants';
 import type {MessageComponentStringSelect} from '@larixy/schema/src/domains/message/ComponentSchemas';
 import {Trans} from '@lingui/react/macro';
@@ -40,6 +42,27 @@ export const MessageComponentSelect = observer(function MessageComponentSelect({
 		component.options.filter((option) => option.default).map((option) => option.value),
 	);
 	const [dirty, setDirty] = useState(false);
+
+	const portalHost = usePortalHost();
+	const {refs, floatingStyles, isPositioned} = useFloating({
+		open,
+		placement: 'bottom-start',
+		whileElementsMounted: autoUpdate,
+		middleware: [
+			offset(4),
+			flip({padding: 8}),
+			shift({padding: 8}),
+			size({
+				padding: 8,
+				apply({availableHeight, rects, elements}) {
+					Object.assign(elements.floating.style, {
+						width: `${rects.reference.width}px`,
+						maxHeight: `${Math.min(availableHeight, 256)}px`,
+					});
+				},
+			}),
+		],
+	});
 
 	const selectedOptions = useMemo(
 		() => component.options.filter((option) => selectedValues.includes(option.value)),
@@ -97,6 +120,7 @@ export const MessageComponentSelect = observer(function MessageComponentSelect({
 	return (
 		<div className={styles.selectWrapper} data-flx="channel.message-components.select">
 			<button
+				ref={refs.setReference}
 				type="button"
 				className={clsx(styles.selectTrigger, open && styles.selectTriggerOpen)}
 				disabled={disabled || pending}
@@ -120,13 +144,20 @@ export const MessageComponentSelect = observer(function MessageComponentSelect({
 				<CaretDownIcon className={styles.selectTriggerIcon} data-flx="channel.message-components.select.trigger-icon" />
 			</button>
 			{open && (
-				<>
+				<FloatingPortal root={portalHost ?? undefined} data-flx="channel.message-components.select.floating-portal">
 					<div
 						className={styles.selectBackdrop}
 						onClick={() => close(true)}
 						data-flx="channel.message-components.select.backdrop"
 					/>
-					<div className={styles.selectPanel} role="listbox" aria-multiselectable={maxValues > 1 || undefined} data-flx="channel.message-components.select.panel">
+					<div
+						ref={refs.setFloating}
+						style={{...floatingStyles, visibility: isPositioned ? undefined : 'hidden'}}
+						className={styles.selectPanel}
+						role="listbox"
+						aria-multiselectable={maxValues > 1 || undefined}
+						data-flx="channel.message-components.select.panel"
+					>
 						{component.options.map((option) => {
 							const selected = selectedValues.includes(option.value);
 							return (
@@ -140,7 +171,10 @@ export const MessageComponentSelect = observer(function MessageComponentSelect({
 								>
 									{option.emoji && <ComponentEmojiView emoji={option.emoji} />}
 									<span className={styles.selectOptionText} data-flx="channel.message-components.select.option-text">
-										<span className={styles.selectOptionLabel} data-flx="channel.message-components.select.option-label">
+										<span
+											className={styles.selectOptionLabel}
+											data-flx="channel.message-components.select.option-label"
+										>
 											{option.label}
 										</span>
 										{option.description && (
@@ -153,7 +187,10 @@ export const MessageComponentSelect = observer(function MessageComponentSelect({
 										)}
 									</span>
 									{selected && (
-										<CheckIcon className={styles.selectOptionCheck} data-flx="channel.message-components.select.option-check" />
+										<CheckIcon
+											className={styles.selectOptionCheck}
+											data-flx="channel.message-components.select.option-check"
+										/>
 									)}
 								</div>
 							);
@@ -173,7 +210,7 @@ export const MessageComponentSelect = observer(function MessageComponentSelect({
 							</div>
 						)}
 					</div>
-				</>
+				</FloatingPortal>
 			)}
 		</div>
 	);
