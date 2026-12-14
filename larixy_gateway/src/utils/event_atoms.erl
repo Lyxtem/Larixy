@@ -56,6 +56,7 @@ core_event_map() ->
         <<"INTERACTION_CREATE">> => interaction_create,
         <<"INTERACTION_EPHEMERAL_MESSAGE">> => interaction_ephemeral_message,
         <<"MODAL_CREATE">> => modal_create,
+        <<"PRESENCE_ERROR">> => presence_error,
         <<"PRESENCE_UPDATE">> => presence_update,
         <<"READY">> => ready,
         <<"RECENT_MENTION_DELETE">> => recent_mention_delete,

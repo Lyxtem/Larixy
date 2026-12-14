@@ -108,6 +108,9 @@ env_gateway_base_config() ->
         <<"gateway_role">> => env_optional_binary("LARIXY_GATEWAY_ROLE"),
         <<"rpc_auth_token">> => env_binary("LARIXY_GATEWAY_RPC_AUTH_TOKEN", <<>>),
         <<"push_enabled">> => env_bool("LARIXY_GATEWAY_PUSH_ENABLED", true),
+        <<"rich_presence_enabled">> => env_bool(
+            "LARIXY_GATEWAY_RICH_PRESENCE_ENABLED", true
+        ),
         <<"push_enrolled_clear_notifications_enabled">> => env_bool(
             "LARIXY_GATEWAY_PUSH_ENROLLED_CLEAR_NOTIFICATIONS_ENABLED", true
         ),
@@ -366,6 +369,7 @@ build_misc_config(Service) ->
         zstd_window_log => get_int(Service, <<"zstd_window_log">>, 17),
         identify_token_limit_per_minute =>
             get_int(Service, <<"identify_token_limit_per_minute">>, 0),
+        rich_presence_enabled => get_bool(Service, <<"rich_presence_enabled">>, true),
         logger_level => get_log_level(Service, <<"logger_level">>, info)
     }.
 

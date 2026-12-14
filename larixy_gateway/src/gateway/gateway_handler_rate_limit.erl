@@ -4,7 +4,12 @@
 -typing([eqwalizer]).
 
 -export([
-    check_rate_limit/2, check_shared_ip_rate/1, check_shared_user_rate/1, rate_limits_disabled/0
+    check_rate_limit/2,
+    check_shared_ip_rate/1,
+    check_shared_user_rate/1,
+    rate_limits_disabled/0,
+    presence_rate_limit_error/3,
+    clear_presence_rate_limit_error/1
 ]).
 
 -export_type([state/0]).
@@ -141,6 +146,72 @@ check_timestamp_window(Events, Now, WindowMs, MaxEvents) ->
         true -> rate_limited;
         false -> {ok, [Now | EventsInWindow]}
     end.
+
+%% A presence update dropped by the opcode rate limit stays dropped as a
+%% whole. When it carried activities, the client gets one PRESENCE_ERROR
+%% per window so a bot knows its activity was not published, without
+%% turning the notice into amplification for a client in a loop.
+-spec presence_rate_limit_error(state(), map(), integer()) ->
+    {notify, non_neg_integer(), state()} | {skip, state()}.
+presence_rate_limit_error(State, Payload, NowMs) ->
+    case presence_error_due(State, Payload, NowMs) of
+        true ->
+            RetryAfterMs = presence_retry_after_ms(State, NowMs),
+            {notify, RetryAfterMs, mark_presence_error_notified(State, NowMs)};
+        false ->
+            {skip, State}
+    end.
+
+-spec clear_presence_rate_limit_error(state()) -> state().
+clear_presence_rate_limit_error(#{rate_limit_state := RateLimitState} = State) ->
+    State#{rate_limit_state => maps:remove(presence_error_notified_at, RateLimitState)};
+clear_presence_rate_limit_error(State) ->
+    State.
+
+-spec presence_error_due(state(), map(), integer()) -> boolean().
+presence_error_due(State, Payload, NowMs) ->
+    payload_has_activities(Payload) andalso
+        is_pid(maps:get(session_pid, State, undefined)) andalso
+        not presence_error_recently_notified(State, NowMs).
+
+-spec payload_has_activities(map()) -> boolean().
+payload_has_activities(#{<<"d">> := Data}) when is_map(Data) ->
+    maps:is_key(<<"activities">>, Data);
+payload_has_activities(_Payload) ->
+    false.
+
+-spec presence_error_recently_notified(state(), integer()) -> boolean().
+presence_error_recently_notified(#{rate_limit_state := RateLimitState}, NowMs) ->
+    case maps:get(presence_error_notified_at, RateLimitState, undefined) of
+        NotifiedAt when is_integer(NotifiedAt) ->
+            NowMs - NotifiedAt < ?PRESENCE_RATE_LIMIT_WINDOW_MS;
+        _ ->
+            false
+    end;
+presence_error_recently_notified(_State, _NowMs) ->
+    false.
+
+-spec mark_presence_error_notified(state(), integer()) -> state().
+mark_presence_error_notified(#{rate_limit_state := RateLimitState} = State, NowMs) ->
+    State#{rate_limit_state => RateLimitState#{presence_error_notified_at => NowMs}};
+mark_presence_error_notified(State, _NowMs) ->
+    State.
+
+-spec presence_retry_after_ms(state(), integer()) -> non_neg_integer().
+presence_retry_after_ms(#{rate_limit_state := RateLimitState}, NowMs) ->
+    OpEvents = maps:get(op_events, RateLimitState, #{}),
+    Events = maps:get(presence_update, OpEvents, []),
+    InWindow = [T || T <- Events, NowMs - T < ?PRESENCE_RATE_LIMIT_WINDOW_MS],
+    retry_after_from_events(InWindow, NowMs);
+presence_retry_after_ms(_State, _NowMs) ->
+    ?PRESENCE_RATE_LIMIT_WINDOW_MS.
+
+-spec retry_after_from_events([integer()], integer()) -> non_neg_integer().
+retry_after_from_events([], _NowMs) ->
+    ?PRESENCE_RATE_LIMIT_WINDOW_MS;
+retry_after_from_events(Events, NowMs) ->
+    Oldest = lists:min(Events),
+    max(0, Oldest + ?PRESENCE_RATE_LIMIT_WINDOW_MS - NowMs).
 
 -spec check_shared_ip_rate(term()) -> ok | {error, ip_rate_limited}.
 check_shared_ip_rate(PeerIP) when is_binary(PeerIP), PeerIP =/= <<"unknown">> ->

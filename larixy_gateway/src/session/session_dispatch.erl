@@ -127,6 +127,7 @@ has_guild_context(Event, Data) ->
 session_reply_event(Event) ->
     case event_name(Event) of
         <<"RATE_LIMITED">> -> true;
+        <<"PRESENCE_ERROR">> -> true;
         <<"GUILD_COUNTS_UPDATE">> -> true;
         <<"CHANNEL_MEMBER_COUNTS_UPDATE">> -> true;
         _Other -> false
@@ -343,6 +344,7 @@ should_skip_replay_buffer(Event) ->
         <<"GUILD_SYNC">> -> true;
         <<"THREAD_LIST_SYNC">> -> true;
         <<"THREAD_MEMBER_LIST_UPDATE">> -> true;
+        <<"PRESENCE_ERROR">> -> true;
         _Other -> false
     end.
 

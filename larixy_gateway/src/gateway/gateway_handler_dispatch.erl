@@ -253,8 +253,8 @@ parse_presence_status(StatusRaw, Data) ->
         Afk = presence_boolean(<<"afk">>, Data),
         Mobile = presence_boolean(<<"mobile">>, Data),
         Base = #{status => AdjustedStatus, afk => Afk, mobile => Mobile},
-        Result = maybe_add_custom_status(Base, Data),
-        {ok, Result}
+        WithCustomStatus = maybe_add_custom_status(Base, Data),
+        {ok, maybe_add_activities(WithCustomStatus, Data)}
     catch
         error:function_clause -> {error, invalid_presence}
     end.
@@ -270,6 +270,16 @@ presence_boolean(Key, Data) ->
 maybe_add_custom_status(Base, Data) ->
     case maps:find(<<"custom_status">>, Data) of
         {ok, CS} -> Base#{<<"custom_status">> => CS};
+        error -> Base
+    end.
+
+%% Activities travel raw to the session, which knows whether this is a bot
+%% session and validates them there. Omitting the key must stay distinct
+%% from clearing it, exactly like custom_status.
+-spec maybe_add_activities(map(), map()) -> map().
+maybe_add_activities(Base, Data) ->
+    case maps:find(<<"activities">>, Data) of
+        {ok, Activities} -> Base#{<<"activities">> => Activities};
         error -> Base
     end.
 
