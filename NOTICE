@@ -1,0 +1,29 @@
+Larixy
+Copyright (C) 2026 Lyxtem and Larixy contributors
+
+Larixy is a fork of Fluxer, based on the Fluxer source code. It is not
+affiliated with, endorsed by, or sponsored by Fluxer or Fluxer Platform AB.
+
+Fluxer
+Copyright Fluxer Platform AB
+https://fluxer.com
+Source: https://github.com/fluxerapp/fluxer
+
+The Fluxer source code is licensed under the GNU Affero General Public
+License, version 3 or later (AGPL-3.0-or-later). Larixy is distributed
+under the same license; see the LICENSE file in this repository for the
+full license text.
+
+Fluxer artwork, such as the Fluxer logo, icons, badges and default
+avatars, is copyright Fluxer Platform AB and licensed under the Creative
+Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0);
+see larixy_static/LICENSE and larixy_static/THIRD_PARTY_LICENSES.md.
+
+Third-party material included in this repository keeps its own copyright
+notices and license terms, in the license or notice files of the relevant
+directories.
+
+The names "Fluxer" and "Larixy" and their respective logos are not covered
+by the licenses above. Use of the Fluxer name and logo is covered by the
+Fluxer name and marks policy:
+https://fluxer.com/governance#name-and-marks

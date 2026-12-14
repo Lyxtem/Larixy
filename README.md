@@ -22,6 +22,8 @@
 
 Larixy is a free and open source instant messaging and VoIP chat app built for friends, groups, and communities.
 
+Larixy is a fork of [Fluxer](https://fluxer.com), based on the Fluxer source code and developed independently. It is not affiliated with, endorsed by, or sponsored by Fluxer or Fluxer Platform AB. See [NOTICE](./NOTICE) for attribution.
+
 <p align="center">
   <img src="https://larixy.xyz/static/img/screenshots-desktop-readme-1920w.9f7c8fdb2760d49b.png" alt="Larixy running side by side on a desktop monitor and a phone" width="640">
 </p>
@@ -141,6 +143,8 @@ Full setup notes, including canary, are in the [Linux repositories documentation
 ## License
 
 The source is licensed under the [AGPL-3.0-or-later](./LICENSE) license.
+
+Larixy is based on [Fluxer](https://github.com/fluxerapp/fluxer), copyright Fluxer Platform AB, also licensed under AGPL-3.0-or-later. Attribution and third-party notices are collected in [NOTICE](./NOTICE).
 
 Larixy artwork, such as the logo, icons, badges and default avatars, is
 licensed under [CC BY-SA 4.0](./larixy_static/LICENSE). Third-party material
