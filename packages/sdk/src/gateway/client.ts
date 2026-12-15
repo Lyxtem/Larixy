@@ -7,6 +7,7 @@ import {
 	type GatewayPayload,
 	type HelloPayload,
 	type IdentifyPayload,
+	type PresenceErrorPayload,
 	type PresenceUpdatePayload,
 	type ReadyPayload,
 	type RequestGuildMembersPayload,
@@ -112,6 +113,9 @@ export class GatewayClient extends TypedEmitter<GatewayClientEventMap> {
 	private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 	private reconnectAttempts = 0;
 	private manualClose = false;
+	private lastPresence: PresenceUpdatePayload | null = null;
+	private pendingPresence: PresenceUpdatePayload | null = null;
+	private presenceRetryTimer: ReturnType<typeof setTimeout> | null = null;
 	private readyDeferred: {resolve: () => void; reject: (error: Error) => void} | null = null;
 	private connectPromise: Promise<void> | null = null;
 
@@ -136,6 +140,11 @@ export class GatewayClient extends TypedEmitter<GatewayClientEventMap> {
 	/** Close for good: no reconnect, pending connect() rejects. */
 	disconnect(): void {
 		this.manualClose = true;
+		if (this.presenceRetryTimer) {
+			clearTimeout(this.presenceRetryTimer);
+			this.presenceRetryTimer = null;
+		}
+		this.pendingPresence = null;
 		this.clearReconnectTimer();
 		this.stopHeartbeat();
 		this.setState('closed');
@@ -145,9 +154,42 @@ export class GatewayClient extends TypedEmitter<GatewayClientEventMap> {
 		this.connectPromise = null;
 	}
 
-	/** op 3: update the session presence. */
+	/**
+	 * op 3: update the session presence. Omitting `activities` leaves
+	 * the activity unchanged; `activities: []` (or `null`) clears it.
+	 *
+	 * If the gateway answers PRESENCE_ERROR `rate_limited`, the SDK
+	 * waits `retry_after` seconds and then sends only the latest
+	 * presence requested in the meantime; intermediate requests made
+	 * during the wait are dropped here, never queued.
+	 */
 	updatePresence(presence: PresenceUpdatePayload): void {
+		this.lastPresence = presence;
+		if (this.presenceRetryTimer) {
+			this.pendingPresence = presence;
+			return;
+		}
 		this.send(GatewayOpcodes.PRESENCE_UPDATE, presence);
+	}
+
+	private handlePresenceError(payload: PresenceErrorPayload): void {
+		if (payload.code !== 'rate_limited' || this.presenceRetryTimer) {
+			return;
+		}
+		this.pendingPresence = this.lastPresence;
+		const delayMs = Math.max(0, (payload.retry_after ?? 0) * 1000);
+		this.presenceRetryTimer = setTimeout(() => {
+			this.presenceRetryTimer = null;
+			const pending = this.pendingPresence;
+			this.pendingPresence = null;
+			if (pending && !this.manualClose) {
+				try {
+					this.send(GatewayOpcodes.PRESENCE_UPDATE, pending);
+				} catch {
+					// Socket gone; the next updatePresence after reconnect wins.
+				}
+			}
+		}, delayMs);
 	}
 
 	/** op 8: request guild members (answer arrives as GUILD_MEMBERS_CHUNK). */
@@ -297,6 +339,9 @@ export class GatewayClient extends TypedEmitter<GatewayClientEventMap> {
 			this.reconnectAttempts = 0;
 			this.setState('ready');
 			this.settleReady();
+		}
+		if (payload.t === 'PRESENCE_ERROR') {
+			this.handlePresenceError(payload.d as PresenceErrorPayload);
 		}
 		this.emit(payload.t as keyof GatewayEventMap, payload.d as never);
 	}

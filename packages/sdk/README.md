@@ -57,3 +57,31 @@ See [LICENSE](./LICENSE).
 
 The package is marked `private` until its first validated release;
 publishing starts on GitHub Packages.
+
+## Rich Presence
+
+Bots can publish one activity (V1: playing/listening/watching/
+competing, text only) on their session presence. Omitting
+`activities` leaves it unchanged; `activities: []` clears it.
+Non-fatal rejections arrive as the `presenceError` client event
+(`PRESENCE_ERROR` on the gateway client); on `rate_limited` the SDK
+waits `retry_after` and sends only the latest requested presence.
+
+```ts
+import {ActivityBuilder, Client} from '@larixy/sdk';
+
+const client = new Client({token});
+client.on('presenceError', (error) => console.warn(error.code, error.message));
+await client.login();
+client.setPresence({
+	status: 'online',
+	activities: [
+		ActivityBuilder.playing('Valorant')
+			.setDetails('En partida competitiva')
+			.setState('En grupo de 3')
+			.setStartTimestamp(Date.now())
+			.toJSON(),
+	],
+});
+// Later, to clear it: client.setPresence({status: 'online', activities: []});
+```

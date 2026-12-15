@@ -197,4 +197,80 @@ describe('GatewayClient', () => {
 		await connected;
 		local.disconnect();
 	});
+
+	it('sends a typed Rich Presence activity and clears it with []', async () => {
+		const {client, sockets} = makeClient();
+		const connected = client.connect();
+		const socket = sockets[0];
+		socket.serverSend(HELLO);
+		socket.serverSend(READY);
+		await connected;
+		const start = Date.UTC(2026, 11, 14);
+		client.updatePresence({
+			status: 'online',
+			activities: [{type: 0, name: 'Valorant', details: 'En partida competitiva', timestamps: {start, end: null}}],
+		});
+		client.updatePresence({status: 'online', activities: []});
+		const updates = socket.sent.filter((p) => p.op === GatewayOpcodes.PRESENCE_UPDATE);
+		expect(updates).toHaveLength(2);
+		expect((updates[0].d as {activities: unknown[]}).activities).toEqual([
+			{type: 0, name: 'Valorant', details: 'En partida competitiva', timestamps: {start, end: null}},
+		]);
+		expect((updates[1].d as {activities: unknown[]}).activities).toEqual([]);
+		client.disconnect();
+	});
+
+	it('emits PRESENCE_ERROR typed, and ignores it without a handler', async () => {
+		const {client, sockets} = makeClient();
+		const connected = client.connect();
+		const socket = sockets[0];
+		socket.serverSend(HELLO);
+		socket.serverSend(READY);
+		await connected;
+		// No handler registered yet: must not throw or break dispatch.
+		socket.serverSend({
+			op: GatewayOpcodes.DISPATCH,
+			t: 'PRESENCE_ERROR',
+			s: 2,
+			d: {code: 'invalid_activity', message: 'bad activity', applied: true},
+		});
+		const onError = vi.fn();
+		client.on('PRESENCE_ERROR', onError);
+		socket.serverSend({
+			op: GatewayOpcodes.DISPATCH,
+			t: 'PRESENCE_ERROR',
+			s: 3,
+			d: {code: 'not_allowed', message: 'bots only', applied: true},
+		});
+		expect(onError).toHaveBeenCalledTimes(1);
+		expect(onError).toHaveBeenCalledWith({code: 'not_allowed', message: 'bots only', applied: true});
+		expect(client.state).toBe('ready');
+		client.disconnect();
+	});
+
+	it('on rate_limited waits retry_after and sends only the latest presence', async () => {
+		const {client, sockets} = makeClient();
+		const connected = client.connect();
+		const socket = sockets[0];
+		socket.serverSend(HELLO);
+		socket.serverSend(READY);
+		await connected;
+		client.updatePresence({status: 'online', activities: [{type: 0, name: 'First'}]});
+		socket.serverSend({
+			op: GatewayOpcodes.DISPATCH,
+			t: 'PRESENCE_ERROR',
+			s: 2,
+			d: {code: 'rate_limited', message: 'slow down', applied: false, retry_after: 0.05},
+		});
+		// Intermediate requests during the wait are dropped in the SDK.
+		client.updatePresence({status: 'online', activities: [{type: 0, name: 'Intermediate'}]});
+		client.updatePresence({status: 'idle', activities: [{type: 2, name: 'Latest'}]});
+		let updates = socket.sent.filter((p) => p.op === GatewayOpcodes.PRESENCE_UPDATE);
+		expect(updates).toHaveLength(1);
+		await sleep(90);
+		updates = socket.sent.filter((p) => p.op === GatewayOpcodes.PRESENCE_UPDATE);
+		expect(updates).toHaveLength(2);
+		expect(updates[1].d).toEqual({status: 'idle', activities: [{type: 2, name: 'Latest'}]});
+		client.disconnect();
+	});
 });
