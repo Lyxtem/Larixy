@@ -164,9 +164,7 @@ presence_rate_limit_error(State, Payload, NowMs) ->
 
 -spec clear_presence_rate_limit_error(state()) -> state().
 clear_presence_rate_limit_error(#{rate_limit_state := RateLimitState} = State) ->
-    State#{rate_limit_state => maps:remove(presence_error_notified_at, RateLimitState)};
-clear_presence_rate_limit_error(State) ->
-    State.
+    State#{rate_limit_state => maps:remove(presence_error_notified_at, RateLimitState)}.
 
 -spec presence_error_due(state(), map(), integer()) -> boolean().
 presence_error_due(State, Payload, NowMs) ->
@@ -187,24 +185,21 @@ presence_error_recently_notified(#{rate_limit_state := RateLimitState}, NowMs) -
             NowMs - NotifiedAt < ?PRESENCE_RATE_LIMIT_WINDOW_MS;
         _ ->
             false
-    end;
-presence_error_recently_notified(_State, _NowMs) ->
-    false.
+    end.
 
 -spec mark_presence_error_notified(state(), integer()) -> state().
 mark_presence_error_notified(#{rate_limit_state := RateLimitState} = State, NowMs) ->
-    State#{rate_limit_state => RateLimitState#{presence_error_notified_at => NowMs}};
-mark_presence_error_notified(State, _NowMs) ->
-    State.
+    State#{rate_limit_state => RateLimitState#{presence_error_notified_at => NowMs}}.
 
 -spec presence_retry_after_ms(state(), integer()) -> non_neg_integer().
 presence_retry_after_ms(#{rate_limit_state := RateLimitState}, NowMs) ->
     OpEvents = maps:get(op_events, RateLimitState, #{}),
     Events = maps:get(presence_update, OpEvents, []),
-    InWindow = [T || T <- Events, NowMs - T < ?PRESENCE_RATE_LIMIT_WINDOW_MS],
-    retry_after_from_events(InWindow, NowMs);
-presence_retry_after_ms(_State, _NowMs) ->
-    ?PRESENCE_RATE_LIMIT_WINDOW_MS.
+    InWindow = [
+        T
+     || T <- Events, is_integer(T), NowMs - T < ?PRESENCE_RATE_LIMIT_WINDOW_MS
+    ],
+    retry_after_from_events(InWindow, NowMs).
 
 -spec retry_after_from_events([integer()], integer()) -> non_neg_integer().
 retry_after_from_events([], _NowMs) ->
