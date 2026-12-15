@@ -702,10 +702,10 @@
 
 @media (any-hover: none) {
 	:global(:where(html.window-focused, html.unfocused-fully-interactive):not(.window-focus-activation-guard))
-		.message:hover
+		.message:hover:not(.messageHovered)
 		.hoverAction,
 	:global(:where(html.window-focused, html.unfocused-fully-interactive):not(.window-focus-activation-guard))
-		.messageCompact:hover
+		.messageCompact:hover:not(.messageHovered)
 		.hoverAction {
 		opacity: 0;
 		pointer-events: none;
