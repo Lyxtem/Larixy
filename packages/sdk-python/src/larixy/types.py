@@ -42,6 +42,29 @@ class GatewayOpcode(IntEnum):
     REQUEST_FORUM_UNREADS = 28
 
 
+class ActivityType(IntEnum):
+    """Rich Presence activity types accepted in V1 (no streaming yet)."""
+
+    PLAYING = 0
+    LISTENING = 2
+    WATCHING = 3
+    COMPETING = 5
+
+
+class PresenceErrorCode(StrEnum):
+    """Non-fatal presence error codes carried by PRESENCE_ERROR.
+
+    ``applied`` in the payload says whether the rest of the update was
+    applied: true for INVALID_ACTIVITY / NOT_ALLOWED (only
+    ``activities`` rejected), false for RATE_LIMITED (whole update
+    discarded; ``retry_after`` is in seconds, float).
+    """
+
+    INVALID_ACTIVITY = "invalid_activity"
+    NOT_ALLOWED = "not_allowed"
+    RATE_LIMITED = "rate_limited"
+
+
 class GatewayIdentifyFlags(IntEnum):
     """Session flags accepted in Identify (GatewayIdentifyFlags)."""
 
@@ -262,6 +285,8 @@ GATEWAY_EVENTS: tuple[str, ...] = (
     "GUILD_BAN_REMOVE",
     "PRESENCE_UPDATE",
     "PRESENCE_UPDATE_BULK",
+    # Non-fatal Rich Presence error; clients without a handler ignore it:
+    "PRESENCE_ERROR",
     "PASSIVE_UPDATES",
     "MESSAGE_CREATE",
     "MESSAGE_UPDATE",

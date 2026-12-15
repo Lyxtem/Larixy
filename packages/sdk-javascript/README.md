@@ -153,7 +153,33 @@ Hello → identify (or resume with `session_id` + sequence) → heartbeats with 
 | Components (buttons, selects, action rows, layout components) | Yes | Yes |
 | Interactions (reply, defer, update, follow-ups) | Yes | Yes |
 | Modals and modal submits | Yes | Yes |
+| Rich Presence (`ActivityBuilder`, `presenceError`, rate-limit retry) | Yes | Yes |
 | Package name | `larixy` | `@larixy/sdk` |
+
+## Rich Presence
+
+Bots can publish one activity (V1: playing/listening/watching/
+competing, text only) on their session presence. Omitting
+`activities` leaves it unchanged; `activities: []` clears it.
+Non-fatal rejections arrive as the `presenceError` client event
+(`PRESENCE_ERROR` on the gateway client); on `rate_limited` the SDK
+waits `retry_after` and sends only the latest requested presence.
+See `examples/rich-presence-bot.js`.
+
+```js
+import {ActivityBuilder} from 'larixy';
+
+client.setPresence({
+	status: 'online',
+	activities: [
+		ActivityBuilder.playing('Valorant')
+			.setDetails('En partida competitiva')
+			.setState('En grupo de 3')
+			.setStartTimestamp(Date.now()),
+	],
+});
+// Later, to clear it: client.setPresence({status: 'online', activities: []});
+```
 
 ## Tests
 

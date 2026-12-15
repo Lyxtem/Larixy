@@ -32,6 +32,26 @@ export const GatewayOpcodes = Object.freeze({
 	RequestForumUnreads: 28,
 });
 
+/** Rich Presence activity types accepted in V1 (no streaming yet). */
+export const ActivityTypes = Object.freeze({
+	Playing: 0,
+	Listening: 2,
+	Watching: 3,
+	Competing: 5,
+});
+
+/**
+ * Non-fatal presence error codes carried by PRESENCE_ERROR.
+ * `applied` in the payload: true for invalid_activity/not_allowed
+ * (only `activities` rejected), false for rate_limited (whole
+ * update discarded; `retry_after` is in seconds, float).
+ */
+export const PresenceErrorCodes = Object.freeze({
+	InvalidActivity: 'invalid_activity',
+	NotAllowed: 'not_allowed',
+	RateLimited: 'rate_limited',
+});
+
 /** Session flags accepted in Identify (GatewayIdentifyFlags). */
 export const GatewayIdentifyFlags = Object.freeze({
 	DebounceMessageReactions: 1 << 1,
@@ -122,6 +142,8 @@ export const GATEWAY_EVENTS = Object.freeze([
 	'GUILD_BAN_REMOVE',
 	'PRESENCE_UPDATE',
 	'PRESENCE_UPDATE_BULK',
+	// Non-fatal Rich Presence error; clients without a handler ignore it:
+	'PRESENCE_ERROR',
 	'PASSIVE_UPDATES',
 	'MESSAGE_CREATE',
 	'MESSAGE_UPDATE',

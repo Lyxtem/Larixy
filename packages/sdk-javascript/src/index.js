@@ -36,6 +36,8 @@ export {
 export {
 	ALL_PERMISSIONS,
 	ActionRowBuilder,
+	ActivityBuilder,
+	activityToJSON,
 	ButtonBuilder,
 	ContainerBuilder,
 	EmbedBuilder,
@@ -55,6 +57,7 @@ export {
 } from './builders/index.js';
 export {LarixyAPIError, LarixyRateLimitError} from './rest/errors.js';
 export {
+	ActivityTypes,
 	ButtonStyles,
 	ComponentTypes,
 	GatewayCloseCodes,
@@ -64,5 +67,6 @@ export {
 	InteractionCallbackTypes,
 	InteractionTypes,
 	MessageFlags,
+	PresenceErrorCodes,
 	TextInputStyles,
 } from './types/index.js';

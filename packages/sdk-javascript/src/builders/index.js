@@ -8,6 +8,7 @@
  */
 
 export {ALL_PERMISSIONS, PermissionFlags, PermissionsBitField} from './permissions.js';
+export {ActivityBuilder, activityToJSON} from './activity.js';
 export {EmbedBuilder, embedToJSON} from './embed.js';
 export {inviteUrl} from './oauth2.js';
 export {
