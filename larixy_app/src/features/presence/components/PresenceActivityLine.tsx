@@ -31,7 +31,7 @@ const COMPETING_DESCRIPTOR = msg({
 		'Rich Presence activity line in the member list and profile. {name} is the competition the bot is in. Preserve {name}; it is inserted by code.',
 });
 
-function usePresenceActivityLabel(activity: PresenceActivity | null | undefined): string | null {
+export function usePresenceActivityLabel(activity: PresenceActivity | null | undefined): string | null {
 	const {i18n} = useLingui();
 	if (activity == null) {
 		return null;
@@ -48,7 +48,7 @@ function usePresenceActivityLabel(activity: PresenceActivity | null | undefined)
 	}
 }
 
-function PresenceActivityIcon({activity, className}: {activity: PresenceActivity; className?: string}) {
+export function PresenceActivityIcon({activity, className}: {activity: PresenceActivity; className?: string}) {
 	const iconProps = {className, 'aria-hidden': true} as const;
 	switch (activity.type) {
 		case 0:

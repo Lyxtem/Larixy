@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import Permission from '@app/features/permissions/state/Permission';
+import {PresenceActivityCard} from '@app/features/presence/components/PresenceActivityCard';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import userProfileModalStyles from '@app/features/user/components/modals/UserProfileModal.module.css';
 import {UserNoteEditor} from '@app/features/user/components/modals/user_profile_modal/UserNoteEditor';
@@ -32,6 +33,10 @@ export const ProfileContent: React.FC<ProfileContentProps> = observer(
 					className={userProfileModalStyles.profileContentHeader}
 					data-flx="user.user-profile-modal.profile-content.div--2"
 				>
+					<PresenceActivityCard
+						userId={user.id}
+						data-flx="user.user-profile-modal.profile-content.presence-activity-card"
+					/>
 					<VoiceActivitySection
 						userId={user.id}
 						onNavigate={handleNavigate}

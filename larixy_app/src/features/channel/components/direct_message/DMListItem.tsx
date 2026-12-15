@@ -24,6 +24,8 @@ import {SafeMarkdown} from '@app/features/messaging/components/markdown';
 import {MarkdownContext} from '@app/features/messaging/components/markdown/renderers/RendererTypes';
 import Messages from '@app/features/messaging/state/MessagingMessages';
 import {SystemMessageUtils} from '@app/features/messaging/utils/SystemMessageUtils';
+import {PresenceActivityLine} from '@app/features/presence/components/PresenceActivityLine';
+import {usePresenceActivity} from '@app/features/presence/hooks/usePresenceActivity';
 import ReadStates from '@app/features/read_state/state/ReadStates';
 import Relationships from '@app/features/relationship/state/Relationships';
 import RollingTypingStore from '@app/features/typing/rolling/RollingTypingStore';
@@ -124,6 +126,7 @@ const ResolvedDMListItem = observer(function ResolvedDMListItem({
 }: ResolvedDMListItemProps) {
 	const {i18n} = useLingui();
 	const recipientId = recipient?.id || '';
+	const recipientActivity = usePresenceActivity({userId: recipientId, enabled: !isGroupDM && recipient != null});
 	const isBotDM = Boolean(recipient?.bot || recipient?.system);
 	const isTyping = isGroupDM
 		? channel.recipientIds.some((groupRecipientId) => RollingTypingStore.isTyping(channel.id, groupRecipientId))
@@ -414,16 +417,25 @@ const ResolvedDMListItem = observer(function ResolvedDMListItem({
 										/>
 									)}
 								</span>
-								{!isGroupDM && recipient && !messagePreview && (
-									<CustomStatusDisplay
-										userId={recipient.id}
-										className={styles.dmItemCustomStatus}
-										showTooltip
-										tooltipPosition="bottom"
-										animateOnParentHover
-										data-flx="channel.direct-message.dm-list-item.dm-item-custom-status"
-									/>
-								)}
+								{!isGroupDM &&
+									recipient &&
+									!messagePreview &&
+									(recipientActivity ? (
+										<PresenceActivityLine
+											activity={recipientActivity}
+											className={styles.dmItemCustomStatus}
+											data-flx="channel.direct-message.dm-list-item.dm-item-activity"
+										/>
+									) : (
+										<CustomStatusDisplay
+											userId={recipient.id}
+											className={styles.dmItemCustomStatus}
+											showTooltip
+											tooltipPosition="bottom"
+											animateOnParentHover
+											data-flx="channel.direct-message.dm-list-item.dm-item-custom-status"
+										/>
+									))}
 								{isGroupDM && (
 									<span
 										className={clsx(styles.dmItemSubtext, styles.dmItemMembersSubtext)}
@@ -562,16 +574,25 @@ const ResolvedDMListItem = observer(function ResolvedDMListItem({
 								/>
 							)}
 						</span>
-						{!isGroupDM && recipient && !messagePreview && (
-							<CustomStatusDisplay
-								userId={recipient.id}
-								className={styles.dmItemCustomStatus}
-								showTooltip
-								tooltipPosition="bottom"
-								animateOnParentHover
-								data-flx="channel.direct-message.dm-list-item.dm-item-custom-status--2"
-							/>
-						)}
+						{!isGroupDM &&
+							recipient &&
+							!messagePreview &&
+							(recipientActivity ? (
+								<PresenceActivityLine
+									activity={recipientActivity}
+									className={styles.dmItemCustomStatus}
+									data-flx="channel.direct-message.dm-list-item.dm-item-activity--2"
+								/>
+							) : (
+								<CustomStatusDisplay
+									userId={recipient.id}
+									className={styles.dmItemCustomStatus}
+									showTooltip
+									tooltipPosition="bottom"
+									animateOnParentHover
+									data-flx="channel.direct-message.dm-list-item.dm-item-custom-status--2"
+								/>
+							))}
 						{isGroupDM && (
 							<span
 								className={clsx(styles.dmItemSubtext, styles.dmItemMembersSubtext)}
