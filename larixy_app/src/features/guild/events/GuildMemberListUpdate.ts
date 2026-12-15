@@ -2,6 +2,7 @@
 
 import type {GatewayHandlerContext} from '@app/features/gateway/events/EventRouter';
 import MemberSidebar from '@app/features/member/state/MemberSidebar';
+import type {GatewayPresenceActivityPayload} from '@app/features/presence/state/PresenceActivity';
 import type {GatewayCustomStatusPayload} from '@app/features/user/state/CustomStatus';
 import {MEMBER_LIST_RANGE_MAX_END, MEMBER_LIST_RANGE_MAX_SPAN} from '@larixy/constants/src/GatewayConstants';
 import type {GuildMemberData} from '@larixy/schema/src/domains/guild/GuildMemberSchemas';
@@ -13,7 +14,9 @@ interface MemberListGroup {
 
 interface MemberListPresence {
 	status?: string;
+	mobile?: boolean;
 	custom_status?: GatewayCustomStatusPayload | null;
+	activities?: ReadonlyArray<GatewayPresenceActivityPayload> | null;
 }
 
 interface MemberListItem {

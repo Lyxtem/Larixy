@@ -15,6 +15,7 @@ import {OFFLINE_DESCRIPTOR, ONLINE_DESCRIPTOR} from '@app/features/i18n/utils/Co
 import type {GuildMember} from '@app/features/member/models/GuildMember';
 import GuildMembers from '@app/features/member/state/GuildMembers';
 import LocalPresence from '@app/features/presence/state/LocalPresence';
+import type {PresenceActivity} from '@app/features/presence/state/PresenceActivity';
 import ThreadRoster, {type ThreadRosterMember} from '@app/features/threads/state/ThreadRoster';
 import type {User} from '@app/features/user/models/User';
 import type {CustomStatus} from '@app/features/user/state/CustomStatus';
@@ -40,6 +41,7 @@ interface RosterRow {
 	status: StatusType;
 	mobile?: boolean;
 	customStatus: CustomStatus | null;
+	activity: PresenceActivity | null;
 }
 
 interface RosterGroupProps {
@@ -64,7 +66,7 @@ const RosterGroup = observer(({id, guildRole, label, members, thread, ownerId}: 
 				data-flx="threads.thread-members-panel.roster-group.group-header"
 			/>
 			<div className={styles.membersList} data-flx="threads.thread-members-panel.roster-group.members-list">
-				{members.map(({user, member, status, mobile, customStatus}) => (
+				{members.map(({user, member, status, mobile, customStatus, activity}) => (
 					<MemberListItem
 						key={user.id}
 						user={user}
@@ -75,6 +77,7 @@ const RosterGroup = observer(({id, guildRole, label, members, thread, ownerId}: 
 						status={status}
 						isMobile={mobile}
 						customStatus={customStatus}
+						activity={activity}
 						isOwner={user.id === ownerId}
 						disableBackdrop={true}
 						data-flx="threads.thread-members-panel.roster-group.member-list-item"
@@ -94,9 +97,22 @@ function resolveMembers(guildId: string | undefined, roster: ReadonlyArray<Threa
 		const member = guildId ? (GuildMembers.getMember(guildId, entry.userId) ?? undefined) : undefined;
 		if (user.id === Authentication.currentUserId) {
 			const status = LocalPresence.getStatus();
-			members.push({user, member, status, customStatus: isOfflineStatus(status) ? null : LocalPresence.customStatus});
+			members.push({
+				user,
+				member,
+				status,
+				customStatus: isOfflineStatus(status) ? null : LocalPresence.customStatus,
+				activity: null,
+			});
 		} else {
-			members.push({user, member, status: entry.status, mobile: entry.mobile, customStatus: entry.customStatus});
+			members.push({
+				user,
+				member,
+				status: entry.status,
+				mobile: entry.mobile,
+				customStatus: entry.customStatus,
+				activity: entry.activity,
+			});
 		}
 	}
 	members.sort((a, b) =>

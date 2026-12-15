@@ -7,10 +7,13 @@ import {CompactMemberCustomStatus} from '@app/features/channel/components/Compac
 import styles from '@app/features/channel/components/MemberListItem.module.css';
 import {PreloadableUserPopout} from '@app/features/channel/components/PreloadableUserPopout';
 import Guilds from '@app/features/guild/state/Guilds';
+import {useMemberListActivity} from '@app/features/member/hooks/useMemberListActivity';
 import {useMemberListCustomStatus} from '@app/features/member/hooks/useMemberListCustomStatus';
 import {useMemberListMobile} from '@app/features/member/hooks/useMemberListMobile';
 import {useMemberListPresence} from '@app/features/member/hooks/useMemberListPresence';
 import type {GuildMember} from '@app/features/member/models/GuildMember';
+import {PresenceActivityLine} from '@app/features/presence/components/PresenceActivityLine';
+import type {PresenceActivity} from '@app/features/presence/state/PresenceActivity';
 import RollingTypingStore from '@app/features/typing/rolling/RollingTypingStore';
 import {GroupDMMemberContextMenu} from '@app/features/ui/action_menu/GroupDMContextMenu';
 import {GuildMemberContextMenu} from '@app/features/ui/action_menu/GuildMemberContextMenu';
@@ -53,6 +56,7 @@ interface MemberListItemProps {
 	guildMember?: GuildMember;
 	status?: StatusType;
 	customStatus?: CustomStatus | null;
+	activity?: PresenceActivity | null;
 	isMobile?: boolean;
 	isOwner?: boolean;
 	roleColor?: string;
@@ -71,6 +75,7 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 		guildMember,
 		status: providedStatus,
 		customStatus: providedCustomStatus,
+		activity: providedActivity,
 		isMobile: providedIsMobile,
 		isOwner = false,
 		roleColor,
@@ -92,6 +97,13 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 		enabled: guildId !== undefined && providedCustomStatus === undefined,
 	});
 	const memberListCustomStatus = providedCustomStatus !== undefined ? providedCustomStatus : hookCustomStatus;
+	const hookActivity = useMemberListActivity({
+		guildId: guildId ?? '',
+		channelId,
+		userId: user.id,
+		enabled: providedActivity === undefined,
+	});
+	const memberListActivity = providedActivity !== undefined ? providedActivity : hookActivity;
 	const [contextMenuOpen, setContextMenuOpen] = useState(false);
 	const contextMenuTicketRef = useRef(0);
 	const isCurrentUser = user.id === Authentication.currentUserId;
@@ -250,12 +262,20 @@ export const MemberListItem: React.FC<MemberListItemProps> = observer((props) =>
 									/>
 								)}
 							</div>
-							<CompactMemberCustomStatus
-								customStatus={memberListCustomStatus}
-								userId={user.id}
-								className={styles.memberCustomStatus}
-								data-flx="channel.member-list-item.member-custom-status"
-							/>
+							{memberListActivity ? (
+								<PresenceActivityLine
+									activity={memberListActivity}
+									className={styles.memberCustomStatus}
+									data-flx="channel.member-list-item.member-activity"
+								/>
+							) : (
+								<CompactMemberCustomStatus
+									customStatus={memberListCustomStatus}
+									userId={user.id}
+									className={styles.memberCustomStatus}
+									data-flx="channel.member-list-item.member-custom-status"
+								/>
+							)}
 						</div>
 					</span>
 				</div>

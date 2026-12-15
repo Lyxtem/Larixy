@@ -13,6 +13,12 @@ import MemberSidebar from '@app/features/member/state/MemberSidebar';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import {deferUntilModulesLoaded} from '@app/features/platform/utils/DeferUntilModulesLoaded';
 import LocalPresence from '@app/features/presence/state/LocalPresence';
+import {
+	arePresenceActivitiesEqual,
+	fromGatewayActivities,
+	type PresenceActivity,
+} from '@app/features/presence/state/PresenceActivity';
+import {PresenceActivityEmitter} from '@app/features/presence/state/PresenceActivityEmitter';
 import TransientPresence from '@app/features/presence/state/TransientPresence';
 import Relationships from '@app/features/relationship/state/Relationships';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
@@ -34,6 +40,7 @@ interface FlattenedPresence {
 	mobile?: boolean;
 	guildIds: Set<string>;
 	customStatus: CustomStatus | null;
+	activity: PresenceActivity | null;
 }
 
 type StatusListener = (userId: string, status: StatusType, isMobile: boolean) => void;
@@ -44,6 +51,7 @@ class Presence {
 	private remotePresenceCountsByGuild = new Map<string, number>();
 	private remotePresenceCountVersionByGuild = observable.map<string, number>();
 	private customStatuses = new Map<string, CustomStatus | null>();
+	private activities = new Map<string, PresenceActivity | null>();
 	statuses = new Map<string, StatusType>();
 	private mobilePresenceUserIds = new Map<string, true>();
 	presenceVersion = 0;
@@ -167,6 +175,16 @@ class Presence {
 
 	getCustomStatus(userId: string): CustomStatus | null {
 		return this.customStatuses.get(userId) ?? null;
+	}
+
+	getActivity(userId: string): PresenceActivity | null {
+		return this.activities.get(userId) ?? null;
+	}
+
+	private setActivity(userId: string, activity: PresenceActivity | null): void {
+		if (!arePresenceActivitiesEqual(this.activities.get(userId) ?? null, activity)) {
+			this.activities.set(userId, activity);
+		}
 	}
 
 	getPresenceCount(guildId: string): number {
@@ -306,6 +324,7 @@ class Presence {
 		this.remotePresenceCountVersionByGuild.clear();
 		this.statuses.clear();
 		this.customStatuses.clear();
+		this.activities.clear();
 		this.mobilePresenceUserIds.clear();
 		this.bumpPresenceVersion();
 	}
@@ -316,11 +335,15 @@ class Presence {
 			...Array.from(this.presences.keys()),
 			...Array.from(this.statuses.keys()),
 			...Array.from(this.customStatuses.keys()),
+			...Array.from(this.activities.keys()),
 		]);
 		this.clearAllPresenceState();
 		for (const userId of previousUserIds) {
 			this.notifyStatusListeners(userId, StatusTypes.OFFLINE, false);
-			queueMicrotask(() => CustomStatusEmitter.emitPresenceChange(userId));
+			queueMicrotask(() => {
+				CustomStatusEmitter.emitPresenceChange(userId);
+				PresenceActivityEmitter.emitPresenceChange(userId);
+			});
 		}
 	}
 
@@ -357,6 +380,10 @@ class Presence {
 	private seedSnapshotPresence(userId: string, row: SnapshotPresenceRow): void {
 		const normalizedStatus = normalizeStatus(row.status);
 		const customStatus = fromGatewayCustomStatus(row.customStatus);
+		const activity =
+			normalizedStatus === StatusTypes.OFFLINE || normalizedStatus === StatusTypes.INVISIBLE
+				? null
+				: fromGatewayActivities(row.activities);
 		const guildIds = new Set<string>(row.guildIds);
 		if (guildIds.size === 0) {
 			guildIds.add(ME);
@@ -368,12 +395,17 @@ class Presence {
 			mobile: row.mobile,
 			guildIds,
 			customStatus,
+			activity,
 		};
 		this.presences.set(userId, flattened);
 		this.addPresenceCounts(flattened);
 		this.customStatuses.set(userId, customStatus);
+		this.setActivity(userId, activity);
 		this.updateStatusFromPresence(userId, flattened);
-		queueMicrotask(() => CustomStatusEmitter.emitPresenceChange(userId));
+		queueMicrotask(() => {
+			CustomStatusEmitter.emitPresenceChange(userId);
+			PresenceActivityEmitter.emitPresenceChange(userId);
+		});
 	}
 
 	handleGuildCreate(guild: GuildReadyData): void {
@@ -431,10 +463,24 @@ class Presence {
 	}
 
 	handlePresenceUpdate(presence: WirePresence): void {
-		const {guild_id: guildIdRaw, user, status, afk, mobile, custom_status: customStatusPayload} = presence;
+		const {
+			guild_id: guildIdRaw,
+			user,
+			status,
+			afk,
+			mobile,
+			custom_status: customStatusPayload,
+			activities: activitiesPayload,
+		} = presence;
 		const normalizedStatus = normalizeStatus(status);
 		const userId = user.id;
 		const customStatus = fromGatewayCustomStatus(customStatusPayload);
+		// Absent on older servers: no activity, mirroring custom_status here.
+		// Offline and invisible never expose an activity, whatever arrived.
+		const activity =
+			normalizedStatus === StatusTypes.OFFLINE || normalizedStatus === StatusTypes.INVISIBLE
+				? null
+				: fromGatewayActivities(activitiesPayload);
 		if (userId === Authentication.currentUserId) {
 			return;
 		}
@@ -454,13 +500,18 @@ class Presence {
 				mobile,
 				guildIds,
 				customStatus,
+				activity,
 			};
 			this.presences.set(userId, flattened);
 			this.addPresenceCounts(flattened);
 			this.customStatuses.set(userId, customStatus);
+			this.setActivity(userId, activity);
 			this.updateStatusFromPresence(userId, flattened);
 			this.bumpPresenceVersion();
-			queueMicrotask(() => CustomStatusEmitter.emitPresenceChange(userId));
+			queueMicrotask(() => {
+				CustomStatusEmitter.emitPresenceChange(userId);
+				PresenceActivityEmitter.emitPresenceChange(userId);
+			});
 			return;
 		}
 		const oldStatus = existing.status;
@@ -481,6 +532,8 @@ class Presence {
 		}
 		existing.customStatus = customStatus;
 		this.customStatuses.set(userId, customStatus);
+		existing.activity = activity;
+		this.setActivity(userId, activity);
 		if (normalizedStatus === StatusTypes.OFFLINE && guildIdRaw == null) {
 			existing.guildIds.delete(ME);
 			if (existing.guildIds.size === 0) {
@@ -490,11 +543,14 @@ class Presence {
 		}
 		this.updateStatusFromPresence(userId, existing);
 		this.bumpPresenceVersion();
-		queueMicrotask(() => CustomStatusEmitter.emitPresenceChange(userId));
+		queueMicrotask(() => {
+			CustomStatusEmitter.emitPresenceChange(userId);
+			PresenceActivityEmitter.emitPresenceChange(userId);
+		});
 	}
 
 	private handleReadyPresence(presence: WirePresence, initialGuildIds?: Set<string>, hasMeContext = false): void {
-		const {user, status, afk, mobile, custom_status: customStatusPayload} = presence;
+		const {user, status, afk, mobile, custom_status: customStatusPayload, activities: activitiesPayload} = presence;
 		const normalizedStatus = normalizeStatus(status);
 		const incomingCustomStatus = fromGatewayCustomStatus(customStatusPayload);
 		const existingCustomStatus = this.customStatuses.get(user.id);
@@ -502,6 +558,14 @@ class Presence {
 			existingCustomStatus !== undefined && isEqual(existingCustomStatus, incomingCustomStatus)
 				? existingCustomStatus
 				: incomingCustomStatus;
+		const incomingActivity =
+			normalizedStatus === StatusTypes.OFFLINE || normalizedStatus === StatusTypes.INVISIBLE
+				? null
+				: fromGatewayActivities(activitiesPayload);
+		const existingActivity = this.activities.get(user.id) ?? null;
+		const activity = arePresenceActivitiesEqual(existingActivity, incomingActivity)
+			? existingActivity
+			: incomingActivity;
 		const userId = user.id;
 		if (userId === Authentication.currentUserId) {
 			return;
@@ -518,13 +582,18 @@ class Presence {
 			mobile,
 			guildIds,
 			customStatus,
+			activity,
 		};
 		this.presences.set(userId, flattened);
 		this.addPresenceCounts(flattened);
 		this.customStatuses.set(userId, customStatus);
+		this.setActivity(userId, activity);
 		this.updateStatusFromPresence(userId, flattened);
 		this.bumpPresenceVersion();
-		queueMicrotask(() => CustomStatusEmitter.emitPresenceChange(userId));
+		queueMicrotask(() => {
+			CustomStatusEmitter.emitPresenceChange(userId);
+			PresenceActivityEmitter.emitPresenceChange(userId);
+		});
 	}
 
 	private indexGuildMembers(
@@ -639,6 +708,8 @@ class Presence {
 		this.presences.delete(userId);
 		this.mobilePresenceUserIds.delete(userId);
 		this.customStatuses.delete(userId);
+		this.activities.delete(userId);
+		queueMicrotask(() => PresenceActivityEmitter.emitPresenceChange(userId));
 		this.bumpPresenceVersion();
 		const oldStatus = this.statuses.get(userId);
 		if (oldStatus === undefined) {
