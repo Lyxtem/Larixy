@@ -3,6 +3,11 @@
 import {ResettableStates} from '@app/features/app/state/ResettableStates';
 import GuildMembers from '@app/features/member/state/GuildMembers';
 import {
+	fromGatewayActivities,
+	type GatewayPresenceActivityPayload,
+	type PresenceActivity,
+} from '@app/features/presence/state/PresenceActivity';
+import {
 	type CustomStatus,
 	fromGatewayCustomStatus,
 	type GatewayCustomStatusPayload,
@@ -25,6 +30,7 @@ export interface ThreadMemberListPayload {
 			status?: string | null;
 			mobile?: boolean;
 			custom_status?: GatewayCustomStatusPayload | null;
+			activities?: ReadonlyArray<GatewayPresenceActivityPayload> | null;
 		} | null;
 	}>;
 }
@@ -35,6 +41,7 @@ export interface ThreadRosterMember {
 	readonly status: StatusType;
 	readonly mobile: boolean;
 	readonly customStatus: CustomStatus | null;
+	readonly activity: PresenceActivity | null;
 }
 
 class ThreadRoster {
@@ -97,6 +104,7 @@ class ThreadRoster {
 				status,
 				mobile: !isOfflineStatus(status) && entry.presence?.mobile === true,
 				customStatus: isOfflineStatus(status) ? null : fromGatewayCustomStatus(entry.presence?.custom_status),
+				activity: isOfflineStatus(status) ? null : fromGatewayActivities(entry.presence?.activities),
 			});
 		}
 		this.rosters.set(payload.thread_id, members);

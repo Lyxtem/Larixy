@@ -10,6 +10,7 @@ import {MemberListUnavailableFallback} from '@app/features/channel/components/sh
 import type {Channel} from '@app/features/channel/models/Channel';
 import type {Guild} from '@app/features/guild/models/Guild';
 import {OFFLINE_DESCRIPTOR, ONLINE_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import {resolveMemberListActivity} from '@app/features/member/hooks/useMemberListActivity';
 import {resolveMemberListCustomStatus} from '@app/features/member/hooks/useMemberListCustomStatus';
 import {resolveMemberListMobile} from '@app/features/member/hooks/useMemberListMobile';
 import {resolveMemberListPresence} from '@app/features/member/hooks/useMemberListPresence';
@@ -23,6 +24,7 @@ import {
 } from '@app/features/member/utils/MemberListLayout';
 import {buildMemberListRangeWindow} from '@app/features/member/utils/MemberListRangeUtils';
 import * as PermissionUtils from '@app/features/permissions/utils/PermissionUtils';
+import {PresenceActivityLine} from '@app/features/presence/components/PresenceActivityLine';
 import RollingTypingStore from '@app/features/typing/rolling/RollingTypingStore';
 import {OwnerCrownIcon} from '@app/features/ui/action_menu/ContextMenuIcons';
 import {StatusAwareAvatar} from '@app/features/ui/components/StatusAwareAvatar';
@@ -127,6 +129,11 @@ const MobileMemberListItem = observer(
 			channelId,
 			userId: member.user.id,
 		});
+		const memberListActivity = resolveMemberListActivity({
+			guildId: guild.id,
+			channelId,
+			userId: member.user.id,
+		});
 		const handleLongPress = useCallback(() => {
 			onLongPress?.(member);
 		}, [member, onLongPress]);
@@ -224,14 +231,22 @@ const MobileMemberListItem = observer(
 								/>
 							)}
 						</div>
-						{!member.user.bot && (
-							<CompactMemberCustomStatus
-								customStatus={memberListCustomStatus}
-								userId={member.user.id}
+						{memberListActivity ? (
+							<PresenceActivityLine
+								activity={memberListActivity}
 								className={styles.memberCustomStatus}
-								showText={true}
-								data-flx="channel.channel-details-bottom-sheet-member-list.mobile-member-list-item.member-custom-status"
+								data-flx="channel.channel-details-bottom-sheet-member-list.mobile-member-list-item.member-activity"
 							/>
+						) : (
+							!member.user.bot && (
+								<CompactMemberCustomStatus
+									customStatus={memberListCustomStatus}
+									userId={member.user.id}
+									className={styles.memberCustomStatus}
+									showText={true}
+									data-flx="channel.channel-details-bottom-sheet-member-list.mobile-member-list-item.member-custom-status"
+								/>
+							)
 						)}
 					</div>
 				</div>

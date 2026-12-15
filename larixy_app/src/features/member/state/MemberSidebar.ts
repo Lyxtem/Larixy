@@ -23,6 +23,13 @@ import {
 	normalizeMemberListRanges,
 } from '@app/features/member/utils/MemberListRangeUtils';
 import {Logger} from '@app/features/platform/utils/AppLogger';
+import {
+	arePresenceActivitiesEqual,
+	fromGatewayActivities,
+	type GatewayPresenceActivityPayload,
+	type PresenceActivity,
+} from '@app/features/presence/state/PresenceActivity';
+import {PresenceActivityEmitter} from '@app/features/presence/state/PresenceActivityEmitter';
 import type {CustomStatus, GatewayCustomStatusPayload} from '@app/features/user/state/CustomStatus';
 import {fromGatewayCustomStatus} from '@app/features/user/state/CustomStatus';
 import {CustomStatusEmitter} from '@app/features/user/state/CustomStatusEmitter';
@@ -62,6 +69,8 @@ interface MemberListState {
 	mobileUserIds: Set<string>;
 	customStatuses: Map<string, CustomStatus | null>;
 	knownCustomStatuses: Map<string, CustomStatus | null>;
+	activities: Map<string, PresenceActivity | null>;
+	knownActivities: Map<string, PresenceActivity | null>;
 }
 
 interface MemberListRow {
@@ -73,6 +82,7 @@ interface MemberListRow {
 		status?: string;
 		mobile?: boolean;
 		custom_status?: GatewayCustomStatusPayload | null;
+		activities?: ReadonlyArray<GatewayPresenceActivityPayload> | null;
 	} | null;
 }
 
@@ -81,6 +91,7 @@ type MemberListOperationMember = GuildMemberData & {
 		status?: string;
 		mobile?: boolean;
 		custom_status?: GatewayCustomStatusPayload | null;
+		activities?: ReadonlyArray<GatewayPresenceActivityPayload> | null;
 	} | null;
 };
 
@@ -724,6 +735,15 @@ class MemberSidebar {
 				return true;
 			}
 		}
+		if (Object.hasOwn(presence, 'activities')) {
+			const nextActivity = fromGatewayActivities(presence.activities);
+			const currentActivity = listState.activities.has(userId)
+				? (listState.activities.get(userId) ?? null)
+				: (listState.knownActivities.get(userId) ?? null);
+			if (!arePresenceActivitiesEqual(currentActivity, nextActivity)) {
+				return true;
+			}
+		}
 		return false;
 	}
 
@@ -765,6 +785,7 @@ class MemberSidebar {
 		const retainedMembers = listState.membersByUserId;
 		const opRows = new Map<number, MemberListRow | null>();
 		const changedCustomStatusUserIds = new Set<string>();
+		const changedActivityUserIds = new Set<string>();
 		for (const op of ops) {
 			const [start, end] = op.range;
 			for (let i = start; i <= end; i++) {
@@ -792,8 +813,10 @@ class MemberSidebar {
 		const newPresences = new Map<string, StatusType>();
 		const newMobileUserIds = new Set<string>();
 		const newCustomStatuses = new Map<string, CustomStatus | null>();
+		const newActivities = new Map<string, PresenceActivity | null>();
 		const newMembersByUserId = new Map<string, GuildMemberData>();
 		const nextKnownCustomStatuses = new Map(listState.knownCustomStatuses);
+		const nextKnownActivities = new Map(listState.knownActivities);
 		const userIdRowCounts = new Map<string, number>();
 		const recordCustomStatus = (userId: string, customStatus: CustomStatus | null) => {
 			newCustomStatuses.set(userId, customStatus);
@@ -811,6 +834,27 @@ class MemberSidebar {
 				return;
 			}
 			recordCustomStatus(userId, null);
+		};
+		const recordActivity = (userId: string, activity: PresenceActivity | null) => {
+			const hadKnownActivity = nextKnownActivities.has(userId);
+			const previousKnownActivity = hadKnownActivity ? (nextKnownActivities.get(userId) ?? null) : undefined;
+			// Reuse the previous object when nothing changed so list rows do not
+			// re-render on every member-list sync.
+			const stableActivity =
+				hadKnownActivity && arePresenceActivitiesEqual(previousKnownActivity ?? null, activity)
+					? (previousKnownActivity ?? null)
+					: activity;
+			newActivities.set(userId, stableActivity);
+			if (!hadKnownActivity || stableActivity !== previousKnownActivity) {
+				changedActivityUserIds.add(userId);
+			}
+			nextKnownActivities.set(userId, stableActivity);
+		};
+		const clearKnownActivity = (userId: string) => {
+			if ((nextKnownActivities.get(userId) ?? null) == null) {
+				return;
+			}
+			recordActivity(userId, null);
 		};
 		let layoutCursor = 0;
 		const visitRow = (rowIndex: number, row: MemberListRow) => {
@@ -849,6 +893,12 @@ class MemberSidebar {
 				recordCustomStatus(userId, customStatus);
 			} else if (presenceStatus === StatusTypes.OFFLINE || (row.presence == null && rowGroupId === 'offline')) {
 				clearKnownCustomStatus(userId);
+			}
+			if (row.presence && Object.hasOwn(row.presence, 'activities')) {
+				const activity = presenceStatus === StatusTypes.OFFLINE ? null : fromGatewayActivities(row.presence.activities);
+				recordActivity(userId, activity);
+			} else if (presenceStatus === StatusTypes.OFFLINE || (row.presence == null && rowGroupId === 'offline')) {
+				clearKnownActivity(userId);
 			}
 		};
 		const resolveRow = (rowIndex: number): MemberListRow | null => {
@@ -899,6 +949,8 @@ class MemberSidebar {
 		listState.mobileUserIds = newMobileUserIds;
 		listState.customStatuses = newCustomStatuses;
 		listState.knownCustomStatuses = nextKnownCustomStatuses;
+		listState.activities = newActivities;
+		listState.knownActivities = nextKnownActivities;
 		listState.subscribedRanges = getHydratedMemberListRangesFromNormalized(
 			{
 				memberCount: totalMembers,
@@ -919,10 +971,13 @@ class MemberSidebar {
 				userIds: uniqueDuplicateUserIds.slice(0, 25),
 			});
 		}
-		if (changedCustomStatusUserIds.size > 0) {
+		if (changedCustomStatusUserIds.size > 0 || changedActivityUserIds.size > 0) {
 			queueMicrotask(() => {
 				for (const userId of changedCustomStatusUserIds) {
 					CustomStatusEmitter.emitMemberListChange(guildId, storageKey, userId);
+				}
+				for (const userId of changedActivityUserIds) {
+					PresenceActivityEmitter.emitMemberListChange(guildId, storageKey, userId);
 				}
 			});
 		}
@@ -1350,6 +1405,20 @@ class MemberSidebar {
 		return undefined;
 	}
 
+	getActivity(guildId: string, listId: string, userId: string): PresenceActivity | null | undefined {
+		const listState = this.getList(guildId, listId);
+		if (!listState) {
+			return undefined;
+		}
+		if (listState.activities.has(userId)) {
+			return listState.activities.get(userId) ?? null;
+		}
+		if (listState.knownActivities.has(userId)) {
+			return listState.knownActivities.get(userId) ?? null;
+		}
+		return undefined;
+	}
+
 	handleLocalPresenceUpdate(userId: string, status: StatusType, customStatus: CustomStatus | null): void {
 		const changedCustomStatusListIds: Array<{guildId: string; listId: string}> = [];
 		let didUpdate = false;
@@ -1417,6 +1486,7 @@ class MemberSidebar {
 				presences: new Map(),
 				mobileUserIds: new Set(),
 				customStatuses: new Map(),
+				activities: new Map(),
 			};
 		}
 		const prunedRows = this.pruneRowsToRanges(listState.rows, normalizedRequestedRanges);
@@ -1430,6 +1500,7 @@ class MemberSidebar {
 		const prunedPresences = new Map<string, StatusType>();
 		const prunedMobileUserIds = new Set<string>();
 		const prunedCustomStatuses = new Map<string, CustomStatus | null>();
+		const prunedActivities = new Map<string, PresenceActivity | null>();
 		for (const [userId, status] of listState.presences) {
 			if (retainedUserIds.has(userId)) {
 				prunedPresences.set(userId, status);
@@ -1441,6 +1512,11 @@ class MemberSidebar {
 		for (const [userId, customStatus] of listState.customStatuses) {
 			if (retainedUserIds.has(userId)) {
 				prunedCustomStatuses.set(userId, customStatus);
+			}
+		}
+		for (const [userId, activity] of listState.activities) {
+			if (retainedUserIds.has(userId)) {
+				prunedActivities.set(userId, activity);
 			}
 		}
 		return {
@@ -1462,6 +1538,7 @@ class MemberSidebar {
 			presences: prunedPresences,
 			mobileUserIds: prunedMobileUserIds,
 			customStatuses: prunedCustomStatuses,
+			activities: prunedActivities,
 		};
 	}
 
@@ -1512,6 +1589,8 @@ class MemberSidebar {
 			mobileUserIds: new Set(),
 			customStatuses: new Map(),
 			knownCustomStatuses: new Map(),
+			activities: new Map(),
+			knownActivities: new Map(),
 		};
 	}
 
@@ -1616,7 +1695,9 @@ class MemberSidebar {
 		return (
 			listState.presences.has(userId) ||
 			listState.customStatuses.has(userId) ||
-			listState.knownCustomStatuses.has(userId)
+			listState.knownCustomStatuses.has(userId) ||
+			listState.activities.has(userId) ||
+			listState.knownActivities.has(userId)
 		);
 	}
 }
