@@ -24,7 +24,10 @@
     mobile := boolean(),
     pid := pid(),
     mref := reference(),
-    socket_pid := pid() | undefined
+    socket_pid := pid() | undefined,
+    activity => presence_activity:activity() | undefined,
+    activity_published_at => integer() | undefined,
+    activity_seq => integer()
 }.
 -type sessions() :: #{session_id() => session_entry()}.
 -type state() :: #{sessions := sessions(), _ => _}.
@@ -124,7 +127,7 @@ handle_presence_update(Request, State) ->
                 maps:get(mobile, Request, maps:get(mobile, Session, false))
             ),
             handle_session_presence_change(
-                SessionId, Session, Status, Afk, Mobile, Sessions, State
+                SessionId, Session, Status, Afk, Mobile, Request, Sessions, State
             )
     end.
 
@@ -134,20 +137,49 @@ handle_presence_update(Request, State) ->
     status(),
     boolean(),
     boolean(),
+    update_request(),
     sessions(),
     state()
 ) -> {noreply, state()}.
-handle_session_presence_change(SessionId, Session, Status, Afk, Mobile, Sessions, State) ->
+handle_session_presence_change(
+    SessionId, Session, Status, Afk, Mobile, Request, Sessions, State
+) ->
+    UpdatedSession0 = apply_activity_update(Session, Status, Request),
+    UpdatedSession = UpdatedSession0#{status => Status, afk => Afk, mobile => Mobile},
+    NewSessions = Sessions#{SessionId => UpdatedSession},
+    NewState = State#{sessions => NewSessions},
     case session_presence_changed(Session, Status, Afk, Mobile) of
-        false ->
-            {noreply, State};
-        true ->
-            UpdatedSession = Session#{status => Status, afk => Afk, mobile => Mobile},
-            NewSessions = Sessions#{SessionId => UpdatedSession},
-            NewState = State#{sessions => NewSessions},
-            dispatch_sessions_replace(NewState),
-            {noreply, NewState}
+        true -> dispatch_sessions_replace(NewState);
+        false -> ok
+    end,
+    {noreply, NewState}.
+
+%% Omitting activities keeps the published activity, [] clears it, and a
+%% published activity records when it was published so the most recent
+%% one across sessions wins. Going offline clears the session activity;
+%% invisible only hides it while it lasts.
+-spec apply_activity_update(session_entry(), status(), update_request()) -> session_entry().
+apply_activity_update(Session, offline, _Request) ->
+    clear_activity(Session);
+apply_activity_update(Session, _Status, Request) ->
+    case maps:find(<<"activities">>, Request) of
+        error -> Session;
+        {ok, []} -> clear_activity(Session);
+        {ok, [Activity]} when is_map(Activity) -> publish_activity(Session, Activity);
+        {ok, _Other} -> Session
     end.
+
+-spec publish_activity(session_entry(), presence_activity:activity()) -> session_entry().
+publish_activity(Session, Activity) ->
+    Session#{
+        activity => Activity,
+        activity_published_at => erlang:system_time(millisecond),
+        activity_seq => erlang:unique_integer([monotonic, positive])
+    }.
+
+-spec clear_activity(session_entry()) -> session_entry().
+clear_activity(Session) ->
+    Session#{activity => undefined, activity_published_at => undefined}.
 
 -spec session_presence_changed(session_entry(), status(), boolean(), boolean()) -> boolean().
 session_presence_changed(Session, Status, Afk, Mobile) ->

@@ -421,12 +421,41 @@ defer(OpAtom, Payload, State) ->
     atom(),
     map()
 ) -> ws_result().
+dispatch_after_rate_limit({ok, RLState}, presence_update, Payload) ->
+    Cleared = gateway_handler_rate_limit:clear_presence_rate_limit_error(RLState),
+    dispatch_or_defer(presence_update, Payload, Cleared);
 dispatch_after_rate_limit({ok, RLState}, OpAtom, Payload) ->
     dispatch_or_defer(OpAtom, Payload, RLState);
+dispatch_after_rate_limit({opcode_rate_limited, RLState}, presence_update, Payload) ->
+    maybe_notify_presence_rate_limited(RLState, Payload);
 dispatch_after_rate_limit({opcode_rate_limited, RLState}, _OpAtom, _Payload) ->
     {ok, RLState};
 dispatch_after_rate_limit({rate_limited, RLState}, _OpAtom, _Payload) ->
     gateway_handler_encode:close_with_reason(rate_limited, <<"Rate limited">>, RLState).
+
+%% The dropped presence update changes nothing, exactly as before. Only
+%% the notice is new, and only when the payload carried activities.
+-spec maybe_notify_presence_rate_limited(state(), map()) -> ws_result().
+maybe_notify_presence_rate_limited(RLState, Payload) ->
+    NowMs = erlang:system_time(millisecond),
+    case gateway_handler_rate_limit:presence_rate_limit_error(RLState, Payload, NowMs) of
+        {notify, RetryAfterMs, NewState} ->
+            notify_presence_rate_limited(NewState, RetryAfterMs),
+            {ok, NewState};
+        {skip, NewState} ->
+            {ok, NewState}
+    end.
+
+-spec notify_presence_rate_limited(state(), non_neg_integer()) -> ok.
+notify_presence_rate_limited(State, RetryAfterMs) ->
+    case maps:get(session_pid, State, undefined) of
+        SessionPid when is_pid(SessionPid) ->
+            ErrorPayload = presence_activity:error_payload(rate_limited, RetryAfterMs),
+            gen_server:cast(SessionPid, {dispatch, presence_error, ErrorPayload}),
+            ok;
+        _ ->
+            ok
+    end.
 
 -spec extract_client_ip(cowboy_req:req()) -> binary().
 extract_client_ip(Req) ->

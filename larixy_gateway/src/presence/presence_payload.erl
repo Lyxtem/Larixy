@@ -3,7 +3,7 @@
 -module(presence_payload).
 -typing([eqwalizer]).
 
--export([build/5]).
+-export([build/5, build/6]).
 
 -export_type([status/0, custom_status/0]).
 
@@ -12,6 +12,12 @@
 
 -spec build(map(), status(), boolean(), boolean(), custom_status()) -> map().
 build(UserData, Status, Mobile, Afk, CustomStatus) ->
+    build(UserData, Status, Mobile, Afk, CustomStatus, []).
+
+-spec build(
+    map(), status(), boolean(), boolean(), custom_status(), [presence_activity:activity()]
+) -> map().
+build(UserData, Status, Mobile, Afk, CustomStatus, Activities) ->
     StatusBin = ensure_status_binary(Status),
     #{
         <<"user">> => user_utils:normalize_user(UserData),
@@ -20,8 +26,28 @@ build(UserData, Status, Mobile, Afk, CustomStatus) ->
         <<"afk">> => Afk,
         <<"custom_status">> => custom_status_for(
             StatusBin, visible_custom_status(UserData, CustomStatus)
+        ),
+        <<"activities">> => activities_for(
+            StatusBin, visible_activities(UserData, Activities)
         )
     }.
+
+-spec visible_activities(map(), term()) -> term().
+visible_activities(UserData, Activities) ->
+    case user_utils:profile_restricted(UserData) of
+        true -> [];
+        false -> Activities
+    end.
+
+-spec activities_for(binary(), term()) -> [presence_activity:activity()].
+activities_for(<<"offline">>, _Activities) ->
+    [];
+activities_for(<<"invisible">>, _Activities) ->
+    [];
+activities_for(_StatusBin, Activities) when is_list(Activities) ->
+    [Activity || Activity <- Activities, is_map(Activity)];
+activities_for(_StatusBin, _Activities) ->
+    [].
 
 -spec visible_custom_status(map(), term()) -> term().
 visible_custom_status(UserData, CustomStatus) ->

@@ -510,9 +510,21 @@ handle_presence_update_cast(Update, State) ->
     NewState = maybe_update_resume_status(
         NewStatus, State#{status => NewStatus, afk => NewAfk, mobile => NewMobile}
     ),
-    send_presence_update(State, SessionId, NewStatus, NewAfk, NewMobile, Update),
+    {ProcessedUpdate, PresenceError} = presence_activity:process_update(
+        Update, maps:get(bot, State, false)
+    ),
+    send_presence_update(State, SessionId, NewStatus, NewAfk, NewMobile, ProcessedUpdate),
     ok = sync_guild_push_hold(State, NewState),
-    {noreply, NewState}.
+    {noreply, maybe_dispatch_presence_error(PresenceError, NewState)}.
+
+%% PRESENCE_ERROR is a non-fatal dispatch: the connection stays open and
+%% clients that do not know the event ignore it.
+-spec maybe_dispatch_presence_error(map() | none, session_state()) -> session_state().
+maybe_dispatch_presence_error(none, State) ->
+    State;
+maybe_dispatch_presence_error(Payload, State) when is_map(Payload) ->
+    {noreply, NewState} = session_dispatch:handle_dispatch(presence_error, Payload, State),
+    NewState.
 
 -spec sync_guild_push_hold(session_state(), session_state()) -> ok.
 sync_guild_push_hold(OldState, NewState) ->
@@ -561,10 +573,15 @@ send_presence_update(#{presence_pid := Pid}, SessionId, NewStatus, NewAfk, NewMo
     BaseMsg = #{
         session_id => SessionId, status => NewStatus, afk => NewAfk, mobile => NewMobile
     },
-    Msg =
+    WithCustomStatus =
         case maps:find(<<"custom_status">>, Update) of
             {ok, CS} -> BaseMsg#{<<"custom_status">> => CS};
             error -> BaseMsg
+        end,
+    Msg =
+        case maps:find(<<"activities">>, Update) of
+            {ok, Activities} -> WithCustomStatus#{<<"activities">> => Activities};
+            error -> WithCustomStatus
         end,
     gen_server:cast(Pid, {presence_update, Msg}),
     ok.

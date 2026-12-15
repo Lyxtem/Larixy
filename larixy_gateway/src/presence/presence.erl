@@ -20,7 +20,10 @@
     mobile := boolean(),
     pid := pid(),
     mref := reference(),
-    socket_pid := pid() | undefined
+    socket_pid := pid() | undefined,
+    activity => presence_activity:activity() | undefined,
+    activity_published_at => integer() | undefined,
+    activity_seq => integer()
 }.
 -type sessions() :: #{session_id() => session_entry()}.
 -type push_buffer_entry() :: #{
