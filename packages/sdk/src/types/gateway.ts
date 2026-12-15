@@ -127,12 +127,65 @@ export interface ResumePayload {
 	seq: number;
 }
 
-/** op 3 payload (also the `presence` field of Identify). */
+/** Rich Presence activity types accepted in V1 (no streaming yet). */
+export const ActivityTypes = {
+	PLAYING: 0,
+	LISTENING: 2,
+	WATCHING: 3,
+	COMPETING: 5,
+} as const;
+export type ActivityType = ValueOf<typeof ActivityTypes>;
+
+/** Activity timestamps, in Unix milliseconds. `end: null` means no end. */
+export interface ActivityTimestamps {
+	start?: number | null;
+	end?: number | null;
+}
+
+/**
+ * One Rich Presence activity (V1: text only, bots only, at most one
+ * per session). `name` is 1-64 characters; `details`/`state` up to
+ * 128. Control characters (including newlines) are rejected by the
+ * gateway. Unknown fields (e.g. V2 `application_id`, `assets`,
+ * `buttons`) are ignored by the gateway in V1.
+ */
+export interface PresenceActivity {
+	type: ActivityType;
+	name: string;
+	details?: string;
+	state?: string;
+	timestamps?: ActivityTimestamps;
+}
+
+/** Non-fatal presence error codes carried by PRESENCE_ERROR. */
+export type PresenceErrorCode = 'invalid_activity' | 'not_allowed' | 'rate_limited';
+
+/**
+ * PRESENCE_ERROR payload: a non-fatal dispatch (the connection stays
+ * open). `applied` says whether the rest of the presence update was
+ * applied: true for `invalid_activity`/`not_allowed` (only
+ * `activities` was rejected), false for `rate_limited` (the whole
+ * update was discarded; `retry_after` is in seconds, float).
+ */
+export interface PresenceErrorPayload {
+	code: PresenceErrorCode;
+	message: string;
+	applied: boolean;
+	retry_after?: number;
+}
+
+/**
+ * op 3 payload (also the `presence` field of Identify).
+ *
+ * Omitting `activities` leaves the session's activity unchanged;
+ * `activities: []` or `activities: null` clears it. At most one
+ * activity in V1.
+ */
 export interface PresenceUpdatePayload {
 	status?: 'online' | 'idle' | 'dnd' | 'invisible' | 'offline';
 	afk?: boolean;
 	since?: number | null;
-	activities?: unknown[];
+	activities?: PresenceActivity[] | null;
 }
 
 /** op 8 payload: request members of a guild, by ids or by name query. */
@@ -605,6 +658,9 @@ export const GATEWAY_EVENTS = [
 	'GUILD_BAN_REMOVE',
 	'PRESENCE_UPDATE',
 	'PRESENCE_UPDATE_BULK',
+	// Non-fatal Rich Presence error (invalid_activity / not_allowed /
+	// rate_limited); old clients without a handler ignore it:
+	'PRESENCE_ERROR',
 	'PASSIVE_UPDATES',
 	'MESSAGE_CREATE',
 	'MESSAGE_UPDATE',
@@ -705,6 +761,7 @@ export interface GatewayEventMap {
 	GUILD_BAN_REMOVE: GuildBanPayload;
 	PRESENCE_UPDATE: unknown;
 	PRESENCE_UPDATE_BULK: unknown;
+	PRESENCE_ERROR: PresenceErrorPayload;
 	PASSIVE_UPDATES: unknown;
 	MESSAGE_CREATE: MessageCreatePayload;
 	MESSAGE_UPDATE: MessageUpdatePayload;

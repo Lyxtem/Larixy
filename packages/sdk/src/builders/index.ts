@@ -49,5 +49,6 @@ export type {
 	TextDisplayData,
 	TextInputData,
 } from './components';
+export {ActivityBuilder, activityToJSON} from './activity';
 export {inviteUrl} from './oauth2';
 export type {InviteUrlOptions} from './oauth2';

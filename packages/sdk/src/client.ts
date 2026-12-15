@@ -19,6 +19,7 @@ import {
 	type GuildCreatePayload,
 	type MessageDeletePayload,
 	type MessageReactionPayload,
+	type PresenceErrorPayload,
 	type PresenceUpdatePayload,
 } from './types/gateway';
 import type {Snowflake} from './types/index';
@@ -87,6 +88,8 @@ export interface ClientEventMap {
 	channelCreate: Channel;
 	channelUpdate: Channel;
 	channelDelete: Channel;
+	/** Non-fatal Rich Presence error (PRESENCE_ERROR). */
+	presenceError: PresenceErrorPayload;
 	/** Every gateway dispatch, untouched, before wrapping. */
 	raw: {t: GatewayEvent; d: unknown};
 	disconnected: {code: number; reason: string; fatal: boolean};
@@ -150,6 +153,12 @@ export class Client extends TypedEmitter<ClientEventMap> {
 		return [...this.cache.guilds.values()];
 	}
 
+	/**
+	 * Publish this session's presence, including its Rich Presence
+	 * activity (`activities`, at most one in V1, bots only). Omitting
+	 * `activities` leaves the activity unchanged; `activities: []`
+	 * clears it. Non-fatal rejections arrive as `presenceError`.
+	 */
 	setPresence(presence: PresenceUpdatePayload): void {
 		this.gateway.updatePresence(presence);
 	}
@@ -243,6 +252,7 @@ export class Client extends TypedEmitter<ClientEventMap> {
 			this.emit('ready', this);
 		});
 		gateway.on('RESUMED', () => this.emit('resumed', this));
+		gateway.on('PRESENCE_ERROR', (payload) => this.emit('presenceError', payload));
 
 		gateway.on('GUILD_CREATE', (payload) => {
 			const guild = this.upsertGuild(payload);

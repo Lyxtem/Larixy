@@ -46,6 +46,7 @@ export {
 	ActionRowBuilder,
 	ButtonBuilder,
 	ContainerBuilder,
+	ActivityBuilder,
 	EmbedBuilder,
 	ModalBuilder,
 	PermissionsBitField,
