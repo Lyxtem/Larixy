@@ -140,3 +140,29 @@ python -m unittest discover -s tests -v
 ## License
 
 Apache-2.0.
+
+## Rich Presence
+
+Bots can publish one activity (V1: playing/listening/watching/
+competing, text only) on their session presence. Omitting
+`activities` leaves it unchanged; `activities: []` clears it.
+Non-fatal rejections arrive as the `presence_error` client event
+(`PRESENCE_ERROR` on the gateway client); on `rate_limited` the SDK
+waits `retry_after` and sends only the latest requested presence.
+See `examples/rich_presence_bot.py`.
+
+```python
+import time
+from larixy import ActivityBuilder
+
+client.set_presence({
+    "status": "online",
+    "activities": [
+        ActivityBuilder.playing("Valorant")
+        .set_details("En partida competitiva")
+        .set_state("En grupo de 3")
+        .set_start_timestamp(int(time.time() * 1000))
+    ],
+})
+# Later, to clear it: client.set_presence({"status": "online", "activities": []})
+```

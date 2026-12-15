@@ -185,6 +185,9 @@ class GatewayClient:
         self._reconnect_attempts = 0
         self._ready_future: Optional[asyncio.Future[None]] = None
         self._resume_requested = False
+        self._last_presence: Optional[dict[str, Any]] = None
+        self._pending_presence: Optional[dict[str, Any]] = None
+        self._presence_retry_task: Optional[asyncio.Task[None]] = None
 
     # --- handler registration -------------------------------------------
 
@@ -234,6 +237,10 @@ class GatewayClient:
     def disconnect(self) -> None:
         """Close for good: no reconnect, a pending connect() rejects."""
         self._manual_close = True
+        if self._presence_retry_task is not None:
+            self._presence_retry_task.cancel()
+            self._presence_retry_task = None
+        self._pending_presence = None
         self.state = "closed"
         if self._run_task is not None:
             self._run_task.cancel()
@@ -266,8 +273,47 @@ class GatewayClient:
             pass
 
     def update_presence(self, presence: dict[str, Any]) -> None:
-        """op 3: update the session presence."""
-        self.send(GatewayOpcode.PRESENCE_UPDATE, presence)
+        """op 3: update the session presence.
+
+        Rich Presence: ``activities`` holds at most one activity in V1
+        (bots only; dicts or ActivityBuilder). Omitting ``activities``
+        leaves the activity unchanged; ``[]`` or ``None`` clears it.
+        Non-fatal rejections arrive as PRESENCE_ERROR. On
+        ``rate_limited`` the SDK waits ``retry_after`` seconds and
+        sends only the latest presence requested in the meantime;
+        intermediate requests during the wait are dropped here.
+        """
+        normalized = _normalize_presence(presence)
+        self._last_presence = normalized
+        if self._presence_retry_task is not None and not self._presence_retry_task.done():
+            self._pending_presence = normalized
+            return
+        self.send(GatewayOpcode.PRESENCE_UPDATE, normalized)
+
+    def _handle_presence_error(self, data: Any) -> None:
+        if not isinstance(data, dict) or data.get("code") != "rate_limited":
+            return
+        if self._presence_retry_task is not None and not self._presence_retry_task.done():
+            return
+        self._pending_presence = self._last_presence
+        try:
+            delay = max(0.0, float(data.get("retry_after") or 0))
+        except (TypeError, ValueError):
+            delay = 0.0
+        self._presence_retry_task = asyncio.ensure_future(self._retry_presence(delay))
+
+    async def _retry_presence(self, delay: float) -> None:
+        try:
+            await asyncio.sleep(delay)
+        except asyncio.CancelledError:
+            return
+        pending, self._pending_presence = self._pending_presence, None
+        self._presence_retry_task = None
+        if pending is not None and not self._manual_close:
+            try:
+                self.send(GatewayOpcode.PRESENCE_UPDATE, pending)
+            except GatewayError:
+                pass  # socket gone; next update_presence after reconnect wins
 
     def request_guild_members(self, payload: dict[str, Any]) -> None:
         """op 8: request guild members (answer arrives as GUILD_MEMBERS_CHUNK)."""
@@ -430,6 +476,8 @@ class GatewayClient:
                 self._reconnect_attempts = 0
                 self.state = "ready"
                 self._settle_ready()
+            elif event == "PRESENCE_ERROR":
+                self._handle_presence_error(data)
             self._emit(event, data)
         elif op == int(GatewayOpcode.RECONNECT):
             self._resume_requested = True
@@ -478,6 +526,20 @@ class GatewayClient:
         if self._heartbeat_task is not None:
             self._heartbeat_task.cancel()
             self._heartbeat_task = None
+
+
+def _normalize_presence(presence: dict[str, Any]) -> dict[str, Any]:
+    """Convert ActivityBuilder activities to plain dicts (copy on write)."""
+    activities = presence.get("activities")
+    if not isinstance(activities, list):
+        return presence
+    converted = [
+        activity.to_dict() if hasattr(activity, "to_dict") else activity
+        for activity in activities
+    ]
+    if converted == activities:
+        return presence
+    return {**presence, "activities": converted}
 
 
 def _close_info(error: ConnectionClosed) -> tuple[int, str]:

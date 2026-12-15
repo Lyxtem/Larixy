@@ -19,6 +19,8 @@ define ``on_message_create``-style methods via ``@client.event``):
 - ``interaction_create`` — an Interaction (any type).
 - ``modal_submit`` — an Interaction of type MODAL_SUBMIT (also delivered
   through ``interaction_create``).
+- ``presence_error`` — non-fatal Rich Presence error dict
+  (``{code, message, applied, retry_after?}``).
 - ``raw`` — ``{t, d}`` for every gateway dispatch, before wrapping.
 - ``disconnected`` — ``{code, reason, fatal}``; ``reconnecting`` —
   ``{attempt, delay_ms}``; ``error`` — an exception.
@@ -183,6 +185,10 @@ class Client:
         return list(self.cache.guilds.values())
 
     def set_presence(self, presence: dict[str, Any]) -> None:
+        """Publish this session's presence, including its Rich Presence
+        activity (``activities``, at most one in V1, bots only).
+        Omitting ``activities`` leaves it unchanged; ``[]`` clears it.
+        Non-fatal rejections arrive as ``presence_error``."""
         self.gateway.update_presence(presence)
 
     # --- permissions -----------------------------------------------------------
@@ -253,6 +259,7 @@ class Client:
 
         gateway.add_listener("READY", self._on_ready)
         gateway.add_listener("RESUMED", lambda _d: self._emit_soon("resumed", self))
+        gateway.add_listener("PRESENCE_ERROR", lambda d: self._emit_soon("presence_error", d))
         gateway.add_listener("GUILD_CREATE", self._on_guild_create)
         gateway.add_listener("GUILD_UPDATE", self._on_guild_update)
         gateway.add_listener("GUILD_DELETE", self._on_guild_delete)

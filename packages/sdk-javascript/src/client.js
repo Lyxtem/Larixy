@@ -27,7 +27,8 @@ import {GATEWAY_EVENTS, InteractionTypes} from './types/index.js';
  * messageReactionAdd, guildCreate, guildUpdate, guildDelete,
  * guildMemberAdd, guildMemberUpdate, guildMemberRemove, channelCreate,
  * channelUpdate, channelDelete, interactionCreate (Interaction),
- * modalSubmit (ModalSubmitInteraction), raw ({t, d}), disconnected,
+ * modalSubmit (ModalSubmitInteraction), presenceError (non-fatal Rich
+ * Presence error), raw ({t, d}), disconnected,
  * reconnecting, error.
  *
  * @typedef {object} ClientOptions
@@ -91,6 +92,12 @@ export class Client extends Emitter {
 		return [...this.cache.guilds.values()];
 	}
 
+	/**
+	 * Publish this session's presence, including its Rich Presence
+	 * activity (`activities`, at most one in V1, bots only). Omitting
+	 * `activities` leaves it unchanged; `activities: []` clears it.
+	 * Non-fatal rejections arrive as `presenceError`.
+	 */
 	setPresence(presence) {
 		this.gateway.updatePresence(presence);
 	}
@@ -183,6 +190,7 @@ export class Client extends Emitter {
 			this.emit('ready', this);
 		});
 		gateway.on('RESUMED', () => this.emit('resumed', this));
+		gateway.on('PRESENCE_ERROR', (payload) => this.emit('presenceError', payload));
 
 		gateway.on('GUILD_CREATE', (payload) => {
 			const guild = this.#upsertGuild(payload);

@@ -3,6 +3,7 @@
 permissions bitfield with Larixy's flag table, message component and
 modal builders, and the OAuth2 bot invite URL."""
 
+from .activity import ActivityBuilder, activity_to_dict
 from .components import (
     ActionRow,
     Button,
@@ -28,6 +29,8 @@ from .permissions import (
 
 __all__ = [
     "ALL_PERMISSIONS",
+    "ActivityBuilder",
+    "activity_to_dict",
     "PERMISSION_FLAG_BITS",
     "ActionRow",
     "Button",

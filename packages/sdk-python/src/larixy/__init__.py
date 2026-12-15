@@ -13,6 +13,7 @@ One package, with submodules mirroring the TypeScript SDK's import paths:
 
 from .builders import (
     ALL_PERMISSIONS,
+    ActivityBuilder,
     ActionRow,
     Button,
     Container,
@@ -46,13 +47,16 @@ from .errors import (
     LarixyAPIError,
     LarixyRateLimitError,
 )
-from .types import GuildFeature
+from .types import ActivityType, GuildFeature, PresenceErrorCode
 from .version import GATEWAY_VERSION, VERSION
 
 __version__ = VERSION
 
 __all__ = [
     "ALL_PERMISSIONS",
+    "ActivityBuilder",
+    "ActivityType",
+    "PresenceErrorCode",
     "AlreadyRespondedError",
     "ActionRow",
     "BaseEntity",

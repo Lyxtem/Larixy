@@ -71,6 +71,9 @@ export class GatewayClient extends Emitter {
 	#manualClose = false;
 	#readyDeferred = null;
 	#connectPromise = null;
+	#lastPresence = null;
+	#pendingPresence = null;
+	#presenceRetryTimer = null;
 
 	/** @param {GatewayClientOptions} options */
 	constructor(options) {
@@ -94,6 +97,11 @@ export class GatewayClient extends Emitter {
 	/** Close for good: no reconnect, pending connect() rejects. */
 	disconnect() {
 		this.#manualClose = true;
+		if (this.#presenceRetryTimer) {
+			clearTimeout(this.#presenceRetryTimer);
+			this.#presenceRetryTimer = null;
+		}
+		this.#pendingPresence = null;
 		this.#clearReconnectTimer();
 		this.#stopHeartbeat();
 		this.state = 'closed';
@@ -103,9 +111,43 @@ export class GatewayClient extends Emitter {
 		this.#connectPromise = null;
 	}
 
-	/** op 3: update the session presence. */
+	/**
+	 * op 3: update the session presence. Rich Presence: `activities`
+	 * holds at most one activity in V1 (bots only; plain objects or
+	 * ActivityBuilder). Omitting `activities` leaves it unchanged;
+	 * `[]` or `null` clears it. Non-fatal rejections arrive as
+	 * PRESENCE_ERROR. On `rate_limited` the SDK waits `retry_after`
+	 * seconds and sends only the latest presence requested in the
+	 * meantime; intermediate requests during the wait are dropped.
+	 */
 	updatePresence(presence) {
-		this.send(GatewayOpcodes.PresenceUpdate, presence);
+		const normalized = normalizePresence(presence);
+		this.#lastPresence = normalized;
+		if (this.#presenceRetryTimer) {
+			this.#pendingPresence = normalized;
+			return;
+		}
+		this.send(GatewayOpcodes.PresenceUpdate, normalized);
+	}
+
+	#handlePresenceError(payload) {
+		if (!payload || payload.code !== 'rate_limited' || this.#presenceRetryTimer) {
+			return;
+		}
+		this.#pendingPresence = this.#lastPresence;
+		const delayMs = Math.max(0, (payload.retry_after ?? 0) * 1000);
+		this.#presenceRetryTimer = setTimeout(() => {
+			this.#presenceRetryTimer = null;
+			const pending = this.#pendingPresence;
+			this.#pendingPresence = null;
+			if (pending && !this.#manualClose) {
+				try {
+					this.send(GatewayOpcodes.PresenceUpdate, pending);
+				} catch {
+					// Socket gone; next updatePresence after reconnect wins.
+				}
+			}
+		}, delayMs);
 	}
 
 	/** op 8: request guild members (answer arrives as GUILD_MEMBERS_CHUNK). */
@@ -252,6 +294,8 @@ export class GatewayClient extends Emitter {
 			this.#reconnectAttempts = 0;
 			this.state = 'ready';
 			this.#settleReady();
+		} else if (payload.t === 'PRESENCE_ERROR') {
+			this.#handlePresenceError(payload.d);
 		}
 		this.emit(payload.t, payload.d);
 	}
@@ -387,4 +431,19 @@ export class GatewayClient extends Emitter {
 			this.#reconnectTimer = null;
 		}
 	}
+}
+
+/** Convert ActivityBuilder activities to plain objects (copy on write). */
+function normalizePresence(presence) {
+	if (!presence || !Array.isArray(presence.activities)) {
+		return presence;
+	}
+	const activities = presence.activities.map((activity) =>
+		activity && typeof activity.toJSON === 'function' && activity.constructor?.name === 'ActivityBuilder'
+			? activity.toJSON()
+			: activity,
+	);
+	return activities.some((activity, i) => activity !== presence.activities[i])
+		? {...presence, activities}
+		: presence;
 }
