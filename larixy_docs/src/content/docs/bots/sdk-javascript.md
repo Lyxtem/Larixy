@@ -10,7 +10,7 @@ While the package is being validated it is distributed from the repository sourc
 
 Node.js 20 note: REST works out of the box (global `fetch`), but Node 20 has no global `WebSocket`. Pass one in the client options — for example from the `ws` package: `new Client({token, webSocket: (url) => new WebSocket(url)})`. Node.js 21+ ships a global WebSocket and needs nothing extra.
 
-The [guide](/bots/your-first-bot/) is the fastest way to a running bot in TypeScript; this page is the JavaScript reference. See also the [Python SDK reference](/bots/sdk-python/).
+The [guide](/bots/your-first-bot/) is the fastest way to a running bot in TypeScript; this page is the JavaScript reference. See also the [Python SDK reference](/bots/sdk-python/). Publishing a bot activity is covered in [Rich Presence](/bots/rich-presence/).
 
 | Import | Contents |
 | --- | --- |

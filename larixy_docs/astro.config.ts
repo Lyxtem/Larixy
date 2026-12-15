@@ -261,7 +261,7 @@ export default defineConfig({
 				},
 				{
 					label: 'Bots and SDK',
-					items: ['bots/your-first-bot', 'bots/sdk', 'bots/sdk-python', 'bots/sdk-javascript'],
+					items: ['bots/your-first-bot', 'bots/sdk', 'bots/sdk-python', 'bots/sdk-javascript', 'bots/rich-presence'],
 				},
 				{
 					label: 'Downloads',

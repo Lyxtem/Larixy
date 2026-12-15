@@ -14,7 +14,7 @@ While the package is being validated it is distributed from the repository sourc
 pip install -e packages/sdk-python
 ```
 
-The [guide](/bots/your-first-bot/) is the fastest way to a running bot in TypeScript; this page is the Python reference. See also the [JavaScript SDK reference](/bots/sdk-javascript/).
+The [guide](/bots/your-first-bot/) is the fastest way to a running bot in TypeScript; this page is the Python reference. See also the [JavaScript SDK reference](/bots/sdk-javascript/). Publishing a bot activity is covered in [Rich Presence](/bots/rich-presence/).
 
 | Module | Contents |
 | --- | --- |
