@@ -10,6 +10,8 @@ import styles from '@app/features/channel/components/friends/FriendListItem.modu
 import {CANCEL_DESCRIPTOR, MORE_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {isKeyboardActivationKey, stopPropagationOnEnterSpace} from '@app/features/input/utils/KeyboardUtils';
 import {Logger} from '@app/features/platform/utils/AppLogger';
+import {PresenceActivityLine} from '@app/features/presence/components/PresenceActivityLine';
+import {usePresenceActivity} from '@app/features/presence/hooks/usePresenceActivity';
 import {usePresenceCustomStatus} from '@app/features/presence/hooks/usePresenceCustomStatus';
 import Presence from '@app/features/presence/state/Presence';
 import * as RelationshipCommands from '@app/features/relationship/commands/RelationshipCommands';
@@ -339,9 +341,43 @@ export const FriendListItem: React.FC<FriendListItemProps> = observer((props) =>
 		userId,
 		enabled: relationshipType === RelationshipTypes.FRIEND,
 	});
+	const activity = usePresenceActivity({
+		userId,
+		enabled: relationshipType === RelationshipTypes.FRIEND,
+	});
 	if (!user) return null;
 	const actions = getFriendActions();
 	const hasCustomStatus = customStatus !== null;
+	let friendSubtext: React.ReactNode;
+	if (activity) {
+		friendSubtext = (
+			<PresenceActivityLine
+				activity={activity}
+				className={styles.friendSubtext}
+				data-flx="channel.friends.friend-list-item.friend-activity"
+			/>
+		);
+	} else if (hasCustomStatus) {
+		friendSubtext = (
+			<CustomStatusDisplay
+				customStatus={customStatus}
+				className={styles.friendSubtext}
+				showTooltip
+				constrained
+				animateOnParentHover
+				data-flx="channel.friends.friend-list-item.friend-subtext"
+			/>
+		);
+	} else {
+		friendSubtext = (
+			<span
+				className={clsx(styles.friendSubtext, getStatusClassName())}
+				data-flx="channel.friends.friend-list-item.friend-subtext--2"
+			>
+				{getStatusText() || <StatusLabel status={status} data-flx="channel.friends.friend-list-item.status-label" />}
+			</span>
+		);
+	}
 	return (
 		<FocusRing data-flx="channel.friends.friend-list-item.focus-ring">
 			<div
@@ -374,25 +410,7 @@ export const FriendListItem: React.FC<FriendListItemProps> = observer((props) =>
 								{NicknameUtils.formatTagForStreamerMode(user.tag)}
 							</span>
 						</div>
-						{hasCustomStatus ? (
-							<CustomStatusDisplay
-								customStatus={customStatus}
-								className={styles.friendSubtext}
-								showTooltip
-								constrained
-								animateOnParentHover
-								data-flx="channel.friends.friend-list-item.friend-subtext"
-							/>
-						) : (
-							<span
-								className={clsx(styles.friendSubtext, getStatusClassName())}
-								data-flx="channel.friends.friend-list-item.friend-subtext--2"
-							>
-								{getStatusText() || (
-									<StatusLabel status={status} data-flx="channel.friends.friend-list-item.status-label" />
-								)}
-							</span>
-						)}
+						{friendSubtext}
 					</div>
 				</div>
 				<div

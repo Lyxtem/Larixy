@@ -16,6 +16,7 @@ import GuildMembers from '@app/features/member/state/GuildMembers';
 import SelectedChannel from '@app/features/navigation/state/SelectedChannel';
 import Permission from '@app/features/permissions/state/Permission';
 import {Logger} from '@app/features/platform/utils/AppLogger';
+import {PresenceActivityCard} from '@app/features/presence/components/PresenceActivityCard';
 import MemberPresenceSubscription from '@app/features/presence/state/MemberPresenceSubscription';
 import * as RelationshipCommands from '@app/features/relationship/commands/RelationshipCommands';
 import Relationships from '@app/features/relationship/state/Relationships';
@@ -647,6 +648,10 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 													/>
 												</div>
 											</div>
+											<PresenceActivityCard
+												userId={user.id}
+												data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.presence-activity-card"
+											/>
 											{isCurrentUser ? (
 												showEditProfile && (
 													<div
