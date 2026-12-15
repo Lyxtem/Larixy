@@ -32,7 +32,7 @@ const client = new Client({
 await client.login();
 ```
 
-`login()` connects the gateway and resolves once the session is ready. The client exposes `client.rest` (a `RESTClient`), `client.gateway` (a `GatewayClient`), `client.cache`, and `client.user`, the bot's own user, set when the session becomes ready. `client.setPresence(...)` updates the bot's presence, and `client.destroy()` closes everything.
+`login()` connects the gateway and resolves once the session is ready. The client exposes `client.rest` (a `RESTClient`), `client.gateway` (a `GatewayClient`), `client.cache`, and `client.user`, the bot's own user, set when the session becomes ready. `client.setPresence(...)` updates the bot's presence — including its [Rich Presence](/bots/rich-presence/) activity, with non-fatal rejections on the `presenceError` event — and `client.destroy()` closes everything.
 
 ### Events
 

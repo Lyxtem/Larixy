@@ -83,6 +83,7 @@ The bot comes online in the guild. Type `!ping` in a channel it can read and it 
 
 - The [TypeScript SDK reference](/bots/sdk/) covers the client, events, entities, REST resources, embeds and permissions in detail.
 - Prefer Python or plain JavaScript? The [Python SDK reference](/bots/sdk-python/) and [JavaScript SDK reference](/bots/sdk-javascript/) cover the same client, events and builders in those languages.
+- [Rich Presence](/bots/rich-presence/) shows how to publish a "Playing …" activity with details, state and a timer.
 - [Gateway events](/gateway/events/) lists everything the gateway can send, including the events the SDK does not wrap yet — those still arrive through the client's `raw` event.
 - [Rate limits](/topics/rate-limits/) explains the limits a bot token lives under, and how the SDK's transport already respects them.
 - Prefer no SDK? The same bot can be written with plain `fetch` and a WebSocket against the [HTTP API](/http-api/) and [Gateway](/gateway/overview/) references.
