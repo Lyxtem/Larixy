@@ -185,6 +185,8 @@ export const Endpoints = {
 	POLAR_GIFT_CHECKOUT: '/users/@me/premium/polar/gift/checkout',
 	POLAR_CANCEL_SUBSCRIPTION: '/users/@me/premium/polar/cancel',
 	POLAR_CUSTOMER_PORTAL: '/users/@me/premium/polar/portal',
+	SUPPORTER_STATE: '/users/@me/supporter',
+	SUPPORTER_POLAR_CHECKOUT: '/users/@me/supporter/polar/checkout',
 	CREATOR_CODE: '/users/@me/creator-code',
 	CREATOR_CODE_VALIDATE: '/users/@me/creator-code/validate',
 	CREATOR_CODE_SAVED: '/users/@me/creator-code/saved',

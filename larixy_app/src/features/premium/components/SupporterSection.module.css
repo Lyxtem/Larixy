@@ -1,0 +1,141 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	max-width: 42rem;
+	padding: 1.25rem;
+	border: 0.0625rem solid var(--background-modifier-accent);
+	border-radius: 1rem;
+}
+
+.intro {
+	margin: 0;
+	color: var(--text-primary);
+	font-size: 0.9375rem;
+	line-height: 1.45rem;
+	text-wrap: pretty;
+}
+
+.note {
+	margin: 0;
+	color: var(--text-primary-muted);
+	font-size: 0.875rem;
+	line-height: 1.45rem;
+	text-wrap: pretty;
+}
+
+.progress {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.progressTrack {
+	position: relative;
+	height: 0.625rem;
+	border-radius: 999px;
+	background: var(--background-modifier-accent);
+	overflow: hidden;
+}
+
+.progressProjected {
+	position: absolute;
+	inset: 0 auto 0 0;
+	border-radius: 999px;
+	background: var(--brand-primary, #5865f2);
+	opacity: 0.35;
+	transition: width 0.2s ease;
+}
+
+.progressFill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #5865f2, #b06ee8);
+	transition: width 0.2s ease;
+}
+
+.progressMarker {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 0.125rem;
+	background: var(--background-primary, #fff);
+	opacity: 0.7;
+	transform: translateX(-50%);
+}
+
+.progressLabels {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	color: var(--text-primary-muted);
+	font-size: 0.8125rem;
+	line-height: 1.125rem;
+}
+
+.goalReached {
+	color: var(--status-positive, #3ba55c);
+	font-weight: 600;
+}
+
+.presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: flex-start;
+}
+
+.amountField {
+	flex: 0 1 10rem;
+}
+
+.commentField {
+	flex: 1 1 14rem;
+}
+
+.daysPreview {
+	margin: 0;
+	color: var(--text-primary);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.375rem;
+}
+
+.milestone {
+	margin: 0;
+	color: var(--status-positive, #3ba55c);
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.25rem;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.finePrint {
+	margin: 0;
+	color: var(--text-primary-muted);
+	font-size: 0.8125rem;
+	line-height: 1.25rem;
+	text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.progressProjected,
+	.progressFill {
+		transition: none;
+	}
+}

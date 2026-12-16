@@ -144,6 +144,11 @@ export class PolarClient {
 		});
 	}
 
+	/** Refunds an order in full; used when a paid supporter order can no longer deliver its product. */
+	async refundOrder(orderId: string): Promise<{id: string}> {
+		return this.request<{id: string}>('POST', '/v1/refunds/', {order_id: orderId});
+	}
+
 	async getSubscription(subscriptionId: string): Promise<PolarSubscriptionResponse> {
 		return this.request<PolarSubscriptionResponse>('GET', `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`);
 	}

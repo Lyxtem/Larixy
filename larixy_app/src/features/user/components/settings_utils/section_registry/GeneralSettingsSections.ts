@@ -38,6 +38,11 @@ import {
 } from '@app/features/user/utils/UserMessageDescriptors';
 import {msg} from '@lingui/core/macro';
 
+const SUPPORTER_SECTION_DESCRIPTOR = msg({
+	message: 'Larixy Supporter',
+	comment: 'Settings section label for the Supporter prepaid Premium form in the Subscriptions tab.',
+});
+
 const CREATOR_CODE_SECTION_DESCRIPTOR = msg({
 	message: 'Creator code',
 	comment: 'Settings section label for the creator code, share link and earnings in the Creator tab.',
@@ -82,6 +87,13 @@ export const generalSettingsSections = [
 		id: 'subscription',
 		tabType: 'subscriptions',
 		label: SUBSCRIPTION_SECTION_DESCRIPTOR,
+		keywords: [],
+		isAdvanced: false,
+	},
+	{
+		id: 'supporter',
+		tabType: 'subscriptions',
+		label: SUPPORTER_SECTION_DESCRIPTOR,
 		keywords: [],
 		isAdvanced: false,
 	},

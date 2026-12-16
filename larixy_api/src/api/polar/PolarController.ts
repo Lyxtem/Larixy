@@ -9,6 +9,7 @@ import {Validator} from '@app/api/Validator';
 import {
 	CreatePolarCheckoutRequest,
 	CreatePolarGiftCheckoutRequest,
+	CreateSupporterCheckoutRequest,
 	CreatorCodeSummaryResponseNullable,
 	CreatorCodeValidationResponse,
 	CreatorPayoutMethodResponse,
@@ -17,6 +18,8 @@ import {
 	SaveCreatorCodeRequest,
 	SaveCreatorPayoutMethodRequest,
 	SavedCreatorCodeResponse,
+	SupporterGiftBlockRequest,
+	SupporterStateResponse,
 	UrlResponse,
 	ValidateCreatorCodeRequest,
 	WebhookReceivedResponse,
@@ -92,6 +95,69 @@ export function PolarController(app: HonoApp) {
 			const {duration} = ctx.req.valid('json');
 			const url = await ctx.get('polarService').createGiftCheckoutSession(ctx.get('user'), duration);
 			return ctx.json({url});
+		},
+	);
+
+	app.get(
+		'/users/@me/supporter',
+		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'get_supporter_state',
+			summary: 'Get supporter state',
+			description: 'Returns accumulated supporter payments, loyalty levels and the largest payment allowed now.',
+			responseSchema: SupporterStateResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		async (ctx) => ctx.json(await ctx.get('polarService').getSupporterState(ctx.get('user'))),
+	);
+
+	app.post(
+		'/users/@me/supporter/polar/checkout',
+		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'create_supporter_checkout_session',
+			summary: 'Create supporter checkout session',
+			description:
+				'Creates a Polar checkout for prepaid Premium with a customer-chosen amount. Every payment grants Premium days immediately; accumulated payments unlock Operator Pass and Visionary. Lifetime accounts may only buy gift codes.',
+			responseSchema: UrlResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('json', CreateSupporterCheckoutRequest),
+		async (ctx) => {
+			const {amount_cents: amountCents, gift, comment} = ctx.req.valid('json');
+			const url = await ctx
+				.get('polarService')
+				.createSupporterCheckoutSession(ctx.get('user'), amountCents, gift ?? false, comment);
+			return ctx.json({url});
+		},
+	);
+
+	app.put(
+		'/users/@me/supporter/gift-block',
+		RateLimitMiddleware(RateLimitConfigs.POLAR_CHECKOUT),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'set_supporter_gift_block',
+			summary: 'Block or unblock supporter gifts',
+			description: 'Lets the account refuse supporter gift codes.',
+			responseSchema: null,
+			statusCode: 204,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		Validator('json', SupporterGiftBlockRequest),
+		async (ctx) => {
+			await ctx.get('polarService').setSupporterGiftBlock(ctx.get('user'), ctx.req.valid('json').block_gifts);
+			return ctx.body(null, 204);
 		},
 	);
 

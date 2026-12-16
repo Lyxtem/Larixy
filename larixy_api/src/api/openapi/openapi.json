@@ -28825,6 +28825,170 @@
 				]
 			}
 		},
+		"/users/@me/supporter": {
+			"get": {
+				"operationId": "get_supporter_state",
+				"summary": "Get supporter state",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SupporterStateResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns accumulated supporter payments, loyalty levels and the largest payment allowed now.",
+				"security": [{"sessionToken": []}]
+			}
+		},
+		"/users/@me/supporter/gift-block": {
+			"put": {
+				"operationId": "set_supporter_gift_block",
+				"summary": "Block or unblock supporter gifts",
+				"tags": ["Premium"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Lets the account refuse supporter gift codes.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/SupporterGiftBlockRequest"}}}
+				}
+			}
+		},
+		"/users/@me/supporter/polar/checkout": {
+			"post": {
+				"operationId": "create_supporter_checkout_session",
+				"summary": "Create supporter checkout session",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/UrlResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Creates a Polar checkout for prepaid Premium with a customer-chosen amount. Every payment grants Premium days immediately; accumulated payments unlock Operator Pass and Visionary. Lifetime accounts may only buy gift codes.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreateSupporterCheckoutRequest"}}}
+				}
+			}
+		},
 		"/users/@me/terms-acceptance": {
 			"post": {
 				"operationId": "accept_updated_terms",
@@ -33211,6 +33375,57 @@
 				],
 				"additionalProperties": false
 			},
+			"CreateSupporterCheckoutRequest": {
+				"type": "object",
+				"properties": {
+					"amount_cents": {
+						"type": "integer",
+						"minimum": 500,
+						"maximum": 9007199254740991,
+						"description": "Amount in USD cents before tax, minimum US$5"
+					},
+					"gift": {"description": "Buy prepaid Premium days as a gift code for another user", "type": "boolean"},
+					"comment": {"description": "Optional comment recorded with the order", "type": "string", "maxLength": 500}
+				},
+				"required": ["amount_cents"]
+			},
+			"UrlResponse": {
+				"type": "object",
+				"properties": {"url": {"type": "string", "description": "The URL to redirect to"}},
+				"required": ["url"],
+				"additionalProperties": false
+			},
+			"SupporterGiftBlockRequest": {
+				"type": "object",
+				"properties": {"block_gifts": {"type": "boolean"}},
+				"required": ["block_gifts"]
+			},
+			"SupporterStateResponse": {
+				"type": "object",
+				"properties": {
+					"available": {"type": "boolean"},
+					"total_cents": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+					"operator": {"type": "boolean"},
+					"visionary": {"type": "boolean"},
+					"lifetime": {"type": "boolean"},
+					"max_payment_cents": {
+						"anyOf": [{"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, {"type": "null"}]
+					},
+					"gift_max_cents": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+					"block_gifts": {"type": "boolean"}
+				},
+				"required": [
+					"available",
+					"total_cents",
+					"operator",
+					"visionary",
+					"lifetime",
+					"max_payment_cents",
+					"gift_max_cents",
+					"block_gifts"
+				],
+				"additionalProperties": false
+			},
 			"WebAuthnChallengeResponse": {
 				"type": "object",
 				"properties": {"challenge": {"type": "string", "description": "The WebAuthn challenge"}},
@@ -34009,12 +34224,6 @@
 					}
 				},
 				"required": ["primary_guild_id", "primary_guild_tag"],
-				"additionalProperties": false
-			},
-			"UrlResponse": {
-				"type": "object",
-				"properties": {"url": {"type": "string", "description": "The URL to redirect to"}},
-				"required": ["url"],
 				"additionalProperties": false
 			},
 			"CreatePolarGiftCheckoutRequest": {
@@ -48574,14 +48783,15 @@
 			},
 			"GiftCodeDurationTypeSchema": {
 				"description": "Gift code duration unit",
-				"x-enumNames": ["days", "weeks", "months", "years"],
+				"x-enumNames": ["seconds", "days", "weeks", "months", "years"],
 				"x-enumDescriptions": [
+					"Gift duration in seconds",
 					"Gift duration in days",
 					"Gift duration in weeks",
 					"Gift duration in months",
 					"Gift duration in years"
 				],
-				"enum": ["days", "weeks", "months", "years"],
+				"enum": ["seconds", "days", "weeks", "months", "years"],
 				"type": "string"
 			},
 			"TemplateSerializedGuild": {
@@ -50660,14 +50870,15 @@
 			},
 			"OperatorPassHolderSourceSchema": {
 				"description": "How the Operator Pass was obtained",
-				"x-enumNames": ["PURCHASE", "TRANSFER", "VISIONARY", "ADMIN"],
+				"x-enumNames": ["PURCHASE", "TRANSFER", "VISIONARY", "ADMIN", "SUPPORTER"],
 				"x-enumDescriptions": [
 					"Bought the pass",
 					"Received from another holder through Pass it on",
 					"Came with Visionary and was turned on by the account",
-					"Granted by staff"
+					"Granted by staff",
+					"Earned through accumulated supporter payments"
 				],
-				"enum": ["purchase", "transfer", "visionary", "admin"],
+				"enum": ["purchase", "transfer", "visionary", "admin", "supporter"],
 				"type": "string"
 			},
 			"OperatorPassLabsResponse": {
@@ -50752,7 +50963,7 @@
 					"id": {"type": "string", "description": "ID of the pass"},
 					"source": {
 						"type": "string",
-						"enum": ["purchase", "transfer", "visionary", "admin"],
+						"enum": ["purchase", "transfer", "visionary", "admin", "supporter"],
 						"description": "How the account got the pass"
 					},
 					"status": {"$ref": "#/components/schemas/OperatorPassUnitStatusSchema"},

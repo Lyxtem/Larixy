@@ -2,7 +2,7 @@
 
 import type {UserID} from '@app/api/BrandedTypes';
 
-export type GiftCodeDurationType = 'days' | 'weeks' | 'months' | 'years';
+export type GiftCodeDurationType = 'seconds' | 'days' | 'weeks' | 'months' | 'years';
 
 export interface GiftCodeRow {
 	code: string;

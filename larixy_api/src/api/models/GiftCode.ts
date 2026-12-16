@@ -10,7 +10,7 @@ interface GiftCodeDuration {
 	durationQuantity: number;
 }
 
-const DURATION_TYPES = new Set<GiftCodeDurationType>(['days', 'weeks', 'months', 'years']);
+const DURATION_TYPES = new Set<GiftCodeDurationType>(['seconds', 'days', 'weeks', 'months', 'years']);
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const DAYS_PER_WEEK = 7;
 
@@ -71,6 +71,7 @@ export function mapGiftCodeDurationToMonths(
 			return normalisedDurationQuantity;
 		case 'years':
 			return normalisedDurationQuantity * 12;
+		case 'seconds':
 		case 'days':
 		case 'weeks':
 			return null;

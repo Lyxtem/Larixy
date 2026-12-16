@@ -18,6 +18,7 @@ import {getGuildRepository, getInviteRepository} from '@app/api/middleware/Servi
 import {createGiftCodeRow, generateUniqueGiftCode, mapGiftDurationMonthsToFields} from '@app/api/models/GiftCode';
 import type {User} from '@app/api/models/User';
 import {assertUserCanPurchase} from '@app/api/stripe/services/StripeCheckoutService';
+import {SUPPORTER_METADATA_KEY, SupporterService} from '@app/api/supporter/SupporterService';
 import {bumpGiftInventory} from '@app/api/user/GiftInventory';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {getPremiumPaymentRecoveryGraceMs} from '@app/api/user/UserHelpers';
@@ -72,6 +73,7 @@ interface PolarProductIds {
 	gift1MonthProductId: string | null;
 	gift1YearProductId: string | null;
 	boostProductId: string | null;
+	supporterProductId: string | null;
 }
 
 interface ResolvedPolarConfig extends PolarProductIds {
@@ -176,6 +178,7 @@ export type PolarCheckoutPlan = 'monthly' | 'yearly' | 'promo';
 
 export class PolarService {
 	private readonly premiumService: PolarPremiumService;
+	private cachedSupporterService: SupporterService | null = null;
 	private cachedBoostService: BoostService | null = null;
 	// Discounts already widened to the full product set in this process,
 	// so repeat checkouts skip the Polar PATCH.
@@ -205,6 +208,33 @@ export class PolarService {
 				workerService: getWorkerService(),
 			});
 		return this.cachedBoostService;
+	}
+
+	private get supporter(): SupporterService {
+		this.cachedSupporterService ??= new SupporterService(
+			this.userRepository,
+			this.gatewayService,
+			this.instanceConfigRepository,
+			this.polarRepository,
+		);
+		return this.cachedSupporterService;
+	}
+
+	async getSupporterState(user: User) {
+		return this.supporter.state(user);
+	}
+
+	async createSupporterCheckoutSession(
+		user: User,
+		amountCents: number,
+		gift: boolean,
+		comment?: string,
+	): Promise<string> {
+		return this.supporter.createCheckout(user, amountCents, gift, comment);
+	}
+
+	async setSupporterGiftBlock(user: User, blockGifts: boolean): Promise<void> {
+		return this.supporter.setGiftBlock(user, blockGifts);
 	}
 
 	async createCheckoutSession(user: User, plan?: PolarCheckoutPlan, creatorCode?: string): Promise<string> {
@@ -577,21 +607,32 @@ export class PolarService {
 			gift1MonthProductId: effective.gift_1_month_product_id,
 			gift1YearProductId: effective.gift_1_year_product_id,
 			boostProductId: effective.boost_product_id,
+			supporterProductId: effective.supporter_product_id,
 		});
 		await this.polarRepository.recordProcessedEvent(params.webhookId, event.type);
 	}
 
 	private async processEvent(event: PolarWebhookEvent, products: PolarProductIds): Promise<void> {
 		const data = event.data ?? {};
-		if (event.type.startsWith('order.') || event.type.startsWith('refund.')) {
+		if (event.type.startsWith('order.') || event.type.startsWith('refund.') || event.type.startsWith('dispute.')) {
 			if (event.type === 'order.paid') {
+				if (this.isSupporterOrder(data, products)) {
+					const resolved = await this.resolveLinkedUser(data, readString(data.subscription_id));
+					if (resolved) await this.supporter.handlePaidOrder(data, resolved.userId);
+					return;
+				}
 				await this.recordCreatorCommission(data);
 				await this.handlePaidOrder(data, products);
-			} else if (event.type === 'order.refunded' || event.type === 'refund.created') {
+			} else if (
+				event.type === 'order.refunded' ||
+				event.type === 'refund.created' ||
+				event.type.startsWith('dispute.')
+			) {
 				const orderId = readString(data.order_id) ?? readString(data.id);
 				if (orderId) {
 					await this.creatorCodeService.reverseCommissionForOrder(orderId);
 				}
+				await this.supporter.handleRefund(data, event.type !== 'refund.created');
 				// A refunded boost order ends the boost immediately, unlike
 				// a normal cancellation which runs to the period end.
 				await this.expireBoostForRefund(data, products);
@@ -754,6 +795,18 @@ export class PolarService {
 	 * boost product id accidentally set to a Premium product id never
 	 * steals Premium events: the Premium mapping wins.
 	 */
+	private isSupporterOrder(data: Record<string, unknown>, products: PolarProductIds): boolean {
+		const productId = readString(data.product_id);
+		const metadata = data.metadata;
+		const marked =
+			metadata !== null &&
+			typeof metadata === 'object' &&
+			(metadata as Record<string, unknown>)[SUPPORTER_METADATA_KEY] === '1';
+		return (
+			marked && productId !== null && products.supporterProductId !== null && productId === products.supporterProductId
+		);
+	}
+
 	private isBoostProduct(productId: string | null, products: PolarProductIds): boolean {
 		return (
 			productId !== null &&
@@ -1138,6 +1191,7 @@ export class PolarService {
 			gift1MonthProductId: effective.gift_1_month_product_id,
 			gift1YearProductId: effective.gift_1_year_product_id,
 			boostProductId: effective.boost_product_id,
+			supporterProductId: effective.supporter_product_id,
 			testMode: effective.test_mode,
 		};
 	}

@@ -4,6 +4,7 @@ export const MAX_GIFT_CODES_PER_REQUEST = 100;
 export const MAX_GIFT_DURATION_QUANTITY = 3650;
 
 const GiftCodeDurationTypes = {
+	SECONDS: 'seconds',
 	DAYS: 'days',
 	WEEKS: 'weeks',
 	MONTHS: 'months',
@@ -11,6 +12,7 @@ const GiftCodeDurationTypes = {
 } as const;
 
 export const GIFT_CODE_DURATION_TYPE_DEFINITIONS = [
+	[GiftCodeDurationTypes.SECONDS, 'seconds', 'Gift duration in seconds'],
 	[GiftCodeDurationTypes.DAYS, 'days', 'Gift duration in days'],
 	[GiftCodeDurationTypes.WEEKS, 'weeks', 'Gift duration in weeks'],
 	[GiftCodeDurationTypes.MONTHS, 'months', 'Gift duration in months'],

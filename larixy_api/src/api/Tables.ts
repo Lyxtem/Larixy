@@ -171,6 +171,16 @@ import {
 } from '@app/api/database/types/CreatorCodeTypes';
 import {CUSTOM_BADGE_COLUMNS, type CustomBadgeRow} from '@app/api/database/types/CustomBadgeTypes';
 import {
+	SUPPORTER_CHECKOUT_COLUMNS,
+	SUPPORTER_ORDER_BY_BUYER_COLUMNS,
+	SUPPORTER_ORDER_COLUMNS,
+	SUPPORTER_TOTAL_COLUMNS,
+	type SupporterCheckoutRow,
+	type SupporterOrderByBuyerRow,
+	type SupporterOrderRow,
+	type SupporterTotalRow,
+} from '@app/api/database/types/SupporterTypes';
+import {
 	DEVELOPER_TEAM_COLUMNS,
 	DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
 	DEVELOPER_TEAM_MEMBER_COLUMNS,
@@ -1134,6 +1144,35 @@ export const CreatorCommissionsByOwner = defineTable<
 	columns: CREATOR_COMMISSION_BY_OWNER_COLUMNS,
 	primaryKey: ['owner_user_id', 'order_id'],
 	partitionKey: ['owner_user_id'],
+});
+
+export const SupporterOrders = defineTable<SupporterOrderRow, 'order_id'>({
+	name: 'supporter_orders',
+	columns: SUPPORTER_ORDER_COLUMNS,
+	primaryKey: ['order_id'],
+});
+
+export const SupporterOrdersByBuyer = defineTable<
+	SupporterOrderByBuyerRow,
+	'buyer_id' | 'order_id',
+	'buyer_id'
+>({
+	name: 'supporter_orders_by_buyer',
+	columns: SUPPORTER_ORDER_BY_BUYER_COLUMNS,
+	primaryKey: ['buyer_id', 'order_id'],
+	partitionKey: ['buyer_id'],
+});
+
+export const SupporterTotals = defineTable<SupporterTotalRow, 'user_id'>({
+	name: 'supporter_totals',
+	columns: SUPPORTER_TOTAL_COLUMNS,
+	primaryKey: ['user_id'],
+});
+
+export const SupporterCheckouts = defineTable<SupporterCheckoutRow, 'user_id'>({
+	name: 'supporter_checkouts',
+	columns: SUPPORTER_CHECKOUT_COLUMNS,
+	primaryKey: ['user_id'],
 });
 
 export const BoostSlots = defineTable<BoostSlotRow, 'slot_id'>({
