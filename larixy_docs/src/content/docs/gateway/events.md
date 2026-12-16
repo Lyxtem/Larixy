@@ -106,6 +106,7 @@ The session that made a change receives the Dispatch like any other session. The
 | [Guild Ban Remove](#guild-ban-remove) | A guild ban is removed |
 | [Presence Update](#presence-update) | One visible presence changes |
 | [Presence Update Bulk](#presence-update-bulk) | Online presences of a guild that was unavailable |
+| [Presence Error](#presence-error) | Your own presence update was partly or fully rejected |
 | [Passive Updates](#passive-updates) | Channel `last_message_id` values or voice states changed for one passive session |
 | [Message Create](#message-create) | A visible message is created |
 | [Message Update](#message-update) | A message changed |
@@ -628,6 +629,7 @@ A visible presence changed. The payload is a [presence object](#presence-object)
 | mobile | boolean | Whether the user's active status comes from a mobile session |
 | afk | boolean | Whether every one of the user's sessions is away, always false when `mobile` is true |
 | custom_status | ?[custom status object](#custom-status-object) | The user's custom status, null when `offline` |
+| activities? | array[object] | Rich Presence activities, at most one in V1; absent when the user publishes none |
 | guild_id? | snowflake | Guild the presence came through |
 
 `status` is the first of `dnd`, `online` and `idle` that any live session has. An invisible user, or one with no live session, shows as `offline`. A session that loses its connection stops counting after 5 seconds.
@@ -650,6 +652,19 @@ The online presences of a guild that was unavailable, sent right after the [Guil
 | --- | --- | --- |
 | guild_id | snowflake | Guild the presences belong to |
 | presences | array[[presence object](#presence-object)] | Up to 500 presences, split across several events when there are more |
+
+### <span id="presence-error"></span>PRESENCE_ERROR
+
+Sent only to the session whose [Presence Update](/gateway/commands/#presence-update) was rejected in part or in full. It is non-fatal: the connection stays open, and clients without a handler for it can ignore it. See [Rich Presence](/bots/rich-presence/#errors) for the full contract.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| code | string | `invalid_activity`, `not_allowed` or `rate_limited` |
+| message | string | Human-readable reason |
+| applied | boolean | Whether the rest of the update (`status`, `afk`, `custom_status`) was applied |
+| retry_after? | float | Seconds to wait before retrying, only with `rate_limited` |
+
+With `invalid_activity` and `not_allowed` only `activities` is rejected and `applied` is `true`. With `rate_limited` nothing from that update was applied and `applied` is `false`.
 
 ### <span id="passive-updates"></span>PASSIVE_UPDATES
 
