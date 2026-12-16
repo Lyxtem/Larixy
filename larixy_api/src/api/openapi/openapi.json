@@ -10,6 +10,50 @@
 	},
 	"servers": [{"url": "https://api.larixy.xyz/v1", "description": "Production API"}],
 	"paths": {
+		"/.well-known/fluxer": {
+			"get": {
+				"operationId": "get_well_known_fluxer",
+				"summary": "Get instance discovery document",
+				"tags": ["Instance"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/WellKnownLarixyResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Legacy alias of /.well-known/larixy for upstream Fluxer clients, which request the discovery document as /api/.well-known/fluxer. Returns exactly the same document as the canonical endpoint."
+			}
+		},
 		"/.well-known/larixy": {
 			"get": {
 				"operationId": "get_well_known_larixy",

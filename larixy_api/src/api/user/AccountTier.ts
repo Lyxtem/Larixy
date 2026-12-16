@@ -40,7 +40,7 @@ import {
 	type TierGateDenial,
 	type TierGateResult,
 } from '@larixy/constants/src/AccountTierRules';
-import {Headers} from '@larixy/constants/src/Headers';
+import {getAliasedHeader, Headers} from '@larixy/constants/src/Headers';
 import {UserAuthenticatorTypes} from '@larixy/constants/src/UserConstants';
 import {AccountBelowMinimumAgeError} from '@larixy/errors/src/domains/auth/AccountBelowMinimumAgeError';
 import {AccountVerificationRequiredError} from '@larixy/errors/src/domains/auth/AccountVerificationRequiredError';
@@ -258,7 +258,11 @@ export function tierContextFrom(ctx: Context<HonoEnv>): TierContext {
 }
 
 export function tierContextFromRequest(request: Request): TierContext {
-	return {capabilities: parseTierCapabilities(request.headers.get(Headers.X_LARIXY_CAPABILITIES))};
+	return {
+		capabilities: parseTierCapabilities(
+			getAliasedHeader((name) => request.headers.get(name), Headers.X_LARIXY_CAPABILITIES),
+		),
+	};
 }
 
 export function parseTierCapabilities(headerValue: string | null | undefined): ReadonlySet<TierCapability> {

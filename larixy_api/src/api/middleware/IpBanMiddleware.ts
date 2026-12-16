@@ -68,7 +68,7 @@ const PERMANENT_BAN_METADATA: IpBanMetadata = {
 	decision: null,
 };
 
-const INSTANCE_DISCOVERY_PATH = '/.well-known/larixy';
+const INSTANCE_DISCOVERY_PATHS: ReadonlySet<string> = new Set(['/.well-known/larixy', '/.well-known/fluxer']);
 
 class IpBanCache extends RefreshedCache {
 	private singleIpBans: FamilyMap<SingleCacheEntry>;
@@ -350,7 +350,7 @@ function findNetworkBlock(clientIp: string | null): NetworkBlock | null {
 }
 
 export const IpBanMiddleware = createMiddleware<HonoEnv>(async (ctx, next) => {
-	if (ctx.req.path === INSTANCE_DISCOVERY_PATH) {
+	if (INSTANCE_DISCOVERY_PATHS.has(ctx.req.path)) {
 		await next();
 		return;
 	}

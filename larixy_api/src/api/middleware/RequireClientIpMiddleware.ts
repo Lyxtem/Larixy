@@ -19,6 +19,7 @@ const defaultExemptPaths: Array<string> = [
 	'/webhooks/livekit',
 	'/test',
 	'/.well-known/larixy',
+	'/.well-known/fluxer',
 	'/connections/bluesky/client-metadata.json',
 	'/connections/bluesky/jwks.json',
 ];
