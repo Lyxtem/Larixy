@@ -56,6 +56,14 @@ describe('InstanceController discovery', () => {
 		expect((await fetchDiscovery()).json.captcha).toEqual({provider: 'altcha'});
 	});
 
+	it('serves the same discovery document on the legacy Fluxer path', async () => {
+		const canonical = await fetchDiscovery();
+		const legacy = await createBuilderWithoutAuth<DiscoveryResponse>(harness).get('/.well-known/fluxer').executeRaw();
+		expect(legacy.response.status).toBe(200);
+		expect(legacy.response.headers.get('access-control-allow-origin')).toBe('*');
+		expect(legacy.json).toEqual(canonical.json);
+	});
+
 	it('advertises no provider once an admin turns the captcha off', async () => {
 		await repository.updateCaptchaConfig({enabled: false});
 

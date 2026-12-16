@@ -20,7 +20,7 @@ import {UserMiddleware} from '@app/api/middleware/UserMiddleware';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {PeerAddressMiddleware} from '@app/api/utils/RequestClientIp';
 import {embeddedWorkerStalledComponents} from '@app/api/worker/EmbeddedWorker';
-import {Headers as HttpHeaders} from '@larixy/constants/src/Headers';
+import {Headers as HttpHeaders, LegacyHeaders} from '@larixy/constants/src/Headers';
 import {InvalidApiOriginError} from '@larixy/errors/src/domains/core/InvalidApiOriginError';
 import {cors} from '@larixy/hono/src/middleware/Cors';
 import {applyMiddlewareStack} from '@larixy/hono/src/middleware/MiddlewareStack';
@@ -49,20 +49,24 @@ export function configureMiddleware(routes: HonoApp, options: MiddlewarePipeline
 	routes.use('/webhooks/:webhook_id/:token', cors({origins: '*'}));
 	routes.use('/webhooks/:webhook_id/:token/messages/:message_id', cors({origins: '*'}));
 	routes.use('/.well-known/webfinger', cors({origins: '*'}));
-	routes.use(
-		'/.well-known/larixy',
-		cors({
-			origins: '*',
-			methods: ['GET', 'HEAD', 'OPTIONS'],
-			allowedHeaders: [
-				HttpHeaders.ACCEPT,
-				HttpHeaders.CONTENT_TYPE,
-				HttpHeaders.IF_MODIFIED_SINCE,
-				HttpHeaders.IF_NONE_MATCH,
-			],
-			exposedHeaders: [HttpHeaders.ETAG, HttpHeaders.LAST_MODIFIED],
-		}),
-	);
+	// The legacy discovery path is the same document under the name upstream
+	// Fluxer clients request (externally /api/.well-known/fluxer).
+	for (const discoveryPath of ['/.well-known/larixy', '/.well-known/fluxer']) {
+		routes.use(
+			discoveryPath,
+			cors({
+				origins: '*',
+				methods: ['GET', 'HEAD', 'OPTIONS'],
+				allowedHeaders: [
+					HttpHeaders.ACCEPT,
+					HttpHeaders.CONTENT_TYPE,
+					HttpHeaders.IF_MODIFIED_SINCE,
+					HttpHeaders.IF_NONE_MATCH,
+				],
+				exposedHeaders: [HttpHeaders.ETAG, HttpHeaders.LAST_MODIFIED],
+			}),
+		);
+	}
 	applyMiddlewareStack(routes, {
 		requestId: {},
 		cors: {
@@ -79,9 +83,14 @@ export function configureMiddleware(routes: HonoApp, options: MiddlewarePipeline
 				HttpHeaders.X_CAPTCHA_TOKEN,
 				HttpHeaders.X_LARIXY_CAPABILITIES,
 				HttpHeaders.X_LARIXY_CLIENT_INSTALLATION_ID,
+				HttpHeaders.X_LARIXY_CLIENT_PROPERTIES,
 				HttpHeaders.X_LARIXY_FEATURES,
 				HttpHeaders.X_LARIXY_PLATFORM,
 				HttpHeaders.X_LARIXY_SUDO_MODE_JWT,
+				LegacyHeaders.X_FLUXER_CAPABILITIES,
+				LegacyHeaders.X_FLUXER_CLIENT_PROPERTIES,
+				LegacyHeaders.X_FLUXER_FEATURES,
+				LegacyHeaders.X_FLUXER_SUDO_MODE_JWT,
 			],
 			exposedHeaders: [HttpHeaders.X_LARIXY_VERSION, HttpHeaders.ETAG],
 		},

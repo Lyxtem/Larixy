@@ -21,6 +21,7 @@ import {
 	parseReportedClientApp,
 	parseReportedClientOs,
 } from '@app/api/utils/SessionClientIdentity';
+import {getAliasedHeader, Headers} from '@larixy/constants/src/Headers';
 import {AccountBelowMinimumAgeError} from '@larixy/errors/src/domains/auth/AccountBelowMinimumAgeError';
 import {BotUserAuthSessionCreationDeniedError} from '@larixy/errors/src/domains/auth/BotUserAuthSessionCreationDeniedError';
 import {RegistrationPendingApprovalError} from '@larixy/errors/src/domains/auth/RegistrationPendingApprovalError';
@@ -75,7 +76,9 @@ export function resolveSessionOrigin(ctx: ApiContext, request: Request): Session
 	const ip = requireConfiguredClientIp(request, config.proxy);
 	const userAgent = request.headers.get('user-agent')?.trim() || null;
 	const clientOs = isLarixyNativeUserAgent(userAgent)
-		? parseReportedClientOs(request.headers.get('x-larixy-client-properties'))
+		? parseReportedClientOs(
+				getAliasedHeader((name) => request.headers.get(name), Headers.X_LARIXY_CLIENT_PROPERTIES) ?? null,
+			)
 		: null;
 	return {ip, userAgent, clientOs};
 }
@@ -170,7 +173,9 @@ export async function updateAuthSessionLastUsed(
 ): Promise<void> {
 	const userAgent = request.headers.get('user-agent');
 	const app = isLarixyNativeUserAgent(userAgent)
-		? parseReportedClientApp(request.headers.get('x-larixy-client-properties'))
+		? parseReportedClientApp(
+				getAliasedHeader((name) => request.headers.get(name), Headers.X_LARIXY_CLIENT_PROPERTIES) ?? null,
+			)
 		: null;
 	await ctx.services.userActivityBuffer.recordAuthSessionActivity(Buffer.from(tokenHash), new Date(), app);
 }

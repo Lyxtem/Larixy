@@ -253,19 +253,27 @@ function badgeEntityTag(version: string, query: string): string {
 	return `"${createHash('sha256').update(`${version}\n${query}`).digest('hex').slice(0, 32)}"`;
 }
 
-export function InstanceController(app: Hono<HonoEnv>) {
+// The same discovery document is served under the canonical Larixy path and
+// the legacy Fluxer path upstream clients request. Externally the legacy
+// alias is /api/.well-known/fluxer: the edge proxy strips the /api prefix
+// before the request reaches this app.
+function registerDiscoveryRoute(
+	app: Hono<HonoEnv>,
+	path: '/.well-known/larixy' | '/.well-known/fluxer',
+	operationId: string,
+	description: string,
+) {
 	app.get(
-		'/.well-known/larixy',
+		path,
 		RateLimitMiddleware(RateLimitConfigs.INSTANCE_INFO),
 		OpenAPI({
-			operationId: 'get_well_known_larixy',
+			operationId,
 			summary: 'Get instance discovery document',
 			responseSchema: WellKnownLarixyResponse,
 			statusCode: 200,
 			security: [],
 			tags: ['Instance'],
-			description:
-				'Returns the instance discovery document including API endpoints, feature flags, and limits. This is the canonical discovery endpoint for all Larixy clients.',
+			description,
 		}),
 		async (ctx) => {
 			ctx.header('Access-Control-Allow-Origin', '*');
@@ -381,6 +389,21 @@ export function InstanceController(app: Hono<HonoEnv>) {
 			}
 			return ctx.json(response);
 		},
+	);
+}
+
+export function InstanceController(app: Hono<HonoEnv>) {
+	registerDiscoveryRoute(
+		app,
+		'/.well-known/larixy',
+		'get_well_known_larixy',
+		'Returns the instance discovery document including API endpoints, feature flags, and limits. This is the canonical discovery endpoint for all Larixy clients.',
+	);
+	registerDiscoveryRoute(
+		app,
+		'/.well-known/fluxer',
+		'get_well_known_fluxer',
+		'Legacy alias of /.well-known/larixy for upstream Fluxer clients, which request the discovery document as /api/.well-known/fluxer. Returns exactly the same document as the canonical endpoint.',
 	);
 	app.get(
 		'/.well-known/larixy-stats',

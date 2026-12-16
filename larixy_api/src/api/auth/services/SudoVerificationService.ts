@@ -10,7 +10,7 @@ import {
 	userHasSudoCapability,
 } from '@app/api/auth/services/SudoMethods';
 import {getSudoModeService} from '@app/api/auth/services/SudoModeService';
-import {SUDO_MODE_HEADER} from '@app/api/middleware/SudoModeMiddleware';
+import {LEGACY_SUDO_MODE_HEADER, readSudoModeHeader, SUDO_MODE_HEADER} from '@app/api/middleware/SudoModeMiddleware';
 import type {AuthSession} from '@app/api/models/AuthSession';
 import type {User} from '@app/api/models/User';
 import type {HonoEnv} from '@app/api/types/HonoEnv';
@@ -66,10 +66,10 @@ async function verifySudoMode(
 	const emailCodeAvailable = emailCodeSudoAvailable(user, hasPasskeyCredentials);
 	const issueSudoToken = options.issueSudoToken ?? (hasSudoCapability || emailCodeAvailable);
 	if (hasSudoCapability && ctx.get('sudoModeValid')) {
-		const sudoToken = ctx.get('sudoModeToken') ?? ctx.req.header(SUDO_MODE_HEADER) ?? undefined;
+		const sudoToken = ctx.get('sudoModeToken') ?? readSudoModeHeader(ctx) ?? undefined;
 		return {verified: true, method: 'sudo_token', sudoToken: issueSudoToken ? sudoToken : undefined};
 	}
-	const incomingToken = ctx.req.header(SUDO_MODE_HEADER);
+	const incomingToken = readSudoModeHeader(ctx);
 	if (!hasSudoCapability && incomingToken && ctx.get('sudoModeValid')) {
 		return {verified: true, method: 'sudo_token', sudoToken: issueSudoToken ? incomingToken : undefined};
 	}
@@ -129,9 +129,14 @@ function setSudoTokenHeader(
 	if (!issueSudoToken) {
 		return;
 	}
-	const tokenToSet = result.sudoToken ?? ctx.req.header(SUDO_MODE_HEADER);
+	const tokenToSet = result.sudoToken ?? readSudoModeHeader(ctx);
 	if (tokenToSet) {
 		ctx.header(SUDO_MODE_HEADER, tokenToSet);
+		// Clients that sent the legacy alias only read the token back under
+		// that name; echo the same token there so their sudo flow completes.
+		if (ctx.req.header(LEGACY_SUDO_MODE_HEADER)) {
+			ctx.header(LEGACY_SUDO_MODE_HEADER, tokenToSet);
+		}
 	}
 }
 

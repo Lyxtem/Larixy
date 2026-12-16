@@ -8,6 +8,7 @@ import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {isLarixyIosAppRequest} from '@app/api/utils/SessionClientIdentity';
 import {Validator} from '@app/api/Validator';
+import {getAliasedHeader, Headers} from '@larixy/constants/src/Headers';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
 import {GlobalSearchMessagesRequest} from '@larixy/schema/src/domains/message/MessageRequestSchemas';
@@ -39,7 +40,7 @@ export function SearchController(app: HonoApp) {
 			const requestCache = ctx.get('requestCache');
 			const iosApp = isLarixyIosAppRequest(
 				ctx.req.header('user-agent') ?? null,
-				ctx.req.header('x-larixy-client-properties') ?? null,
+				getAliasedHeader((name) => ctx.req.header(name), Headers.X_LARIXY_CLIENT_PROPERTIES) ?? null,
 			);
 			const result = await ctx
 				.get('searchService')
