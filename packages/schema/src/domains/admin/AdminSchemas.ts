@@ -914,6 +914,7 @@ const InstanceIntegrationsResponse = z.object({
 		gift_1_month_product_id: z.string().nullable(),
 		gift_1_year_product_id: z.string().nullable(),
 		boost_product_id: z.string().nullable(),
+		supporter_product_id: z.string().nullable(),
 		effective_available: z.boolean(),
 	}),
 	connection_providers: z
@@ -1140,6 +1141,7 @@ export const InstanceConfigUpdateRequest = z.object({
 					gift_1_month_product_id: z.string().trim().max(256).nullish(),
 					gift_1_year_product_id: z.string().trim().max(256).nullish(),
 					boost_product_id: z.string().trim().max(256).nullish(),
+					supporter_product_id: z.string().trim().max(256).nullish(),
 				})
 				.nullish(),
 			connection_providers: z

@@ -17,6 +17,7 @@ import {
 	resolvePurchaseBlockedNote,
 	resolvePurchaseSurface,
 } from '@app/features/premium/components/plutonium_page/PlutoniumPagePurchases';
+import {SupporterSection} from '@app/features/premium/components/SupporterSection';
 import {usePurchaseAccountGate} from '@app/features/premium/hooks/usePurchaseAccountGate';
 import PremiumState from '@app/features/premium/state/PremiumState';
 import {loadedPremiumStateFor} from '@app/features/premium/utils/BillingTabVisibility';
@@ -127,6 +128,7 @@ const SubscriptionsTab = observer(function SubscriptionsTab() {
 	return (
 		<SettingsTabContainer data-flx="user.subscriptions-tab.settings-tab-container">
 			<PolarPremiumSection data-flx="user.subscriptions-tab.polar-premium-section" />
+			<SupporterSection data-flx="user.subscriptions-tab.supporter-section" />
 			<UserBoostsSection data-flx="user.subscriptions-tab.user-boosts-section" />
 			<SubscriptionCard
 				locale={locale}

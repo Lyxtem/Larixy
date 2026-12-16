@@ -61,6 +61,31 @@ export const CreatePolarGiftCheckoutRequest = z.object({
 
 export type CreatePolarGiftCheckoutRequest = z.infer<typeof CreatePolarGiftCheckoutRequest>;
 
+export const CreateSupporterCheckoutRequest = z.object({
+	amount_cents: z.number().int().min(500).describe('Amount in USD cents before tax, minimum US$5'),
+	gift: z.boolean().optional().describe('Buy prepaid Premium days as a gift code for another user'),
+	comment: z.string().max(500).optional().describe('Optional comment recorded with the order'),
+});
+
+export type CreateSupporterCheckoutRequest = z.infer<typeof CreateSupporterCheckoutRequest>;
+
+export const SupporterStateResponse = z.object({
+	available: z.boolean(),
+	total_cents: z.number().int(),
+	operator: z.boolean(),
+	visionary: z.boolean(),
+	lifetime: z.boolean(),
+	max_payment_cents: z.number().int().nullable(),
+	gift_max_cents: z.number().int(),
+	block_gifts: z.boolean(),
+});
+
+export type SupporterStateResponse = z.infer<typeof SupporterStateResponse>;
+
+export const SupporterGiftBlockRequest = z.object({block_gifts: z.boolean()});
+
+export type SupporterGiftBlockRequest = z.infer<typeof SupporterGiftBlockRequest>;
+
 export const PriceIdsResponse = z.object({
 	monthly: z.string().nullish().describe('Stripe price ID for the monthly subscription'),
 	yearly: z.string().nullish().describe('Stripe price ID for the yearly subscription'),

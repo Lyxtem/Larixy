@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Larixy Supporter — Premium a tu ritmo</title>
+  <meta name="description" content="Paga el monto que quieras desde US$5 y recibe días de Premium al instante: 6 días por cada US$1. Acumula US$100 para el Operator Pass y US$250 para Visionary, Premium de por vida.">
+  <link rel="icon" type="image/png" href="/landing-assets/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: { DEFAULT: '#5865F2', hover: '#4752c4' },
+            dark: { 950: '#0b0c10', 900: '#111218', 850: '#161720', 800: '#1c1e29', border: 'rgba(255, 255, 255, 0.08)' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0b0c10; color: #f1f2f6; }
+    .nav-glass { background: rgba(11, 12, 16, 0.85); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .card-supporter { background: #111218; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; transition: border-color 0.2s, transform 0.15s; }
+    .card-supporter:hover { border-color: rgba(88, 101, 242, 0.5); transform: translateY(-2px); }
+
+    /* ===== Pulido visual compartido (v2) ===== */
+    ::selection { background: rgba(88,101,242,.45); color: #fff; }
+    html { scrollbar-color: #34384b #0b0c10; }
+    body::-webkit-scrollbar { width: 10px; }
+    body::-webkit-scrollbar-thumb { background: #252736; border-radius: 8px; }
+    body::-webkit-scrollbar-thumb:hover { background: #5865F2; }
+    .top-grad { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; background: linear-gradient(90deg, #5865F2, #b06ee8, #5865F2); }
+    .page-glow { position: fixed; top: -190px; left: 50%; transform: translateX(-50%); width: 860px; height: 400px; background: radial-gradient(ellipse, rgba(88,101,242,.13), transparent 70%); pointer-events: none; z-index: 0; }
+    main { animation: page-in .7s cubic-bezier(.22,.61,.36,1) both; }
+    @keyframes page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    footer { position: relative; }
+    footer::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(88,101,242,.55), rgba(176,110,232,.55), transparent); }
+    .text-grad { background: linear-gradient(92deg, #8b96ff 0%, #5865F2 45%, #b06ee8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    @media (prefers-reduced-motion: reduce) { main { animation: none; } }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <div class="top-grad"></div>
+  <div class="page-glow"></div>
+  <header class="sticky top-0 z-50 nav-glass">
+    <div class="max-w-6xl mx-auto px-5 h-20 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-brand flex items-center justify-center p-2 shadow-lg shadow-brand/20">
+          <img src="/landing-assets/logo-transparent.svg" alt="Larixy" class="w-full h-full">
+        </div>
+        <span class="font-display font-extrabold text-2xl tracking-tight text-white">Larixy</span>
+      </a>
+      <div class="flex items-center gap-4 text-sm font-semibold">
+        <a href="/" class="text-slate-300 hover:text-white transition-colors">Inicio</a>
+        <a href="/partner" class="text-slate-300 hover:text-white transition-colors">Partner</a>
+        <a href="/docs" class="text-slate-300 hover:text-white transition-colors">Docs</a>
+        <a href="/app" class="px-5 py-2.5 rounded-full bg-white text-dark-950 font-bold hover:bg-slate-100 transition-all">Abrir Larixy</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  <!-- Hero Supporter -->
+  <section class="max-w-5xl mx-auto px-5 pt-20 pb-16 text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand/10 border border-brand/30 text-brand text-xs font-bold uppercase tracking-wider mb-6">
+      <i data-lucide="heart" class="w-4 h-4"></i>
+      <span>Larixy Supporter</span>
+    </div>
+    <h1 class="font-display font-extrabold text-4xl sm:text-6xl text-white tracking-tight uppercase max-w-3xl mx-auto leading-tight">
+      Premium a tu ritmo, <span class="text-grad">sin suscripción</span>
+    </h1>
+    <p class="mt-6 text-base sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
+      Paga el monto que quieras desde US$5 y recibe días de Premium al instante:
+      <strong class="text-white">6 días por cada US$1</strong>. Sin renovación automática,
+      sin compromiso. Tú decides cuánto y cuándo.
+    </p>
+    <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+      <a href="/app" class="px-8 py-4 rounded-full bg-brand text-white font-bold hover:bg-brand-hover text-sm shadow-lg shadow-brand/25">
+        Ser Supporter en la app
+      </a>
+      <a href="#como-funciona" class="px-8 py-4 rounded-full border border-dark-border text-white font-bold hover:border-brand/60 text-sm">
+        Cómo funciona
+      </a>
+    </div>
+    <p class="mt-4 text-xs text-slate-500">
+      Necesitas tu cuenta de Larixy. En la app: Ajustes → Suscripciones → Larixy Supporter.
+    </p>
+  </section>
+
+  <!-- Ejemplos de días -->
+  <section class="max-w-6xl mx-auto px-5 py-12">
+    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white text-center mb-4">
+      Cada dólar son 6 días de Premium
+    </h2>
+    <p class="text-sm sm:text-base text-slate-400 text-center max-w-xl mx-auto mb-12">
+      Los días se acreditan en tu cuenta apenas se completa el pago, calculados sobre el monto antes de impuestos.
+    </p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="card-supporter p-6 text-center">
+        <p class="font-display font-extrabold text-3xl text-white">US$5</p>
+        <p class="mt-2 text-sm text-slate-400">30 días de Premium</p>
+      </div>
+      <div class="card-supporter p-6 text-center">
+        <p class="font-display font-extrabold text-3xl text-white">US$10</p>
+        <p class="mt-2 text-sm text-slate-400">60 días de Premium</p>
+      </div>
+      <div class="card-supporter p-6 text-center">
+        <p class="font-display font-extrabold text-3xl text-white">US$25</p>
+        <p class="mt-2 text-sm text-slate-400">150 días de Premium</p>
+      </div>
+      <div class="card-supporter p-6 text-center">
+        <p class="font-display font-extrabold text-3xl text-white">US$50</p>
+        <p class="mt-2 text-sm text-slate-400">300 días de Premium</p>
+      </div>
+    </div>
+    <p class="mt-6 text-xs text-slate-500 text-center">
+      ¿Otro monto? El que quieras: US$22 son 132 días. La app te muestra los días exactos antes de pagar.
+    </p>
+  </section>
+
+  <!-- Niveles acumulados -->
+  <section id="como-funciona" class="max-w-6xl mx-auto px-5 py-12">
+    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white text-center mb-4">
+      Tus pagos se acumulan
+    </h2>
+    <p class="text-sm sm:text-base text-slate-400 text-center max-w-2xl mx-auto mb-12">
+      No hace falta pagar todo de una vez. Cada pago suma a tu total, y al llegar a estos montos
+      desbloqueas recompensas permanentes.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+      <div class="card-supporter p-8">
+        <div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-4">
+          <i data-lucide="badge-check" class="w-6 h-6"></i>
+        </div>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">US$100 acumulados</p>
+        <h3 class="font-bold text-xl text-white mt-1 mb-2">Operator Pass</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          La insignia permanente de quienes sostienen Larixy desde temprano. Una vez desbloqueada, es tuya para siempre.
+        </p>
+      </div>
+
+      <div class="card-supporter p-8">
+        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center mb-4">
+          <i data-lucide="crown" class="w-6 h-6"></i>
+        </div>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">US$250 acumulados</p>
+        <h3 class="font-bold text-xl text-white mt-1 mb-2">Visionary</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Premium de por vida. Sin volver a pagar nunca, y si tenías una suscripción activa, se cancela sola:
+          ya no la necesitas.
+        </p>
+      </div>
+    </div>
+
+    <p class="mt-8 text-sm text-slate-400 text-center max-w-2xl mx-auto leading-relaxed">
+      Por eso cada pago tiene un tope: nunca puedes pagar más de lo que te falta para llegar a US$250.
+      Nadie paga de más por accidente.
+    </p>
+  </section>
+
+  <!-- Regalos -->
+  <section class="max-w-4xl mx-auto px-5 py-16">
+    <div class="bg-dark-900 border border-dark-border p-8 sm:p-12 rounded-2xl">
+      <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+        <i data-lucide="gift" class="w-6 h-6"></i>
+      </div>
+      <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mb-4">
+        ¿Ya tienes Premium de por vida?
+      </h2>
+      <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+        Entonces tus pagos de Supporter se convierten en un regalo: recibes un código con los días de Premium
+        para dárselo a quien quieras, hasta US$60 por regalo. El código no caduca mientras no lo uses,
+        y quien lo canjee recibe los días al instante.
+      </p>
+    </div>
+  </section>
+
+  <!-- Preguntas frecuentes -->
+  <section class="max-w-4xl mx-auto px-5 py-12">
+    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mb-8">
+      Preguntas frecuentes
+    </h2>
+    <div class="space-y-6 text-sm sm:text-base">
+      <div>
+        <h3 class="font-bold text-white mb-1">¿Es una suscripción?</h3>
+        <p class="text-slate-400 leading-relaxed">
+          No. Es un pago único por el monto que elijas, y los días se acreditan al instante.
+          Nada se renueva solo ni se te cobra después.
+        </p>
+      </div>
+      <div>
+        <h3 class="font-bold text-white mb-1">¿Qué pasa si ya tengo una suscripción activa?</h3>
+        <p class="text-slate-400 leading-relaxed">
+          Tus días de Supporter empiezan cuando termina el periodo que ya pagaste, así no pierdes nada.
+          Y si llegas a Visionary, la suscripción se cancela porque ya tienes Premium de por vida.
+        </p>
+      </div>
+      <div>
+        <h3 class="font-bold text-white mb-1">¿Cómo pago?</h3>
+        <p class="text-slate-400 leading-relaxed">
+          Desde la app, con tu cuenta de Larixy. El pago se completa en la página segura de Polar,
+          nuestro procesador de pagos. Los días y los totales se calculan sobre el monto antes de impuestos.
+        </p>
+      </div>
+      <div>
+        <h3 class="font-bold text-white mb-1">¿Y si pido un reembolso?</h3>
+        <p class="text-slate-400 leading-relaxed">
+          Se retiran los días y el monto acumulado de ese pago. Si con eso bajas de un nivel desbloqueado,
+          ese nivel también se retira. Los códigos de regalo de un pago reembolsado quedan anulados.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-8 border-t border-dark-border flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h4 class="font-bold text-white text-base">¿Listo para apoyar a Larixy?</h4>
+        <p class="text-xs text-slate-400">Desde US$5, con días de Premium al instante.</p>
+      </div>
+      <a href="/app" class="px-6 py-3 rounded-full bg-brand text-white font-bold hover:bg-brand-hover text-sm shrink-0">
+        Ser Supporter en la app
+      </a>
+    </div>
+  </section>
+  </main>
+
+  <footer class="bg-dark-950 border-t border-dark-border py-12 text-sm text-slate-400 mt-12">
+    <div class="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© 2026 Larixy. Todos los derechos reservados.</p>
+      <div class="flex gap-6 text-xs">
+        <a href="/terms" class="hover:text-white">Términos</a>
+        <a href="/privacy" class="hover:text-white">Privacidad</a>
+        <a href="/refunds" class="hover:text-white">Reembolsos</a>
+        <a href="/supporter" class="hover:text-white">Supporter</a>
+        <a href="/partner" class="hover:text-white">Partner</a>
+        <a href="/verified" class="hover:text-white">Verificación</a>
+        <a href="/docs" class="hover:text-white">Docs</a>
+      </div>
+    </div>
+  </footer>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

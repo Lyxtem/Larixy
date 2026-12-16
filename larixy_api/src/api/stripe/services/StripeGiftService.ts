@@ -18,6 +18,8 @@ import {isPastStripeTrialLimit} from '@app/api/stripe/StripeGiftTrialMetadata';
 import {mirrorSubscription} from '@app/api/stripe/StripeMirror';
 import type {StripePremiumService} from '@app/api/stripe/services/StripePremiumService';
 import type {GiftTrialExtension, StripeSubscriptionService} from '@app/api/stripe/services/StripeSubscriptionService';
+import {canReceiveSupporterGift} from '@app/api/supporter/SupporterLogic';
+import {SupporterRepository} from '@app/api/supporter/SupporterRepository';
 import {bumpGiftInventory} from '@app/api/user/GiftInventory';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {GIFT_PARKED_SLOT_HOLDER} from '@app/api/user/repositories/VisionarySlotRepository';
@@ -154,6 +156,27 @@ export class StripeGiftService {
 				Logger.debug({userId, giftCode: code}, 'Rejecting redemption for lifetime user');
 				throw new CannotRedeemPlutoniumWithVisionaryError((await getBillingBranding()).premiumName);
 			}
+			// Supporter gift codes carry their order id as checkout session
+			// id. Redemption is where recipient rules apply: lifetime,
+			// gift block and the 720-day lifetime cap reject without
+			// spending the code.
+			const supporterRepository = new SupporterRepository();
+			const supporterOrder = giftCode.checkoutSessionId
+				? await supporterRepository.findOrder(giftCode.checkoutSessionId)
+				: null;
+			if (supporterOrder?.kind === 'gift') {
+				const recipientTotal = await supporterRepository.findTotal(userId);
+				if (
+					!canReceiveSupporterGift({
+						lifetime: (user.premiumType as number | null) === UserPremiumTypes.LIFETIME,
+						blockGifts: recipientTotal?.block_gifts ?? false,
+						giftSecondsReceived: recipientTotal?.gift_seconds_received ?? 0,
+						seconds: supporterOrder.seconds_granted,
+					})
+				) {
+					throw new CannotRedeemPlutoniumWithVisionaryError((await getBillingBranding()).premiumName);
+				}
+			}
 			await this.userRepository.redeemGiftCode(code, userId);
 			Logger.debug({userId, giftCode: code}, 'Applied gift redemption row update');
 			let stackedOntoStripe = false;
@@ -289,6 +312,24 @@ export class StripeGiftService {
 				},
 				'Gift redemption cache sentinels written',
 			);
+			if (supporterOrder?.kind === 'gift') {
+				await supporterRepository.upsertOrder({
+					...supporterOrder,
+					recipient_id: userId,
+					updated_at: new Date(),
+				});
+				const recipientTotal = await supporterRepository.findTotal(userId);
+				await supporterRepository.upsertTotal({
+					user_id: userId,
+					total_cents: recipientTotal?.total_cents ?? 0,
+					operator_since: recipientTotal?.operator_since ?? null,
+					visionary_since: recipientTotal?.visionary_since ?? null,
+					visionary_sequence: recipientTotal?.visionary_sequence ?? null,
+					gift_seconds_received: (recipientTotal?.gift_seconds_received ?? 0) + supporterOrder.seconds_granted,
+					block_gifts: recipientTotal?.block_gifts ?? false,
+					updated_at: new Date(),
+				});
+			}
 			Logger.debug(
 				{
 					userId,

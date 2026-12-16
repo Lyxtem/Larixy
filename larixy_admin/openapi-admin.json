@@ -19272,6 +19272,7 @@
 									"gift_1_month_product_id": {"nullable": true, "type": "string"},
 									"gift_1_year_product_id": {"nullable": true, "type": "string"},
 									"boost_product_id": {"nullable": true, "type": "string"},
+									"supporter_product_id": {"nullable": true, "type": "string"},
 									"effective_available": {"type": "boolean"}
 								},
 								"required": [
@@ -19285,6 +19286,7 @@
 									"gift_1_month_product_id",
 									"gift_1_year_product_id",
 									"boost_product_id",
+									"supporter_product_id",
 									"effective_available"
 								],
 								"additionalProperties": false
@@ -19913,7 +19915,8 @@
 									"promo_product_id": {"nullable": true, "type": "string", "maxLength": 256},
 									"gift_1_month_product_id": {"nullable": true, "type": "string", "maxLength": 256},
 									"gift_1_year_product_id": {"nullable": true, "type": "string", "maxLength": 256},
-									"boost_product_id": {"nullable": true, "type": "string", "maxLength": 256}
+									"boost_product_id": {"nullable": true, "type": "string", "maxLength": 256},
+									"supporter_product_id": {"nullable": true, "type": "string", "maxLength": 256}
 								}
 							},
 							"connection_providers": {
@@ -20559,15 +20562,16 @@
 					"count": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Number of gift codes to generate"},
 					"duration_type": {
 						"description": "Duration unit for the generated gift codes",
-						"x-enumNames": ["days", "weeks", "months", "years", "lifetime"],
+						"x-enumNames": ["seconds", "days", "weeks", "months", "years", "lifetime"],
 						"x-enumDescriptions": [
+							"Gift duration in seconds",
 							"Gift duration in days",
 							"Gift duration in weeks",
 							"Gift duration in months",
 							"Gift duration in years",
 							"Lifetime premium that never ends. duration_quantity is ignored"
 						],
-						"enum": ["days", "weeks", "months", "years", "lifetime"],
+						"enum": ["seconds", "days", "weeks", "months", "years", "lifetime"],
 						"type": "string"
 					},
 					"duration_quantity": {
@@ -28175,14 +28179,15 @@
 			},
 			"OperatorPassHolderSourceSchema": {
 				"description": "How the Operator Pass was obtained",
-				"x-enumNames": ["PURCHASE", "TRANSFER", "VISIONARY", "ADMIN"],
+				"x-enumNames": ["PURCHASE", "TRANSFER", "VISIONARY", "ADMIN", "SUPPORTER"],
 				"x-enumDescriptions": [
 					"Bought the pass",
 					"Received from another holder through Pass it on",
 					"Came with Visionary and was turned on by the account",
-					"Granted by staff"
+					"Granted by staff",
+					"Earned through accumulated supporter payments"
 				],
-				"enum": ["purchase", "transfer", "visionary", "admin"],
+				"enum": ["purchase", "transfer", "visionary", "admin", "supporter"],
 				"type": "string"
 			},
 			"AdminOperatorPassRemovalEndReasonSchema": {

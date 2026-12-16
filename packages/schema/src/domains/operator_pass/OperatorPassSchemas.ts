@@ -44,7 +44,7 @@ export type OperatorPassCurrency = (typeof OPERATOR_PASS_CURRENCIES)[number];
 
 export const OperatorPassCurrencySchema = z.enum(OPERATOR_PASS_CURRENCIES).describe('Operator Pass price currency');
 
-export const OPERATOR_PASS_SOURCES = ['purchase', 'transfer', 'visionary', 'admin'] as const;
+export const OPERATOR_PASS_SOURCES = ['purchase', 'transfer', 'visionary', 'admin', 'supporter'] as const;
 
 export type OperatorPassSource = (typeof OPERATOR_PASS_SOURCES)[number];
 
@@ -54,6 +54,7 @@ export const OperatorPassHolderSourceSchema = createNamedStringLiteralUnion(
 		['transfer', 'TRANSFER', 'Received from another holder through Pass it on'],
 		['visionary', 'VISIONARY', 'Came with Visionary and was turned on by the account'],
 		['admin', 'ADMIN', 'Granted by staff'],
+		['supporter', 'SUPPORTER', 'Earned through accumulated supporter payments'],
 	],
 	'How the Operator Pass was obtained',
 );

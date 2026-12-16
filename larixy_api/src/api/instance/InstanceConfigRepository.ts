@@ -397,6 +397,7 @@ interface InstancePolarIntegrationConfig {
 	gift_1_month_product_id: string | null;
 	gift_1_year_product_id: string | null;
 	boost_product_id: string | null;
+	supporter_product_id: string | null;
 }
 
 interface InstanceIntegrationsConfig {
@@ -435,9 +436,11 @@ interface InstancePolarEffectiveConfig {
 	gift_1_month_product_id: string | null;
 	gift_1_year_product_id: string | null;
 	boost_product_id: string | null;
+	supporter_product_id: string | null;
 	available: boolean;
 	gifts_available: boolean;
 	boost_available: boolean;
+	supporter_available: boolean;
 }
 
 interface InstanceIntegrationsAdminConfig {
@@ -506,6 +509,7 @@ interface InstanceIntegrationsAdminConfig {
 		gift_1_month_product_id: string | null;
 		gift_1_year_product_id: string | null;
 		boost_product_id: string | null;
+		supporter_product_id: string | null;
 		effective_available: boolean;
 	};
 }
@@ -1370,6 +1374,7 @@ const StoredInstanceIntegrationsSchema = z.object({
 			gift_1_month_product_id: StoredIntegrationStringSchema,
 			gift_1_year_product_id: StoredIntegrationStringSchema,
 			boost_product_id: StoredIntegrationStringSchema,
+			supporter_product_id: StoredIntegrationStringSchema,
 		})
 		.prefault({}),
 }) satisfies z.ZodType<InstanceIntegrationsConfig>;
@@ -3123,9 +3128,11 @@ export class InstanceConfigRepository {
 			gift_1_month_product_id: polar.gift_1_month_product_id,
 			gift_1_year_product_id: polar.gift_1_year_product_id,
 			boost_product_id: polar.boost_product_id,
+			supporter_product_id: polar.supporter_product_id,
 			available,
 			gifts_available: Boolean(available && (polar.gift_1_month_product_id || polar.gift_1_year_product_id)),
 			boost_available: Boolean(available && polar.boost_product_id),
+			supporter_available: Boolean(available && polar.supporter_product_id),
 		};
 	}
 
@@ -3340,6 +3347,7 @@ export class InstanceConfigRepository {
 				gift_1_month_product_id: integrations.polar.gift_1_month_product_id,
 				gift_1_year_product_id: integrations.polar.gift_1_year_product_id,
 				boost_product_id: integrations.polar.boost_product_id,
+				supporter_product_id: integrations.polar.supporter_product_id,
 				effective_available:
 					(integrations.polar.enabled ?? false) &&
 					secretIsSet(integrations.polar.access_token) &&
