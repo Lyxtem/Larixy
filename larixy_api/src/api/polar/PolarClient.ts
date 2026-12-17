@@ -13,6 +13,15 @@ import {PolarError} from '@larixy/errors/src/domains/payment/PolarError';
 const POLAR_SANDBOX_BASE_URL = 'https://sandbox-api.polar.sh';
 const POLAR_PRODUCTION_BASE_URL = 'https://api.polar.sh';
 
+/**
+ * Pinned Polar API version. Without the Polar-Version header, requests
+ * follow Polar's current version, which rotates quarterly and can break
+ * checkout creation (2027-01 drops the single product_id form). Bump this
+ * deliberately after testing against the sandbox, never by drift.
+ * Webhook payloads are versioned separately on the Polar endpoint itself.
+ */
+export const POLAR_API_VERSION = '2026-10';
+
 export interface PolarSubscriptionResponse {
 	id: string;
 	customer_id?: string;
@@ -188,6 +197,7 @@ export class PolarClient {
 				headers: {
 					Authorization: `Bearer ${this.accessToken}`,
 					'Content-Type': 'application/json',
+					'Polar-Version': POLAR_API_VERSION,
 				},
 				body: body === undefined ? undefined : JSON.stringify(body),
 				signal: timeoutMs != null ? AbortSignal.timeout(timeoutMs) : undefined,
