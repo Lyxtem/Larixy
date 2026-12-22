@@ -45,6 +45,15 @@ const NOT_CANCELING_MESSAGE_DESCRIPTOR = msg({
 	message: "Your subscription isn't set to cancel, so there's nothing to reactivate.",
 	comment: 'Body of the error modal shown when reactivation is attempted but the subscription is not cancelling.',
 });
+const PAYMENT_IN_PROGRESS_TITLE_DESCRIPTOR = msg({
+	message: 'Payment already in progress',
+	comment: 'Title of the error modal shown when a checkout payment is already being processed for the account.',
+});
+const PAYMENT_IN_PROGRESS_MESSAGE_DESCRIPTOR = msg({
+	message:
+		'You already have a payment in progress. If you just paid, give it a moment to land; otherwise finish or abandon that checkout and try again.',
+	comment: 'Body of the error modal shown when a checkout payment is already being processed for the account.',
+});
 
 interface PremiumActionErrorCopy {
 	fallbackTitle: MessageDescriptor;
@@ -60,6 +69,12 @@ function resolvePremiumActionErrorContent(
 		return {
 			title: i18n._(PURCHASES_PAUSED_TITLE_DESCRIPTOR),
 			message: i18n._(PAYMENT_DISPUTE_OPEN_DESCRIPTOR),
+		};
+	}
+	if (code === APIErrorCodes.PREMIUM_PURCHASE_BLOCKED && failureContext(error)?.reason === 'payment_in_progress') {
+		return {
+			title: i18n._(PAYMENT_IN_PROGRESS_TITLE_DESCRIPTOR),
+			message: i18n._(PAYMENT_IN_PROGRESS_MESSAGE_DESCRIPTOR),
 		};
 	}
 	switch (code) {

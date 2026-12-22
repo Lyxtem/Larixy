@@ -4,7 +4,12 @@ import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {ForbiddenError} from '@larixy/errors/src/domains/core/ForbiddenError';
 import type {LarixyErrorData} from '@larixy/errors/src/LarixyError';
 
-type PremiumPurchaseBlockedReason = 'lifetime' | 'existing_subscription' | 'purchase_disabled' | 'payment_dispute_open';
+type PremiumPurchaseBlockedReason =
+	| 'lifetime'
+	| 'existing_subscription'
+	| 'purchase_disabled'
+	| 'payment_dispute_open'
+	| 'payment_in_progress';
 
 type PremiumPurchaseBlockingProvider = 'stripe' | 'app_store' | 'google_play' | 'polar';
 
