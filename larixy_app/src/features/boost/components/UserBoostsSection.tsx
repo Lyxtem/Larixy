@@ -3,6 +3,7 @@
 import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
 import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
 import * as BoostCommands from '@app/features/boost/commands/BoostCommands';
+import * as FormUtils from '@app/lib/forms';
 import {BoostIcon} from '@app/features/boost/components/BoostIcon';
 import {BoostPurchaseModal} from '@app/features/boost/components/BoostPurchaseModal';
 import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
@@ -98,10 +99,6 @@ const NO_BOOSTS_DESCRIPTOR = msg({
 	message: 'You have no boosts yet.',
 	comment: 'Empty state of the boosts section in subscription settings.',
 });
-const ACTION_FAILED_DESCRIPTOR = msg({
-	message: 'Something went wrong. Try again in a moment.',
-	comment: 'Toast when a boost action fails in subscription settings.',
-});
 const BOOST_MOVED_DESCRIPTOR = msg({
 	message: 'Boost updated.',
 	comment: 'Toast after applying, moving or removing a boost in subscription settings.',
@@ -181,8 +178,10 @@ export const UserBoostsSection = observer(function UserBoostsSection(props: {'da
 			try {
 				await action();
 				ToastCommands.success(i18n._(BOOST_MOVED_DESCRIPTOR));
-			} catch {
-				ToastCommands.error(i18n._(ACTION_FAILED_DESCRIPTOR));
+			} catch (error) {
+				// Show the API's real reason (cooldown, membership, ...)
+				// instead of a generic failure the user cannot act on.
+				ToastCommands.error(FormUtils.extractErrorMessage(i18n, error));
 			} finally {
 				setBusySlot(null);
 			}
@@ -406,7 +405,7 @@ export const UserBoostsSection = observer(function UserBoostsSection(props: {'da
 								onClick={() =>
 									void BoostCommands.setPrimaryGuild(null)
 										.then(() => BoostCommands.fetchUserBoosts())
-										.catch(() => ToastCommands.error(i18n._(ACTION_FAILED_DESCRIPTOR)))
+										.catch((error) => ToastCommands.error(FormUtils.extractErrorMessage(i18n, error)))
 								}
 								data-flx="boost.user-boosts-section.button.stop-wearing"
 							>

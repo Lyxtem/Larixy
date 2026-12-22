@@ -2,6 +2,7 @@
 
 import * as Modal from '@app/features/app/components/dialogs/Modal';
 import * as BoostCommands from '@app/features/boost/commands/BoostCommands';
+import * as FormUtils from '@app/lib/forms';
 import {BoostIcon} from '@app/features/boost/components/BoostIcon';
 import styles from '@app/features/boost/components/BoostPurchaseModal.module.css';
 import BoostState from '@app/features/boost/state/BoostState';
@@ -49,10 +50,6 @@ const NOTE_DESCRIPTOR = msg({
 	message:
 		'Boosts are a recurring monthly subscription. You can cancel anytime from Settings, Subscriptions, and they keep counting until the end of the paid period.',
 	comment: 'Recurring subscription note in the boost purchase modal.',
-});
-const FAILED_DESCRIPTOR = msg({
-	message: 'Something went wrong. Try again in a moment.',
-	comment: 'Toast when starting boost checkout fails.',
 });
 
 /**
@@ -144,7 +141,7 @@ export const BoostPurchaseModal = observer(function BoostPurchaseModal(props: {
 							// Synchronous call: reserves the checkout tab inside the click.
 							void BoostCommands.startBoostCheckout(props.guildId ?? null, quantity)
 								.then(() => ModalCommands.pop())
-								.catch(() => ToastCommands.error(i18n._(FAILED_DESCRIPTOR)))
+								.catch((error) => ToastCommands.error(FormUtils.extractErrorMessage(i18n, error)))
 								.finally(() => setBusy(false));
 						}}
 						data-flx="boost.boost-purchase-modal.continue"

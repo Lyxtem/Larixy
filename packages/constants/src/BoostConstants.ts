@@ -17,8 +17,6 @@ export const BOOST_VANITY_GRACE_DAYS = 14;
  * and applying it elsewhere cannot skip the wait.
  */
 export const BOOST_MOVE_COOLDOWN_DAYS = 3;
-/** Max boosts from the same user counting in the same guild. */
-export const BOOST_MAX_PER_USER_PER_GUILD = 2;
 /** Price of one extra boost subscription, in cents (US$2.99/month). */
 export const BOOST_EXTRA_PRICE_CENTS = 299;
 /** Boost slots included with any active Premium (subscription, gift or lifetime). */

@@ -4,6 +4,7 @@ import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
 import {GuildSettingsModal} from '@app/features/app/components/dialogs/LoadableSettingsModals';
 import * as Modal from '@app/features/app/components/dialogs/Modal';
 import * as BoostCommands from '@app/features/boost/commands/BoostCommands';
+import * as FormUtils from '@app/lib/forms';
 import {BoostIcon} from '@app/features/boost/components/BoostIcon';
 import {BoostPurchaseModal} from '@app/features/boost/components/BoostPurchaseModal';
 import styles from '@app/features/boost/components/GuildBoostsModal.module.css';
@@ -78,10 +79,6 @@ const BOOST_THIS_SERVER_DESCRIPTOR = msg({
 	message: 'Boost this server',
 	comment: 'Primary button in the guild boosts modal that applies a free boost or buys one for this guild.',
 });
-const ALREADY_BOOSTING_DESCRIPTOR = msg({
-	message: 'You already boost this server with the maximum of your boosts.',
-	comment: 'Note in the guild boosts modal when the user cannot add another of their boosts here.',
-});
 const MOVE_COOLDOWN_DESCRIPTOR = msg({
 	message:
 		'Your included boost can change server in {count, plural, one {# day} other {# days}}. You can still buy an extra boost for this server right now.',
@@ -141,10 +138,6 @@ const CONFIGURE_VANITY_DESCRIPTOR = msg({
 	message: 'Configure custom link',
 	comment: 'Button in the guild boosts modal that opens the existing vanity settings tab.',
 });
-const ACTION_FAILED_DESCRIPTOR = msg({
-	message: 'Something went wrong. Try again in a moment.',
-	comment: 'Toast when a boost action fails in the guild boosts modal.',
-});
 const BOOST_APPLIED_DESCRIPTOR = msg({
 	message: 'Boost applied. Thank you for supporting this server.',
 	comment: 'Toast after applying a boost to the guild from the guild boosts modal.',
@@ -200,8 +193,10 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 			try {
 				await action();
 				if (successMessage) ToastCommands.success(successMessage);
-			} catch {
-				ToastCommands.error(i18n._(ACTION_FAILED_DESCRIPTOR));
+			} catch (error) {
+				// Show the API's real reason (cooldown, membership, ...)
+				// instead of a generic failure the user cannot act on.
+				ToastCommands.error(FormUtils.extractErrorMessage(i18n, error));
 			} finally {
 				setBusy(false);
 			}
@@ -214,13 +209,11 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 	const vanityUnlocked = count >= BOOST_VANITY_REQUIRED_COUNT;
 	const graceDays = summary?.vanity_grace_until ? daysUntil(summary.vanity_grace_until) : null;
 	const inGrace = graceDays != null && !vanityUnlocked;
-	const mySlotsHere = userBoosts?.boosts.filter((slot) => slot.guild_id === guild.id) ?? [];
 	const freeSlot = userBoosts?.boosts.find((slot) => slot.guild_id == null && slotCanMove(slot.can_move_at));
 	const movableSlot = userBoosts?.boosts.find(
 		(slot) => slot.guild_id != null && slot.guild_id !== guild.id && slotCanMove(slot.can_move_at),
 	);
 	const cooldownSlot = userBoosts?.boosts.find((slot) => slot.guild_id !== guild.id && !slotCanMove(slot.can_move_at));
-	const atCapHere = mySlotsHere.length >= 2;
 	const buyUnavailable = !freeSlot && !movableSlot && userBoosts != null && !userBoosts.boost_available;
 	const wearingThisTag = userBoosts?.primary_guild_id === guild.id && userBoosts?.primary_guild_tag != null;
 
@@ -237,7 +230,6 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 	}, [guild.id, guild.name]);
 
 	const handleBoost = useCallback(() => {
-		if (atCapHere) return;
 		if (freeSlot) {
 			void runAction(async () => {
 				await BoostCommands.moveBoostSlot(freeSlot.slot_id, guild.id);
@@ -268,7 +260,7 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 		// No slot to apply (including while the included boost cools
 		// down elsewhere): buying an extra never depends on that slot.
 		openPurchase();
-	}, [atCapHere, freeSlot, movableSlot, guild.id, guild.name, i18n, openPurchase, runAction]);
+	}, [freeSlot, movableSlot, guild.id, guild.name, i18n, openPurchase, runAction]);
 
 	const levelCard = (params: {
 		level: 1 | 2;
@@ -552,13 +544,13 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 								<Button
 									variant="primary"
 									onClick={handleBoost}
-									disabled={busy || atCapHere || buyUnavailable}
+									disabled={busy || buyUnavailable}
 									data-flx="boost.guild-boosts-modal.button.boost"
 								>
 									<BoostIcon size={20} data-flx="boost.guild-boosts-modal.button.rocket-icon" />
 									{i18n._(BOOST_THIS_SERVER_DESCRIPTOR)}
 								</Button>
-								{(freeSlot || movableSlot) && !atCapHere && userBoosts?.boost_available && (
+								{(freeSlot || movableSlot) && userBoosts?.boost_available && (
 									<Button
 										variant="secondary"
 										fitContent
@@ -570,8 +562,7 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 										{i18n._(BUY_EXTRA_DESCRIPTOR)}
 									</Button>
 								)}
-								{atCapHere && <p className={styles.note}>{i18n._(ALREADY_BOOSTING_DESCRIPTOR)}</p>}
-								{!atCapHere && !freeSlot && !movableSlot && cooldownSlot?.can_move_at && (
+								{!freeSlot && !movableSlot && cooldownSlot?.can_move_at && (
 									<p className={styles.note}>
 										{i18n._(MOVE_COOLDOWN_DESCRIPTOR, {count: daysUntil(cooldownSlot.can_move_at)})}
 									</p>

@@ -6,7 +6,6 @@ import {
 	BOOST_DAY_MS,
 	boostLevelForCount,
 	canMoveSlot,
-	exceedsPerGuildCap,
 	inferLegacyVanitySource,
 	isExtraSlotPeriodExpired,
 	removeVanitySource,
@@ -88,28 +87,6 @@ describe('3-day move rule', () => {
 
 	it('re-applying to the same guild is a no-op and always allowed', () => {
 		expect(canMoveSlot({lastMovedAt: NOW, currentGuildId: '1', targetGuildId: '1', now: NOW}).allowed).toBe(true);
-	});
-});
-
-describe('per-user-per-guild cap', () => {
-	const slot = (slotId: string, userId: string) => ({
-		slot_id: slotId,
-		user_id: userId,
-		status: 'active',
-		guild_id: '9',
-		current_period_end: null,
-	});
-
-	it('allows 2 boosts from the same user and blocks the third', () => {
-		const guildSlots = [slot('a', '7'), slot('b', '7'), slot('c', '8')];
-		expect(exceedsPerGuildCap({guildSlots, userId: '7', movingSlotId: 'new', now: NOW})).toBe(true);
-		expect(exceedsPerGuildCap({guildSlots, userId: '8', movingSlotId: 'new', now: NOW})).toBe(false);
-		expect(exceedsPerGuildCap({guildSlots: [slot('a', '7')], userId: '7', movingSlotId: 'new', now: NOW})).toBe(false);
-	});
-
-	it('does not count the moving slot against itself', () => {
-		const guildSlots = [slot('a', '7'), slot('b', '7')];
-		expect(exceedsPerGuildCap({guildSlots, userId: '7', movingSlotId: 'a', now: NOW})).toBe(false);
 	});
 });
 
