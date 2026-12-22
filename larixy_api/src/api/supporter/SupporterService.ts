@@ -28,7 +28,7 @@ import {
 import {SupporterRepository} from '@app/api/supporter/SupporterRepository';
 import {bumpGiftInventory} from '@app/api/user/GiftInventory';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
-import {clearPerksSanitizedFlag, createPremiumClearPatch} from '@app/api/user/UserHelpers';
+import {clearPerksSanitizedFlag, createPremiumClearPatch, nextPremiumStreak} from '@app/api/user/UserHelpers';
 import {dispatchUserUpdate} from '@app/api/user/UserMappers';
 import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {PolarNotAvailableError} from '@larixy/errors/src/domains/payment/PolarNotAvailableError';
@@ -236,7 +236,11 @@ export class SupporterService {
 		// be capped below the amount it was created with.
 		const maxPaymentCents =
 			existingSlotIndex != null
-				? supporterMaxPaymentCents({totalCents: state.total_cents, lifetime: state.lifetime, visionarySlotsAvailable: true})
+				? supporterMaxPaymentCents({
+						totalCents: state.total_cents,
+						lifetime: state.lifetime,
+						visionarySlotsAvailable: true,
+					})
 				: state.max_payment_cents;
 		if (!isValidSupporterPayment(amountCents, maxPaymentCents)) {
 			throw new PremiumPurchaseBlockedError('existing_subscription', {provider: 'polar'});
@@ -389,11 +393,19 @@ export class SupporterService {
 		if (!user || user.premiumType === UserPremiumTypes.LIFETIME || seconds <= 0) return;
 		const now = Date.now();
 		const anchor = Math.max(now, user.premiumUntil?.getTime() ?? 0, user.premiumGiftExtensionEndsAt?.getTime() ?? 0);
+		const streak = nextPremiumStreak({
+			currentStartedAt: user.premiumStreakStartedAt,
+			currentPaidUntil: user.premiumStreakPaidUntil,
+			grantStartsAt: new Date(now),
+			paidUntil: new Date(anchor + seconds * 1000),
+		});
 		const updated = await this.userRepository.patchUpsert(
 			userId,
 			{
 				premium_type: (user.premiumType ?? 0) > 0 ? user.premiumType : UserPremiumTypes.SUBSCRIPTION,
 				premium_since: user.premiumSince ?? new Date(now),
+				premium_streak_started_at: streak.startedAt,
+				premium_streak_paid_until: streak.paidUntil,
 				premium_gift_extension_ends_at: new Date(anchor + seconds * 1000),
 				premium_grace_ends_at: null,
 				premium_flags: clearPerksSanitizedFlag(user.premiumFlags),
@@ -479,11 +491,19 @@ export class SupporterService {
 			}
 			next.visionary_since = now;
 			next.visionary_sequence = sequence;
+			const streak = nextPremiumStreak({
+				currentStartedAt: user.premiumStreakStartedAt,
+				currentPaidUntil: user.premiumStreakPaidUntil,
+				grantStartsAt: now,
+				paidUntil: null,
+			});
 			const updated = await this.userRepository.patchUpsert(
 				userId,
 				{
 					premium_type: UserPremiumTypes.LIFETIME,
 					premium_since: user.premiumSince ?? now,
+					premium_streak_started_at: streak.startedAt,
+					premium_streak_paid_until: null,
 					premium_until: null,
 					premium_lifetime_sequence: sequence,
 					premium_will_cancel: false,
@@ -511,6 +531,8 @@ export class SupporterService {
 				userId,
 				{
 					premium_type: remainingSeconds > 0 ? UserPremiumTypes.SUBSCRIPTION : null,
+					premium_streak_started_at: remainingSeconds > 0 ? user.premiumStreakStartedAt : null,
+					premium_streak_paid_until: remainingSeconds > 0 ? new Date(now.getTime() + remainingSeconds * 1000) : null,
 					premium_until: null,
 					premium_lifetime_sequence: null,
 					premium_gift_extension_ends_at:

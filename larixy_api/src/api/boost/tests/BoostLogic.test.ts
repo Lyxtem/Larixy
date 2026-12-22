@@ -6,10 +6,12 @@ import {
 	BOOST_DAY_MS,
 	boostLevelForCount,
 	canMoveSlot,
+	graceAvailableAt,
 	inferLegacyVanitySource,
 	isExtraSlotPeriodExpired,
 	removeVanitySource,
 	resolvePrimaryGuildTag,
+	slotCountingEndsAt,
 	slotCountsTowardGuild,
 	validateServerTag,
 	vanityGraceTransition,
@@ -44,6 +46,16 @@ describe('slot counting', () => {
 		expect(
 			slotCountsTowardGuild({status: 'cancel_at_period_end', guild_id: '1', current_period_end: daysFromNow(-1)}, NOW),
 		).toBe(false);
+	});
+
+	it('past_due stops counting 3 days after the paid period ends, webhook or not', () => {
+		const slot = {status: 'past_due', guild_id: '1', current_period_end: daysFromNow(-3)};
+		expect(slotCountingEndsAt(slot)).toEqual(NOW);
+		expect(slotCountsTowardGuild(slot, NOW)).toBe(false);
+		expect(isExtraSlotPeriodExpired(slot, NOW)).toBe(true);
+		const withinGrace = {status: 'past_due', guild_id: '1', current_period_end: daysFromNow(-2)};
+		expect(slotCountsTowardGuild(withinGrace, NOW)).toBe(true);
+		expect(isExtraSlotPeriodExpired(withinGrace, NOW)).toBe(false);
 	});
 
 	it('expired and unapplied slots never count', () => {
@@ -147,6 +159,134 @@ describe('vanity grace', () => {
 		expect(transition.action).toBe('none');
 		expect(transition.sources).toEqual(['manual']);
 		expect(transition.grace_until).toBeNull();
+	});
+});
+
+describe('grace budget: one grace every 30 days per guild', () => {
+	it('consumes the budget when grace starts and recovering does not refund it', () => {
+		const start = vanityGraceTransition({
+			boostCount: 6,
+			sources: ['boost'],
+			graceUntil: null,
+			graceLastUsedAt: null,
+			now: NOW,
+		});
+		expect(start.action).toBe('start_grace');
+		expect(start.grace_last_used_at).toEqual(NOW);
+
+		const recovered = vanityGraceTransition({
+			boostCount: 7,
+			sources: start.sources,
+			graceUntil: start.grace_until,
+			graceLastUsedAt: start.grace_last_used_at,
+			now: daysFromNow(3),
+		});
+		expect(recovered.grace_until).toBeNull();
+		expect(recovered.grace_last_used_at).toEqual(NOW);
+	});
+
+	it('the A/B alternation loses the vanity on the second drop inside 30 days', () => {
+		// Day 0: A drops to 6, grace starts, budget consumed.
+		const drop = vanityGraceTransition({
+			boostCount: 6,
+			sources: ['boost'],
+			graceUntil: null,
+			graceLastUsedAt: null,
+			now: NOW,
+		});
+		// Day 3: the slot returns, A is back at 7, grace cancels.
+		const back = vanityGraceTransition({
+			boostCount: 7,
+			sources: drop.sources,
+			graceUntil: drop.grace_until,
+			graceLastUsedAt: drop.grace_last_used_at,
+			now: daysFromNow(3),
+		});
+		// Day 6: the slot leaves again. No second grace: immediate drop
+		// to reserve, so alternating cannot keep both vanities alive.
+		const secondDrop = vanityGraceTransition({
+			boostCount: 6,
+			sources: back.sources,
+			graceUntil: back.grace_until,
+			graceLastUsedAt: back.grace_last_used_at,
+			now: daysFromNow(6),
+		});
+		expect(secondDrop.action).toBe('drop_no_budget');
+		expect(secondDrop.sources).toEqual([]);
+		expect(secondDrop.vanity_reserved_until).toEqual(daysFromNow(36));
+		expect(graceAvailableAt(secondDrop.grace_last_used_at, daysFromNow(6))).toEqual(daysFromNow(30));
+	});
+
+	it('grace is available again on day 30', () => {
+		const transition = vanityGraceTransition({
+			boostCount: 6,
+			sources: ['boost'],
+			graceUntil: null,
+			graceLastUsedAt: daysFromNow(-30),
+			now: NOW,
+		});
+		expect(transition.action).toBe('start_grace');
+		expect(graceAvailableAt(daysFromNow(-30), NOW)).toBeNull();
+		expect(graceAvailableAt(daysFromNow(-29), NOW)).toEqual(daysFromNow(1));
+	});
+
+	it('chained drops inside one grace do not extend it or consume again', () => {
+		const inGrace = vanityGraceTransition({
+			boostCount: 2,
+			sources: ['boost'],
+			graceUntil: daysFromNow(10),
+			graceLastUsedAt: daysFromNow(-4),
+			now: NOW,
+		});
+		expect(inGrace.action).toBe('in_grace');
+		expect(inGrace.grace_until).toEqual(daysFromNow(10));
+		expect(inGrace.grace_last_used_at).toEqual(daysFromNow(-4));
+	});
+
+	it('reserve counts 30 days from the grace end, even when noticed late', () => {
+		const expired = vanityGraceTransition({
+			boostCount: 6,
+			sources: ['boost'],
+			graceUntil: daysFromNow(-20),
+			graceLastUsedAt: daysFromNow(-34),
+			now: NOW,
+		});
+		expect(expired.action).toBe('expire_grace');
+		expect(expired.vanity_reserved_until).toEqual(daysFromNow(10));
+
+		const inReserve = vanityGraceTransition({
+			boostCount: 6,
+			sources: [],
+			graceUntil: null,
+			graceLastUsedAt: daysFromNow(-34),
+			vanityReservedUntil: daysFromNow(10),
+			now: NOW,
+		});
+		expect(inReserve.action).toBe('in_reserve');
+		expect(inReserve.vanity_reserved_until).toEqual(daysFromNow(10));
+
+		const reserveOver = vanityGraceTransition({
+			boostCount: 6,
+			sources: [],
+			graceUntil: null,
+			graceLastUsedAt: daysFromNow(-50),
+			vanityReservedUntil: daysFromNow(-1),
+			now: NOW,
+		});
+		expect(reserveOver.action).toBe('reserve_expired');
+		expect(reserveOver.vanity_reserved_until).toBeNull();
+	});
+
+	it('no reserve while another source keeps the vanity alive', () => {
+		const expired = vanityGraceTransition({
+			boostCount: 6,
+			sources: ['boost', 'partner'],
+			graceUntil: daysFromNow(-1),
+			graceLastUsedAt: daysFromNow(-15),
+			now: NOW,
+		});
+		expect(expired.sources).toEqual(['partner']);
+		expect(expired.vanity_reserved_until).toBeNull();
 	});
 });
 

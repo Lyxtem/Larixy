@@ -4,7 +4,6 @@ import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
 import {GuildSettingsModal} from '@app/features/app/components/dialogs/LoadableSettingsModals';
 import * as Modal from '@app/features/app/components/dialogs/Modal';
 import * as BoostCommands from '@app/features/boost/commands/BoostCommands';
-import * as FormUtils from '@app/lib/forms';
 import {BoostIcon} from '@app/features/boost/components/BoostIcon';
 import {BoostPurchaseModal} from '@app/features/boost/components/BoostPurchaseModal';
 import styles from '@app/features/boost/components/GuildBoostsModal.module.css';
@@ -21,6 +20,7 @@ import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {Input} from '@app/features/ui/components/form/FormInput';
 import Users from '@app/features/user/state/Users';
 import * as LocaleUtils from '@app/features/user/utils/LocaleUtils';
+import * as FormUtils from '@app/lib/forms';
 import {BOOST_TAG_REQUIRED_COUNT, BOOST_VANITY_REQUIRED_COUNT} from '@larixy/constants/src/BoostConstants';
 import {Permissions} from '@larixy/constants/src/ChannelConstants';
 import {getFormattedLongDate} from '@larixy/date_utils/src/DateFormatting';
@@ -133,6 +133,15 @@ const VANITY_GRACE_DESCRIPTOR = msg({
 	message:
 		'The server dropped below {count} boosts. The custom link stays for {days, plural, one {# more day} other {# more days}}; getting back to {count} cancels the grace.',
 	comment: 'Warning in the guild boosts modal while the vanity grace period runs.',
+});
+const VANITY_RESERVED_DESCRIPTOR = msg({
+	message:
+		'The custom link is closed, but its code stays reserved for this server until {date}. Getting back to {count} boosts before then reopens the same link.',
+	comment: 'Note in the guild boosts modal while the vanity code is reserved after grace; date is the reserve end.',
+});
+const GRACE_AVAILABLE_DESCRIPTOR = msg({
+	message: 'This month’s boost grace was already used. It becomes available again on {date}.',
+	comment: 'Note in the guild boosts modal when the one-grace-every-30-days budget is spent; date is when it returns.',
 });
 const CONFIGURE_VANITY_DESCRIPTOR = msg({
 	message: 'Configure custom link',
@@ -415,6 +424,21 @@ export const GuildBoostsModal = observer(function GuildBoostsModal({guild}: Guil
 					{i18n._(VANITY_GRACE_DESCRIPTOR, {
 						count: BOOST_VANITY_REQUIRED_COUNT,
 						days: graceDays ?? 0,
+					})}
+				</p>
+			)}
+			{!vanityUnlocked && summary?.vanity_reserved_until && (
+				<p className={clsx(styles.note, styles.noteGrace)}>
+					{i18n._(VANITY_RESERVED_DESCRIPTOR, {
+						count: BOOST_VANITY_REQUIRED_COUNT,
+						date: getFormattedLongDate(new Date(summary.vanity_reserved_until), LocaleUtils.getCurrentLocale()),
+					})}
+				</p>
+			)}
+			{summary?.grace_available_at && (
+				<p className={styles.note}>
+					{i18n._(GRACE_AVAILABLE_DESCRIPTOR, {
+						date: getFormattedLongDate(new Date(summary.grace_available_at), LocaleUtils.getCurrentLocale()),
 					})}
 				</p>
 			)}

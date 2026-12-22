@@ -28,6 +28,8 @@ export function defaultGuildBoostState(guildId: GuildBoostStateRow['guild_id'], 
 		tag_icon: null,
 		tag_updated_at: null,
 		booster_role_id: null,
+		grace_last_used_at: null,
+		vanity_reserved_until: null,
 		updated_at: now,
 	};
 }
@@ -50,13 +52,17 @@ export function backfilledVanitySources(state: GuildBoostStateRow | null, guild:
 /**
  * Makes the guild row match the source list: VANITY_URL present if and
  * only if some source grants it, and the claimed code released (invite
- * deleted, vanity_url_code cleared) only when the list empties.
- * Returns the guild, updated when anything changed.
+ * deleted, vanity_url_code cleared) only when the list empties and no
+ * reserve holds it. During the reserve the code and its invite stay
+ * claimed by the guild while the feature (and the working link) is
+ * off, so nobody else can take the code and recovering the level
+ * reopens the same link. Returns the guild, updated when changed.
  */
 export async function syncGuildVanityFeature(
 	deps: VanitySourceDeps,
 	guild: Guild,
 	sources: ReadonlyArray<string>,
+	options: {keepCodeReserved?: boolean} = {},
 ): Promise<Guild> {
 	const features = new Set(guild.features);
 	const shouldHaveFeature = sources.length > 0;
@@ -66,7 +72,7 @@ export async function syncGuildVanityFeature(
 	} else if (!shouldHaveFeature && hasFeature) {
 		features.delete(GuildFeatures.VANITY_URL);
 	}
-	const releaseCode = !shouldHaveFeature && guild.vanityUrlCode != null;
+	const releaseCode = !shouldHaveFeature && !options.keepCodeReserved && guild.vanityUrlCode != null;
 	if (features.size === guild.features.size && hasFeature === shouldHaveFeature && !releaseCode) {
 		return guild;
 	}
@@ -105,5 +111,8 @@ export async function changeVanitySource(
 		vanity_sources: sources.length > 0 ? new Set(sources) : null,
 		updated_at: now,
 	});
-	return syncGuildVanityFeature(deps, guild, sources);
+	// A staff/partner change does not cancel a running reserve: the
+	// code stays claimed until the reserve itself expires.
+	const keepCodeReserved = state.vanity_reserved_until != null && state.vanity_reserved_until.getTime() > now.getTime();
+	return syncGuildVanityFeature(deps, guild, sources, {keepCodeReserved});
 }

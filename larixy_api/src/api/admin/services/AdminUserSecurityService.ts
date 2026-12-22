@@ -28,6 +28,7 @@ import type {StoreEntitlementService} from '@app/api/store_billing/StoreEntitlem
 import {isPremiumTieringActive} from '@app/api/stripe/BillingConfigCache';
 import {clearNewConversationLimit} from '@app/api/user/NewConversationLimit';
 import {endPremium} from '@app/api/user/PremiumEnd';
+import {recordBadgeFlagChanges} from '@app/api/user/profile_badges/BadgeGrantRegistry';
 import {PASSWORD_RESET_TOKEN_TTL_SECONDS} from '@app/api/user/repositories/auth/TokenRepository';
 import {
 	type PartialUserChangePropagationDeps,
@@ -260,6 +261,7 @@ export class AdminUserSecurityService {
 		}
 		const oldUser = new User({...updatedUser.toRow(), flags: previousFlags});
 		await propagateUserUpdate(userUpdateDeps, oldUser, updatedUser);
+		await recordBadgeFlagChanges({userId, beforeFlags: previousFlags, afterFlags: newFlags, source: 'admin'});
 		await auditService.createAuditLog({
 			adminUserId,
 			targetType: 'user',

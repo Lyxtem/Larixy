@@ -21,7 +21,12 @@ import {
 import type {TierContext} from '@app/api/user/AccountTier';
 import {shiftGiftExtensionPastPremiumUntil} from '@app/api/user/GiftExtensionShift';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
-import {clearPerksSanitizedFlag, createPremiumClearPatch, getEffectivePremiumUntil} from '@app/api/user/UserHelpers';
+import {
+	clearPerksSanitizedFlag,
+	createPremiumClearPatch,
+	getEffectivePremiumUntil,
+	nextPremiumStreak,
+} from '@app/api/user/UserHelpers';
 import {dispatchUserUpdate} from '@app/api/user/UserMappers';
 import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {MissingAccessError} from '@larixy/errors/src/domains/core/MissingAccessError';
@@ -63,11 +68,19 @@ export class StripePremiumService {
 			now,
 			periodStart,
 		);
+		const streak = nextPremiumStreak({
+			currentStartedAt: user.premiumStreakStartedAt,
+			currentPaidUntil: user.premiumStreakPaidUntil,
+			grantStartsAt: periodStart ?? now,
+			paidUntil: adjustedGiftEnd && adjustedGiftEnd.getTime() > periodEnd.getTime() ? adjustedGiftEnd : periodEnd,
+		});
 		const updatedUser = await this.userRepository.patchUpsert(
 			userId,
 			{
 				premium_type: UserPremiumTypes.SUBSCRIPTION,
 				premium_since: this.resolvePremiumSince(user.premiumSince, premiumSinceAnchor, now),
+				premium_streak_started_at: streak.startedAt,
+				premium_streak_paid_until: streak.paidUntil,
 				premium_until: periodEnd,
 				premium_gift_extension_ends_at: adjustedGiftEnd,
 				premium_lifetime_sequence: visionarySequence,
@@ -99,11 +112,19 @@ export class StripePremiumService {
 		const visionarySequence =
 			user.premiumLifetimeSequence ??
 			(Config.instance.selfHosted ? null : await this.allocateVisionarySequence(userId));
+		const streak = nextPremiumStreak({
+			currentStartedAt: user.premiumStreakStartedAt,
+			currentPaidUntil: user.premiumStreakPaidUntil,
+			grantStartsAt: premiumSinceAnchor ?? now,
+			paidUntil: null,
+		});
 		const updatedUser = await this.userRepository.patchUpsert(
 			userId,
 			{
 				premium_type: UserPremiumTypes.LIFETIME,
 				premium_since: this.resolvePremiumSince(user.premiumSince, premiumSinceAnchor, now),
+				premium_streak_started_at: streak.startedAt,
+				premium_streak_paid_until: null,
 				premium_until: null,
 				premium_lifetime_sequence: visionarySequence,
 				premium_flags: clearPerksSanitizedFlag(user.premiumFlags),
@@ -139,9 +160,20 @@ export class StripePremiumService {
 		}
 		const now = new Date();
 		const newGiftEnd = this.resolveGiftExtensionEnd(user, now, durationType, durationQuantity);
+		const streak = nextPremiumStreak({
+			currentStartedAt: user.premiumStreakStartedAt,
+			currentPaidUntil: user.premiumStreakPaidUntil,
+			grantStartsAt: now,
+			paidUntil:
+				newGiftEnd && user.premiumUntil && user.premiumUntil.getTime() > newGiftEnd.getTime()
+					? user.premiumUntil
+					: (newGiftEnd ?? user.premiumUntil ?? now),
+		});
 		const patch: Partial<UserRow> = {
 			premium_gift_extension_ends_at: newGiftEnd,
 			premium_grace_ends_at: null,
+			premium_streak_started_at: streak.startedAt,
+			premium_streak_paid_until: streak.paidUntil,
 		};
 		if ((user.premiumType ?? 0) <= 0) {
 			patch.premium_type = premiumType;
@@ -203,11 +235,19 @@ export class StripePremiumService {
 		const now = new Date();
 		if (premiumType === UserPremiumTypes.LIFETIME) {
 			await this.addToVisionariesGuild(userId);
+			const streak = nextPremiumStreak({
+				currentStartedAt: user.premiumStreakStartedAt,
+				currentPaidUntil: user.premiumStreakPaidUntil,
+				grantStartsAt: now,
+				paidUntil: null,
+			});
 			const updatedUser = await this.userRepository.patchUpsert(
 				userId,
 				{
 					premium_type: premiumType,
 					premium_since: user.premiumSince || now,
+					premium_streak_started_at: streak.startedAt,
+					premium_streak_paid_until: null,
 					premium_until: null,
 					premium_lifetime_sequence: visionarySequenceNumber,
 					premium_will_cancel: false,
@@ -224,11 +264,22 @@ export class StripePremiumService {
 			return;
 		}
 		const newGiftEnd = this.resolveGiftExtensionEnd(user, now, durationType, durationQuantity);
+		const streak = nextPremiumStreak({
+			currentStartedAt: user.premiumStreakStartedAt,
+			currentPaidUntil: user.premiumStreakPaidUntil,
+			grantStartsAt: now,
+			paidUntil:
+				newGiftEnd && user.premiumUntil && user.premiumUntil.getTime() > newGiftEnd.getTime()
+					? user.premiumUntil
+					: (newGiftEnd ?? user.premiumUntil ?? now),
+		});
 		const updatedUser = await this.userRepository.patchUpsert(
 			userId,
 			{
 				premium_type: (user.premiumType ?? 0) > 0 ? user.premiumType : premiumType,
 				premium_since: user.premiumSince || now,
+				premium_streak_started_at: streak.startedAt,
+				premium_streak_paid_until: streak.paidUntil,
 				premium_gift_extension_ends_at: newGiftEnd,
 				premium_lifetime_sequence: user.premiumLifetimeSequence,
 				premium_will_cancel: false,

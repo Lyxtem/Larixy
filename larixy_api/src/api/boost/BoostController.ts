@@ -81,7 +81,7 @@ export function BoostController(app: HonoApp) {
 			operationId: 'create_boost_checkout_session',
 			summary: 'Create extra boost checkout session',
 			description:
-				'Creates a Polar checkout session for extra server boosts. Each purchase is its own recurring subscription carrying quantity boost slots (default 1) once paid; creator codes do not apply to boosts. The optional guild_id names the guild the boosts apply to on payment, when the buyer is a member and under the per-guild cap.',
+				'Creates a Polar checkout session for extra server boosts. Each purchase is its own recurring subscription carrying quantity boost slots (default 1) once paid; creator codes do not apply to boosts. The optional guild_id names the guild the boosts apply to on payment, when the buyer is a member.',
 			responseSchema: UrlResponse,
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
@@ -133,7 +133,7 @@ export function BoostController(app: HonoApp) {
 			operationId: 'move_boost_slot',
 			summary: 'Apply, move or remove a boost slot',
 			description:
-				'Applies the boost to the given guild, moves it there, or removes it when guild_id is null (payment keeps running). Moving to a different guild is allowed once every 3 days, counted from the last move even while the slot is unapplied, and at most 2 boosts from the same user count in one guild.',
+				'Applies the boost to the given guild, moves it there, or removes it when guild_id is null (payment keeps running). Moving to a different guild is allowed once every 3 days, counted from the last move even while the slot is unapplied. There is no per-user-per-guild cap.',
 			responseSchema: BoostSlotResponse,
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],

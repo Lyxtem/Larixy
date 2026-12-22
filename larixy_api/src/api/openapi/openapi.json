@@ -21029,7 +21029,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Creates a Polar checkout session for extra server boosts. Each purchase is its own recurring subscription carrying quantity boost slots (default 1) once paid; creator codes do not apply to boosts. The optional guild_id names the guild the boosts apply to on payment, when the buyer is a member and under the per-guild cap.",
+				"description": "Creates a Polar checkout session for extra server boosts. Each purchase is its own recurring subscription carrying quantity boost slots (default 1) once paid; creator codes do not apply to boosts. The optional guild_id names the guild the boosts apply to on payment, when the buyer is a member.",
 				"security": [{"sessionToken": []}],
 				"requestBody": {
 					"required": false,
@@ -21148,7 +21148,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Applies the boost to the given guild, moves it there, or removes it when guild_id is null (payment keeps running). Moving to a different guild is allowed once every 3 days, counted from the last move even while the slot is unapplied, and at most 2 boosts from the same user count in one guild.",
+				"description": "Applies the boost to the given guild, moves it there, or removes it when guild_id is null (payment keeps running). Moving to a different guild is allowed once every 3 days, counted from the last move even while the slot is unapplied. There is no per-user-per-guild cap.",
 				"security": [{"sessionToken": []}],
 				"parameters": [
 					{
@@ -36760,7 +36760,7 @@
 						"maximum": 10
 					},
 					"guild_id": {
-						"description": "Guild to apply the boost to once the purchase completes, when the buyer is a member and under the per-guild cap; omit to leave the boost unapplied",
+						"description": "Guild to apply the boost to once the purchase completes, when the buyer is a member; omit to leave the boost unapplied",
 						"anyOf": [{"type": "string", "pattern": "^\\d+$"}, {"type": "null"}]
 					}
 				}
@@ -41508,6 +41508,14 @@
 						"description": "ISO timestamp when the vanity grace period ends, or null when not in grace",
 						"type": ["string", "null"]
 					},
+					"grace_available_at": {
+						"description": "ISO timestamp when the next boost grace may start (one grace every 30 days per guild), or null when a grace is available now",
+						"type": ["string", "null"]
+					},
+					"vanity_reserved_until": {
+						"description": "ISO timestamp until which the vanity code stays reserved for this guild while the link is closed, or null",
+						"type": ["string", "null"]
+					},
 					"vanity_sources": {
 						"type": "array",
 						"items": {"type": "string"},
@@ -41530,7 +41538,17 @@
 						"additionalProperties": false
 					}
 				},
-				"required": ["guild_id", "boost_count", "level", "boosters", "vanity_grace_until", "vanity_sources", "tag"],
+				"required": [
+					"guild_id",
+					"boost_count",
+					"level",
+					"boosters",
+					"vanity_grace_until",
+					"grace_available_at",
+					"vanity_reserved_until",
+					"vanity_sources",
+					"tag"
+				],
 				"additionalProperties": false
 			},
 			"GuildBanCreateRequest": {

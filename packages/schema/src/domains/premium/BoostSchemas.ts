@@ -84,7 +84,7 @@ export const CreateBoostCheckoutRequest = z.object({
 		.regex(/^\d+$/)
 		.nullish()
 		.describe(
-			'Guild to apply the boost to once the purchase completes, when the buyer is a member and under the per-guild cap; omit to leave the boost unapplied',
+			'Guild to apply the boost to once the purchase completes, when the buyer is a member; omit to leave the boost unapplied',
 		),
 });
 
@@ -124,6 +124,18 @@ export const GuildBoostsResponse = z.object({
 		.string()
 		.nullable()
 		.describe('ISO timestamp when the vanity grace period ends, or null when not in grace'),
+	grace_available_at: z
+		.string()
+		.nullable()
+		.describe(
+			'ISO timestamp when the next boost grace may start (one grace every 30 days per guild), or null when a grace is available now',
+		),
+	vanity_reserved_until: z
+		.string()
+		.nullable()
+		.describe(
+			'ISO timestamp until which the vanity code stays reserved for this guild while the link is closed, or null',
+		),
 	vanity_sources: z
 		.array(z.string())
 		.describe('Paths currently granting the vanity URL: boost, partner, manual or verified'),

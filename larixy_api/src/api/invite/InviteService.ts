@@ -121,10 +121,19 @@ export class InviteService {
 
 	async getInvite(inviteCode: InviteCode): Promise<Invite> {
 		const invite = await this.findInviteWithLowercaseFallback(inviteCode);
-		if (invite) {
-			return invite;
+		if (!invite) {
+			throw new UnknownInviteError();
 		}
-		throw new UnknownInviteError();
+		// Reserved-but-closed vanity codes do not resolve at all until
+		// the guild holds VANITY_URL again.
+		if (invite.type === InviteTypes.GUILD && invite.guildId) {
+			const guild = await this.guildService.data.operations.getGuildSystem(invite.guildId);
+			const vanityCode = guild.vanityUrlCode ? vanityCodeToInviteCode(guild.vanityUrlCode) : null;
+			if (invite.code === vanityCode && !guild.features.has(GuildFeatures.VANITY_URL)) {
+				throw new UnknownInviteError();
+			}
+		}
+		return invite;
 	}
 
 	async getChannelInvites({userId, viewer, channelId}: GetChannelInvitesParams): Promise<Array<Invite>> {
@@ -305,6 +314,12 @@ export class InviteService {
 		}
 		const vanityCode = guild.vanityUrlCode ? vanityCodeToInviteCode(guild.vanityUrlCode) : null;
 		const isVanityInvite = invite.code === vanityCode;
+		// Reserved-but-closed vanity: the code stays claimed while the
+		// guild is below the boost level, but the link does not let
+		// anyone in until the feature (level or another source) returns.
+		if (isVanityInvite && !guild.features.has(GuildFeatures.VANITY_URL)) {
+			throw new UnknownInviteError();
+		}
 		const existingMember = await this.apiContext.services.gateway.hasGuildMember({
 			guildId: invite.guildId,
 			userId,

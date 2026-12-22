@@ -2,8 +2,15 @@
 
 import type {GuildID, UserID} from '@app/api/BrandedTypes';
 import {BatchBuilder, fetchMany, fetchOne} from '@app/api/database/CassandraQueryExecution';
-import type {BoostSlotByGuildRow, BoostSlotRow, GuildBoostStateRow} from '@app/api/database/types/BoostTypes';
+import type {
+	BoostEventRow,
+	BoostSlotByGuildRow,
+	BoostSlotRow,
+	GuildBoostStateRow,
+} from '@app/api/database/types/BoostTypes';
 import {
+	BoostEventsByGuild,
+	BoostEventsByUser,
 	BoostSlots,
 	BoostSlotsByGuild,
 	BoostSlotsByPolarSubscription,
@@ -31,6 +38,9 @@ const FETCH_GUILD_STATE_QUERY = GuildBoostStates.selectCql({
 	limit: 1,
 });
 const LIST_ALL_GUILD_STATES_QUERY = GuildBoostStates.selectCql({});
+const LIST_EVENTS_BY_USER_QUERY = BoostEventsByUser.selectCql({
+	where: BoostEventsByUser.where.eq('user_id'),
+});
 
 export class BoostRepository {
 	async findSlot(slotId: string): Promise<BoostSlotRow | null> {
@@ -94,8 +104,38 @@ export class BoostRepository {
 
 	async upsertGuildState(row: GuildBoostStateRow): Promise<void> {
 		const batch = new BatchBuilder();
-		// Rows written before the booster role existed lack the column.
-		batch.addPrepared(GuildBoostStates.insert({...row, booster_role_id: row.booster_role_id ?? null}));
+		// Rows written before a column existed lack it; fill nulls so
+		// every write carries the full current shape.
+		batch.addPrepared(
+			GuildBoostStates.insert({
+				...row,
+				booster_role_id: row.booster_role_id ?? null,
+				grace_last_used_at: row.grace_last_used_at ?? null,
+				vanity_reserved_until: row.vanity_reserved_until ?? null,
+			}),
+		);
 		await batch.execute();
+	}
+
+	/**
+	 * Appends slot events (by owner, plus a mirror per guild involved).
+	 * Append-only: events are never updated or deleted, so a streak
+	 * derived from them can be re-derived and audited.
+	 */
+	async appendBoostEvents(events: Array<BoostEventRow>): Promise<void> {
+		if (events.length === 0) return;
+		const batch = new BatchBuilder();
+		for (const event of events) {
+			batch.addPrepared(BoostEventsByUser.insert(event));
+			const guildIds = new Set([event.from_guild_id, event.to_guild_id].filter((id) => id != null));
+			for (const guildId of guildIds) {
+				batch.addPrepared(BoostEventsByGuild.insert({...event, guild_id: guildId}));
+			}
+		}
+		await batch.execute();
+	}
+
+	async listBoostEventsByUser(userId: UserID): Promise<Array<BoostEventRow>> {
+		return fetchMany<BoostEventRow>(LIST_EVENTS_BY_USER_QUERY, {user_id: userId});
 	}
 }

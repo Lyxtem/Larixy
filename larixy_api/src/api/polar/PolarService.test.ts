@@ -465,10 +465,11 @@ describe('PolarService webhook handling', () => {
 		const repo = new BoostRepository();
 		const slots = await repo.listSlotsByUser(userId);
 		expect(slots).toHaveLength(3);
-		// Per-user-per-guild cap is 2: two auto-apply, the third stays free.
-		expect(slots.filter((slot) => slot.guild_id != null)).toHaveLength(2);
+		// No per-user-per-guild cap (removed 2026-12-22): all three
+		// auto-apply to the checkout guild.
+		expect(slots.filter((slot) => slot.guild_id != null)).toHaveLength(3);
 		const guildState = await repo.findGuildState(createGuildID(BigInt(guild.id)));
-		expect(guildState?.boost_count).toBe(2);
+		expect(guildState?.boost_count).toBe(3);
 		expect(guildState?.booster_role_id).not.toBeNull();
 		await deliver(
 			'subscription.revoked',

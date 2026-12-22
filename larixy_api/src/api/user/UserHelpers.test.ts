@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+	backfillPremiumStreak,
 	canOwnerRunBots,
 	checkIsPremium,
 	getBadgePremiumType,
@@ -8,6 +9,7 @@ import {
 	getPremiumPaymentRecoveryGraceMs,
 	isSignInRefused,
 	isTemporarilyBanned,
+	nextPremiumStreak,
 } from '@app/api/user/UserHelpers';
 import {PremiumFlags, UserFlags, UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {describe, expect, it} from 'vitest';
@@ -130,5 +132,73 @@ describe('premium grace lengths', () => {
 		expect(getPremiumPaymentRecoveryGraceMs('yearly')).toBe(14 * day);
 		expect(getPremiumPaymentRecoveryGraceMs(null)).toBe(7 * day);
 		expect(getPremiumPaymentRecoveryGraceMs(undefined)).toBe(7 * day);
+	});
+});
+
+describe('premium streak (fase 0)', () => {
+	const start = new Date('2026-01-01T00:00:00.000Z');
+	const paidUntil = new Date('2026-02-01T00:00:00.000Z');
+
+	it('continues when renewal lands inside the 3-day billing grace', () => {
+		const streak = nextPremiumStreak({
+			currentStartedAt: start,
+			currentPaidUntil: paidUntil,
+			grantStartsAt: new Date('2026-02-03T00:00:00.000Z'),
+			paidUntil: new Date('2026-03-03T00:00:00.000Z'),
+		});
+		expect(streak.startedAt).toEqual(start);
+		expect(streak.paidUntil).toEqual(new Date('2026-03-03T00:00:00.000Z'));
+	});
+
+	it('starts a new streak after a real gap, never inheriting premium_since', () => {
+		const streak = nextPremiumStreak({
+			currentStartedAt: start,
+			currentPaidUntil: paidUntil,
+			grantStartsAt: new Date('2026-06-01T00:00:00.000Z'),
+			paidUntil: new Date('2026-07-01T00:00:00.000Z'),
+		});
+		expect(streak.startedAt).toEqual(new Date('2026-06-01T00:00:00.000Z'));
+	});
+
+	it('lifetime keeps the streak start and has no paid end', () => {
+		const streak = nextPremiumStreak({
+			currentStartedAt: start,
+			currentPaidUntil: paidUntil,
+			grantStartsAt: new Date('2026-01-15T00:00:00.000Z'),
+			paidUntil: null,
+		});
+		expect(streak).toEqual({startedAt: start, paidUntil: null});
+	});
+
+	it('backfill seeds from the current paid period bound, not premium_since', () => {
+		const now = new Date('2026-12-22T00:00:00.000Z');
+		const seed = backfillPremiumStreak(
+			{
+				premiumType: UserPremiumTypes.SUBSCRIPTION,
+				premiumUntil: new Date('2027-01-10T00:00:00.000Z'),
+				premiumGiftExtensionEndsAt: null,
+				premiumGraceEndsAt: null,
+				premiumBillingCycle: 'monthly',
+			},
+			now,
+		);
+		// 31 days before the period end: inside the paid period, a
+		// lower bound that undercounts instead of exaggerating.
+		expect(seed?.startedAt).toEqual(new Date('2026-12-10T00:00:00.000Z'));
+		expect(seed?.paidUntil).toEqual(new Date('2027-01-10T00:00:00.000Z'));
+	});
+
+	it('backfill returns null without active paid premium', () => {
+		const seed = backfillPremiumStreak(
+			{
+				premiumType: UserPremiumTypes.SUBSCRIPTION,
+				premiumUntil: new Date('2026-01-01T00:00:00.000Z'),
+				premiumGiftExtensionEndsAt: null,
+				premiumGraceEndsAt: null,
+				premiumBillingCycle: 'monthly',
+			},
+			new Date('2026-12-22T00:00:00.000Z'),
+		);
+		expect(seed).toBeNull();
 	});
 });
