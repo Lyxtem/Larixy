@@ -80,6 +80,40 @@ export function supporterNetSeconds(order: {paid_cents: number; refunded_cents: 
 	return supporterSecondsForCents(Math.max(0, order.paid_cents - order.refunded_cents));
 }
 
+export type SupporterOpenCheckoutAction = 'resume' | 'replace' | 'create' | 'blocked';
+
+/**
+ * What to do when an account already has an open supporter checkout
+ * and asks to start another one. The Polar session is the source of
+ * truth for whether it can still be paid:
+ * - same kind and amount on an open session: resume it, so abandoning
+ *   the Polar tab never locks the account out for the session's 24 h;
+ * - different kind or amount on an open session: update that same
+ *   session in place instead of creating a second payable one, so two
+ *   tabs can never both pay and overshoot the US$250 cap;
+ * - expired or failed session: it can no longer be paid, create fresh;
+ * - confirmed or succeeded session: payment is in flight or done and
+ *   the webhook may not have landed yet, so block with a specific
+ *   reason instead of opening a second charge.
+ */
+export function supporterOpenCheckoutAction(input: {
+	openKind: string;
+	openAmountCents: number;
+	kind: string;
+	amountCents: number;
+	sessionStatus: string;
+}): SupporterOpenCheckoutAction {
+	switch (input.sessionStatus) {
+		case 'expired':
+		case 'failed':
+			return 'create';
+		case 'open':
+			return input.openKind === input.kind && input.openAmountCents === input.amountCents ? 'resume' : 'replace';
+		default:
+			return 'blocked';
+	}
+}
+
 export function canReceiveSupporterGift(input: {
 	lifetime: boolean;
 	blockGifts: boolean;

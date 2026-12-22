@@ -22,6 +22,7 @@ import {
 	supporterMaxPaymentCents,
 	supporterNetSeconds,
 	supporterNetTotalCents,
+	supporterOpenCheckoutAction,
 	supporterSecondsForCents,
 } from '@app/api/supporter/SupporterLogic';
 import {SupporterRepository} from '@app/api/supporter/SupporterRepository';
@@ -117,11 +118,102 @@ export class SupporterService {
 			throw new PolarNotAvailableError();
 		}
 		const now = new Date();
+		const kind = gift ? 'gift' : 'self';
+		const client = new PolarClient(effective.access_token, effective.test_mode);
+		const metadata = {
+			larixy_user_id: user.id.toString(),
+			[SUPPORTER_METADATA_KEY]: '1',
+			[SUPPORTER_KIND_METADATA_KEY]: kind,
+			...(comment ? {larixy_supporter_comment: comment.slice(0, 500)} : {}),
+		};
+		// An open checkout is resumed or updated in place, never a 24 h
+		// lockout: abandoning the Polar tab used to block every retry
+		// until the row expired, with only a generic error to show for it.
 		const open = await this.repository.findCheckout(user.id);
 		if (open && open.expires_at.getTime() > now.getTime()) {
-			throw new PremiumPurchaseBlockedError('existing_subscription', {provider: 'polar'});
+			let session;
+			try {
+				session = await client.getCheckoutSession(open.checkout_id);
+			} catch (error) {
+				// Cannot verify the open session is unpayable, so opening a
+				// second one could double-charge past the US$250 cap.
+				Logger.error({error, userId: user.id}, 'Supporter open checkout lookup failed');
+				throw new PremiumPurchaseBlockedError('payment_in_progress', {provider: 'polar'});
+			}
+			const action = supporterOpenCheckoutAction({
+				openKind: open.kind,
+				openAmountCents: open.amount_cents,
+				kind,
+				amountCents,
+				sessionStatus: session.status ?? '',
+			});
+			if (action === 'resume') {
+				return session.url;
+			}
+			if (action === 'blocked') {
+				throw new PremiumPurchaseBlockedError('payment_in_progress', {provider: 'polar'});
+			}
+			if (action === 'replace') {
+				const slotIndex = await this.validateCheckout(user, amountCents, gift, now, open.slot_index);
+				let updated;
+				try {
+					updated = await client.updateCheckoutSession(open.checkout_id, {
+						productId: effective.supporter_product_id,
+						amountMinor: amountCents,
+						currency: 'usd',
+						metadata,
+					});
+				} catch (error) {
+					Logger.error({error, userId: user.id}, 'Supporter open checkout update failed');
+					throw new PremiumPurchaseBlockedError('payment_in_progress', {provider: 'polar'});
+				}
+				await this.repository.upsertCheckout({...open, kind, amount_cents: amountCents, slot_index: slotIndex});
+				return updated.url;
+			}
+			// Expired or failed in Polar: no longer payable, start fresh.
+			await this.repository.deleteCheckout(user.id);
+			if (open.slot_index != null) {
+				await this.userRepository.unreserveVisionarySlot(open.slot_index, user.id);
+			}
 		}
-		let slotIndex: number | null = null;
+		const slotIndex = await this.validateCheckout(user, amountCents, gift, now, null);
+		const link = await this.polarRepository.findLinkByUser(user.id);
+		const session = await client.createCheckoutSession({
+			productId: effective.supporter_product_id,
+			adHocPrice: {amountMinor: amountCents, currency: 'usd'},
+			customerId: link?.polar_customer_id ?? undefined,
+			externalCustomerId: user.id.toString(),
+			customerEmail: user.email ?? undefined,
+			customerName: user.globalName ?? user.username,
+			metadata,
+			successUrl: `${Config.endpoints.webApp}/premium-callback?status=success`,
+		});
+		await this.repository.upsertCheckout({
+			user_id: user.id,
+			checkout_id: session.id,
+			kind,
+			amount_cents: amountCents,
+			slot_index: slotIndex,
+			expires_at: new Date(now.getTime() + CHECKOUT_TTL_MS),
+			created_at: now,
+		});
+		return session.url;
+	}
+
+	/**
+	 * Validates a supporter checkout amount and settles the Visionary
+	 * slot reservation for it, returning the reserved slot or null.
+	 * existingSlotIndex is the reservation the open checkout already
+	 * holds when it is being updated in place: it is kept while the new
+	 * amount still crosses US$250 and released when it no longer does.
+	 */
+	private async validateCheckout(
+		user: User,
+		amountCents: number,
+		gift: boolean,
+		now: Date,
+		existingSlotIndex: number | null,
+	): Promise<number | null> {
 		if (gift) {
 			if (!isValidSupporterGift(amountCents)) {
 				throw new PremiumPurchaseBlockedError('existing_subscription', {provider: 'polar'});
@@ -133,46 +225,34 @@ export class SupporterService {
 			if (giftsToday >= SUPPORTER_GIFT_MAX_PER_DAY) {
 				throw new PremiumPurchaseBlockedError('existing_subscription', {provider: 'polar'});
 			}
-		} else {
-			const state = await this.state(user);
-			if (!isValidSupporterPayment(amountCents, state.max_payment_cents)) {
-				throw new PremiumPurchaseBlockedError('existing_subscription', {provider: 'polar'});
+			if (existingSlotIndex != null) {
+				await this.userRepository.unreserveVisionarySlot(existingSlotIndex, user.id);
 			}
-			if (state.total_cents + amountCents >= SUPPORTER_VISIONARY_CENTS) {
-				const free = (await this.userRepository.listVisionarySlots()).find((slot) => !slot.isReserved());
-				if (!free || !(await this.userRepository.reserveVisionarySlot(free.slotIndex, user.id))) {
-					throw new PolarNotAvailableError();
-				}
-				slotIndex = free.slotIndex;
-			}
+			return null;
 		}
-		const link = await this.polarRepository.findLinkByUser(user.id);
-		const client = new PolarClient(effective.access_token, effective.test_mode);
-		const session = await client.createCheckoutSession({
-			productId: effective.supporter_product_id,
-			adHocPrice: {amountMinor: amountCents, currency: 'usd'},
-			customerId: link?.polar_customer_id ?? undefined,
-			externalCustomerId: user.id.toString(),
-			customerEmail: user.email ?? undefined,
-			customerName: user.globalName ?? user.username,
-			metadata: {
-				larixy_user_id: user.id.toString(),
-				[SUPPORTER_METADATA_KEY]: '1',
-				[SUPPORTER_KIND_METADATA_KEY]: gift ? 'gift' : 'self',
-				...(comment ? {larixy_supporter_comment: comment.slice(0, 500)} : {}),
-			},
-			successUrl: `${Config.endpoints.webApp}/premium-callback?status=success`,
-		});
-		await this.repository.upsertCheckout({
-			user_id: user.id,
-			checkout_id: session.id,
-			kind: gift ? 'gift' : 'self',
-			amount_cents: amountCents,
-			slot_index: slotIndex,
-			expires_at: new Date(now.getTime() + CHECKOUT_TTL_MS),
-			created_at: now,
-		});
-		return session.url;
+		const state = await this.state(user);
+		// A slot this account already reserved counts as available for
+		// its own cap, or updating a Visionary-crossing checkout would
+		// be capped below the amount it was created with.
+		const maxPaymentCents =
+			existingSlotIndex != null
+				? supporterMaxPaymentCents({totalCents: state.total_cents, lifetime: state.lifetime, visionarySlotsAvailable: true})
+				: state.max_payment_cents;
+		if (!isValidSupporterPayment(amountCents, maxPaymentCents)) {
+			throw new PremiumPurchaseBlockedError('existing_subscription', {provider: 'polar'});
+		}
+		if (state.total_cents + amountCents >= SUPPORTER_VISIONARY_CENTS) {
+			if (existingSlotIndex != null) return existingSlotIndex;
+			const free = (await this.userRepository.listVisionarySlots()).find((slot) => !slot.isReserved());
+			if (!free || !(await this.userRepository.reserveVisionarySlot(free.slotIndex, user.id))) {
+				throw new PolarNotAvailableError();
+			}
+			return free.slotIndex;
+		}
+		if (existingSlotIndex != null) {
+			await this.userRepository.unreserveVisionarySlot(existingSlotIndex, user.id);
+		}
+		return null;
 	}
 
 	/** Paid supporter order from the Polar webhook. Idempotent by order id. */

@@ -36,6 +36,9 @@ export interface PolarSubscriptionResponse {
 export interface PolarCheckoutSessionResponse {
 	id: string;
 	url: string;
+	/** open, expired, confirmed, succeeded or failed. */
+	status?: string;
+	expires_at?: string;
 	[key: string]: unknown;
 }
 
@@ -110,6 +113,35 @@ export class PolarClient {
 						},
 					}
 				: {}),
+		});
+	}
+
+	/** Reads one checkout session: status, payable URL and expiry. */
+	async getCheckoutSession(checkoutId: string): Promise<PolarCheckoutSessionResponse> {
+		return this.request<PolarCheckoutSessionResponse>('GET', `/v1/checkouts/${encodeURIComponent(checkoutId)}`);
+	}
+
+	/**
+	 * Updates an open checkout session in place: new ad-hoc fixed price
+	 * and metadata on the same session, so the previously shared URL
+	 * stays the only payable one instead of a second session existing
+	 * alongside it.
+	 */
+	async updateCheckoutSession(
+		checkoutId: string,
+		params: {productId: string; amountMinor: number; currency: string; metadata: Record<string, string>},
+	): Promise<PolarCheckoutSessionResponse> {
+		return this.request<PolarCheckoutSessionResponse>('PATCH', `/v1/checkouts/${encodeURIComponent(checkoutId)}`, {
+			prices: {
+				[params.productId]: [
+					{
+						amount_type: 'fixed',
+						price_amount: params.amountMinor,
+						price_currency: params.currency,
+					},
+				],
+			},
+			metadata: params.metadata,
 		});
 	}
 

@@ -11,6 +11,7 @@ import {
 	supporterMaxPaymentCents,
 	supporterNetSeconds,
 	supporterNetTotalCents,
+	supporterOpenCheckoutAction,
 	supporterSecondsForCents,
 } from './SupporterLogic';
 
@@ -83,5 +84,29 @@ describe('canReceiveSupporterGift', () => {
 		expect(
 			canReceiveSupporterGift({...base, giftSecondsReceived: SUPPORTER_GIFT_MAX_SECONDS_LIFETIME - 1, seconds: 2}),
 		).toBe(false);
+	});
+});
+
+describe('supporterOpenCheckoutAction', () => {
+	const open = {openKind: 'self', openAmountCents: 1_500, kind: 'self', amountCents: 1_500};
+
+	it('resumes the same open checkout instead of blocking for 24 hours', () => {
+		expect(supporterOpenCheckoutAction({...open, sessionStatus: 'open'})).toBe('resume');
+	});
+
+	it('replaces in place when the amount or kind differs', () => {
+		expect(supporterOpenCheckoutAction({...open, amountCents: 2_000, sessionStatus: 'open'})).toBe('replace');
+		expect(supporterOpenCheckoutAction({...open, kind: 'gift', sessionStatus: 'open'})).toBe('replace');
+	});
+
+	it('creates a fresh checkout when the open session can no longer be paid', () => {
+		expect(supporterOpenCheckoutAction({...open, sessionStatus: 'expired'})).toBe('create');
+		expect(supporterOpenCheckoutAction({...open, sessionStatus: 'failed'})).toBe('create');
+	});
+
+	it('blocks while a payment is confirmed or already succeeded', () => {
+		expect(supporterOpenCheckoutAction({...open, sessionStatus: 'confirmed'})).toBe('blocked');
+		expect(supporterOpenCheckoutAction({...open, sessionStatus: 'succeeded'})).toBe('blocked');
+		expect(supporterOpenCheckoutAction({...open, sessionStatus: 'unknown'})).toBe('blocked');
 	});
 });
