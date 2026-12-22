@@ -23,7 +23,7 @@ import {bumpGiftInventory} from '@app/api/user/GiftInventory';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {getPremiumPaymentRecoveryGraceMs} from '@app/api/user/UserHelpers';
 import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
-import {BoostSlotStatuses} from '@larixy/constants/src/BoostConstants';
+import {BoostEventReasons, BoostSlotStatuses} from '@larixy/constants/src/BoostConstants';
 import {NotFoundError} from '@larixy/errors/src/domains/core/NotFoundError';
 import {PolarNoSubscriptionError} from '@larixy/errors/src/domains/payment/PolarNoSubscriptionError';
 import {PolarNotAvailableError} from '@larixy/errors/src/domains/payment/PolarNotAvailableError';
@@ -788,6 +788,24 @@ export class PolarService {
 				break;
 			}
 		}
+		await this.syncIncludedBoost(userId);
+	}
+
+	/**
+	 * Keeps the Premium-included boost slot in step with a Premium
+	 * change: syncs its counting end on grant/renewal and expires it
+	 * on revoke, effective at the paid access end. Best-effort: the
+	 * hourly sweep reconciles anything missed here.
+	 */
+	private async syncIncludedBoost(userId: UserID): Promise<void> {
+		try {
+			const user = await this.userRepository.findUnique(userId);
+			if (user) {
+				await this.boosts.ensureIncludedSlot(user);
+			}
+		} catch (error) {
+			Logger.warn({error, userId}, 'Failed to sync included boost after Polar premium event');
+		}
 	}
 
 	/**
@@ -919,6 +937,7 @@ export class PolarService {
 			polarSubscriptionId: subscriptionId,
 			status: BoostSlotStatuses.EXPIRED,
 			currentPeriodEnd: row?.current_period_end ?? null,
+			expireReason: BoostEventReasons.REFUND,
 			quantity: Math.max(
 				extractMetadataBoostQuantity(data),
 				await this.boosts.countSlotsByPolarSubscription(resolved.userId, subscriptionId),
@@ -1069,6 +1088,7 @@ export class PolarService {
 		}
 		const termEnd = addMonths(new Date(), POLAR_PROMO_TERM_MONTHS);
 		await this.premiumService.grantFixedTerm(resolved.userId, termEnd);
+		await this.syncIncludedBoost(resolved.userId);
 		Logger.info({userId: resolved.userId, orderId, termEnd}, 'Polar promo order granted fixed-term premium');
 	}
 

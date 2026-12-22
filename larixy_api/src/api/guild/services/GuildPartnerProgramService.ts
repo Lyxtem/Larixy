@@ -16,6 +16,7 @@ import {contentModerationService} from '@app/api/infrastructure/ContentModeratio
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {InviteRepository} from '@app/api/invite/InviteRepository';
 import type {Guild} from '@app/api/models/Guild';
+import {recordBadgeFlagChanges} from '@app/api/user/profile_badges/BadgeGrantRegistry';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {VanitySources} from '@larixy/constants/src/BoostConstants';
 import {GuildFeatures} from '@larixy/constants/src/GuildConstants';
@@ -312,7 +313,19 @@ export class GuildPartnerProgramService {
 		};
 		await this.partnerRepository.updateStatus(guildId, existing.status, existing.applied_at, updatedRow);
 		await this.setPartneredFeature(guildId, true);
-		await this.userRepository.updateFlags(guild.ownerId, (flags) => flags | UserFlags.PARTNER);
+		let beforeFlags = 0n;
+		const updatedOwner = await this.userRepository.updateFlags(guild.ownerId, (flags) => {
+			beforeFlags = flags;
+			return flags | UserFlags.PARTNER;
+		});
+		if (updatedOwner) {
+			await recordBadgeFlagChanges({
+				userId: guild.ownerId,
+				beforeFlags,
+				afterFlags: updatedOwner.flags,
+				source: 'partner_program',
+			});
+		}
 		return updatedRow;
 	}
 
@@ -345,7 +358,19 @@ export class GuildPartnerProgramService {
 				return;
 			}
 		}
-		await this.userRepository.updateFlags(ownerId, (flags) => flags & ~UserFlags.PARTNER);
+		let beforeFlags = 0n;
+		const updatedOwner = await this.userRepository.updateFlags(ownerId, (flags) => {
+			beforeFlags = flags;
+			return flags & ~UserFlags.PARTNER;
+		});
+		if (updatedOwner) {
+			await recordBadgeFlagChanges({
+				userId: ownerId,
+				beforeFlags,
+				afterFlags: updatedOwner.flags,
+				source: 'partner_program',
+			});
+		}
 	}
 
 	private async setPartneredFeature(guildId: GuildID, enabled: boolean): Promise<void> {

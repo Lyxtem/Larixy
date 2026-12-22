@@ -83,6 +83,10 @@ import {
 	type WebAuthnCredentialRow,
 } from '@app/api/database/types/AuthTypes';
 import {
+	BADGE_GRANT_EVENT_BY_USER_COLUMNS,
+	type BadgeGrantEventByUserRow,
+} from '@app/api/database/types/BadgeGrantTypes';
+import {
 	BILLING_CHARGE_COLUMNS,
 	BILLING_CUSTOMER_BY_USER_ID_COLUMNS,
 	BILLING_CUSTOMER_COLUMNS,
@@ -121,10 +125,14 @@ import {
 	type BillingSubscriptionRow,
 } from '@app/api/database/types/BillingTypes';
 import {
+	BOOST_EVENT_BY_GUILD_COLUMNS,
+	BOOST_EVENT_BY_USER_COLUMNS,
 	BOOST_SLOT_BY_GUILD_COLUMNS,
 	BOOST_SLOT_BY_POLAR_SUBSCRIPTION_COLUMNS,
 	BOOST_SLOT_BY_USER_COLUMNS,
 	BOOST_SLOT_COLUMNS,
+	type BoostEventByGuildRow,
+	type BoostEventByUserRow,
 	type BoostSlotByGuildRow,
 	type BoostSlotByPolarSubscriptionRow,
 	type BoostSlotByUserRow,
@@ -170,16 +178,6 @@ import {
 	type CreatorPayoutMethodRow,
 } from '@app/api/database/types/CreatorCodeTypes';
 import {CUSTOM_BADGE_COLUMNS, type CustomBadgeRow} from '@app/api/database/types/CustomBadgeTypes';
-import {
-	SUPPORTER_CHECKOUT_COLUMNS,
-	SUPPORTER_ORDER_BY_BUYER_COLUMNS,
-	SUPPORTER_ORDER_COLUMNS,
-	SUPPORTER_TOTAL_COLUMNS,
-	type SupporterCheckoutRow,
-	type SupporterOrderByBuyerRow,
-	type SupporterOrderRow,
-	type SupporterTotalRow,
-} from '@app/api/database/types/SupporterTypes';
 import {
 	DEVELOPER_TEAM_COLUMNS,
 	DEVELOPER_TEAM_MEMBER_BY_USER_COLUMNS,
@@ -382,6 +380,16 @@ import {
 	type GuildStreamerConfigRow,
 	type GuildStreamerLiveStateRow,
 } from '@app/api/database/types/StreamerTypes';
+import {
+	SUPPORTER_CHECKOUT_COLUMNS,
+	SUPPORTER_ORDER_BY_BUYER_COLUMNS,
+	SUPPORTER_ORDER_COLUMNS,
+	SUPPORTER_TOTAL_COLUMNS,
+	type SupporterCheckoutRow,
+	type SupporterOrderByBuyerRow,
+	type SupporterOrderRow,
+	type SupporterTotalRow,
+} from '@app/api/database/types/SupporterTypes';
 import {
 	ACTIVE_THREADS_BY_GUILD_COLUMNS,
 	type ActiveThreadsByGuildRow,
@@ -1152,11 +1160,7 @@ export const SupporterOrders = defineTable<SupporterOrderRow, 'order_id'>({
 	primaryKey: ['order_id'],
 });
 
-export const SupporterOrdersByBuyer = defineTable<
-	SupporterOrderByBuyerRow,
-	'buyer_id' | 'order_id',
-	'buyer_id'
->({
+export const SupporterOrdersByBuyer = defineTable<SupporterOrderByBuyerRow, 'buyer_id' | 'order_id', 'buyer_id'>({
 	name: 'supporter_orders_by_buyer',
 	columns: SUPPORTER_ORDER_BY_BUYER_COLUMNS,
 	primaryKey: ['buyer_id', 'order_id'],
@@ -1205,6 +1209,30 @@ export const GuildBoostStates = defineTable<GuildBoostStateRow, 'guild_id'>({
 	name: 'guild_boost_state',
 	columns: GUILD_BOOST_STATE_COLUMNS,
 	primaryKey: ['guild_id'],
+});
+
+/** Append-only boost slot events, partitioned by owner for streaks. */
+export const BoostEventsByUser = defineTable<BoostEventByUserRow, 'user_id' | 'event_id', 'user_id'>({
+	name: 'boost_events_by_user',
+	columns: BOOST_EVENT_BY_USER_COLUMNS,
+	primaryKey: ['user_id', 'event_id'],
+	partitionKey: ['user_id'],
+});
+
+/** Mirror of boost events per guild involved (from and to). */
+export const BoostEventsByGuild = defineTable<BoostEventByGuildRow, 'guild_id' | 'event_id', 'guild_id'>({
+	name: 'boost_events_by_guild',
+	columns: BOOST_EVENT_BY_GUILD_COLUMNS,
+	primaryKey: ['guild_id', 'event_id'],
+	partitionKey: ['guild_id'],
+});
+
+/** Append-only profile badge grant events, partitioned by holder. */
+export const BadgeGrantEventsByUser = defineTable<BadgeGrantEventByUserRow, 'user_id' | 'event_id', 'user_id'>({
+	name: 'badge_grant_events_by_user',
+	columns: BADGE_GRANT_EVENT_BY_USER_COLUMNS,
+	primaryKey: ['user_id', 'event_id'],
+	partitionKey: ['user_id'],
 });
 
 export const StorePurchases = defineTable<StorePurchaseRow, 'store_key'>({

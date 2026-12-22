@@ -5,7 +5,7 @@ import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import {Logger} from '@app/api/Logger';
 import {shiftGiftExtensionPastPremiumUntil} from '@app/api/user/GiftExtensionShift';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
-import {clearPerksSanitizedFlag, createPremiumClearPatch} from '@app/api/user/UserHelpers';
+import {clearPerksSanitizedFlag, createPremiumClearPatch, nextPremiumStreak} from '@app/api/user/UserHelpers';
 import {dispatchUserUpdate} from '@app/api/user/UserMappers';
 import {UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {PolarError} from '@larixy/errors/src/domains/payment/PolarError';
@@ -44,11 +44,19 @@ export class PolarPremiumService {
 			now,
 			periodStart,
 		);
+		const streak = nextPremiumStreak({
+			currentStartedAt: user.premiumStreakStartedAt,
+			currentPaidUntil: user.premiumStreakPaidUntil,
+			grantStartsAt: periodStart ?? now,
+			paidUntil: adjustedGiftEnd && adjustedGiftEnd.getTime() > periodEnd.getTime() ? adjustedGiftEnd : periodEnd,
+		});
 		const updatedUser = await this.userRepository.patchUpsert(
 			userId,
 			{
 				premium_type: UserPremiumTypes.SUBSCRIPTION,
 				premium_since: this.resolvePremiumSince(user.premiumSince, periodStart, now),
+				premium_streak_started_at: streak.startedAt,
+				premium_streak_paid_until: streak.paidUntil,
 				premium_until: periodEnd,
 				premium_gift_extension_ends_at: adjustedGiftEnd,
 				premium_lifetime_sequence: user.premiumLifetimeSequence,
@@ -98,11 +106,19 @@ export class PolarPremiumService {
 			now,
 			null,
 		);
+		const streak = nextPremiumStreak({
+			currentStartedAt: user.premiumStreakStartedAt,
+			currentPaidUntil: user.premiumStreakPaidUntil,
+			grantStartsAt: now,
+			paidUntil: adjustedGiftEnd && adjustedGiftEnd.getTime() > termEnd.getTime() ? adjustedGiftEnd : termEnd,
+		});
 		const updatedUser = await this.userRepository.patchUpsert(
 			userId,
 			{
 				premium_type: UserPremiumTypes.SUBSCRIPTION,
 				premium_since: this.resolvePremiumSince(user.premiumSince, null, now),
+				premium_streak_started_at: streak.startedAt,
+				premium_streak_paid_until: streak.paidUntil,
 				premium_until: termEnd,
 				premium_gift_extension_ends_at: adjustedGiftEnd,
 				premium_lifetime_sequence: user.premiumLifetimeSequence,

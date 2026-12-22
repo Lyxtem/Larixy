@@ -25,6 +25,7 @@ import type {
 	CustomBadgeCatalogState,
 	InstanceConfigRepository,
 } from '@app/api/instance/InstanceConfigRepository';
+import {recordCustomBadgeChanges} from '@app/api/user/profile_badges/BadgeGrantRegistry';
 import {PROFILE_BADGE_ASSETS} from '@app/api/user/profile_badges/ProfileBadgeAssets';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {
@@ -286,6 +287,12 @@ export class AdminBadgeService {
 			{badge_ids: badgeIds.size > 0 ? badgeIds : null},
 			user.toRow(),
 		);
+		await recordCustomBadgeChanges({
+			userId: params.userId,
+			beforeIds: user.badgeIds,
+			afterIds: badgeIds,
+			source: 'admin',
+		});
 		return {user: await mapUserToAdminResponse(updatedUser, cacheService, params.acls)};
 	}
 

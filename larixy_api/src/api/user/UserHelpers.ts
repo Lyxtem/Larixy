@@ -187,6 +187,68 @@ export function getPaidPremiumAccessEndsAt(
 	return new Date(Math.max(effective.getTime(), graceEndsMs));
 }
 
+export interface PremiumStreak {
+	startedAt: Date;
+	/** Paid-through date; null means lifetime (no end). */
+	paidUntil: Date | null;
+}
+
+/**
+ * The honest Premium streak after a grant. Unlike premium_since,
+ * which can survive a gap and exaggerate tenure, the streak only
+ * continues when the new paid time starts within the 3-day billing
+ * grace after the previous paid-through date; a later grant starts a
+ * new streak at its own start. paidUntil null is lifetime.
+ */
+export function nextPremiumStreak(params: {
+	currentStartedAt: Date | null;
+	currentPaidUntil: Date | null;
+	grantStartsAt: Date;
+	paidUntil: Date | null;
+}): PremiumStreak {
+	const {currentStartedAt, currentPaidUntil, grantStartsAt, paidUntil} = params;
+	const continues =
+		currentStartedAt != null &&
+		(currentPaidUntil == null || grantStartsAt.getTime() <= currentPaidUntil.getTime() + PREMIUM_GRACE_PERIOD_MS);
+	if (!continues || currentStartedAt == null) {
+		return {startedAt: grantStartsAt, paidUntil};
+	}
+	if (currentPaidUntil == null || paidUntil == null) {
+		return {startedAt: currentStartedAt, paidUntil: null};
+	}
+	return {
+		startedAt: currentStartedAt,
+		paidUntil: new Date(Math.max(currentPaidUntil.getTime(), paidUntil.getTime())),
+	};
+}
+
+/**
+ * Day-one streak seed for a user already Premium before the registry
+ * existed: the start of the current paid period at the earliest
+ * provable bound, never premium_since (which may exaggerate after a
+ * gap). Undercounts long streaks; the view must say "desde al menos".
+ * Returns null when there is no active paid Premium to seed from.
+ */
+export function backfillPremiumStreak(
+	user: Pick<PremiumCheckable, 'premiumType' | 'premiumUntil' | 'premiumGiftExtensionEndsAt' | 'premiumGraceEndsAt'> & {
+		premiumBillingCycle: string | null;
+	},
+	now: Date,
+): PremiumStreak | null {
+	if (user.premiumType === UserPremiumTypes.LIFETIME) {
+		return {startedAt: now, paidUntil: null};
+	}
+	if (!checkHasActivePaidPremium(user)) return null;
+	const paidUntil = getEffectivePremiumUntil(user);
+	if (paidUntil == null) return {startedAt: now, paidUntil: null};
+	const cycleDays = user.premiumBillingCycle === 'yearly' ? 366 : 31;
+	const periodStartBound = paidUntil.getTime() - cycleDays * MS_PER_DAY;
+	return {
+		startedAt: new Date(Math.min(now.getTime(), Math.max(periodStartBound, 0))),
+		paidUntil,
+	};
+}
+
 export function checkHasActivePaidPremium(
 	user: Pick<PremiumCheckable, 'premiumType' | 'premiumUntil' | 'premiumGiftExtensionEndsAt' | 'premiumGraceEndsAt'>,
 ): boolean {
@@ -239,6 +301,8 @@ const PREMIUM_CLEAR_FIELDS = [
 	'premium_will_cancel',
 	'premium_billing_cycle',
 	'premium_grace_ends_at',
+	'premium_streak_started_at',
+	'premium_streak_paid_until',
 ] as const;
 
 type PremiumClearField = (typeof PREMIUM_CLEAR_FIELDS)[number];

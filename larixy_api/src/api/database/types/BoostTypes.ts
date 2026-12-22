@@ -79,6 +79,20 @@ export interface GuildBoostStateRow {
 	tag_updated_at: Date | null;
 	/** Automatic booster role, created on first boost; null until then. */
 	booster_role_id: RoleID | null;
+	/**
+	 * When the guild last consumed its grace budget (one grace start
+	 * every 30 days, shared). Null on rows written before the budget
+	 * existed; a grace already running then infers it as
+	 * vanity_grace_until - 14 days on first recalculation.
+	 */
+	grace_last_used_at: Date | null;
+	/**
+	 * While set and in the future, the vanity code stays claimed by
+	 * this guild but the link is closed (grace ended below 7 boosts).
+	 * Recovering 7 inside the reserve reopens the same link; after it,
+	 * the code is released for anyone to claim.
+	 */
+	vanity_reserved_until: Date | null;
 	updated_at: Date;
 }
 
@@ -93,5 +107,55 @@ export const GUILD_BOOST_STATE_COLUMNS = [
 	'tag_icon',
 	'tag_updated_at',
 	'booster_role_id',
+	'grace_last_used_at',
+	'vanity_reserved_until',
 	'updated_at',
 ] as const satisfies ReadonlyArray<keyof GuildBoostStateRow>;
+
+/**
+ * One append-only boost slot event. effective_at is when the fact
+ * counts from (for an expiry: when the paid time plus billing grace
+ * ran out); recorded_at is when the system noticed, which can be much
+ * later when expiry is lazy or a webhook was lost. Streaks derive
+ * from effective_at only, so late detection never inflates them.
+ */
+export interface BoostEventRow {
+	event_id: string;
+	user_id: UserID;
+	slot_id: string;
+	type: string;
+	reason: string | null;
+	source: string;
+	polar_subscription_id: string | null;
+	from_guild_id: GuildID | null;
+	to_guild_id: GuildID | null;
+	effective_at: Date;
+	recorded_at: Date;
+}
+
+export const BOOST_EVENT_COLUMNS = [
+	'event_id',
+	'user_id',
+	'slot_id',
+	'type',
+	'reason',
+	'source',
+	'polar_subscription_id',
+	'from_guild_id',
+	'to_guild_id',
+	'effective_at',
+	'recorded_at',
+] as const satisfies ReadonlyArray<keyof BoostEventRow>;
+
+export interface BoostEventByUserRow extends BoostEventRow {}
+
+export const BOOST_EVENT_BY_USER_COLUMNS = BOOST_EVENT_COLUMNS;
+
+/** Mirror row per guild involved, so a guild's boost history is one query. */
+export interface BoostEventByGuildRow extends BoostEventRow {
+	guild_id: GuildID;
+}
+
+export const BOOST_EVENT_BY_GUILD_COLUMNS = [...BOOST_EVENT_COLUMNS, 'guild_id'] as const satisfies ReadonlyArray<
+	keyof BoostEventByGuildRow
+>;

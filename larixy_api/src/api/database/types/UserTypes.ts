@@ -57,6 +57,10 @@ export interface UserRow {
 	premium_billing_cycle: string | null;
 	premium_lifetime_sequence: number | null;
 	premium_grace_ends_at: Date | null;
+	/** Honest Premium streak (fase 0): start of the current unbroken paid run, 3-day billing grace included. Null until first recorded grant/backfill. */
+	premium_streak_started_at?: Date | null;
+	/** Last paid-through date of the streak; null with a start means lifetime. */
+	premium_streak_paid_until?: Date | null;
 	stripe_subscription_id: string | null;
 	stripe_customer_id: string | null;
 	has_ever_purchased: boolean | null;
@@ -129,6 +133,8 @@ export const USER_COLUMNS = [
 	'premium_billing_cycle',
 	'premium_lifetime_sequence',
 	'premium_grace_ends_at',
+	'premium_streak_started_at',
+	'premium_streak_paid_until',
 	'stripe_subscription_id',
 	'stripe_customer_id',
 	'has_ever_purchased',
@@ -199,6 +205,8 @@ export const EMPTY_USER_ROW: UserRow = {
 	premium_billing_cycle: null,
 	premium_lifetime_sequence: null,
 	premium_grace_ends_at: null,
+	premium_streak_started_at: null,
+	premium_streak_paid_until: null,
 	stripe_subscription_id: null,
 	stripe_customer_id: null,
 	has_ever_purchased: null,

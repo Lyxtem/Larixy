@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+	BOOST_BILLING_GRACE_DAYS,
+	BOOST_GRACE_BUDGET_DAYS,
 	BOOST_MOVE_COOLDOWN_DAYS,
 	BOOST_TAG_REQUIRED_COUNT,
 	BOOST_VANITY_GRACE_DAYS,
 	BOOST_VANITY_REQUIRED_COUNT,
+	BOOST_VANITY_RESERVE_DAYS,
 	BoostSlotStatuses,
 	SERVER_TAG_ICON_MAX_CODE_UNITS,
 	SERVER_TAG_TEXT_MAX_LENGTH,
@@ -29,11 +32,27 @@ export interface SlotCountingFields {
 }
 
 /**
+ * When a slot stops counting, from its paid period alone: at the
+ * period end, except past_due, which keeps counting through the
+ * 3-day billing grace while the payment retries. Null means no known
+ * end (lifetime/override included slot, or a legacy row not yet
+ * synced). The cutoff is computed from the paid date, never from
+ * when the system notices, so a lost webhook or a stopped worker
+ * cannot keep a guild level or a streak alive without payment.
+ */
+export function slotCountingEndsAt(slot: {status: string; current_period_end: Date | null}): Date | null {
+	if (slot.current_period_end == null) return null;
+	if (slot.status === BoostSlotStatuses.PAST_DUE) {
+		return new Date(slot.current_period_end.getTime() + BOOST_BILLING_GRACE_DAYS * BOOST_DAY_MS);
+	}
+	return slot.current_period_end;
+}
+
+/**
  * Whether a slot currently counts toward its guild's level. past_due
- * counts: while the payment processor retries the charge the guild
- * keeps its level, exactly like Premium is not cut at the first card
- * failure. A slot whose paid period already ended does not count,
- * except past_due, whose period end is in the past by definition.
+ * counts only through the billing grace after its period end: before
+ * fase 0 it counted until a terminal webhook arrived, forever if that
+ * webhook was lost.
  */
 export function slotCountsTowardGuild(slot: SlotCountingFields, now: Date): boolean {
 	if (slot.guild_id == null) return false;
@@ -44,26 +63,29 @@ export function slotCountsTowardGuild(slot: SlotCountingFields, now: Date): bool
 	) {
 		return false;
 	}
-	if (
-		slot.status !== BoostSlotStatuses.PAST_DUE &&
-		slot.current_period_end != null &&
-		slot.current_period_end.getTime() <= now.getTime()
-	) {
-		return false;
-	}
-	return true;
+	const endsAt = slotCountingEndsAt(slot);
+	return endsAt == null || endsAt.getTime() > now.getTime();
 }
 
 /**
- * Whether the sweep should expire an extra slot: its paid period ended
- * and it is not past_due (a retrying payment only expires when the
- * subscription is finally canceled/revoked, which arrives by webhook).
+ * Whether the sweep should expire an extra slot: its counting end
+ * (period end, plus the billing grace while past_due) has passed.
+ * The expiry event's effective_at is that counting end, however late
+ * the sweep runs.
  */
 export function isExtraSlotPeriodExpired(slot: {status: string; current_period_end: Date | null}, now: Date): boolean {
-	if (slot.status === BoostSlotStatuses.EXPIRED || slot.status === BoostSlotStatuses.PAST_DUE) {
+	if (slot.status === BoostSlotStatuses.EXPIRED) {
 		return false;
 	}
-	return slot.current_period_end != null && slot.current_period_end.getTime() <= now.getTime();
+	const endsAt = slotCountingEndsAt(slot);
+	return endsAt != null && endsAt.getTime() <= now.getTime();
+}
+
+/** When the guild's next grace may start, or null if one is available now. */
+export function graceAvailableAt(graceLastUsedAt: Date | null, now: Date): Date | null {
+	if (graceLastUsedAt == null) return null;
+	const available = new Date(graceLastUsedAt.getTime() + BOOST_GRACE_BUDGET_DAYS * BOOST_DAY_MS);
+	return available.getTime() > now.getTime() ? available : null;
 }
 
 export interface MoveDecision {
@@ -127,30 +149,55 @@ export function inferLegacyVanitySource(features: Iterable<string>): VanitySourc
 	return VanitySources.MANUAL;
 }
 
-export type VanityGraceAction = 'none' | 'grant_boost_source' | 'start_grace' | 'in_grace' | 'expire_grace';
+export type VanityGraceAction =
+	| 'none'
+	| 'grant_boost_source'
+	| 'start_grace'
+	| 'in_grace'
+	| 'expire_grace'
+	| 'drop_no_budget'
+	| 'in_reserve'
+	| 'reserve_expired';
 
 export interface VanityGraceTransition {
 	sources: Array<string>;
 	grace_until: Date | null;
+	/** Budget consumption stamp; set when a grace starts, never refunded. */
+	grace_last_used_at: Date | null;
+	/** Code reserved-but-closed until this date, when no source remains. */
+	vanity_reserved_until: Date | null;
 	action: VanityGraceAction;
 }
 
 /**
- * Vanity-by-boosts state machine for one recalculation:
- * - At 7+ the boost source is present and any grace is cancelled.
- * - Dropping below 7 with the boost source starts a 14-day grace; the
- *   source (and the vanity) stays while the grace runs.
- * - Grace expiring below 7 removes only the boost source; other
- *   sources keep the vanity alive.
- * - Below 7 without the boost source there is nothing to grace.
+ * Vanity-by-boosts state machine for one recalculation, with the
+ * one-grace-every-30-days budget that closes the slot-alternation
+ * exploit (grace 14 days + move cooldown 3 days + no consumption
+ * record let one slot keep two vanities alive forever):
+ * - At 7+ the boost source is present; grace and reserve cancel. The
+ *   budget stamp stays: recovering never refunds it.
+ * - Dropping below 7 with the boost source starts the 14-day grace
+ *   only if the budget is available, consuming it at the start.
+ *   Chained drops inside the grace keep the original end date.
+ * - Dropping below 7 without budget removes the boost source at
+ *   once; the code goes straight to reserve.
+ * - Grace expiring below 7 removes only the boost source. If no
+ *   source remains, the code is reserved (claimed but closed) for
+ *   30 days counted from the grace end; other sources keep the
+ *   vanity alive and no reserve is needed.
+ * - Reserve expiring below 7 releases the code for anyone to claim.
  */
 export function vanityGraceTransition(params: {
 	boostCount: number;
 	sources: Iterable<string>;
 	graceUntil: Date | null;
+	graceLastUsedAt?: Date | null;
+	vanityReservedUntil?: Date | null;
 	now: Date;
 }): VanityGraceTransition {
 	const {boostCount, graceUntil, now} = params;
+	const graceLastUsedAt = params.graceLastUsedAt ?? null;
+	const reservedUntil = params.vanityReservedUntil ?? null;
 	const sources = new Set(params.sources);
 	if (boostCount >= BOOST_VANITY_REQUIRED_COUNT) {
 		const hadBoost = sources.has(VanitySources.BOOST);
@@ -158,24 +205,79 @@ export function vanityGraceTransition(params: {
 		return {
 			sources: Array.from(sources),
 			grace_until: null,
-			action: hadBoost && graceUntil == null ? 'none' : 'grant_boost_source',
+			grace_last_used_at: graceLastUsedAt,
+			vanity_reserved_until: null,
+			action: hadBoost && graceUntil == null && reservedUntil == null ? 'none' : 'grant_boost_source',
 		};
 	}
 	if (!sources.has(VanitySources.BOOST)) {
-		return {sources: Array.from(sources), grace_until: null, action: 'none'};
+		if (sources.size === 0 && reservedUntil != null) {
+			if (reservedUntil.getTime() > now.getTime()) {
+				return {
+					sources: [],
+					grace_until: null,
+					grace_last_used_at: graceLastUsedAt,
+					vanity_reserved_until: reservedUntil,
+					action: 'in_reserve',
+				};
+			}
+			return {
+				sources: [],
+				grace_until: null,
+				grace_last_used_at: graceLastUsedAt,
+				vanity_reserved_until: null,
+				action: 'reserve_expired',
+			};
+		}
+		return {
+			sources: Array.from(sources),
+			grace_until: null,
+			grace_last_used_at: graceLastUsedAt,
+			vanity_reserved_until: null,
+			action: 'none',
+		};
 	}
-	if (graceUntil == null) {
+	if (graceUntil != null && graceUntil.getTime() > now.getTime()) {
+		return {
+			sources: Array.from(sources),
+			grace_until: graceUntil,
+			grace_last_used_at: graceLastUsedAt,
+			vanity_reserved_until: null,
+			action: 'in_grace',
+		};
+	}
+	if (graceUntil != null) {
+		// Grace ran out below 7. Reserve counts from the grace end, so
+		// a late recalculation does not extend it.
+		sources.delete(VanitySources.BOOST);
+		const reserveEnd = new Date(graceUntil.getTime() + BOOST_VANITY_RESERVE_DAYS * BOOST_DAY_MS);
+		const reserve = sources.size === 0 && reserveEnd.getTime() > now.getTime() ? reserveEnd : null;
+		return {
+			sources: Array.from(sources),
+			grace_until: null,
+			grace_last_used_at: graceLastUsedAt,
+			vanity_reserved_until: reserve,
+			action: 'expire_grace',
+		};
+	}
+	if (graceAvailableAt(graceLastUsedAt, now) == null) {
 		return {
 			sources: Array.from(sources),
 			grace_until: new Date(now.getTime() + BOOST_VANITY_GRACE_DAYS * BOOST_DAY_MS),
+			grace_last_used_at: now,
+			vanity_reserved_until: null,
 			action: 'start_grace',
 		};
 	}
-	if (graceUntil.getTime() > now.getTime()) {
-		return {sources: Array.from(sources), grace_until: graceUntil, action: 'in_grace'};
-	}
 	sources.delete(VanitySources.BOOST);
-	return {sources: Array.from(sources), grace_until: null, action: 'expire_grace'};
+	return {
+		sources: Array.from(sources),
+		grace_until: null,
+		grace_last_used_at: graceLastUsedAt,
+		vanity_reserved_until:
+			sources.size === 0 ? new Date(now.getTime() + BOOST_VANITY_RESERVE_DAYS * BOOST_DAY_MS) : null,
+		action: 'drop_no_budget',
+	};
 }
 
 export interface ServerTag {

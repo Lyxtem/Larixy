@@ -50,6 +50,8 @@ export class User {
 	readonly premiumBillingCycle: string | null;
 	readonly premiumLifetimeSequence: number | null;
 	readonly premiumGraceEndsAt: Date | null;
+	readonly premiumStreakStartedAt: Date | null;
+	readonly premiumStreakPaidUntil: Date | null;
 	readonly stripeSubscriptionId: string | null;
 	readonly stripeCustomerId: string | null;
 	readonly hasEverPurchased: boolean;
@@ -121,6 +123,8 @@ export class User {
 		this.premiumBillingCycle = row.premium_billing_cycle ?? null;
 		this.premiumLifetimeSequence = row.premium_lifetime_sequence ?? null;
 		this.premiumGraceEndsAt = row.premium_grace_ends_at ?? null;
+		this.premiumStreakStartedAt = row.premium_streak_started_at ?? null;
+		this.premiumStreakPaidUntil = row.premium_streak_paid_until ?? null;
 		this.stripeSubscriptionId = row.stripe_subscription_id ?? null;
 		this.stripeCustomerId = row.stripe_customer_id ?? null;
 		this.hasEverPurchased = row.has_ever_purchased ?? false;
@@ -212,6 +216,8 @@ export class User {
 			premium_billing_cycle: this.premiumBillingCycle,
 			premium_lifetime_sequence: this.premiumLifetimeSequence,
 			premium_grace_ends_at: this.premiumGraceEndsAt,
+			premium_streak_started_at: this.premiumStreakStartedAt,
+			premium_streak_paid_until: this.premiumStreakPaidUntil,
 			stripe_subscription_id: this.stripeSubscriptionId,
 			stripe_customer_id: this.stripeCustomerId,
 			has_ever_purchased: this.hasEverPurchased,

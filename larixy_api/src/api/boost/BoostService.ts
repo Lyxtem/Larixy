@@ -3,12 +3,15 @@
 import type {GuildID, RoleID, UserID} from '@app/api/BrandedTypes';
 import {createRoleID} from '@app/api/BrandedTypes';
 import {
+	BOOST_DAY_MS,
 	boostLevelForCount,
 	canMoveSlot,
+	graceAvailableAt,
 	guildTagIsLive,
 	isExtraSlotPeriodExpired,
 	resolvePrimaryGuildTag,
 	type ServerTag,
+	slotCountingEndsAt,
 	slotCountsTowardGuild,
 	slotMoveAvailableAt,
 	validateServerTag,
@@ -16,7 +19,7 @@ import {
 } from '@app/api/boost/BoostLogic';
 import type {BoostRepository} from '@app/api/boost/BoostRepository';
 import {backfilledVanitySources, defaultGuildBoostState, syncGuildVanityFeature} from '@app/api/boost/VanitySources';
-import type {BoostSlotRow, GuildBoostStateRow} from '@app/api/database/types/BoostTypes';
+import type {BoostEventRow, BoostSlotRow, GuildBoostStateRow} from '@app/api/database/types/BoostTypes';
 import {mapGuildMemberToResponse, mapGuildRoleToResponse, mapGuildToGuildResponse} from '@app/api/guild/GuildModel';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
@@ -27,20 +30,23 @@ import {createRequestCache} from '@app/api/middleware/RequestCacheMiddleware';
 import type {Guild} from '@app/api/models/Guild';
 import type {User} from '@app/api/models/User';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
-import {checkHasActivePaidPremium} from '@app/api/user/UserHelpers';
+import {backfillPremiumStreak, checkHasActivePaidPremium, getPaidPremiumAccessEndsAt} from '@app/api/user/UserHelpers';
 import {mapUserToPrivateResponse} from '@app/api/user/UserMappers';
 import type {WorkerTaskName} from '@app/api/worker/WorkerLaneConfig';
 import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {
 	BOOST_TAG_REQUIRED_COUNT,
+	BOOST_VANITY_GRACE_DAYS,
 	BOOSTER_ROLE_COLOR,
 	BOOSTER_ROLE_NAME,
+	BoostEventReasons,
+	BoostEventTypes,
 	BoostSlotSources,
 	BoostSlotStatuses,
 	VanitySources,
 } from '@larixy/constants/src/BoostConstants';
 import {GuildFeatures} from '@larixy/constants/src/GuildConstants';
-import {PremiumFlags} from '@larixy/constants/src/UserConstants';
+import {PremiumFlags, UserPremiumTypes} from '@larixy/constants/src/UserConstants';
 import {BadRequestError} from '@larixy/errors/src/domains/core/BadRequestError';
 import {ConflictError} from '@larixy/errors/src/domains/core/ConflictError';
 import {ForbiddenError} from '@larixy/errors/src/domains/core/ForbiddenError';
@@ -72,6 +78,10 @@ export interface GuildBoostSummary {
 	level: 0 | 1 | 2;
 	boosters: Array<{user_id: string; applied_at: string | null}>;
 	vanity_grace_until: string | null;
+	/** When the next grace may start (budget spent), or null if available. */
+	grace_available_at: string | null;
+	/** Code reserved-but-closed until this date, or null. */
+	vanity_reserved_until: string | null;
 	vanity_sources: Array<string>;
 	tag: {text: string | null; icon: string | null; unlocked: boolean};
 }
@@ -80,6 +90,7 @@ export interface BoostSweepResult {
 	expired_extra_slots: number;
 	expired_included_slots: number;
 	recalculated_guilds: number;
+	backfilled_events: number;
 }
 
 /**
@@ -104,8 +115,59 @@ export function hasPremiumForBoost(user: User): boolean {
 	return checkHasActivePaidPremium(user);
 }
 
+/**
+ * When the included slot stops counting, synced onto the slot as its
+ * current_period_end so the read-side cutoff works even if nobody
+ * lists boosts after Premium lapses. The date is the paid access end
+ * including Premium's own 3-day grace, so the boost and the Premium
+ * streak share one deadline. Lifetime and override have no end.
+ */
+export function includedSlotCountingEndsAt(user: User): Date | null {
+	if ((user.premiumFlags & PremiumFlags.ENABLED_OVERRIDE) !== 0) return null;
+	if (user.premiumType === UserPremiumTypes.LIFETIME) return null;
+	return getPaidPremiumAccessEndsAt(user);
+}
+
 export class BoostService {
 	constructor(private readonly deps: BoostServiceDeps) {}
+
+	/**
+	 * Appends one slot event to the registry. Best-effort by design: a
+	 * registry failure is logged loudly but never rolls back the boost
+	 * the user just paid for or applied; the sweep backfill re-seeds a
+	 * lower-bound event for any applied slot left without history.
+	 */
+	private async recordEvent(params: {
+		slot: BoostSlotRow;
+		type: string;
+		reason: string | null;
+		fromGuildId: GuildID | null;
+		toGuildId: GuildID | null;
+		effectiveAt: Date;
+		recordedAt: Date;
+	}): Promise<void> {
+		try {
+			const event: BoostEventRow = {
+				event_id: await this.deps.generateSlotId(),
+				user_id: params.slot.user_id,
+				slot_id: params.slot.slot_id,
+				type: params.type,
+				reason: params.reason,
+				source: params.slot.source,
+				polar_subscription_id: params.slot.polar_subscription_id,
+				from_guild_id: params.fromGuildId,
+				to_guild_id: params.toGuildId,
+				effective_at: params.effectiveAt,
+				recorded_at: params.recordedAt,
+			};
+			await this.deps.boostRepository.appendBoostEvents([event]);
+		} catch (error) {
+			Logger.error(
+				{error, slotId: params.slot.slot_id, type: params.type},
+				'Failed to append boost event to the registry',
+			);
+		}
+	}
 
 	/**
 	 * Creates/reactivates the included slot while Premium is active and
@@ -117,9 +179,31 @@ export class BoostService {
 		const existing = await this.deps.boostRepository.findSlot(slotId);
 		if (!hasPremiumForBoost(user)) {
 			if (existing && existing.status !== BoostSlotStatuses.EXPIRED) {
-				await this.expireSlot(existing, now);
+				// Effective when paid access ran out, not when noticed:
+				// the synced period end first, then the owner's access
+				// end, then now (revoked/cleared rows have neither).
+				const effectiveAt = existing.current_period_end ?? includedSlotCountingEndsAt(user) ?? now;
+				await this.expireSlot(existing, now, {reason: BoostEventReasons.BILLING_LAPSE, effectiveAt});
 			}
 			return null;
+		}
+		const countingEndsAt = includedSlotCountingEndsAt(user);
+		// Day-one streak seed for Premium that predates the registry:
+		// earliest provable bound of the current paid period, never
+		// premium_since. Best-effort; the next grant seeds it anyway.
+		if (user.premiumStreakStartedAt == null) {
+			const seed = backfillPremiumStreak(user, now);
+			if (seed) {
+				try {
+					await this.deps.userRepository.patchUpsert(
+						user.id,
+						{premium_streak_started_at: seed.startedAt, premium_streak_paid_until: seed.paidUntil},
+						user.toRow(),
+					);
+				} catch (error) {
+					Logger.warn({error, userId: user.id.toString()}, 'Failed to seed premium streak backfill');
+				}
+			}
 		}
 		if (!existing) {
 			const row: BoostSlotRow = {
@@ -128,7 +212,7 @@ export class BoostService {
 				source: BoostSlotSources.PREMIUM_INCLUDED,
 				polar_subscription_id: null,
 				status: BoostSlotStatuses.ACTIVE,
-				current_period_end: null,
+				current_period_end: countingEndsAt,
 				guild_id: null,
 				applied_at: null,
 				last_moved_at: null,
@@ -136,16 +220,43 @@ export class BoostService {
 				updated_at: now,
 			};
 			await this.deps.boostRepository.upsertSlot(row);
+			await this.recordEvent({
+				slot: row,
+				type: BoostEventTypes.CREATED,
+				reason: BoostEventReasons.PREMIUM,
+				fromGuildId: null,
+				toGuildId: null,
+				effectiveAt: now,
+				recordedAt: now,
+			});
 			return row;
 		}
 		if (existing.status === BoostSlotStatuses.EXPIRED) {
 			const row: BoostSlotRow = {
 				...existing,
 				status: BoostSlotStatuses.ACTIVE,
+				current_period_end: countingEndsAt,
 				guild_id: null,
 				applied_at: null,
 				updated_at: now,
 			};
+			await this.deps.boostRepository.upsertSlot(row, existing);
+			await this.recordEvent({
+				slot: row,
+				type: BoostEventTypes.REACTIVATED,
+				reason: BoostEventReasons.PREMIUM,
+				fromGuildId: null,
+				toGuildId: null,
+				effectiveAt: now,
+				recordedAt: now,
+			});
+			return row;
+		}
+		// Keep the counting end synced with Premium renewals/extensions
+		// so the read-side cutoff never kills a paid boost early, and a
+		// later lapse stops counting on the paid date by itself.
+		if ((existing.current_period_end?.getTime() ?? null) !== (countingEndsAt?.getTime() ?? null)) {
+			const row: BoostSlotRow = {...existing, current_period_end: countingEndsAt, updated_at: now};
 			await this.deps.boostRepository.upsertSlot(row, existing);
 			return row;
 		}
@@ -230,6 +341,18 @@ export class BoostService {
 			updated_at: now,
 		};
 		await this.deps.boostRepository.upsertSlot(updated, slot);
+		let eventType: string = BoostEventTypes.MOVED;
+		if (guildId == null) eventType = BoostEventTypes.REMOVED;
+		else if (slot.guild_id == null) eventType = BoostEventTypes.APPLIED;
+		await this.recordEvent({
+			slot: updated,
+			type: eventType,
+			reason: guildId == null ? BoostEventReasons.MANUAL_REMOVE : BoostEventReasons.MOVE,
+			fromGuildId: slot.guild_id,
+			toGuildId: guildId,
+			effectiveAt: now,
+			recordedAt: now,
+		});
 		if (slot.guild_id != null) {
 			await this.recalculateGuild(slot.guild_id, {now, dispatch: true});
 			await this.syncBoosterRole(slot.guild_id, user.id, now);
@@ -273,6 +396,8 @@ export class BoostService {
 		applyGuildId?: GuildID | null;
 		/** 0-based index inside a multi-boost purchase; 0 keeps the legacy slot id. */
 		slotIndex?: number;
+		/** Why an expired status ends the slot; refunds cut instantly. */
+		expireReason?: string;
 		now?: Date;
 	}): Promise<BoostSlotRow> {
 		const now = params.now ?? new Date();
@@ -283,7 +408,11 @@ export class BoostService {
 		const existing = await this.deps.boostRepository.findSlot(slotId);
 		if (params.status === BoostSlotStatuses.EXPIRED) {
 			if (existing && existing.status !== BoostSlotStatuses.EXPIRED) {
-				await this.expireSlot(existing, now);
+				const reason = params.expireReason ?? BoostEventReasons.BILLING_LAPSE;
+				// A refund ends the boost the moment it lands; a billing
+				// end counts until the paid period (plus past_due grace).
+				const effectiveAt = reason === BoostEventReasons.REFUND ? now : (slotCountingEndsAt(existing) ?? now);
+				await this.expireSlot(existing, now, {reason, effectiveAt});
 				return {...existing, status: BoostSlotStatuses.EXPIRED, guild_id: null, applied_at: null, updated_at: now};
 			}
 			if (existing) {
@@ -327,6 +456,15 @@ export class BoostService {
 				updated_at: now,
 			};
 			await this.deps.boostRepository.upsertSlot(row);
+			await this.recordEvent({
+				slot: row,
+				type: guildId == null ? BoostEventTypes.CREATED : BoostEventTypes.APPLIED,
+				reason: BoostEventReasons.PURCHASE,
+				fromGuildId: null,
+				toGuildId: guildId,
+				effectiveAt: now,
+				recordedAt: now,
+			});
 			if (guildId != null) {
 				await this.recalculateGuild(guildId, {now, dispatch: true});
 				await this.afterBoostApplied(guildId, params.userId, now);
@@ -344,6 +482,27 @@ export class BoostService {
 			updated_at: now,
 		};
 		await this.deps.boostRepository.upsertSlot(updated, existing);
+		if (existing.status === BoostSlotStatuses.EXPIRED && updated.status !== BoostSlotStatuses.EXPIRED) {
+			await this.recordEvent({
+				slot: updated,
+				type: BoostEventTypes.REACTIVATED,
+				reason: BoostEventReasons.PURCHASE,
+				fromGuildId: null,
+				toGuildId: null,
+				effectiveAt: now,
+				recordedAt: now,
+			});
+		} else if (updated.status === BoostSlotStatuses.PAST_DUE && existing.status !== BoostSlotStatuses.PAST_DUE) {
+			await this.recordEvent({
+				slot: updated,
+				type: BoostEventTypes.PAST_DUE,
+				reason: BoostEventReasons.BILLING_LAPSE,
+				fromGuildId: updated.guild_id,
+				toGuildId: updated.guild_id,
+				effectiveAt: updated.current_period_end ?? now,
+				recordedAt: now,
+			});
+		}
 		if (updated.guild_id != null && updated.status !== existing.status) {
 			// Counting statuses (active/past_due/cancel_at_period_end) all
 			// count, so this only keeps the cached guild state honest; a
@@ -367,6 +526,7 @@ export class BoostService {
 		currentPeriodEnd: Date | null;
 		applyGuildId?: GuildID | null;
 		quantity: number;
+		expireReason?: string;
 		now?: Date;
 	}): Promise<Array<BoostSlotRow>> {
 		const quantity = Math.max(1, Math.min(10, Math.floor(params.quantity) || 1));
@@ -389,8 +549,17 @@ export class BoostService {
 		return guildId;
 	}
 
-	/** Expires a slot, unapplying it and recalculating its guild. */
-	async expireSlot(slot: BoostSlotRow, now: Date = new Date()): Promise<void> {
+	/**
+	 * Expires a slot, unapplying it and recalculating its guild. The
+	 * registry event carries the effective end (paid time plus billing
+	 * grace, or the refund instant), which may be well before now when
+	 * detection was lazy.
+	 */
+	async expireSlot(
+		slot: BoostSlotRow,
+		now: Date = new Date(),
+		options: {reason?: string; effectiveAt?: Date} = {},
+	): Promise<void> {
 		const previousGuildId = slot.guild_id;
 		const updated: BoostSlotRow = {
 			...slot,
@@ -400,6 +569,15 @@ export class BoostService {
 			updated_at: now,
 		};
 		await this.deps.boostRepository.upsertSlot(updated, slot);
+		await this.recordEvent({
+			slot: updated,
+			type: BoostEventTypes.EXPIRED,
+			reason: options.reason ?? BoostEventReasons.BILLING_LAPSE,
+			fromGuildId: previousGuildId,
+			toGuildId: null,
+			effectiveAt: options.effectiveAt ?? slotCountingEndsAt(slot) ?? now,
+			recordedAt: now,
+		});
 		if (previousGuildId != null) {
 			await this.recalculateGuild(previousGuildId, {now, dispatch: true});
 			await this.syncBoosterRole(previousGuildId, slot.user_id, now);
@@ -490,6 +668,26 @@ export class BoostService {
 	 * with their inferred origin first, so this never strips a vanity
 	 * granted by Partner, verification or an admin.
 	 */
+	/**
+	 * Slots counting toward a guild right now. Included slots written
+	 * before the counting end was synced have current_period_end null
+	 * and would count forever after Premium lapses; for those the
+	 * owner is checked: no Premium, no count. The sweep expires the
+	 * row itself; counting is already honest on read.
+	 */
+	private async countingSlots(slots: Array<BoostSlotRow>, now: Date): Promise<Array<BoostSlotRow>> {
+		const counting: Array<BoostSlotRow> = [];
+		for (const slot of slots) {
+			if (!slotCountsTowardGuild(slot, now)) continue;
+			if (slot.source === BoostSlotSources.PREMIUM_INCLUDED && slot.current_period_end == null) {
+				const owner = await this.deps.userRepository.findUnique(slot.user_id);
+				if (!owner || !hasPremiumForBoost(owner)) continue;
+			}
+			counting.push(slot);
+		}
+		return counting;
+	}
+
 	async recalculateGuild(
 		guildId: GuildID,
 		options: {now?: Date; dispatch?: boolean} = {},
@@ -498,14 +696,24 @@ export class BoostService {
 		const guild = await this.deps.guildRepository.findUnique(guildId);
 		if (!guild) return null;
 		const slots = await this.deps.boostRepository.listSlotsByGuild(guildId);
-		const count = slots.filter((slot) => slotCountsTowardGuild(slot, now)).length;
+		const count = (await this.countingSlots(slots, now)).length;
 		const existing = await this.deps.boostRepository.findGuildState(guildId);
 		const state = existing ?? defaultGuildBoostState(guildId, now);
 		const sourcesBefore = backfilledVanitySources(existing, guild);
+		// A grace already running when the budget shipped counts as
+		// consumed at its inferred start, so the change of system
+		// grants nobody a free extra grace.
+		const graceLastUsedAt =
+			state.grace_last_used_at ??
+			(state.vanity_grace_until != null
+				? new Date(state.vanity_grace_until.getTime() - BOOST_VANITY_GRACE_DAYS * BOOST_DAY_MS)
+				: null);
 		const transition = vanityGraceTransition({
 			boostCount: count,
 			sources: sourcesBefore,
 			graceUntil: state.vanity_grace_until,
+			graceLastUsedAt,
+			vanityReservedUntil: state.vanity_reserved_until ?? null,
 			now,
 		});
 		const tagUnlocked = count >= BOOST_TAG_REQUIRED_COUNT;
@@ -517,11 +725,15 @@ export class BoostService {
 			vanity_grace_until: transition.grace_until,
 			vanity_sources: transition.sources.length > 0 ? new Set(transition.sources) : null,
 			booster_role_id: state.booster_role_id ?? null,
+			grace_last_used_at: transition.grace_last_used_at,
+			vanity_reserved_until: transition.vanity_reserved_until,
 			updated_at: now,
 		};
 		await this.deps.boostRepository.upsertGuildState(nextState);
 
-		let updatedGuild: Guild = await syncGuildVanityFeature(this.deps, guild, transition.sources);
+		let updatedGuild: Guild = await syncGuildVanityFeature(this.deps, guild, transition.sources, {
+			keepCodeReserved: transition.vanity_reserved_until != null,
+		});
 		const features = new Set(updatedGuild.features);
 		const hasTag = features.has(GuildFeatures.SERVER_TAG);
 		if (tagUnlocked && !hasTag) {
@@ -546,13 +758,23 @@ export class BoostService {
 					`se conserva hasta el ${transition.grace_until.toISOString().slice(0, 10)}. ` +
 					'Si vuelve a 7 mejoras antes de esa fecha, la gracia se cancela.',
 			);
-		} else if (transition.action === 'expire_grace') {
+		} else if (transition.action === 'expire_grace' || transition.action === 'drop_no_budget') {
+			const reserved = transition.vanity_reserved_until;
+			let message = `La gracia de mejoras de «${updatedGuild.name}» venció y su enlace personalizado quedó liberado. Volviendo a 7 mejoras podrá reclamar un enlace de nuevo.`;
+			if (transition.sources.length > 0) {
+				message = `La gracia de mejoras de «${updatedGuild.name}» venció, pero el servidor conserva su enlace personalizado por otra vía.`;
+			} else if (reserved) {
+				message =
+					`«${updatedGuild.name}» bajó de 7 mejoras y su enlace personalizado dejó de funcionar. ` +
+					`El código queda reservado para este servidor hasta el ${reserved.toISOString().slice(0, 10)}: ` +
+					'volviendo a 7 mejoras antes de esa fecha, el mismo enlace vuelve a funcionar.';
+			}
+			await this.notifyOwner(updatedGuild, message);
+		} else if (transition.action === 'reserve_expired') {
 			await this.notifyOwner(
 				updatedGuild,
-				transition.sources.length > 0
-					? `La gracia de mejoras de «${updatedGuild.name}» venció, pero el servidor conserva su enlace personalizado por otra vía.`
-					: `La gracia de mejoras de «${updatedGuild.name}» venció y su enlace personalizado quedó liberado. ` +
-							'Volviendo a 7 mejoras podrá reclamar un enlace de nuevo.',
+				`La reserva del enlace personalizado de «${updatedGuild.name}» venció y el código quedó liberado. ` +
+					'Volviendo a 7 mejoras podrá reclamar un enlace de nuevo.',
 			);
 		}
 		return nextState;
@@ -705,9 +927,9 @@ export class BoostService {
 		// vanity backfill even if an event or sweep was missed.
 		const state = await this.recalculateGuild(params.guildId, {now});
 		const slots = await this.deps.boostRepository.listSlotsByGuild(params.guildId);
-		const counting = slots
-			.filter((slot) => slotCountsTowardGuild(slot, now))
-			.sort((a, b) => (a.applied_at?.getTime() ?? 0) - (b.applied_at?.getTime() ?? 0));
+		const counting = (await this.countingSlots(slots, now)).sort(
+			(a, b) => (a.applied_at?.getTime() ?? 0) - (b.applied_at?.getTime() ?? 0),
+		);
 		const count = state?.boost_count ?? counting.length;
 		return {
 			guild_id: params.guildId.toString(),
@@ -718,6 +940,8 @@ export class BoostService {
 				applied_at: slot.applied_at?.toISOString() ?? null,
 			})),
 			vanity_grace_until: state?.vanity_grace_until?.toISOString() ?? null,
+			grace_available_at: graceAvailableAt(state?.grace_last_used_at ?? null, now)?.toISOString() ?? null,
+			vanity_reserved_until: state?.vanity_reserved_until?.toISOString() ?? null,
 			vanity_sources: state?.vanity_sources ? Array.from(state.vanity_sources) : [],
 			tag: {
 				text: state?.tag_text ?? null,
@@ -728,38 +952,89 @@ export class BoostService {
 	}
 
 	/**
-	 * Hourly safety net for lost events: expires extra slots whose paid
-	 * period ended, included slots whose Premium lapsed, and guilds
-	 * whose vanity grace ran out. Webhooks remain the primary path.
+	 * Hourly safety net for lost events: expires extra slots whose
+	 * counting end passed (including past_due past its billing grace),
+	 * included slots whose Premium lapsed, guilds whose vanity grace
+	 * or reserve ran out, and seeds the registry backfill for applied
+	 * slots with no history. Webhooks remain the primary path; every
+	 * expiry event is effective at the paid date, not at sweep time.
 	 */
 	async sweep(now: Date = new Date()): Promise<BoostSweepResult> {
 		const result: BoostSweepResult = {
 			expired_extra_slots: 0,
 			expired_included_slots: 0,
 			recalculated_guilds: 0,
+			backfilled_events: 0,
 		};
 		const slots = await this.deps.boostRepository.listAllSlots();
 		for (const slot of slots) {
 			if (slot.status === BoostSlotStatuses.EXPIRED) continue;
 			if (slot.source === BoostSlotSources.EXTRA_SUBSCRIPTION && isExtraSlotPeriodExpired(slot, now)) {
-				await this.expireSlot(slot, now);
+				await this.expireSlot(slot, now, {
+					reason: BoostEventReasons.BILLING_LAPSE,
+					effectiveAt: slotCountingEndsAt(slot) ?? now,
+				});
 				result.expired_extra_slots += 1;
 			} else if (slot.source === BoostSlotSources.PREMIUM_INCLUDED) {
 				const owner = await this.deps.userRepository.findUnique(slot.user_id);
 				if (!owner || !hasPremiumForBoost(owner)) {
-					await this.expireSlot(slot, now);
+					await this.expireSlot(slot, now, {
+						reason: BoostEventReasons.BILLING_LAPSE,
+						effectiveAt: slot.current_period_end ?? (owner ? includedSlotCountingEndsAt(owner) : null) ?? now,
+					});
 					result.expired_included_slots += 1;
+				} else {
+					// Sync the counting end with renewals nobody listed.
+					await this.ensureIncludedSlot(owner, now);
 				}
 			}
 		}
 		const states = await this.deps.boostRepository.listAllGuildStates();
 		for (const state of states) {
-			if (state.vanity_grace_until != null && state.vanity_grace_until.getTime() <= now.getTime()) {
+			const graceDue = state.vanity_grace_until != null && state.vanity_grace_until.getTime() <= now.getTime();
+			const reserveDue = state.vanity_reserved_until != null && state.vanity_reserved_until.getTime() <= now.getTime();
+			if (graceDue || reserveDue) {
 				await this.recalculateGuild(state.guild_id, {now, dispatch: true});
 				result.recalculated_guilds += 1;
 			}
 		}
+		result.backfilled_events = await this.backfillSlotEvents(slots, now);
 		return result;
+	}
+
+	/**
+	 * Day-one registry seed: an applied, counting slot with no events
+	 * gets one backfill event effective at its applied_at. That date
+	 * is a lower bound of the current stay (the slot may have boosted
+	 * elsewhere before, which is unrecoverable and never claimed), so
+	 * streaks derived from it undercount, never exaggerate.
+	 */
+	private async backfillSlotEvents(slots: Array<BoostSlotRow>, now: Date): Promise<number> {
+		let seeded = 0;
+		const eventsByUser = new Map<string, Set<string>>();
+		for (const slot of slots) {
+			if (slot.guild_id == null || slot.applied_at == null || !slotCountsTowardGuild(slot, now)) continue;
+			const key = slot.user_id.toString();
+			let known = eventsByUser.get(key);
+			if (!known) {
+				const events = await this.deps.boostRepository.listBoostEventsByUser(slot.user_id);
+				known = new Set(events.map((event) => event.slot_id));
+				eventsByUser.set(key, known);
+			}
+			if (known.has(slot.slot_id)) continue;
+			await this.recordEvent({
+				slot,
+				type: BoostEventTypes.BACKFILL,
+				reason: BoostEventReasons.BACKFILL,
+				fromGuildId: null,
+				toGuildId: slot.guild_id,
+				effectiveAt: slot.applied_at,
+				recordedAt: now,
+			});
+			known.add(slot.slot_id);
+			seeded += 1;
+		}
+		return seeded;
 	}
 
 	/**
