@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-	BOOST_MAX_PER_USER_PER_GUILD,
 	BOOST_MOVE_COOLDOWN_DAYS,
 	BOOST_TAG_REQUIRED_COUNT,
 	BOOST_VANITY_GRACE_DAYS,
@@ -100,27 +99,6 @@ export function slotMoveAvailableAt(lastMovedAt: Date | null, now: Date): Date |
 	if (lastMovedAt == null) return null;
 	const retryAt = new Date(lastMovedAt.getTime() + BOOST_MOVE_COOLDOWN_DAYS * BOOST_DAY_MS);
 	return now.getTime() >= retryAt.getTime() ? null : retryAt;
-}
-
-/**
- * Per-user-per-guild cap: at most BOOST_MAX_PER_USER_PER_GUILD counting
- * boosts from the same user in one guild, so a vanity is earned by a
- * community and not bought by one account alone. The slot being moved
- * does not count against itself.
- */
-export function exceedsPerGuildCap(params: {
-	guildSlots: ReadonlyArray<{slot_id: string; user_id: unknown} & SlotCountingFields>;
-	userId: string;
-	movingSlotId: string;
-	now: Date;
-}): boolean {
-	let mine = 0;
-	for (const slot of params.guildSlots) {
-		if (slot.slot_id === params.movingSlotId) continue;
-		if (String(slot.user_id) !== params.userId) continue;
-		if (slotCountsTowardGuild(slot, params.now)) mine += 1;
-	}
-	return mine >= BOOST_MAX_PER_USER_PER_GUILD;
 }
 
 export function addVanitySource(sources: Iterable<string>, source: VanitySource): Array<string> {

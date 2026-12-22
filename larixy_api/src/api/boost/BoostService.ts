@@ -5,7 +5,6 @@ import {createRoleID} from '@app/api/BrandedTypes';
 import {
 	boostLevelForCount,
 	canMoveSlot,
-	exceedsPerGuildCap,
 	guildTagIsLive,
 	isExtraSlotPeriodExpired,
 	resolvePrimaryGuildTag,
@@ -33,7 +32,6 @@ import {mapUserToPrivateResponse} from '@app/api/user/UserMappers';
 import type {WorkerTaskName} from '@app/api/worker/WorkerLaneConfig';
 import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
 import {
-	BOOST_MAX_PER_USER_PER_GUILD,
 	BOOST_TAG_REQUIRED_COUNT,
 	BOOSTER_ROLE_COLOR,
 	BOOSTER_ROLE_NAME,
@@ -164,10 +162,11 @@ export class BoostService {
 
 	/**
 	 * Applies, moves or removes (guildId null) one of the user's slots.
-	 * Enforces membership in the target guild, the per-user-per-guild
-	 * cap and the 3-day move cooldown counted from last_moved_at even
-	 * while the slot is unapplied. Removing never touches
-	 * last_moved_at.
+	 * Enforces membership in the target guild and the 3-day move
+	 * cooldown counted from last_moved_at even while the slot is
+	 * unapplied. Removing never touches last_moved_at. There is no
+	 * per-user-per-guild cap: a user may apply every boost they own
+	 * to the same guild (decision by Lyxtem, 2026-12-22).
 	 */
 	async moveSlot(params: {user: User; slotId: string; guildId: GuildID | null; now?: Date}): Promise<BoostSlotRow> {
 		const now = params.now ?? new Date();
@@ -199,14 +198,6 @@ export class BoostService {
 					code: APIErrorCodes.MISSING_ACCESS,
 					message: 'You can only boost a server you are a member of',
 					data: {reason: 'boost_not_member'},
-				});
-			}
-			const guildSlots = await this.deps.boostRepository.listSlotsByGuild(guildId);
-			if (exceedsPerGuildCap({guildSlots, userId: user.id.toString(), movingSlotId: slot.slot_id, now})) {
-				throw new BadRequestError({
-					code: APIErrorCodes.BAD_REQUEST,
-					message: `You can apply at most ${BOOST_MAX_PER_USER_PER_GUILD} of your boosts to the same server`,
-					data: {reason: 'boost_per_guild_cap', limit: BOOST_MAX_PER_USER_PER_GUILD},
 				});
 			}
 			const decision = canMoveSlot({
@@ -270,9 +261,9 @@ export class BoostService {
 	 * boost. status expired unapplies and recalculates the guild; any
 	 * other status preserves where the slot is applied. applyGuildId is
 	 * honoured only when the slot is first created (the buyer picked the
-	 * guild at checkout): it applies only if the user is a member and
-	 * the per-user-per-guild cap allows it, otherwise the slot is left
-	 * unapplied for the user to place themselves.
+	 * guild at checkout): it applies only if the user is a member,
+	 * otherwise the slot is left unapplied for the user to place
+	 * themselves.
 	 */
 	async syncExtraSlot(params: {
 		userId: UserID;
@@ -320,7 +311,7 @@ export class BoostService {
 		if (!existing) {
 			let guildId: GuildID | null = null;
 			if (params.applyGuildId != null) {
-				guildId = await this.resolveCheckoutGuild(params.userId, slotId, params.applyGuildId, now);
+				guildId = await this.resolveCheckoutGuild(params.userId, params.applyGuildId);
 			}
 			const row: BoostSlotRow = {
 				slot_id: slotId,
@@ -366,7 +357,8 @@ export class BoostService {
 	 * Syncs every slot of a multi-boost purchase: one Polar subscription
 	 * bought with quantity N carries N slots (deterministic ids), all
 	 * sharing the subscription status and period. Auto-apply runs per
-	 * slot, so the per-user-per-guild cap leaves extras unapplied.
+	 * slot and every slot lands in the checkout guild: no per-user cap
+	 * strands part of a purchase unapplied.
 	 */
 	async syncExtraSlots(params: {
 		userId: UserID;
@@ -387,23 +379,13 @@ export class BoostService {
 
 	/**
 	 * The guild a just-bought boost auto-applies to, or null when the
-	 * buyer is not a member (or the guild is gone) or already counts the
-	 * per-user-per-guild cap there.
+	 * buyer is not a member (or the guild is gone).
 	 */
-	private async resolveCheckoutGuild(
-		userId: UserID,
-		slotId: string,
-		guildId: GuildID,
-		now: Date,
-	): Promise<GuildID | null> {
+	private async resolveCheckoutGuild(userId: UserID, guildId: GuildID): Promise<GuildID | null> {
 		const guild = await this.deps.guildRepository.findUnique(guildId);
 		if (!guild) return null;
 		const member = await this.deps.guildRepository.getMember(guildId, userId);
 		if (!member && guild.ownerId !== userId) return null;
-		const guildSlots = await this.deps.boostRepository.listSlotsByGuild(guildId);
-		if (exceedsPerGuildCap({guildSlots, userId: userId.toString(), movingSlotId: slotId, now})) {
-			return null;
-		}
 		return guildId;
 	}
 
