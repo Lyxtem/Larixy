@@ -11,6 +11,7 @@ import {
 import {getAccountTier} from '@app/api/user/AccountTier';
 import {isDateOfBirthMissing} from '@app/api/user/DateOfBirth';
 import {isProfileHidden} from '@app/api/user/ProfileVisibility';
+import {loadBoosterStreak} from '@app/api/user/profile_badges/BoosterStreak';
 import {buildOperatorProfileBadges} from '@app/api/user/profile_badges/ProfileBadgeBuilder';
 import {loadProfileBadgeEnvironment} from '@app/api/user/profile_badges/ProfileBadgeEnvironment';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
@@ -34,14 +35,14 @@ async function buildAdminProfileBadges(
 	user: User,
 	locale: string | undefined,
 ): Promise<Array<AdminProfileBadgeResponse>> {
-	const [operatorPassState, environment] = await Promise.all([
-		user.isBot
-			? null
-			: loadOperatorPassEntitlementState(getOperatorPassRepository(), user.id),
+	const [operatorPassState, environment, boosterStreak] = await Promise.all([
+		user.isBot ? null : loadOperatorPassEntitlementState(getOperatorPassRepository(), user.id),
 		loadProfileBadgeEnvironment(user.badgeIds),
+		user.isBot ? null : loadBoosterStreak(user.id),
 	]);
 	return buildOperatorProfileBadges({
 		user,
+		boosterStreak,
 		operatorPass: operatorPassState ? resolveOperatorPassHolder(operatorPassState) : null,
 		locale,
 		environment,

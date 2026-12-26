@@ -191,6 +191,11 @@ export interface PremiumStreak {
 	startedAt: Date;
 	/** Paid-through date; null means lifetime (no end). */
 	paidUntil: Date | null;
+	/**
+	 * True when startedAt is a proven lower bound ("desde al
+	 * menos"), seeded by backfill, not the exact streak start.
+	 */
+	lowerBound: boolean;
 }
 
 /**
@@ -203,6 +208,8 @@ export interface PremiumStreak {
 export function nextPremiumStreak(params: {
 	currentStartedAt: Date | null;
 	currentPaidUntil: Date | null;
+	/** Null on rows seeded before the mark existed; reads as a lower bound. */
+	currentLowerBound?: boolean | null;
 	grantStartsAt: Date;
 	paidUntil: Date | null;
 }): PremiumStreak {
@@ -211,14 +218,20 @@ export function nextPremiumStreak(params: {
 		currentStartedAt != null &&
 		(currentPaidUntil == null || grantStartsAt.getTime() <= currentPaidUntil.getTime() + PREMIUM_GRACE_PERIOD_MS);
 	if (!continues || currentStartedAt == null) {
-		return {startedAt: grantStartsAt, paidUntil};
+		// A streak born from this grant starts exactly here.
+		return {startedAt: grantStartsAt, paidUntil, lowerBound: false};
 	}
+	// Continuing keeps the start's honesty: a backfill bound stays a
+	// bound, and an unmarked legacy row stays conservative until a
+	// new exact streak replaces it.
+	const lowerBound = params.currentLowerBound ?? true;
 	if (currentPaidUntil == null || paidUntil == null) {
-		return {startedAt: currentStartedAt, paidUntil: null};
+		return {startedAt: currentStartedAt, paidUntil: null, lowerBound};
 	}
 	return {
 		startedAt: currentStartedAt,
 		paidUntil: new Date(Math.max(currentPaidUntil.getTime(), paidUntil.getTime())),
+		lowerBound,
 	};
 }
 
@@ -236,16 +249,17 @@ export function backfillPremiumStreak(
 	now: Date,
 ): PremiumStreak | null {
 	if (user.premiumType === UserPremiumTypes.LIFETIME) {
-		return {startedAt: now, paidUntil: null};
+		return {startedAt: now, paidUntil: null, lowerBound: true};
 	}
 	if (!checkHasActivePaidPremium(user)) return null;
 	const paidUntil = getEffectivePremiumUntil(user);
-	if (paidUntil == null) return {startedAt: now, paidUntil: null};
+	if (paidUntil == null) return {startedAt: now, paidUntil: null, lowerBound: true};
 	const cycleDays = user.premiumBillingCycle === 'yearly' ? 366 : 31;
 	const periodStartBound = paidUntil.getTime() - cycleDays * MS_PER_DAY;
 	return {
 		startedAt: new Date(Math.min(now.getTime(), Math.max(periodStartBound, 0))),
 		paidUntil,
+		lowerBound: true,
 	};
 }
 
@@ -303,6 +317,7 @@ const PREMIUM_CLEAR_FIELDS = [
 	'premium_grace_ends_at',
 	'premium_streak_started_at',
 	'premium_streak_paid_until',
+	'premium_streak_lower_bound',
 ] as const;
 
 type PremiumClearField = (typeof PREMIUM_CLEAR_FIELDS)[number];

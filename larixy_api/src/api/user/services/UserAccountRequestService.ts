@@ -36,6 +36,7 @@ import {
 } from '@app/api/user/AccountTier';
 import {isProfileHidden} from '@app/api/user/ProfileVisibility';
 import {loadBadgeTenure} from '@app/api/user/profile_badges/BadgeGrantRegistry';
+import {loadBoosterStreak} from '@app/api/user/profile_badges/BoosterStreak';
 import {resolveHiddenProfileBadges} from '@app/api/user/profile_badges/HiddenProfileBadges';
 import {applyProfileBadgeSettings} from '@app/api/user/profile_badges/PremiumBadgeMasking';
 import {buildOwnProfileBadges, buildProfileBadges} from '@app/api/user/profile_badges/ProfileBadgeBuilder';
@@ -435,6 +436,7 @@ export class UserAccountRequestService {
 			restricted: restrictProfile,
 			profileHidden: hidden,
 			grantTenure: restrictProfile || hidden ? undefined : await loadBadgeTenure(profileUser.id),
+			boosterStreak: restrictProfile || hidden ? null : await loadBoosterStreak(profileUser.id),
 		};
 		const profileBadges = buildProfileBadges(badgeInput);
 		const hiddenProfileBadgeCount = viewerIsSelf
@@ -487,6 +489,8 @@ export class UserAccountRequestService {
 				premiumType: expired ? null : user.premiumType,
 				premiumSince: expired ? null : user.premiumSince,
 				premiumLifetimeSequence: expired ? null : user.premiumLifetimeSequence,
+				premiumStreakStartedAt: expired ? null : user.premiumStreakStartedAt,
+				premiumStreakLowerBound: user.premiumStreakLowerBound,
 				badgeIds: user.badgeIds,
 				hiddenProfileBadges: resolveHiddenProfileBadges(user.hiddenProfileBadges, settings) ?? user.hiddenProfileBadges,
 			},
@@ -497,6 +501,7 @@ export class UserAccountRequestService {
 			environment,
 			profileHidden: isProfileHidden(user),
 			grantTenure: await loadBadgeTenure(user.id),
+			boosterStreak: await loadBoosterStreak(user.id),
 		};
 		return {profile_badges: buildProfileBadges(input), own_badges: buildOwnProfileBadges(input)};
 	}

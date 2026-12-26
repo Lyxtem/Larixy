@@ -396,6 +396,7 @@ export class SupporterService {
 		const streak = nextPremiumStreak({
 			currentStartedAt: user.premiumStreakStartedAt,
 			currentPaidUntil: user.premiumStreakPaidUntil,
+			currentLowerBound: user.premiumStreakLowerBound,
 			grantStartsAt: new Date(now),
 			paidUntil: new Date(anchor + seconds * 1000),
 		});
@@ -406,6 +407,7 @@ export class SupporterService {
 				premium_since: user.premiumSince ?? new Date(now),
 				premium_streak_started_at: streak.startedAt,
 				premium_streak_paid_until: streak.paidUntil,
+				premium_streak_lower_bound: streak.lowerBound,
 				premium_gift_extension_ends_at: new Date(anchor + seconds * 1000),
 				premium_grace_ends_at: null,
 				premium_flags: clearPerksSanitizedFlag(user.premiumFlags),
@@ -494,6 +496,7 @@ export class SupporterService {
 			const streak = nextPremiumStreak({
 				currentStartedAt: user.premiumStreakStartedAt,
 				currentPaidUntil: user.premiumStreakPaidUntil,
+				currentLowerBound: user.premiumStreakLowerBound,
 				grantStartsAt: now,
 				paidUntil: null,
 			});
@@ -504,6 +507,7 @@ export class SupporterService {
 					premium_since: user.premiumSince ?? now,
 					premium_streak_started_at: streak.startedAt,
 					premium_streak_paid_until: null,
+					premium_streak_lower_bound: streak.lowerBound,
 					premium_until: null,
 					premium_lifetime_sequence: sequence,
 					premium_will_cancel: false,
@@ -533,6 +537,7 @@ export class SupporterService {
 					premium_type: remainingSeconds > 0 ? UserPremiumTypes.SUBSCRIPTION : null,
 					premium_streak_started_at: remainingSeconds > 0 ? user.premiumStreakStartedAt : null,
 					premium_streak_paid_until: remainingSeconds > 0 ? new Date(now.getTime() + remainingSeconds * 1000) : null,
+					premium_streak_lower_bound: remainingSeconds > 0 ? user.premiumStreakLowerBound : null,
 					premium_until: null,
 					premium_lifetime_sequence: null,
 					premium_gift_extension_ends_at:

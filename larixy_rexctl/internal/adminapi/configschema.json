@@ -659,6 +659,12 @@
     "nullable": true
   },
   {
+    "key": "integrations.polar.supporter_product_id",
+    "type": "string",
+    "help": "Polar supporter product ID",
+    "nullable": true
+  },
+  {
     "key": "integrations.polar.test_mode",
     "type": "boolean",
     "help": "Polar test mode",

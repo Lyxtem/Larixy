@@ -25,7 +25,7 @@ export const ProfileBadgeResponse = z.object({
 	kind: z
 		.string()
 		.describe(
-			'Badge type. Known values: staff, partner, bug_hunter, operator_pass, visionary, visionary_number, plutonium, custom, and premium on self-hosted instances. Clients must render unknown values from the other fields.',
+			'Badge type. Known values: staff, partner, bug_hunter, operator_pass, visionary, visionary_number, plutonium, booster, custom, and premium on self-hosted instances. Clients must render unknown values from the other fields.',
 		),
 	label: z
 		.string()

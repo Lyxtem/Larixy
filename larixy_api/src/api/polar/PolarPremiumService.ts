@@ -47,6 +47,7 @@ export class PolarPremiumService {
 		const streak = nextPremiumStreak({
 			currentStartedAt: user.premiumStreakStartedAt,
 			currentPaidUntil: user.premiumStreakPaidUntil,
+			currentLowerBound: user.premiumStreakLowerBound,
 			grantStartsAt: periodStart ?? now,
 			paidUntil: adjustedGiftEnd && adjustedGiftEnd.getTime() > periodEnd.getTime() ? adjustedGiftEnd : periodEnd,
 		});
@@ -57,6 +58,7 @@ export class PolarPremiumService {
 				premium_since: this.resolvePremiumSince(user.premiumSince, periodStart, now),
 				premium_streak_started_at: streak.startedAt,
 				premium_streak_paid_until: streak.paidUntil,
+				premium_streak_lower_bound: streak.lowerBound,
 				premium_until: periodEnd,
 				premium_gift_extension_ends_at: adjustedGiftEnd,
 				premium_lifetime_sequence: user.premiumLifetimeSequence,
@@ -109,6 +111,7 @@ export class PolarPremiumService {
 		const streak = nextPremiumStreak({
 			currentStartedAt: user.premiumStreakStartedAt,
 			currentPaidUntil: user.premiumStreakPaidUntil,
+			currentLowerBound: user.premiumStreakLowerBound,
 			grantStartsAt: now,
 			paidUntil: adjustedGiftEnd && adjustedGiftEnd.getTime() > termEnd.getTime() ? adjustedGiftEnd : termEnd,
 		});
@@ -119,6 +122,7 @@ export class PolarPremiumService {
 				premium_since: this.resolvePremiumSince(user.premiumSince, null, now),
 				premium_streak_started_at: streak.startedAt,
 				premium_streak_paid_until: streak.paidUntil,
+				premium_streak_lower_bound: streak.lowerBound,
 				premium_until: termEnd,
 				premium_gift_extension_ends_at: adjustedGiftEnd,
 				premium_lifetime_sequence: user.premiumLifetimeSequence,

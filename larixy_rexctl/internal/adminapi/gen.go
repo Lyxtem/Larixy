@@ -1666,7 +1666,7 @@ type AdminProfileBadgeResponse struct {
 	// Key Stable identity of the badge. It equals kind for built-in badges and is custom:{id} for custom badges, so use it as the list key
 	Key string `json:"key"`
 
-	// Kind Badge type. Known values: staff, partner, bug_hunter, operator_pass, visionary, visionary_number, plutonium, custom, and premium on self-hosted instances. Clients must render unknown values from the other fields.
+	// Kind Badge type. Known values: staff, partner, bug_hunter, operator_pass, visionary, visionary_number, plutonium, booster, custom, and premium on self-hosted instances. Clients must render unknown values from the other fields.
 	Kind string `json:"kind"`
 
 	// Label Full badge description, localized for the viewer. Use it as the tooltip, and as alt text when there is no caption
@@ -2578,6 +2578,7 @@ type InstanceConfigResponse struct {
 			Gift1YearProductId  *string `json:"gift_1_year_product_id"`
 			MonthlyProductId    *string `json:"monthly_product_id"`
 			PromoProductId      *string `json:"promo_product_id"`
+			SupporterProductId  *string `json:"supporter_product_id"`
 			TestMode            bool    `json:"test_mode"`
 			WebhookSecretSet    bool    `json:"webhook_secret_set"`
 			YearlyProductId     *string `json:"yearly_product_id"`
@@ -2833,6 +2834,7 @@ type InstanceConfigUpdateRequest struct {
 			Gift1YearProductId  *string `json:"gift_1_year_product_id,omitempty"`
 			MonthlyProductId    *string `json:"monthly_product_id,omitempty"`
 			PromoProductId      *string `json:"promo_product_id,omitempty"`
+			SupporterProductId  *string `json:"supporter_product_id,omitempty"`
 			TestMode            *bool   `json:"test_mode,omitempty"`
 			WebhookSecret       *string `json:"webhook_secret,omitempty"`
 			YearlyProductId     *string `json:"yearly_product_id,omitempty"`

@@ -167,7 +167,38 @@ describe('premium streak (fase 0)', () => {
 			grantStartsAt: new Date('2026-01-15T00:00:00.000Z'),
 			paidUntil: null,
 		});
-		expect(streak).toEqual({startedAt: start, paidUntil: null});
+		expect(streak).toEqual({startedAt: start, paidUntil: null, lowerBound: true});
+	});
+
+	it('a continuing streak keeps its lower-bound mark; a new one is exact', () => {
+		const continued = nextPremiumStreak({
+			currentStartedAt: start,
+			currentPaidUntil: paidUntil,
+			currentLowerBound: true,
+			grantStartsAt: new Date('2026-02-01T00:00:00.000Z'),
+			paidUntil: new Date('2026-03-01T00:00:00.000Z'),
+		});
+		expect(continued.lowerBound).toBe(true);
+		const exact = nextPremiumStreak({
+			currentStartedAt: start,
+			currentPaidUntil: paidUntil,
+			currentLowerBound: false,
+			grantStartsAt: new Date('2026-02-01T00:00:00.000Z'),
+			paidUntil: new Date('2026-03-01T00:00:00.000Z'),
+		});
+		expect(exact.lowerBound).toBe(false);
+		const fresh = nextPremiumStreak({
+			currentStartedAt: start,
+			currentPaidUntil: paidUntil,
+			currentLowerBound: true,
+			grantStartsAt: new Date('2026-06-01T00:00:00.000Z'),
+			paidUntil: new Date('2026-07-01T00:00:00.000Z'),
+		});
+		expect(fresh).toEqual({
+			startedAt: new Date('2026-06-01T00:00:00.000Z'),
+			paidUntil: new Date('2026-07-01T00:00:00.000Z'),
+			lowerBound: false,
+		});
 	});
 
 	it('backfill seeds from the current paid period bound, not premium_since', () => {
@@ -186,6 +217,7 @@ describe('premium streak (fase 0)', () => {
 		// lower bound that undercounts instead of exaggerating.
 		expect(seed?.startedAt).toEqual(new Date('2026-12-10T00:00:00.000Z'));
 		expect(seed?.paidUntil).toEqual(new Date('2027-01-10T00:00:00.000Z'));
+		expect(seed?.lowerBound).toBe(true);
 	});
 
 	it('backfill returns null without active paid premium', () => {
