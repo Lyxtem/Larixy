@@ -2578,6 +2578,7 @@ type InstanceConfigResponse struct {
 			Gift1YearProductId  *string `json:"gift_1_year_product_id"`
 			MonthlyProductId    *string `json:"monthly_product_id"`
 			PromoProductId      *string `json:"promo_product_id"`
+			SupporterProductId  *string `json:"supporter_product_id"`
 			TestMode            bool    `json:"test_mode"`
 			WebhookSecretSet    bool    `json:"webhook_secret_set"`
 			YearlyProductId     *string `json:"yearly_product_id"`
@@ -2833,6 +2834,7 @@ type InstanceConfigUpdateRequest struct {
 			Gift1YearProductId  *string `json:"gift_1_year_product_id,omitempty"`
 			MonthlyProductId    *string `json:"monthly_product_id,omitempty"`
 			PromoProductId      *string `json:"promo_product_id,omitempty"`
+			SupporterProductId  *string `json:"supporter_product_id,omitempty"`
 			TestMode            *bool   `json:"test_mode,omitempty"`
 			WebhookSecret       *string `json:"webhook_secret,omitempty"`
 			YearlyProductId     *string `json:"yearly_product_id,omitempty"`
