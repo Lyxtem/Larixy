@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {handleExternalLinkAuxClick} from '@app/features/messaging/utils/ExternalLinkUtils';
 import * as ImageCacheUtils from '@app/features/messaging/utils/ImageCacheUtils';
-import {openInAppOrExternalUrl} from '@app/features/messaging/utils/InAppLinkUtils';
-import * as PremiumModalCommands from '@app/features/premium/commands/PremiumModalCommands';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
-import {BadgeListModal} from '@app/features/user/components/modals/BadgeListModal';
+import {BadgeDetailModal} from '@app/features/user/components/modals/BadgeDetailModal';
 import styles from '@app/features/user/components/popouts/UserProfileBadges.module.css';
 import {profileBadgeImageUrl} from '@app/features/user/utils/ProfileUtils';
 import {
@@ -43,10 +40,14 @@ const BADGE_REVEAL_TIMEOUT_MS = 1000;
 const COMPACT_VISIBLE_BADGES = 7;
 const WIDE_VISIBLE_BADGES = 15;
 
-function openBadgeList(badges: ReadonlyArray<ProfileBadgeResponse>, dataFlx: string): void {
+function openBadgeDetail(
+	badges: ReadonlyArray<ProfileBadgeResponse>,
+	initialKey: string | undefined,
+	dataFlx: string,
+): void {
 	ModalCommands.push(
 		ModalCommands.modal(() => (
-			<BadgeListModal
+			<BadgeDetailModal
 				items={badges.map((badge) => ({
 					key: badge.key,
 					imageUrl: profileBadgeImageUrl(badge),
@@ -56,7 +57,8 @@ function openBadgeList(badges: ReadonlyArray<ProfileBadgeResponse>, dataFlx: str
 					quote: badge.quote ?? null,
 					href: badge.href ?? null,
 				}))}
-				data-flx={`${dataFlx}.badge-list-modal`}
+				initialKey={initialKey}
+				data-flx={`${dataFlx}.badge-detail-modal`}
 			/>
 		)),
 	);
@@ -147,11 +149,6 @@ function ProfileBadgeDetailsTooltip({
 	);
 }
 
-function opensPremiumModal(badge: ProfileBadgeResponse): boolean {
-	if (badge.kind === 'premium') return badge.href === null;
-	return badge.kind === 'plutonium';
-}
-
 export const UserProfileBadges: React.FC<UserProfileBadgesProps> = observer(
 	({
 		badges,
@@ -173,44 +170,17 @@ export const UserProfileBadges: React.FC<UserProfileBadgesProps> = observer(
 			? clsx(styles.containerModal, isMobile ? styles.containerModalMobile : styles.containerModalDesktop)
 			: styles.containerPopout;
 		const touch = isModal && isMobile;
-		const renderInteractiveWrapper = (badge: ProfileBadgeResponse, children: React.ReactNode) => {
-			if (!isMobile && opensPremiumModal(badge)) {
-				return (
-					<button
-						type="button"
-						className={clsx(styles.link, styles.linkButton)}
-						onClick={() => PremiumModalCommands.open()}
-						data-flx={`${dataFlx}.button`}
-					>
-						{children}
-					</button>
-				);
-			}
-			const href = badge.href;
-			if (href && !isMobile) {
-				return (
-					<a
-						href={href}
-						target="_blank"
-						rel="noopener noreferrer"
-						className={styles.link}
-						onClick={(event) => {
-							event.preventDefault();
-							openInAppOrExternalUrl(href, {i18n});
-						}}
-						onAuxClick={(event) => handleExternalLinkAuxClick(event, href)}
-						data-flx={`${dataFlx}.link`}
-					>
-						{children}
-					</a>
-				);
-			}
-			return (
-				<div className={styles.link} data-flx={`${dataFlx}.static`}>
-					{children}
-				</div>
-			);
-		};
+		const renderInteractiveWrapper = (badge: ProfileBadgeResponse, children: React.ReactNode) => (
+			<button
+				type="button"
+				className={clsx(styles.link, styles.linkButton)}
+				aria-label={badge.accessible_label ?? badge.label}
+				onClick={() => openBadgeDetail(badges, badge.key, dataFlx)}
+				data-flx={`${dataFlx}.button`}
+			>
+				{children}
+			</button>
+		);
 		return (
 			<div className={clsx(containerClassName, !ready && styles.pending)} data-flx={dataFlx}>
 				{visible.map((badge) => {
@@ -260,7 +230,7 @@ export const UserProfileBadges: React.FC<UserProfileBadgesProps> = observer(
 								type="button"
 								className={clsx(styles.moreButton, touch ? styles.moreButtonMobile : styles.moreButtonDesktop)}
 								aria-label={i18n._(SHOW_ALL_BADGES_COUNT_DESCRIPTOR, {count: hidden})}
-								onClick={() => openBadgeList(badges, dataFlx)}
+								onClick={() => openBadgeDetail(badges, undefined, dataFlx)}
 								data-flx={`${dataFlx}.more-button`}
 							>
 								{i18n._(MORE_BADGES_DESCRIPTOR, {count: hidden})}

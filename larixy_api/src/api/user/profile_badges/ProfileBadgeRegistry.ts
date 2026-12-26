@@ -34,8 +34,16 @@ export interface VisibleOperatorPass {
 	quote: string | null;
 }
 
+export interface BadgeTenure {
+	since: Date;
+	/** True when the date is a proven lower bound, not the grant date. */
+	lowerBound: boolean;
+}
+
 export interface ProfileBadgeView {
 	flags: bigint;
+	/** Tenure by badge key (kind, or custom:{id}), from the grant registry. */
+	grantTenure?: ReadonlyMap<string, BadgeTenure>;
 	premium: VisiblePremiumBadge;
 	operatorPass: VisibleOperatorPass | null;
 	environment: ProfileBadgeEnvironment;
@@ -68,7 +76,7 @@ function premiumName(environment: ProfileBadgeEnvironment): string {
 	return `${environment.productName} ${environment.premiumName}`;
 }
 
-function formatSinceDate(date: Date, view: ProfileBadgeView): string {
+function formatSinceDate(date: Date, view: Pick<ProfileBadgeView, 'locale' | 'timeZone'>): string {
 	return getDateFormatter(view.locale, {dateStyle: 'long', timeZone: view.timeZone}).format(date);
 }
 
@@ -88,8 +96,51 @@ function premiumLabel(view: ProfileBadgeView): string {
 	return getContentMessage('profile_badge.premium', view.locale, {premium_name: premiumName(view.environment)});
 }
 
-function flagBadge(flag: bigint, label: (view: ProfileBadgeView) => string): ProfileBadgeDefinition['qualify'] {
-	return (view) => ((view.flags & flag) !== 0n ? {label: label(view)} : null);
+export function tenureLine(
+	view: Pick<ProfileBadgeView, 'grantTenure' | 'locale' | 'timeZone'>,
+	key: string,
+): string | null {
+	const tenure = view.grantTenure?.get(key);
+	if (!tenure) return null;
+	return getContentMessage(
+		tenure.lowerBound ? 'profile_badge.held_since_at_least' : 'profile_badge.held_since',
+		view.locale,
+		{since_date: formatSinceDate(tenure.since, view)},
+	);
+}
+
+function flagBadge(
+	kind: ProfileBadgeKind,
+	flag: bigint,
+	label: (view: ProfileBadgeView) => string,
+	description: (view: ProfileBadgeView) => string,
+): ProfileBadgeDefinition['qualify'] {
+	return (view) => {
+		if ((view.flags & flag) === 0n) return null;
+		const title = label(view);
+		const lines = [description(view)];
+		const tenure = tenureLine(view, kind);
+		if (tenure) lines.push(tenure);
+		return {label: title, details: {title, lines}};
+	};
+}
+
+type DescriptionKey =
+	| 'profile_badge.bug_hunter_description'
+	| 'profile_badge.operator_description'
+	| 'profile_badge.partner_description'
+	| 'profile_badge.premium_description'
+	| 'profile_badge.staff_description'
+	| 'profile_badge.verified_description'
+	| 'profile_badge.visionary_description'
+	| 'profile_badge.visionary_number_description';
+
+function descriptionMessage(key: DescriptionKey) {
+	return (view: ProfileBadgeView) =>
+		getContentMessage(key, view.locale, {
+			product_name: view.environment.productName,
+			premium_name: premiumName(view.environment),
+		} as never);
 }
 
 const marketing = (path: string) => (environment: ProfileBadgeEnvironment) => `${environment.marketingUrl}/${path}`;
@@ -100,8 +151,11 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 		asset: PROFILE_BADGE_ASSETS.staff,
 		availability: 'everywhere',
 		href: (environment) => (environment.selfHosted ? null : marketing('careers')(environment)),
-		qualify: flagBadge(UserFlags.STAFF, (view) =>
-			getContentMessage('profile_badge.staff', view.locale, {product_name: view.environment.productName}),
+		qualify: flagBadge(
+			'staff',
+			UserFlags.STAFF,
+			(view) => getContentMessage('profile_badge.staff', view.locale, {product_name: view.environment.productName}),
+			descriptionMessage('profile_badge.staff_description'),
 		),
 	},
 	{
@@ -109,8 +163,11 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 		asset: PROFILE_BADGE_ASSETS.partner,
 		availability: 'everywhere',
 		href: marketing('partners'),
-		qualify: flagBadge(UserFlags.PARTNER, (view) =>
-			getContentMessage('profile_badge.partner', view.locale, {product_name: view.environment.productName}),
+		qualify: flagBadge(
+			'partner',
+			UserFlags.PARTNER,
+			(view) => getContentMessage('profile_badge.partner', view.locale, {product_name: view.environment.productName}),
+			descriptionMessage('profile_badge.partner_description'),
 		),
 	},
 	{
@@ -118,8 +175,11 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 		asset: PROFILE_BADGE_ASSETS.verified,
 		availability: 'everywhere',
 		href: marketing('help/verify'),
-		qualify: flagBadge(UserFlags.VERIFIED, (view) =>
-			getContentMessage('profile_badge.verified', view.locale, {product_name: view.environment.productName}),
+		qualify: flagBadge(
+			'verified',
+			UserFlags.VERIFIED,
+			(view) => getContentMessage('profile_badge.verified', view.locale, {product_name: view.environment.productName}),
+			descriptionMessage('profile_badge.verified_description'),
 		),
 	},
 	{
@@ -127,8 +187,12 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 		asset: PROFILE_BADGE_ASSETS.bug_hunter,
 		availability: 'everywhere',
 		href: () => 'https://www.youtube.com/watch?v=ez8m4PXksQs',
-		qualify: flagBadge(UserFlags.BUG_HUNTER, (view) =>
-			getContentMessage('profile_badge.bug_hunter', view.locale, {product_name: view.environment.productName}),
+		qualify: flagBadge(
+			'bug_hunter',
+			UserFlags.BUG_HUNTER,
+			(view) =>
+				getContentMessage('profile_badge.bug_hunter', view.locale, {product_name: view.environment.productName}),
+			descriptionMessage('profile_badge.bug_hunter_description'),
 		),
 	},
 	{
@@ -141,7 +205,7 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 			const {since, count, quote} = view.operatorPass;
 			const stacked = count != null && count >= 2;
 			const sinceDate = since ? formatSinceDate(since, view) : null;
-			const lines: Array<string> = [];
+			const lines: Array<string> = [descriptionMessage('profile_badge.operator_description')(view)];
 			if (sinceDate) {
 				lines.push(
 					getContentMessage('profile_badge.operator_pass_since_line', view.locale, {
@@ -188,13 +252,18 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 			if (view.premium.premiumType !== UserPremiumTypes.LIFETIME) return null;
 			const since = view.premium.premiumSince;
 			const productName = view.environment.productName;
+			const label = since
+				? getContentMessage('profile_badge.visionary_since', view.locale, {
+						product_name: productName,
+						since_date: formatSinceDate(since, view),
+					})
+				: getContentMessage('profile_badge.visionary', view.locale, {product_name: productName});
 			return {
-				label: since
-					? getContentMessage('profile_badge.visionary_since', view.locale, {
-							product_name: productName,
-							since_date: formatSinceDate(since, view),
-						})
-					: getContentMessage('profile_badge.visionary', view.locale, {product_name: productName}),
+				label,
+				details: {
+					title: getContentMessage('profile_badge.visionary', view.locale, {product_name: productName}),
+					lines: [descriptionMessage('profile_badge.visionary_description')(view)],
+				},
 			};
 		},
 	},
@@ -209,11 +278,15 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 			const caption = `#${String(sequence)}`;
 			const label = getContentMessage('profile_badge.visionary_number', view.locale, {number: caption});
 			const tag = getVisionaryNumberTag(sequence);
+			const details = {
+				title: label,
+				lines: [descriptionMessage('profile_badge.visionary_number_description')(view)],
+			};
 			if (!tag) {
 				Logger.warn({sequence}, 'No Visionary number tag for this sequence');
-				return {label, caption};
+				return {label, caption, details};
 			}
-			return {label, caption, asset: tag.asset, aspectRatio: tag.width / tag.height};
+			return {label, caption, details, asset: tag.asset, aspectRatio: tag.width / tag.height};
 		},
 	},
 	{
@@ -222,7 +295,15 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 		availability: 'everywhere',
 		href: marketing('plutonium'),
 		qualify: (view) =>
-			view.premium.premiumType === UserPremiumTypes.SUBSCRIPTION ? {label: premiumLabel(view)} : null,
+			view.premium.premiumType === UserPremiumTypes.SUBSCRIPTION
+				? {
+						label: premiumLabel(view),
+						details: {
+							title: premiumName(view.environment),
+							lines: [descriptionMessage('profile_badge.premium_description')(view)],
+						},
+					}
+				: null,
 	},
 	{
 		kind: 'premium',
@@ -232,7 +313,13 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 		qualify: (view) => {
 			const premiumType = view.premium.premiumType;
 			if (!view.environment.premiumTieringActive || !premiumType) return null;
-			return {label: premiumLabel(view)};
+			return {
+				label: premiumLabel(view),
+				details: {
+					title: premiumName(view.environment),
+					lines: [descriptionMessage('profile_badge.premium_description')(view)],
+				},
+			};
 		},
 	},
 ];

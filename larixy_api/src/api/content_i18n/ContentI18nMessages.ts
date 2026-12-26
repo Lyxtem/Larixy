@@ -181,6 +181,17 @@ export const CONTENT_I18N_MESSAGES = {
 	'guild.default_channel_voice': 'General',
 	'operator_pass.labs_greeting':
 		'{size, select, single {Welcome to #operators, {last}!} other {Welcome to #operators, {others} and {last}!}} This is the channel for everyone with an Operator Pass.',
+	'profile_badge.bug_hunter_description': 'Given to people who report bugs and help verify fixes in {product_name}.',
+	'profile_badge.held_since': 'Held since {since_date}',
+	'profile_badge.held_since_at_least': 'Held since at least {since_date}',
+	'profile_badge.operator_description': 'Given to people who support {product_name} with an Operator Pass.',
+	'profile_badge.partner_description': 'Given to partners who help grow and support {product_name} communities.',
+	'profile_badge.premium_description': 'Given to people with an active {premium_name} subscription.',
+	'profile_badge.staff_description': 'Given to members of the {product_name} team.',
+	'profile_badge.verified_description': 'Given to accounts whose identity {product_name} has verified.',
+	'profile_badge.visionary_description': 'Given to people with lifetime {premium_name}.',
+	'profile_badge.visionary_number_description':
+		'The numbered place this person holds among lifetime {premium_name} holders.',
 	'profile_badge.bug_hunter': '{product_name} Bug Hunter',
 	'profile_badge.operator_pass': 'Operator',
 	'profile_badge.operator_pass_accessible_count':

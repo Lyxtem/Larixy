@@ -35,6 +35,7 @@ import {
 	tierDenialError,
 } from '@app/api/user/AccountTier';
 import {isProfileHidden} from '@app/api/user/ProfileVisibility';
+import {loadBadgeTenure} from '@app/api/user/profile_badges/BadgeGrantRegistry';
 import {resolveHiddenProfileBadges} from '@app/api/user/profile_badges/HiddenProfileBadges';
 import {applyProfileBadgeSettings} from '@app/api/user/profile_badges/PremiumBadgeMasking';
 import {buildOwnProfileBadges, buildProfileBadges} from '@app/api/user/profile_badges/ProfileBadgeBuilder';
@@ -433,6 +434,7 @@ export class UserAccountRequestService {
 			environment: badgeEnvironment,
 			restricted: restrictProfile,
 			profileHidden: hidden,
+			grantTenure: restrictProfile || hidden ? undefined : await loadBadgeTenure(profileUser.id),
 		};
 		const profileBadges = buildProfileBadges(badgeInput);
 		const hiddenProfileBadgeCount = viewerIsSelf
@@ -494,6 +496,7 @@ export class UserAccountRequestService {
 			timeZone: user.timezone,
 			environment,
 			profileHidden: isProfileHidden(user),
+			grantTenure: await loadBadgeTenure(user.id),
 		};
 		return {profile_badges: buildProfileBadges(input), own_badges: buildOwnProfileBadges(input)};
 	}

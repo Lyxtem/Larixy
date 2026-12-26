@@ -127,3 +127,31 @@ describe('buildProfileBadges', () => {
 		});
 	});
 });
+
+describe('badge detail content', () => {
+	test('flag badges carry a description and exact tenure when the registry proves it', () => {
+		const [staff] = build({
+			user: subject({flags: UserFlags.STAFF}),
+			grantTenure: new Map([['staff', {since: OCTOBER, lowerBound: false}]]),
+		});
+		expect(staff!.details).toEqual({
+			title: 'Larixy Staff',
+			lines: ['Given to members of the Larixy team.', 'Held since October 15, 2026'],
+		});
+	});
+
+	test('backfill tenure reads as a lower bound, never as the grant date', () => {
+		const [staff] = build({
+			user: subject({flags: UserFlags.STAFF}),
+			locale: 'es-419',
+			grantTenure: new Map([['staff', {since: OCTOBER, lowerBound: true}]]),
+		});
+		expect(staff!.details!.lines[0]).toContain('equipo de Larixy');
+		expect(staff!.details!.lines[1]).toContain('desde al menos');
+	});
+
+	test('without registry tenure no date is invented', () => {
+		const [partner] = build({user: subject({flags: UserFlags.PARTNER})});
+		expect(partner!.details!.lines).toHaveLength(1);
+	});
+});
