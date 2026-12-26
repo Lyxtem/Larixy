@@ -6,6 +6,7 @@ import {BatchBuilder, fetchMany} from '@app/api/database/CassandraQueryExecution
 import type {BadgeGrantEventRow} from '@app/api/database/types/BadgeGrantTypes';
 import {Logger} from '@app/api/Logger';
 import {BadgeGrantEventsByUser} from '@app/api/Tables';
+import type {BadgeTenure} from '@app/api/user/profile_badges/ProfileBadgeRegistry';
 import {UserFlags} from '@larixy/constants/src/UserConstants';
 
 const LIST_EVENTS_BY_USER_QUERY = BadgeGrantEventsByUser.selectCql({
@@ -161,4 +162,35 @@ export async function recordCustomBadgeChanges(params: {
 	}
 	await recordBadgeGrantEvents(events);
 	await seedBadgeGrantBackfill(params.userId, heldUnchanged, now);
+}
+
+/**
+ * Current tenure per badge key from grant events: the start of the
+ * latest granted/backfill run not ended by a revocation. Backfill
+ * starts are lower bounds ("desde al menos"), never grant dates.
+ */
+export function deriveBadgeTenure(
+	events: ReadonlyArray<Pick<BadgeGrantEventRow, 'kind' | 'custom_badge_id' | 'type' | 'effective_at'>>,
+): Map<string, BadgeTenure> {
+	const sorted = [...events].sort((a, b) => a.effective_at.getTime() - b.effective_at.getTime());
+	const tenure = new Map<string, BadgeTenure>();
+	for (const event of sorted) {
+		const key = eventKey(event.kind, event.custom_badge_id);
+		if (event.type === 'revoked') {
+			tenure.delete(key);
+		} else if (!tenure.has(key)) {
+			tenure.set(key, {since: event.effective_at, lowerBound: event.type === 'backfill'});
+		}
+	}
+	return tenure;
+}
+
+/** Fail-open: a registry read failure means no dates, never a broken profile. */
+export async function loadBadgeTenure(userId: UserID): Promise<Map<string, BadgeTenure>> {
+	try {
+		return deriveBadgeTenure(await listBadgeGrantEvents(userId));
+	} catch (error) {
+		Logger.warn({error, userId: userId.toString()}, 'Failed to load badge tenure');
+		return new Map();
+	}
 }

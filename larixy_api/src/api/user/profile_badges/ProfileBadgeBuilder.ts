@@ -10,9 +10,11 @@ import {
 	isOperatorPassTimestampHidden,
 } from '@app/api/user/profile_badges/PremiumBadgeMasking';
 import {
+	type BadgeTenure,
 	PROFILE_BADGE_REGISTRY,
 	type ProfileBadgeEnvironment,
 	type ProfileBadgeView,
+	tenureLine,
 	type VisibleOperatorPass,
 } from '@app/api/user/profile_badges/ProfileBadgeRegistry';
 import {
@@ -48,6 +50,7 @@ export interface ProfileBadgeInput {
 	environment: ProfileBadgeEnvironment;
 	restricted?: boolean;
 	profileHidden?: boolean;
+	grantTenure?: ReadonlyMap<string, BadgeTenure>;
 }
 
 type ViewSource = Omit<ProfileBadgeView, 'shown'> & {customBadgeIds: ReadonlySet<bigint>};
@@ -82,6 +85,7 @@ function publicViewSource(input: ProfileBadgeInput): ViewSource | null {
 			restricted,
 		}),
 		operatorPass: restricted ? null : publicOperatorPass(input),
+		grantTenure: input.grantTenure,
 		environment,
 		locale: resolveContentLocale(input.locale),
 		timeZone: input.timeZone ?? 'UTC',
@@ -100,6 +104,7 @@ function heldViewSource(input: ProfileBadgeInput, premiumFlags: number): ViewSou
 			restricted: false,
 		}),
 		operatorPass: input.operatorPass ? visibleOperatorPass(input.operatorPass, input) : null,
+		grantTenure: input.grantTenure,
 		environment,
 		locale: resolveContentLocale(input.locale),
 		timeZone: input.timeZone ?? 'UTC',
@@ -145,6 +150,10 @@ function render(source: ViewSource | null): Array<KeyedProfileBadge> {
 	}
 	for (const badge of source.environment.customBadges) {
 		if (!source.customBadgeIds.has(BigInt(badge.id))) continue;
+		const customLines = [
+			...(badge.description !== null ? [badge.description] : []),
+			...([tenureLine(source, customProfileBadgeKey(badge.id))].filter((line) => line !== null) as Array<string>),
+		];
 		badges.push({
 			key: customProfileBadgeKey(badge.id),
 			kind: 'custom',
@@ -154,7 +163,7 @@ function render(source: ViewSource | null): Array<KeyedProfileBadge> {
 			aspect_ratio: null,
 			caption: null,
 			href: badge.href,
-			...(badge.description !== null ? {details: {title: badge.name, lines: [badge.description]}} : {}),
+			...(customLines.length > 0 ? {details: {title: badge.name, lines: customLines}} : {}),
 		});
 	}
 	return badges;
