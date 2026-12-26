@@ -8907,10 +8907,6 @@ msgstr "选择要发布消息的目的地。你随时可以在社区设置 → W
 msgid "Choose whether people who share a community with you can send you direct messages without being friends first."
 msgstr "选择是否允许与您在同一社区中的用户在您未成为好友的情况下直接给您发送消息。"
 
-#. Description under the "Badges" title in profile settings. Each badge in the list has a switch that shows or hides it for other people.
-#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
-msgid "Choose which badges other people see on your profile."
-msgstr "选择其他人在你的个人资料中能看到哪些徽章。"
 
 #. Description for the Custom export option.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -34703,6 +34699,26 @@ msgstr "显示"
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Show {appName}"
 msgstr "显示 {appName}"
+
+#. Description under the "Badges" title in profile settings. Each badge in the list has a switch that shows or hides it for other people, and the list can be reordered by dragging or with arrow buttons.
+#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
+msgid "Choose which badges other people see on your profile, and the order they appear in."
+msgstr "选择其他人在你的个人资料上看到哪些徽章，以及它们的显示顺序。"
+
+#. Screen reader label for the up arrow button next to one badge in the "Badges" profile settings. It moves the badge one place earlier in the order other people see. {badgeLabel} is the badge name.
+#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
+msgid "Move {badgeLabel} up"
+msgstr "上移 {badgeLabel}"
+
+#. Screen reader label for the down arrow button next to one badge in the "Badges" profile settings. It moves the badge one place later in the order other people see. {badgeLabel} is the badge name.
+#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
+msgid "Move {badgeLabel} down"
+msgstr "下移 {badgeLabel}"
+
+#. Tooltip and screen reader label for the drag handle next to one badge in the "Badges" profile settings. Dragging it changes the order other people see the badges in. {badgeLabel} is the badge name.
+#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
+msgid "Drag to reorder {badgeLabel}"
+msgstr "拖动以重新排列 {badgeLabel}"
 
 #. Screen reader label for the switch next to one badge in the "Badges" profile settings. {badgeLabel} is the badge name, such as "Larixy Staff" or "Operator Pass since November 14, 2026".
 #: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
