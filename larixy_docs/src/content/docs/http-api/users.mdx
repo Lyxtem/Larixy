@@ -107,6 +107,7 @@ The current account as its owner sees it, returned by [Get current user](/http-a
 | premium_grace_ends_at<sup>1</sup> | ?ISO8601 timestamp | When premium access ends after `premium_until` passes, or null |
 | premium_discriminator<sup>1</sup> <sup>4</sup> | boolean | Whether the discriminator was picked with premium |
 | hidden_profile_badges<sup>1</sup> | array[string] | The [badge keys](#hiding-badges) hidden from other people, sorted |
+| badge_order?<sup>1</sup> | array[string] | Your full stored [badge order](#ordering-badges), including hidden keys |
 | premium_badge_hidden<sup>1</sup> | boolean | Deprecated. Whether the premium badge the account holds is in the hidden list |
 | premium_badge_masked<sup>1</sup> | boolean | Whether a lifetime badge shows as a subscription badge |
 | premium_badge_timestamp_hidden<sup>1</sup> | boolean | Whether the premium start date is hidden from the profile |
@@ -510,6 +511,7 @@ Returned by [Get user profile](#get-user-profile). When profile privacy restrict
 | premium_since?<sup>2</sup> | ISO8601 timestamp | When the target's premium started |
 | premium_lifetime_sequence?<sup>2</sup> | integer | The target's lifetime premium sequence number |
 | profile_badges | array[[profile badge](#profile-badge-object) object] | The badges to show, in order |
+| badge_order? | array[string] | The keys of the visible badges, in display order. Hidden badges never appear here |
 | hidden_profile_badge_count?<sup>5</sup> | integer | How many badges you hold that are [hidden](#hiding-badges) |
 | mutual_friends?<sup>3</sup> | array[[partial user](#partial-user-object) object] | Your mutual friends with the target |
 | mutual_guilds?<sup>3</sup> | array[[mutual guild](#mutual-guild-object) object] | The guilds you and the target share |
@@ -593,6 +595,12 @@ Every badge an account holds can be hidden from other people. The account's `hid
 A hidden badge is dropped from `profile_badges`. Hiding `staff`, `partner` or `bug_hunter` also clears that bit from the account's `flags` in every user object other people get. Hiding the key of the premium badge the account holds drops that badge even when a Visionary badge is masked as a subscription, and leaves the premium fields out of the full profile.
 
 Staff in the [Admin API](/admin-api/users/#admin-profile-badge-object) still see every badge, with hidden ones marked.
+
+### Ordering badges
+
+The account's `badge_order` lists badge keys in the order they appear on the profile, and [Modify current user](/http-api/users/current-user/#modify-current-user) replaces it. Badges missing from the list keep their default order after the listed ones, so a newly earned badge appears at the end. Duplicate keys keep their first position, keys of custom badges that no longer exist are dropped, and built-in kinds stay in the list while the badge is not held, so the order comes back with the badge.
+
+Other people never receive the stored list. A profile response carries `badge_order` with only the visible badge keys, in display order, so it reveals nothing about hidden badges. Your own user object and the [badge inventory](/http-api/users/current-user/#list-my-badges) carry the full stored list.
 
 ## Get user
 

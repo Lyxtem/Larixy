@@ -54,12 +54,18 @@ import {
 } from '@app/api/user/UserMappers';
 import {extractEmailDomain} from '@app/api/utils/EmailDomainUtils';
 import {AccountTiers, TierGatedActions} from '@larixy/constants/src/AccountTierConstants';
+import {APIErrorCodes} from '@larixy/constants/src/ApiErrorCodes';
+import {normalizeBadgeOrder, type ProfileBadgeKey} from '@larixy/constants/src/BadgeConstants';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
 import {getCurrentTimeZoneOffsetMinutes} from '@larixy/date_utils/src/TimeZoneUtils';
 import {UseClaimRouteError} from '@larixy/errors/src/domains/auth/UseClaimRouteError';
 import {InputValidationError} from '@larixy/errors/src/domains/core/InputValidationError';
+import {NotFoundError} from '@larixy/errors/src/domains/core/NotFoundError';
 import {UnauthorizedError} from '@larixy/errors/src/domains/core/UnauthorizedError';
 import type {
+	BadgeInventoryResponse,
+	BadgeOrderUpdateRequest,
+	BadgeVisibilityUpdateRequest,
 	ProfileBadgePreviewRequest,
 	ProfileBadgePreviewResponse,
 } from '@larixy/schema/src/domains/user/ProfileBadgeSchemas';
@@ -91,6 +97,7 @@ const PROFILE_CUSTOMIZATION_FIELDS: ReadonlyArray<keyof UserUpdatePayload> = [
 	'timezone',
 	'timezone_privacy_flags',
 	'hidden_profile_badges',
+	'badge_order',
 	'premium_badge_hidden',
 	'premium_badge_masked',
 	'premium_badge_timestamp_hidden',
@@ -453,6 +460,9 @@ export class UserAccountRequestService {
 			premium_since: premiumSince?.toISOString(),
 			premium_lifetime_sequence: premiumLifetimeSequence,
 			profile_badges: profileBadges,
+			// Only the visible keys travel, in display order, so the
+			// stored order never reveals a hidden badge to anyone else.
+			badge_order: profileBadges.map((badge) => badge.key),
 			operator_pass_since: operatorPassSince?.toISOString() ?? null,
 			hidden_profile_badge_count: hiddenProfileBadgeCount,
 			mutual_friends: mutualFriends,
@@ -493,6 +503,7 @@ export class UserAccountRequestService {
 				premiumStreakLowerBound: user.premiumStreakLowerBound,
 				badgeIds: user.badgeIds,
 				hiddenProfileBadges: resolveHiddenProfileBadges(user.hiddenProfileBadges, settings) ?? user.hiddenProfileBadges,
+				badgeOrder: settings.badge_order ? normalizeBadgeOrder(settings.badge_order) : user.badgeOrder,
 			},
 			operatorPass,
 			operatorPassQuote: await this.operatorPassWallQuote(user, operatorPass),
@@ -504,6 +515,66 @@ export class UserAccountRequestService {
 			boosterStreak: await loadBoosterStreak(user.id),
 		};
 		return {profile_badges: buildProfileBadges(input), own_badges: buildOwnProfileBadges(input)};
+	}
+
+	/**
+	 * Badge inventory, adapted from the Micup fork's
+	 * GET/PATCH /users/@me/badges and PATCH /users/@me/badges/reorder
+	 * (AGPL-3.0-or-later). Differences: no instance switch, hiding
+	 * writes hidden_profile_badges (the list Larixy already had), and
+	 * writes answer with the updated inventory instead of 204 so the
+	 * caller sees the stored order after dead custom keys drop.
+	 */
+	async getBadgeInventory(params: {user: User; requestLocale: string}): Promise<BadgeInventoryResponse> {
+		const {user} = params;
+		const preview = await this.previewProfileBadges({user, settings: {}, requestLocale: params.requestLocale});
+		return {
+			badges: preview.own_badges,
+			badge_order: [...user.badgeOrder],
+			hidden_profile_badges: [...user.hiddenProfileBadges].sort(),
+		};
+	}
+
+	async updateBadgeVisibility(params: {
+		ctx: Context<HonoEnv>;
+		user: User;
+		authSession: AuthSession;
+		body: BadgeVisibilityUpdateRequest;
+		requestLocale: string;
+	}): Promise<BadgeInventoryResponse> {
+		const {user, body} = params;
+		const inventory = await this.getBadgeInventory({user, requestLocale: params.requestLocale});
+		if (!inventory.badges.some((badge) => badge.key === body.badge)) {
+			throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
+		}
+		const hidden = new Set<string>(user.hiddenProfileBadges);
+		if (body.visible) hidden.delete(body.badge);
+		else hidden.add(body.badge);
+		await this.updateCurrentUser({
+			ctx: params.ctx,
+			user,
+			body: {hidden_profile_badges: [...hidden] as Array<ProfileBadgeKey>},
+			authSession: params.authSession,
+		});
+		const updated = await this.userRepository.findUniqueAssert(user.id);
+		return this.getBadgeInventory({user: updated, requestLocale: params.requestLocale});
+	}
+
+	async reorderBadges(params: {
+		ctx: Context<HonoEnv>;
+		user: User;
+		authSession: AuthSession;
+		body: BadgeOrderUpdateRequest;
+		requestLocale: string;
+	}): Promise<BadgeInventoryResponse> {
+		await this.updateCurrentUser({
+			ctx: params.ctx,
+			user: params.user,
+			body: {badge_order: params.body.badge_order},
+			authSession: params.authSession,
+		});
+		const updated = await this.userRepository.findUniqueAssert(params.user.id);
+		return this.getBadgeInventory({user: updated, requestLocale: params.requestLocale});
 	}
 
 	checkTagAvailability(params: {currentUser: User; username: string; discriminator: number}): boolean {
@@ -550,6 +621,7 @@ export class UserAccountRequestService {
 		response.premium_billing_cycle = null;
 		response.premium_lifetime_sequence = null;
 		response.hidden_profile_badges = [];
+		response.badge_order = [];
 		response.premium_badge_hidden = false;
 		response.premium_badge_masked = false;
 		response.premium_badge_timestamp_hidden = false;

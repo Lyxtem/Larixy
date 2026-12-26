@@ -89,6 +89,7 @@ Changes the account and returns the updated [user](/http-api/users/#user-object)
 | timezone?<sup>8</sup> | ?string | IANA timezone identifier (1-128 characters), or null to clear |
 | timezone_privacy_flags? | integer | [Profile field privacy flags](/http-api/users/#profile-field-privacy-flags) for the timezone |
 | hidden_profile_badges?<sup>12</sup> | array[string] | The full list of [badge keys](/http-api/users/#hiding-badges) to hide from other people, at most 1008 |
+| badge_order?<sup>12</sup> | array[string] | The [badge keys](/http-api/users/#ordering-badges) in the order they appear on your profile, at most 1008 |
 | premium_badge_hidden?<sup>13</sup> | boolean | Deprecated. Use the hidden badge list |
 | premium_badge_masked? | boolean | Whether to show a lifetime badge as an ordinary subscription badge |
 | premium_badge_timestamp_hidden? | boolean | Whether to hide the premium activation time |
@@ -380,6 +381,7 @@ Returns the account's [profile badges](/http-api/users/#profile-badge-object) as
 | Field | Type | Description |
 | --- | --- | --- |
 | hidden_profile_badges? | array[string] | Preview with these [badge keys](/http-api/users/#hiding-badges) hidden |
+| badge_order? | array[string] | Preview with this [badge order](/http-api/users/#ordering-badges) |
 | premium_badge_masked? | boolean | Preview with the premium badge masked |
 | premium_badge_timestamp_hidden? | boolean | Preview with the premium badge date hidden |
 | operator_pass_badge_timestamp_hidden? | boolean | Preview with the date the Operator Pass was first held hidden |
@@ -421,6 +423,45 @@ A [profile badge](/http-api/users/#profile-badge-object) with a `hidden` field. 
 | 200 | response body | The badges were returned |
 
 The rate limit is 100 requests per 10 seconds, on the `user:profile::target_id` bucket.
+
+## List my badges
+
+<RouteHeader method="GET" path="/v1/users/@me/badges" />
+
+Returns every badge the account holds, including hidden ones, in the account's [badge order](/http-api/users/#ordering-badges), with the stored order and hidden list. Labels are in your locale.
+
+### Response body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| badges | array[[own profile badge](#own-profile-badge-object) object] | Every badge the account holds, in display order |
+| badge_order | array[string] | The full stored order, including hidden keys and keys of badges not currently held |
+| hidden_profile_badges | array[string] | The [badge keys](/http-api/users/#hiding-badges) hidden from other people, sorted |
+
+## Change badge visibility
+
+<RouteHeader method="PATCH" path="/v1/users/@me/badges" />
+
+Shows or hides one badge the account holds by writing `hidden_profile_badges`, and returns the updated [inventory](#list-my-badges). A badge the account does not hold returns 404.
+
+### JSON body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| badge | string | The [badge key](/http-api/users/#hiding-badges) whose visibility changes |
+| visible | boolean | True to show the badge to other people, false to hide it |
+
+## Reorder my badges
+
+<RouteHeader method="PATCH" path="/v1/users/@me/badges/reorder" />
+
+Saves the [badge order](/http-api/users/#ordering-badges) and returns the updated [inventory](#list-my-badges), so the stored order is visible after duplicate and dead custom keys drop.
+
+### JSON body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| badge_order | array[string] | The badge keys in the order they appear on your profile, at most 1008 |
 
 ## Reset current premium state
 

@@ -46,6 +46,9 @@ import {
 	UserIdParam,
 } from '@larixy/schema/src/domains/common/CommonParamSchemas';
 import {
+	BadgeInventoryResponse,
+	BadgeOrderUpdateRequest,
+	BadgeVisibilityUpdateRequest,
 	ProfileBadgePreviewRequest,
 	ProfileBadgePreviewResponse,
 } from '@larixy/schema/src/domains/user/ProfileBadgeSchemas';
@@ -712,6 +715,88 @@ export function UserAccountController(app: HonoApp) {
 				await ctx.get('userAccountRequestService').previewProfileBadges({
 					user: ctx.get('user'),
 					settings: ctx.req.valid('json'),
+					requestLocale: ctx.get('requestLocale'),
+				}),
+			);
+		},
+	);
+	// Badge inventory routes adapted from the Micup fork
+	// (AGPL-3.0-or-later); no instance switch in Larixy.
+	app.get(
+		'/users/@me/badges',
+		RateLimitMiddleware(RateLimitConfigs.USER_GET_PROFILE),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'list_my_badges',
+			summary: 'List my badges',
+			responseSchema: BadgeInventoryResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['Users'],
+			description:
+				'Returns every badge you hold, including hidden ones, in your badge_order, plus the stored order and hidden list. Labels are localized for the current user.',
+		}),
+		async (ctx) => {
+			return ctx.json(
+				await ctx.get('userAccountRequestService').getBadgeInventory({
+					user: ctx.get('user'),
+					requestLocale: ctx.get('requestLocale'),
+				}),
+			);
+		},
+	);
+	app.patch(
+		'/users/@me/badges',
+		RateLimitMiddleware(RateLimitConfigs.USER_UPDATE_SELF),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('json', BadgeVisibilityUpdateRequest),
+		OpenAPI({
+			operationId: 'update_my_badge_visibility',
+			summary: 'Change badge visibility',
+			responseSchema: BadgeInventoryResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['Users'],
+			description:
+				'Shows or hides one badge you hold by writing hidden_profile_badges, and returns the updated inventory. A badge you do not hold answers 404.',
+		}),
+		async (ctx) => {
+			return ctx.json(
+				await ctx.get('userAccountRequestService').updateBadgeVisibility({
+					ctx,
+					user: ctx.get('user'),
+					authSession: ctx.get('authSession'),
+					body: ctx.req.valid('json'),
+					requestLocale: ctx.get('requestLocale'),
+				}),
+			);
+		},
+	);
+	app.patch(
+		'/users/@me/badges/reorder',
+		RateLimitMiddleware(RateLimitConfigs.USER_UPDATE_SELF),
+		LoginRequired,
+		DefaultUserOnly,
+		Validator('json', BadgeOrderUpdateRequest),
+		OpenAPI({
+			operationId: 'reorder_my_badges',
+			summary: 'Reorder my badges',
+			responseSchema: BadgeInventoryResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: ['Users'],
+			description:
+				'Saves the order badges appear in on your profile and returns the updated inventory. Duplicate keys keep their first position and keys of custom badges that no longer exist are dropped.',
+		}),
+		async (ctx) => {
+			return ctx.json(
+				await ctx.get('userAccountRequestService').reorderBadges({
+					ctx,
+					user: ctx.get('user'),
+					authSession: ctx.get('authSession'),
+					body: ctx.req.valid('json'),
 					requestLocale: ctx.get('requestLocale'),
 				}),
 			);

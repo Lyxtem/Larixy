@@ -18,6 +18,7 @@ import {
 } from '@larixy/constants/src/UserConstants';
 import type {UserAdminResponse} from '@larixy/schema/src/domains/admin/AdminUserSchemas';
 import type {
+	BadgeInventoryResponse,
 	ProfileBadgePreviewResponse,
 	ProfileBadgeResponse,
 } from '@larixy/schema/src/domains/user/ProfileBadgeSchemas';
@@ -321,6 +322,92 @@ describe('profile badges', () => {
 		await createBuilder(harness, account.token)
 			.patch('/users/@me')
 			.body({hidden_profile_badges: ['not_a_badge']})
+			.expect(HTTP_STATUS.BAD_REQUEST)
+			.execute();
+	});
+
+	test('badge order drives the public list and only visible keys travel in badge_order', async () => {
+		const target = await createTestAccount(harness);
+		const viewer = await createTestAccount(harness);
+		await shareGuild(target, viewer);
+		await setFlags(target, UserFlags.STAFF | UserFlags.PARTNER | UserFlags.BUG_HUNTER);
+		const saved = await hideBadges(target, {
+			badge_order: ['bug_hunter', 'staff', 'partner', 'custom:999999'],
+			hidden_profile_badges: ['staff'],
+		});
+		// The dead custom key drops; the hidden key stays in your own list.
+		expect(saved.badge_order).toEqual(['bug_hunter', 'staff', 'partner']);
+		const seen = await profile(viewer, target);
+		expect(kinds(seen)).toEqual(['bug_hunter', 'partner']);
+		expect(seen.badge_order).toEqual(['bug_hunter', 'partner']);
+		expect(seen.badge_order).not.toContain('staff');
+		const own = await preview(target, {});
+		expect(own.own_badges.map((badge) => badge.key)).toEqual(['bug_hunter', 'staff', 'partner']);
+	});
+
+	test('the preview can reorder without saving', async () => {
+		const account = await createTestAccount(harness);
+		await setFlags(account, UserFlags.STAFF | UserFlags.PARTNER);
+		const previewed = await preview(account, {badge_order: ['partner', 'staff']});
+		expect(kinds(previewed)).toEqual(['partner', 'staff']);
+		expect(previewed.own_badges.map((badge) => badge.key)).toEqual(['partner', 'staff']);
+		const saved = await createBuilder<UserPrivateResponse>(harness, account.token).get('/users/@me').execute();
+		expect(saved.badge_order).toEqual([]);
+	});
+
+	test('the badge inventory lists, hides and reorders over the dedicated routes', async () => {
+		const account = await createTestAccount(harness);
+		const viewer = await createTestAccount(harness);
+		await shareGuild(account, viewer);
+		await setFlags(account, UserFlags.STAFF | UserFlags.PARTNER | UserFlags.BUG_HUNTER);
+		const inventory = await createBuilder<BadgeInventoryResponse>(harness, account.token)
+			.get('/users/@me/badges')
+			.expect(HTTP_STATUS.OK)
+			.execute();
+		expect(inventory.badges.map(({key, hidden}) => [key, hidden])).toEqual([
+			['staff', false],
+			['partner', false],
+			['bug_hunter', false],
+		]);
+		expect(inventory.badge_order).toEqual([]);
+		expect(inventory.hidden_profile_badges).toEqual([]);
+
+		const reordered = await createBuilder<BadgeInventoryResponse>(harness, account.token)
+			.patch('/users/@me/badges/reorder')
+			.body({badge_order: ['bug_hunter', 'staff', 'partner', 'staff']})
+			.expect(HTTP_STATUS.OK)
+			.execute();
+		expect(reordered.badge_order).toEqual(['bug_hunter', 'staff', 'partner']);
+		expect(reordered.badges.map((badge) => badge.key)).toEqual(['bug_hunter', 'staff', 'partner']);
+		expect(kinds(await profile(viewer, account))).toEqual(['bug_hunter', 'staff', 'partner']);
+
+		const hidden = await createBuilder<BadgeInventoryResponse>(harness, account.token)
+			.patch('/users/@me/badges')
+			.body({badge: 'staff', visible: false})
+			.expect(HTTP_STATUS.OK)
+			.execute();
+		expect(hidden.hidden_profile_badges).toEqual(['staff']);
+		expect(hidden.badges.find((badge) => badge.key === 'staff')!.hidden).toBe(true);
+		const seen = await profile(viewer, account);
+		expect(kinds(seen)).toEqual(['bug_hunter', 'partner']);
+		expect(seen.badge_order).toEqual(['bug_hunter', 'partner']);
+
+		const shown = await createBuilder<BadgeInventoryResponse>(harness, account.token)
+			.patch('/users/@me/badges')
+			.body({badge: 'staff', visible: true})
+			.expect(HTTP_STATUS.OK)
+			.execute();
+		expect(shown.hidden_profile_badges).toEqual([]);
+
+		// A badge the account does not hold cannot be toggled.
+		await createBuilder(harness, account.token)
+			.patch('/users/@me/badges')
+			.body({badge: 'visionary', visible: false})
+			.expect(HTTP_STATUS.NOT_FOUND)
+			.execute();
+		await createBuilder(harness, account.token)
+			.patch('/users/@me/badges/reorder')
+			.body({badge_order: ['not_a_badge']})
 			.expect(HTTP_STATUS.BAD_REQUEST)
 			.execute();
 	});

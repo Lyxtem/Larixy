@@ -22,14 +22,29 @@ import type {OwnProfileBadgeResponse} from '@larixy/schema/src/domains/user/Prof
 import type {MessageDescriptor} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {MagnifyingGlassIcon} from '@phosphor-icons/react';
+import {ArrowDownIcon, ArrowUpIcon, DotsSixVerticalIcon, MagnifyingGlassIcon} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import {type ReactNode, useId, useState} from 'react';
 
 const BADGES_DESCRIPTION_DESCRIPTOR = msg({
-	message: 'Choose which badges other people see on your profile.',
+	message: 'Choose which badges other people see on your profile, and the order they appear in.',
 	comment:
-		'Description under the "Badges" title in profile settings. Each badge in the list has a switch that shows or hides it for other people.',
+		'Description under the "Badges" title in profile settings. Each badge in the list has a switch that shows or hides it for other people, and the list can be reordered by dragging or with arrow buttons.',
+});
+const MOVE_BADGE_UP_DESCRIPTOR = msg({
+	message: 'Move {badgeLabel} up',
+	comment:
+		'Screen reader label for the up arrow button next to one badge in the "Badges" profile settings. It moves the badge one place earlier in the order other people see. {badgeLabel} is the badge name.',
+});
+const MOVE_BADGE_DOWN_DESCRIPTOR = msg({
+	message: 'Move {badgeLabel} down',
+	comment:
+		'Screen reader label for the down arrow button next to one badge in the "Badges" profile settings. It moves the badge one place later in the order other people see. {badgeLabel} is the badge name.',
+});
+const DRAG_BADGE_DESCRIPTOR = msg({
+	message: 'Drag to reorder {badgeLabel}',
+	comment:
+		'Tooltip and screen reader label for the drag handle next to one badge in the "Badges" profile settings. Dragging it changes the order other people see the badges in. {badgeLabel} is the badge name.',
 });
 const NO_BADGES_DESCRIPTOR = msg({
 	message: "You don't have any badges yet.",
@@ -155,6 +170,7 @@ interface ProfileBadgeSettingsProps {
 	disabled: boolean;
 	onToggleHidden: (key: string, hidden: boolean) => void;
 	onToggleVariant: (field: ProfileBadgeVariantField, value: boolean) => void;
+	onReorder: (heldKeys: ReadonlyArray<string>) => void;
 }
 
 function BadgeArt({badge}: {badge: OwnProfileBadgeResponse}) {
@@ -185,6 +201,7 @@ function BadgeList({
 	disabled,
 	onToggleHidden,
 	onToggleVariant,
+	onReorder,
 }: Omit<ProfileBadgeSettingsProps, 'preview'> & {ownBadges: ReadonlyArray<OwnProfileBadgeResponse>}) {
 	const {i18n} = useLingui();
 	const hidden = new Set(hiddenProfileBadges);
@@ -194,6 +211,18 @@ function BadgeList({
 	const needle = filter.trim().toLocaleLowerCase();
 	const filtered =
 		needle === '' ? ownBadges : ownBadges.filter((badge) => badge.label.toLocaleLowerCase().includes(needle));
+	// Reordering acts on the full held list, so it pauses while the
+	// filter hides part of it.
+	const reorderable = needle === '' && !disabled && ownBadges.length > 1;
+	const [dragKey, setDragKey] = useState<string | null>(null);
+	const [dropKey, setDropKey] = useState<string | null>(null);
+	const moveBadge = (fromIndex: number, toIndex: number) => {
+		if (toIndex < 0 || toIndex >= ownBadges.length || fromIndex === toIndex) return;
+		const keys = ownBadges.map((badge) => badge.key);
+		const [moved] = keys.splice(fromIndex, 1);
+		keys.splice(toIndex, 0, moved!);
+		onReorder(keys);
+	};
 	return (
 		<>
 			{ownBadges.length > FILTER_THRESHOLD && (
@@ -223,7 +252,7 @@ function BadgeList({
 				</p>
 			)}
 			<ul className={styles.list} data-flx="user.profile-badge-settings.list">
-				{filtered.map((badge) => {
+				{filtered.map((badge, index) => {
 					const shown = !hidden.has(badge.key);
 					const switchId = `${switchIdPrefix}-${badge.key}`;
 					const badgeProductName = badge.key === 'visionary' ? 'Visionary' : premiumProductName;
@@ -232,8 +261,50 @@ function BadgeList({
 					const badgeVariants = shown ? (BADGE_VARIANTS[badge.key] ?? []) : [];
 					const labsRoleNote = RuntimeConfig.isSelfHosted() ? undefined : LABS_ROLE_NOTES[badge.key];
 					return (
-						<li key={badge.key} className={styles.item} data-flx="user.profile-badge-settings.item">
+						<li
+							key={badge.key}
+							className={dropKey === badge.key && dragKey !== badge.key ? styles.itemDropTarget : styles.item}
+							onDragOver={(event) => {
+								if (!reorderable || dragKey === null) return;
+								event.preventDefault();
+								setDropKey(badge.key);
+							}}
+							onDrop={(event) => {
+								event.preventDefault();
+								const fromIndex = ownBadges.findIndex((entry) => entry.key === dragKey);
+								setDragKey(null);
+								setDropKey(null);
+								if (fromIndex >= 0) moveBadge(fromIndex, index);
+							}}
+							data-flx="user.profile-badge-settings.item"
+						>
 							<div className={styles.row} data-flx="user.profile-badge-settings.row">
+								{reorderable && (
+									<span
+										className={styles.dragHandle}
+										draggable
+										role="button"
+										tabIndex={-1}
+										aria-label={i18n._(DRAG_BADGE_DESCRIPTOR, {badgeLabel: badge.label})}
+										title={i18n._(DRAG_BADGE_DESCRIPTOR, {badgeLabel: badge.label})}
+										onDragStart={(event) => {
+											setDragKey(badge.key);
+											event.dataTransfer.effectAllowed = 'move';
+											event.dataTransfer.setData('text/plain', badge.key);
+										}}
+										onDragEnd={() => {
+											setDragKey(null);
+											setDropKey(null);
+										}}
+										data-flx="user.profile-badge-settings.drag-handle"
+									>
+										<DotsSixVerticalIcon
+											size={remFromPx(16)}
+											weight="bold"
+											data-flx="user.profile-badge-settings.drag-icon"
+										/>
+									</span>
+								)}
 								<label htmlFor={switchId} className={styles.rowLabel} data-flx="user.profile-badge-settings.row-label">
 									<span className={styles.artSlot} data-flx="user.profile-badge-settings.art-slot">
 										<BadgeArt badge={badge} data-flx="user.profile-badge-settings.badge-art" />
@@ -242,6 +313,38 @@ function BadgeList({
 										{badge.label}
 									</span>
 								</label>
+								{reorderable && (
+									<span className={styles.moveButtons} data-flx="user.profile-badge-settings.move-buttons">
+										<button
+											type="button"
+											className={styles.moveButton}
+											disabled={index === 0}
+											aria-label={i18n._(MOVE_BADGE_UP_DESCRIPTOR, {badgeLabel: badge.label})}
+											onClick={() => moveBadge(index, index - 1)}
+											data-flx="user.profile-badge-settings.move-up"
+										>
+											<ArrowUpIcon
+												size={remFromPx(14)}
+												weight="bold"
+												data-flx="user.profile-badge-settings.move-up-icon"
+											/>
+										</button>
+										<button
+											type="button"
+											className={styles.moveButton}
+											disabled={index === ownBadges.length - 1}
+											aria-label={i18n._(MOVE_BADGE_DOWN_DESCRIPTOR, {badgeLabel: badge.label})}
+											onClick={() => moveBadge(index, index + 1)}
+											data-flx="user.profile-badge-settings.move-down"
+										>
+											<ArrowDownIcon
+												size={remFromPx(14)}
+												weight="bold"
+												data-flx="user.profile-badge-settings.move-down-icon"
+											/>
+										</button>
+									</span>
+								)}
 								<Switch
 									id={switchId}
 									value={shown}

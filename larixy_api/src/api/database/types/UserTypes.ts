@@ -92,6 +92,8 @@ export interface UserRow {
 	traits: Set<string> | null;
 	badge_ids?: Set<bigint> | null;
 	hidden_profile_badges?: Set<string> | null;
+	/** Owner-chosen display order of profile badge keys; null means the default registry order. */
+	badge_order?: Array<string> | null;
 	first_refund_at: Date | null;
 	gift_inventory_server_seq: number | null;
 	gift_inventory_client_seq: number | null;
@@ -167,6 +169,7 @@ export const USER_COLUMNS = [
 	'traits',
 	'badge_ids',
 	'hidden_profile_badges',
+	'badge_order',
 	'first_refund_at',
 	'gift_inventory_server_seq',
 	'gift_inventory_client_seq',
@@ -240,6 +243,7 @@ export const EMPTY_USER_ROW: UserRow = {
 	traits: null,
 	badge_ids: null,
 	hidden_profile_badges: null,
+	badge_order: null,
 	first_refund_at: null,
 	gift_inventory_server_seq: null,
 	gift_inventory_client_seq: null,

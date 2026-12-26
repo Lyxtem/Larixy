@@ -62,6 +62,7 @@ const FIELDS_CLEARED_ON_DELETION = [
 	'locale',
 	'premium_flags',
 	'hidden_profile_badges',
+	'badge_order',
 	'premium_type',
 	'premium_since',
 	'premium_until',

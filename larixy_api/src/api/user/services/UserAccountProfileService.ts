@@ -10,6 +10,7 @@ import {createLimitMatchContext} from '@app/api/limits/LimitMatchContextBuilder'
 import {profileSubstringBlocklistCache} from '@app/api/middleware/ProfileSubstringBlocklistCache';
 import {getCustomBadgeCatalog} from '@app/api/middleware/ServiceSingletons';
 import type {User} from '@app/api/models/User';
+import {badgeOrderCustomIds, resolveBadgeOrder, sameBadgeOrder} from '@app/api/user/profile_badges/BadgeOrder';
 import {
 	dropUndefinedCustomBadgeKeys,
 	hiddenCustomBadgeIds,
@@ -104,6 +105,7 @@ export class UserAccountProfileService {
 		if (!user.isBot) {
 			this.processPremiumBadgeFlags({user, data, updates});
 			await this.processHiddenProfileBadges({user, data, updates});
+			await this.processBadgeOrder({user, data, updates});
 		}
 		if (data.avatar !== undefined) {
 			preparedAvatarUpload = await this.processAvatarUpdate({user, avatar: data.avatar, updates});
@@ -443,6 +445,19 @@ export class UserAccountProfileService {
 			return;
 		}
 		updates.hidden_profile_badges = next.size > 0 ? next : null;
+	}
+
+	private async processBadgeOrder(params: {
+		user: User;
+		data: UserUpdateRequest;
+		updates: UserFieldUpdates;
+	}): Promise<void> {
+		const {user, data, updates} = params;
+		if (data.badge_order === undefined) return;
+		const known = await getCustomBadgeCatalog().getByIds(badgeOrderCustomIds(data.badge_order), CustomBadgeTypes.USER);
+		const next = resolveBadgeOrder(data.badge_order, new Set(known.map((badge) => badge.id)));
+		if (sameBadgeOrder(next, user.badgeOrder)) return;
+		updates.badge_order = next.length > 0 ? next : null;
 	}
 
 	private processPremiumOnboardingDismissal(params: {data: UserUpdateRequest; updates: UserFieldUpdates}): void {

@@ -24,6 +24,7 @@ const CURRENT_USER_PRIVATE_WIRE_KEYS = [
 	'premium_grace_ends_at',
 	'premium_discriminator',
 	'hidden_profile_badges',
+	'badge_order',
 	'premium_badge_masked',
 	'premium_badge_timestamp_hidden',
 	'operator_pass_badge_timestamp_hidden',

@@ -18,6 +18,7 @@ let refreshAgain = false;
 export function profileBadgeSettingsKey(settings: ProfileBadgePreviewRequest): string {
 	return JSON.stringify([
 		(settings.hidden_profile_badges ?? []).filter(isProfileBadgeKey).sort(),
+		(settings.badge_order ?? []).filter(isProfileBadgeKey),
 		settings.premium_badge_timestamp_hidden ?? false,
 		settings.premium_badge_masked ?? false,
 		settings.operator_pass_badge_timestamp_hidden ?? false,
@@ -28,6 +29,7 @@ export function profileBadgeSettingsKey(settings: ProfileBadgePreviewRequest): s
 export function savedProfileBadgeSettingsKey(user: User): string {
 	return profileBadgeSettingsKey({
 		hidden_profile_badges: (user.hiddenProfileBadges ?? []).filter(isProfileBadgeKey),
+		badge_order: (user.badgeOrder ?? []).filter(isProfileBadgeKey),
 		premium_badge_timestamp_hidden: user.premiumBadgeTimestampHidden,
 		premium_badge_masked: user.premiumBadgeMasked,
 		operator_pass_badge_timestamp_hidden: user.operatorPassBadgeTimestampHidden,

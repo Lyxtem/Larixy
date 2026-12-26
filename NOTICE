@@ -29,8 +29,8 @@ Fluxer name and marks policy:
 https://fluxer.com/governance#name-and-marks
 
 Micup
-The two-pane profile badge detail layout and the profile badge tenure
-tier ladder structure are adapted from Micup, a fork of Fluxer, whose
-source is licensed under the GNU Affero General Public License,
+The two-pane profile badge detail layout, the profile badge tenure
+tier ladder structure and the badge inventory ordering endpoints are
+adapted from Micup, a fork of Fluxer, whose source is licensed under the GNU Affero General Public License,
 version 3 or later (AGPL-3.0-or-later). Larixy is distributed under
 the same license. Micup names, logos and artwork are not included.

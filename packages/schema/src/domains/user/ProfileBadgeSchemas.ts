@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {isProfileBadgeKey, MAX_HIDDEN_PROFILE_BADGES} from '@larixy/constants/src/BadgeConstants';
+import {isProfileBadgeKey, MAX_BADGE_ORDER_KEYS, MAX_HIDDEN_PROFILE_BADGES} from '@larixy/constants/src/BadgeConstants';
 import {HexString16Type} from '@larixy/schema/src/primitives/SchemaPrimitives';
 import {z} from 'zod';
 
@@ -14,6 +14,18 @@ export const HiddenProfileBadgesType = z
 	.max(MAX_HIDDEN_PROFILE_BADGES)
 	.describe(
 		'The full list of badge keys to hide from other people. It replaces the stored list, takes precedence over the deprecated hide fields, and keys of custom badges that no longer exist are dropped',
+	);
+
+const ProfileBadgeKeyType = z
+	.string()
+	.refine(isProfileBadgeKey, 'Unknown badge key')
+	.describe('A badge key: a built-in badge kind, or custom:{id} for a custom badge');
+
+export const BadgeOrderType = z
+	.array(ProfileBadgeKeyType)
+	.max(MAX_BADGE_ORDER_KEYS)
+	.describe(
+		'Badge keys in the order they should appear on the profile. It replaces the stored order, duplicate keys keep their first position, keys of custom badges that no longer exist are dropped, and badges missing from the list keep their default order after the listed ones',
 	);
 
 export const ProfileBadgeResponse = z.object({
@@ -100,6 +112,7 @@ export type OwnProfileBadgeResponse = z.infer<typeof OwnProfileBadgeResponse>;
 
 export const ProfileBadgePreviewRequest = z.object({
 	hidden_profile_badges: HiddenProfileBadgesType.optional(),
+	badge_order: BadgeOrderType.optional().describe('Preview with this badge order instead of the saved one'),
 	premium_badge_masked: z.boolean().optional().describe('Preview with the premium badge masked'),
 	premium_badge_timestamp_hidden: z.boolean().optional().describe('Preview with the premium badge date hidden'),
 	operator_pass_badge_timestamp_hidden: z
@@ -133,3 +146,32 @@ export const AdminProfileBadgeResponse = ProfileBadgeResponse.extend({
 });
 
 export type AdminProfileBadgeResponse = z.infer<typeof AdminProfileBadgeResponse>;
+
+export const BadgeInventoryResponse = z.object({
+	badges: z
+		.array(OwnProfileBadgeResponse)
+		.describe('Every badge you hold, in your badge_order, with whether other people see it'),
+	badge_order: z
+		.array(z.string())
+		.describe(
+			'Your full stored badge order, including keys of badges you hide or do not currently hold. Only you ever receive this list; other people only see the visible keys in profile order',
+		),
+	hidden_profile_badges: z
+		.array(z.string())
+		.describe('Keys of the badges hidden from other people, as in the key field of a profile badge'),
+});
+
+export type BadgeInventoryResponse = z.infer<typeof BadgeInventoryResponse>;
+
+export const BadgeVisibilityUpdateRequest = z.object({
+	badge: ProfileBadgeKeyType.describe('The badge key whose visibility changes'),
+	visible: z.boolean().describe('True to show the badge to other people, false to hide it'),
+});
+
+export type BadgeVisibilityUpdateRequest = z.infer<typeof BadgeVisibilityUpdateRequest>;
+
+export const BadgeOrderUpdateRequest = z.object({
+	badge_order: BadgeOrderType,
+});
+
+export type BadgeOrderUpdateRequest = z.infer<typeof BadgeOrderUpdateRequest>;

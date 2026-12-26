@@ -39,6 +39,14 @@ export type ProfileBadgeKey = ProfileBadgeKind | `custom:${string}`;
 
 export const MAX_HIDDEN_PROFILE_BADGES = PROFILE_BADGE_KINDS.length + CUSTOM_BADGES_PER_USER_CEILING;
 
+/**
+ * Cap for the stored badge_order list. It matches the hidden list cap
+ * instead of Micup's 64 keys, because a Larixy user can hold up to
+ * CUSTOM_BADGES_PER_USER_CEILING custom badges and every held badge
+ * must be orderable.
+ */
+export const MAX_BADGE_ORDER_KEYS = PROFILE_BADGE_KINDS.length + CUSTOM_BADGES_PER_USER_CEILING;
+
 export const BUILT_IN_GUILD_BADGE_KINDS = ['verified', 'partnered', 'discoverable'] as const;
 
 export type BuiltInGuildBadgeKind = (typeof BUILT_IN_GUILD_BADGE_KINDS)[number];
@@ -107,4 +115,45 @@ export function customBadgeIdFromProfileBadgeKey(key: string): string | null {
 
 export function isProfileBadgeKey(key: string): key is ProfileBadgeKey {
 	return (PROFILE_BADGE_KINDS as ReadonlyArray<string>).includes(key) || customBadgeIdFromProfileBadgeKey(key) !== null;
+}
+
+/**
+ * Badge inventory ordering, adapted from the Micup fork's badge
+ * inventory (AGPL-3.0-or-later): the owner stores an ordered list of
+ * badge keys, and every surface lists badges in that order. Keys the
+ * owner never ordered keep their default relative order after the
+ * ordered ones, so a newly earned badge appears at the end instead
+ * of jumping to the front.
+ */
+export function normalizeBadgeOrder(keys: ReadonlyArray<string>): Array<ProfileBadgeKey> {
+	const seen = new Set<string>();
+	const order: Array<ProfileBadgeKey> = [];
+	for (const key of keys) {
+		if (!isProfileBadgeKey(key) || seen.has(key)) continue;
+		seen.add(key);
+		order.push(key);
+		if (order.length >= MAX_BADGE_ORDER_KEYS) break;
+	}
+	return order;
+}
+
+export function sortByBadgeOrder<T>(
+	items: ReadonlyArray<T>,
+	order: ReadonlyArray<string>,
+	keyOf: (item: T) => string,
+): Array<T> {
+	if (order.length === 0) return [...items];
+	const rank = new Map<string, number>();
+	order.forEach((key, index) => {
+		if (!rank.has(key)) rank.set(key, index);
+	});
+	return items
+		.map((item, index) => ({item, index, rank: rank.get(keyOf(item))}))
+		.sort((left, right) => {
+			if (left.rank !== undefined && right.rank !== undefined) return left.rank - right.rank;
+			if (left.rank !== undefined) return -1;
+			if (right.rank !== undefined) return 1;
+			return left.index - right.index;
+		})
+		.map(({item}) => item);
 }

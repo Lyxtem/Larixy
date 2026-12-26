@@ -140,6 +140,12 @@ export const UserPrivateResponse = UserPartialResponse.extend({
 	hidden_profile_badges: z
 		.array(z.string())
 		.describe('Keys of the badges hidden from other people, as in the key field of a profile badge'),
+	badge_order: z
+		.array(z.string())
+		.optional()
+		.describe(
+			'Your full stored badge order, including hidden keys. Only present on the current user response. Older servers omit it',
+		),
 	premium_badge_hidden: z
 		.boolean()
 		.describe('Deprecated, use hidden_profile_badges. Whether the premium badge held is in that list'),
@@ -598,6 +604,7 @@ export interface UserPrivate extends UserPartial, UserProfile {
 	readonly premium_grace_ends_at: string | null;
 	readonly premium_discriminator: boolean;
 	readonly hidden_profile_badges?: ReadonlyArray<string>;
+	readonly badge_order?: ReadonlyArray<string>;
 	readonly premium_badge_hidden: boolean;
 	readonly premium_badge_masked: boolean;
 	readonly premium_badge_timestamp_hidden: boolean;
@@ -723,6 +730,12 @@ export const UserProfileFullResponse = z.object({
 	profile_badges: ProfileBadgeListResponse.optional().describe(
 		'Profile badges in display order. Empty when there is nothing to show. Older servers omit it',
 	),
+	badge_order: z
+		.array(z.string())
+		.optional()
+		.describe(
+			'Keys of the visible profile badges, in display order. Hidden badges never appear here, so this list reveals nothing about them. Older servers omit it',
+		),
 	operator_pass_since: z
 		.string()
 		.nullish()

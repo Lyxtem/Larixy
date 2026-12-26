@@ -170,6 +170,7 @@ export class User {
 	private readonly _premiumGraceEndsAt: Date | null | undefined;
 	private readonly _premiumDiscriminator: boolean | undefined;
 	readonly hiddenProfileBadges: ReadonlyArray<string> | undefined;
+	readonly badgeOrder: ReadonlyArray<string> | undefined;
 	readonly premiumBadgeMasked: boolean | undefined;
 	readonly premiumBadgeTimestampHidden: boolean | undefined;
 	readonly operatorPassBadgeTimestampHidden: boolean | undefined;
@@ -244,6 +245,7 @@ export class User {
 		this.hiddenProfileBadges = hasKey(user, 'hidden_profile_badges')
 			? Object.freeze([...(user.hidden_profile_badges ?? [])])
 			: undefined;
+		this.badgeOrder = hasKey(user, 'badge_order') ? Object.freeze([...(user.badge_order ?? [])]) : undefined;
 		this.premiumBadgeMasked = hasKey(user, 'premium_badge_masked') ? user.premium_badge_masked : undefined;
 		this.premiumBadgeTimestampHidden = hasKey(user, 'premium_badge_timestamp_hidden')
 			? user.premium_badge_timestamp_hidden
@@ -476,6 +478,8 @@ export class User {
 		if (premiumDiscriminator !== undefined) result.premium_discriminator = premiumDiscriminator;
 		const hiddenProfileBadges = pickField(this.hiddenProfileBadges, u, 'hidden_profile_badges', opts);
 		if (hiddenProfileBadges !== undefined) result.hidden_profile_badges = hiddenProfileBadges;
+		const badgeOrder = pickField(this.badgeOrder, u, 'badge_order', opts);
+		if (badgeOrder !== undefined) result.badge_order = badgeOrder;
 		const premiumBadgeMasked = pickField(this.premiumBadgeMasked, u, 'premium_badge_masked', opts);
 		if (premiumBadgeMasked !== undefined) result.premium_badge_masked = premiumBadgeMasked;
 		const premiumBadgeTimestampHidden = pickField(
@@ -739,6 +743,7 @@ export class User {
 			this._premiumLifetimeSequence === other._premiumLifetimeSequence &&
 			this._premiumDiscriminator === other._premiumDiscriminator &&
 			arraysShallowEqual(this.hiddenProfileBadges, other.hiddenProfileBadges) &&
+			arraysShallowEqual(this.badgeOrder, other.badgeOrder) &&
 			this.premiumBadgeMasked === other.premiumBadgeMasked &&
 			this.premiumBadgeTimestampHidden === other.premiumBadgeTimestampHidden &&
 			this.operatorPassBadgeTimestampHidden === other.operatorPassBadgeTimestampHidden &&
@@ -812,6 +817,7 @@ export class User {
 		);
 		setOptional('premium_discriminator', this._premiumDiscriminator);
 		setOptional('hidden_profile_badges', this.hiddenProfileBadges);
+		setOptional('badge_order', this.badgeOrder);
 		setOptional('premium_badge_masked', this.premiumBadgeMasked);
 		setOptional('premium_badge_timestamp_hidden', this.premiumBadgeTimestampHidden);
 		setOptional('operator_pass_badge_timestamp_hidden', this.operatorPassBadgeTimestampHidden);
