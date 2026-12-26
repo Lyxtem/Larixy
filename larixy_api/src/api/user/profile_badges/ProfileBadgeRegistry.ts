@@ -4,6 +4,7 @@ import {getContentMessage} from '@app/api/content_i18n/ContentI18n';
 import type {CustomBadge} from '@app/api/instance/custom_badges/CustomBadgeRepository';
 import type {BuiltInBadgeImages} from '@app/api/instance/InstanceConfigRepository';
 import {Logger} from '@app/api/Logger';
+import {type BadgeStreak, type BadgeTierFamily, deriveBadgeTier} from '@app/api/user/profile_badges/BadgeTiers';
 import type {VisiblePremiumBadge} from '@app/api/user/profile_badges/PremiumBadgeMasking';
 import {
 	operatorPassBadgeAsset,
@@ -42,6 +43,9 @@ export interface BadgeTenure {
 
 export interface ProfileBadgeView {
 	flags: bigint;
+	/** Current booster streak, already filtered by hiding/restriction. */
+	boosterStreak?: BadgeStreak | null;
+	now: Date;
 	/** Tenure by badge key (kind, or custom:{id}), from the grant registry. */
 	grantTenure?: ReadonlyMap<string, BadgeTenure>;
 	premium: VisiblePremiumBadge;
@@ -109,6 +113,65 @@ export function tenureLine(
 	);
 }
 
+function durationText(
+	view: Pick<ProfileBadgeView, 'locale'>,
+	derivation: {currentMonths: number; currentDays: number},
+): string {
+	if (derivation.currentMonths >= 1) {
+		return getContentMessage('profile_badge.duration_months', view.locale, {months: derivation.currentMonths});
+	}
+	return getContentMessage('profile_badge.duration_days', view.locale, {days: Math.max(1, derivation.currentDays)});
+}
+
+/**
+ * Detail lines for a tenure tier family: how long the streak has run
+ * (proven minimum for a lower bound, said as "desde al menos") and,
+ * while a next tier exists, the wait for it ("en como máximo" when
+ * the bound means the real wait can only be shorter).
+ */
+function tierLines(
+	family: BadgeTierFamily,
+	streak: BadgeStreak | null | undefined,
+	view: ProfileBadgeView,
+): Array<string> {
+	if (!streak) return [];
+	const derivation = deriveBadgeTier({
+		family,
+		streakStartedAt: streak.startedAt,
+		lowerBound: streak.lowerBound,
+		now: view.now,
+	});
+	if (!derivation) return [];
+	const variables = {
+		duration: durationText(view, derivation),
+		since_date: formatSinceDate(streak.startedAt, view),
+		premium_name: premiumName(view.environment),
+	};
+	const lines = [
+		family === 'booster'
+			? getContentMessage(
+					streak.lowerBound ? 'profile_badge.booster_stat_at_least' : 'profile_badge.booster_stat',
+					view.locale,
+					variables,
+				)
+			: getContentMessage(
+					streak.lowerBound ? 'profile_badge.premium_stat_at_least' : 'profile_badge.premium_stat',
+					view.locale,
+					variables,
+				),
+	];
+	if (derivation.daysToNextTier != null) {
+		lines.push(
+			getContentMessage(
+				streak.lowerBound ? 'profile_badge.next_tier_in_at_most_days' : 'profile_badge.next_tier_in_days',
+				view.locale,
+				{days: derivation.daysToNextTier},
+			),
+		);
+	}
+	return lines;
+}
+
 function flagBadge(
 	kind: ProfileBadgeKind,
 	flag: bigint,
@@ -126,6 +189,7 @@ function flagBadge(
 }
 
 type DescriptionKey =
+	| 'profile_badge.booster_description'
 	| 'profile_badge.bug_hunter_description'
 	| 'profile_badge.operator_description'
 	| 'profile_badge.partner_description'
@@ -300,7 +364,10 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 						label: premiumLabel(view),
 						details: {
 							title: premiumName(view.environment),
-							lines: [descriptionMessage('profile_badge.premium_description')(view)],
+							lines: [
+								descriptionMessage('profile_badge.premium_description')(view),
+								...tierLines('premium', view.premium.premiumStreak, view),
+							],
 						},
 					}
 				: null,
@@ -317,7 +384,40 @@ export const PROFILE_BADGE_REGISTRY: ReadonlyArray<ProfileBadgeDefinition> = [
 				label: premiumLabel(view),
 				details: {
 					title: premiumName(view.environment),
-					lines: [descriptionMessage('profile_badge.premium_description')(view)],
+					lines: [
+						descriptionMessage('profile_badge.premium_description')(view),
+						...tierLines('premium', view.premium.premiumStreak, view),
+					],
+				},
+			};
+		},
+	},
+	{
+		kind: 'booster',
+		// Provisional: asset stays null with a tier caption until the
+		// booster tier art is approved.
+		asset: PROFILE_BADGE_ASSETS.booster,
+		availability: 'everywhere',
+		href: () => null,
+		qualify: (view) => {
+			const streak = view.boosterStreak;
+			if (!streak) return null;
+			const derivation = deriveBadgeTier({
+				family: 'booster',
+				streakStartedAt: streak.startedAt,
+				lowerBound: streak.lowerBound,
+				now: view.now,
+			});
+			if (!derivation) return null;
+			const label = getContentMessage('profile_badge.booster', view.locale, {
+				product_name: view.environment.productName,
+			});
+			return {
+				label,
+				...(derivation.tierMonths != null && derivation.tierMonths > 0 ? {caption: `${derivation.tierMonths}m`} : {}),
+				details: {
+					title: label,
+					lines: [descriptionMessage('profile_badge.booster_description')(view), ...tierLines('booster', streak, view)],
 				},
 			};
 		},

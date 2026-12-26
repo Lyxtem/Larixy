@@ -197,7 +197,11 @@ export class BoostService {
 				try {
 					await this.deps.userRepository.patchUpsert(
 						user.id,
-						{premium_streak_started_at: seed.startedAt, premium_streak_paid_until: seed.paidUntil},
+						{
+							premium_streak_started_at: seed.startedAt,
+							premium_streak_paid_until: seed.paidUntil,
+							premium_streak_lower_bound: seed.lowerBound,
+						},
 						user.toRow(),
 					);
 				} catch (error) {

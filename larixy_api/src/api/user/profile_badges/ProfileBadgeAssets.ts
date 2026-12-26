@@ -12,6 +12,9 @@ export const PROFILE_BADGE_ASSETS = {
 	visionary: '90fd8b9b5421bb6a',
 	plutonium: '80bb0940d19fa614',
 	premium: 'c61a26d1f983369c',
+	// Provisional: booster tier art awaits approval, so the badge
+	// ships with asset null and a tier caption until then.
+	booster: null,
 } as const;
 
 const OPERATOR_PASS_COUNT_BADGE_ASSETS = {

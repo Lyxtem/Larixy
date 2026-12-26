@@ -3,6 +3,7 @@
 import {CONTENT_I18N_LOCALE_MESSAGES} from '@app/api/content_i18n/ContentI18nLocales';
 import {CONTENT_I18N_MESSAGES} from '@app/api/content_i18n/ContentI18nMessages';
 import {
+	buildOwnProfileBadges,
 	buildProfileBadges,
 	type ProfileBadgeInput,
 	type ProfileBadgeSubject,
@@ -33,6 +34,8 @@ function subject(overrides: Partial<ProfileBadgeSubject> = {}): ProfileBadgeSubj
 		premiumType: null,
 		premiumSince: null,
 		premiumLifetimeSequence: null,
+		premiumStreakStartedAt: null,
+		premiumStreakLowerBound: null,
 		badgeIds: new Set(),
 		hiddenProfileBadges: new Set(),
 		...overrides,
@@ -153,5 +156,106 @@ describe('badge detail content', () => {
 	test('without registry tenure no date is invented', () => {
 		const [partner] = build({user: subject({flags: UserFlags.PARTNER})});
 		expect(partner!.details!.lines).toHaveLength(1);
+	});
+	test('booster badge carries tier lines and a provisional caption', () => {
+		const [booster] = build({
+			boosterStreak: {startedAt: new Date('2026-06-15T12:00:00Z'), lowerBound: false},
+			now: new Date('2026-12-26T12:00:00Z'),
+		});
+		expect(booster!.kind).toBe('booster');
+		expect(booster!.asset).toBeNull();
+		expect(booster!.caption).toBe('6m');
+		expect(booster!.details!.lines).toEqual([
+			'Given to people who boost a community with an active server boost.',
+			'Boosting for 6 months · since June 15, 2026',
+			'Next tier in 171 days',
+		]);
+	});
+
+	test('a hidden booster badge does not travel to other people but stays in own badges', () => {
+		const input = {
+			user: subject({hiddenProfileBadges: new Set(['booster' as const])}),
+			operatorPass: null,
+			locale: 'es-419',
+			environment: HOSTED,
+			boosterStreak: {startedAt: new Date('2026-10-15T12:00:00Z'), lowerBound: true},
+			now: new Date('2026-12-26T12:00:00Z'),
+		};
+		expect(buildProfileBadges(input)).toEqual([]);
+		const [own] = buildOwnProfileBadges(input);
+		expect(own!.kind).toBe('booster');
+		expect(own!.hidden).toBe(true);
+		expect(own!.details!.lines[1]).toContain('desde al menos');
+		expect(own!.details!.lines[2]).toContain('como máximo');
+	});
+
+	test('restricted profiles do not show the booster badge', () => {
+		expect(
+			kinds({
+				restricted: true,
+				boosterStreak: {startedAt: OCTOBER, lowerBound: false},
+				now: OCTOBER,
+			}),
+		).toEqual([]);
+	});
+
+	test('premium detail gains tier lines from the honest streak', () => {
+		const [plutonium] = build({
+			user: subject({
+				premiumType: UserPremiumTypes.SUBSCRIPTION,
+				premiumSince: OCTOBER,
+				premiumStreakStartedAt: new Date('2026-01-15T12:00:00Z'),
+				premiumStreakLowerBound: false,
+			}),
+			now: new Date('2026-12-26T12:00:00Z'),
+		});
+		expect(plutonium!.details!.lines).toEqual([
+			'Given to people with an active Larixy Plutonium subscription.',
+			'Larixy Plutonium for 11 months · since January 15, 2026',
+			'Next tier in 20 days',
+		]);
+	});
+
+	test('an unmarked legacy premium streak reads as a lower bound', () => {
+		const [plutonium] = build({
+			user: subject({
+				premiumType: UserPremiumTypes.SUBSCRIPTION,
+				premiumSince: OCTOBER,
+				premiumStreakStartedAt: new Date('2026-10-15T12:00:00Z'),
+				premiumStreakLowerBound: null,
+			}),
+			locale: 'es-419',
+			now: new Date('2026-12-26T12:00:00Z'),
+		});
+		expect(plutonium!.details!.lines[1]).toContain('desde al menos');
+		expect(plutonium!.details!.lines[2]).toContain('como máximo');
+	});
+
+	test('hiding the premium date hides the streak lines too', () => {
+		const [plutonium] = build({
+			user: subject({
+				premiumType: UserPremiumTypes.SUBSCRIPTION,
+				premiumSince: OCTOBER,
+				premiumFlags: PremiumFlags.BADGE_TIMESTAMP_HIDDEN,
+				premiumStreakStartedAt: new Date('2026-01-15T12:00:00Z'),
+				premiumStreakLowerBound: false,
+			}),
+			now: new Date('2026-12-26T12:00:00Z'),
+		});
+		expect(plutonium!.details!.lines).toHaveLength(1);
+	});
+
+	test('visionary and masked visionary stay out of the premium ladder', () => {
+		const streak = {
+			premiumStreakStartedAt: new Date('2024-01-15T12:00:00Z'),
+			premiumStreakLowerBound: false,
+		};
+		const now = new Date('2026-12-26T12:00:00Z');
+		const [visionaryBadge] = build({user: {...visionary(), ...streak}, now});
+		expect(visionaryBadge!.kind).toBe('visionary');
+		expect(visionaryBadge!.details!.lines).toHaveLength(1);
+		const [masked] = build({user: {...visionary(PremiumFlags.BADGE_MASKED), ...streak}, now});
+		expect(masked!.kind).toBe('plutonium');
+		expect(masked!.details!.lines).toHaveLength(1);
 	});
 });

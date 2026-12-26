@@ -4,6 +4,7 @@ import {resolveContentLocale} from '@app/api/content_i18n/ContentI18n';
 import {customBadgeImageUrl} from '@app/api/instance/InstanceAssetReferences';
 import type {User} from '@app/api/models/User';
 import type {OperatorPassHolder} from '@app/api/operator_pass/OperatorPassEntitlementService';
+import type {BadgeStreak} from '@app/api/user/profile_badges/BadgeTiers';
 import {
 	applyPremiumBadgeMasking,
 	isOperatorPassCountHidden,
@@ -37,6 +38,8 @@ export type ProfileBadgeSubject = Pick<
 	| 'premiumType'
 	| 'premiumSince'
 	| 'premiumLifetimeSequence'
+	| 'premiumStreakStartedAt'
+	| 'premiumStreakLowerBound'
 	| 'badgeIds'
 	| 'hiddenProfileBadges'
 >;
@@ -51,6 +54,9 @@ export interface ProfileBadgeInput {
 	restricted?: boolean;
 	profileHidden?: boolean;
 	grantTenure?: ReadonlyMap<string, BadgeTenure>;
+	/** Current booster streak from the boost event registry, if any. */
+	boosterStreak?: BadgeStreak | null;
+	now?: Date;
 }
 
 type ViewSource = Omit<ProfileBadgeView, 'shown'> & {customBadgeIds: ReadonlySet<bigint>};
@@ -78,6 +84,8 @@ function publicViewSource(input: ProfileBadgeInput): ViewSource | null {
 	const restricted = input.restricted === true;
 	return {
 		flags: stripHiddenProfileBadgeFlags(user.flags, hidden),
+		boosterStreak: restricted || hidden.has('booster') ? null : (input.boosterStreak ?? null),
+		now: input.now ?? new Date(),
 		premium: applyPremiumBadgeMasking(user, {
 			premiumFlags: user.premiumFlags,
 			hidden,
@@ -97,6 +105,8 @@ function heldViewSource(input: ProfileBadgeInput, premiumFlags: number): ViewSou
 	const {user, environment} = input;
 	return {
 		flags: user.flags,
+		boosterStreak: input.boosterStreak ?? null,
+		now: input.now ?? new Date(),
 		premium: applyPremiumBadgeMasking(user, {
 			premiumFlags,
 			hidden: NO_HIDDEN_BADGES,

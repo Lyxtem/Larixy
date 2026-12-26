@@ -52,6 +52,8 @@ export class User {
 	readonly premiumGraceEndsAt: Date | null;
 	readonly premiumStreakStartedAt: Date | null;
 	readonly premiumStreakPaidUntil: Date | null;
+	/** Null on rows seeded before the mark existed; reads as a lower bound. */
+	readonly premiumStreakLowerBound: boolean | null;
 	readonly stripeSubscriptionId: string | null;
 	readonly stripeCustomerId: string | null;
 	readonly hasEverPurchased: boolean;
@@ -125,6 +127,7 @@ export class User {
 		this.premiumGraceEndsAt = row.premium_grace_ends_at ?? null;
 		this.premiumStreakStartedAt = row.premium_streak_started_at ?? null;
 		this.premiumStreakPaidUntil = row.premium_streak_paid_until ?? null;
+		this.premiumStreakLowerBound = row.premium_streak_lower_bound ?? null;
 		this.stripeSubscriptionId = row.stripe_subscription_id ?? null;
 		this.stripeCustomerId = row.stripe_customer_id ?? null;
 		this.hasEverPurchased = row.has_ever_purchased ?? false;
@@ -218,6 +221,7 @@ export class User {
 			premium_grace_ends_at: this.premiumGraceEndsAt,
 			premium_streak_started_at: this.premiumStreakStartedAt,
 			premium_streak_paid_until: this.premiumStreakPaidUntil,
+			premium_streak_lower_bound: this.premiumStreakLowerBound,
 			stripe_subscription_id: this.stripeSubscriptionId,
 			stripe_customer_id: this.stripeCustomerId,
 			has_ever_purchased: this.hasEverPurchased,

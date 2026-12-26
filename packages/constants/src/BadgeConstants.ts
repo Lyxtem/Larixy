@@ -30,6 +30,7 @@ const PROFILE_BADGE_KINDS = [
 	'visionary_number',
 	'plutonium',
 	'premium',
+	'booster',
 ] as const;
 
 export type ProfileBadgeKind = (typeof PROFILE_BADGE_KINDS)[number];
@@ -42,7 +43,17 @@ export const BUILT_IN_GUILD_BADGE_KINDS = ['verified', 'partnered', 'discoverabl
 
 export type BuiltInGuildBadgeKind = (typeof BUILT_IN_GUILD_BADGE_KINDS)[number];
 
-const REPLACEABLE_PROFILE_BADGE_KINDS = ['staff', 'partner', 'bug_hunter', 'verified', 'operator_pass', 'visionary', 'premium'] as const satisfies ReadonlyArray<ProfileBadgeKind>;
+// 'booster' is hideable like every profile kind but not replaceable
+// until its tier art is approved and ships as a built-in asset.
+const REPLACEABLE_PROFILE_BADGE_KINDS = [
+	'staff',
+	'partner',
+	'bug_hunter',
+	'verified',
+	'operator_pass',
+	'visionary',
+	'premium',
+] as const satisfies ReadonlyArray<ProfileBadgeKind>;
 
 export type ReplaceableProfileBadgeKind = (typeof REPLACEABLE_PROFILE_BADGE_KINDS)[number];
 

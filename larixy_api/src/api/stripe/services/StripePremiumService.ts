@@ -71,6 +71,7 @@ export class StripePremiumService {
 		const streak = nextPremiumStreak({
 			currentStartedAt: user.premiumStreakStartedAt,
 			currentPaidUntil: user.premiumStreakPaidUntil,
+			currentLowerBound: user.premiumStreakLowerBound,
 			grantStartsAt: periodStart ?? now,
 			paidUntil: adjustedGiftEnd && adjustedGiftEnd.getTime() > periodEnd.getTime() ? adjustedGiftEnd : periodEnd,
 		});
@@ -81,6 +82,7 @@ export class StripePremiumService {
 				premium_since: this.resolvePremiumSince(user.premiumSince, premiumSinceAnchor, now),
 				premium_streak_started_at: streak.startedAt,
 				premium_streak_paid_until: streak.paidUntil,
+				premium_streak_lower_bound: streak.lowerBound,
 				premium_until: periodEnd,
 				premium_gift_extension_ends_at: adjustedGiftEnd,
 				premium_lifetime_sequence: visionarySequence,
@@ -115,6 +117,7 @@ export class StripePremiumService {
 		const streak = nextPremiumStreak({
 			currentStartedAt: user.premiumStreakStartedAt,
 			currentPaidUntil: user.premiumStreakPaidUntil,
+			currentLowerBound: user.premiumStreakLowerBound,
 			grantStartsAt: premiumSinceAnchor ?? now,
 			paidUntil: null,
 		});
@@ -125,6 +128,7 @@ export class StripePremiumService {
 				premium_since: this.resolvePremiumSince(user.premiumSince, premiumSinceAnchor, now),
 				premium_streak_started_at: streak.startedAt,
 				premium_streak_paid_until: null,
+				premium_streak_lower_bound: streak.lowerBound,
 				premium_until: null,
 				premium_lifetime_sequence: visionarySequence,
 				premium_flags: clearPerksSanitizedFlag(user.premiumFlags),
@@ -163,6 +167,7 @@ export class StripePremiumService {
 		const streak = nextPremiumStreak({
 			currentStartedAt: user.premiumStreakStartedAt,
 			currentPaidUntil: user.premiumStreakPaidUntil,
+			currentLowerBound: user.premiumStreakLowerBound,
 			grantStartsAt: now,
 			paidUntil:
 				newGiftEnd && user.premiumUntil && user.premiumUntil.getTime() > newGiftEnd.getTime()
@@ -174,6 +179,7 @@ export class StripePremiumService {
 			premium_grace_ends_at: null,
 			premium_streak_started_at: streak.startedAt,
 			premium_streak_paid_until: streak.paidUntil,
+			premium_streak_lower_bound: streak.lowerBound,
 		};
 		if ((user.premiumType ?? 0) <= 0) {
 			patch.premium_type = premiumType;
@@ -238,6 +244,7 @@ export class StripePremiumService {
 			const streak = nextPremiumStreak({
 				currentStartedAt: user.premiumStreakStartedAt,
 				currentPaidUntil: user.premiumStreakPaidUntil,
+				currentLowerBound: user.premiumStreakLowerBound,
 				grantStartsAt: now,
 				paidUntil: null,
 			});
@@ -248,6 +255,7 @@ export class StripePremiumService {
 					premium_since: user.premiumSince || now,
 					premium_streak_started_at: streak.startedAt,
 					premium_streak_paid_until: null,
+					premium_streak_lower_bound: streak.lowerBound,
 					premium_until: null,
 					premium_lifetime_sequence: visionarySequenceNumber,
 					premium_will_cancel: false,
@@ -267,6 +275,7 @@ export class StripePremiumService {
 		const streak = nextPremiumStreak({
 			currentStartedAt: user.premiumStreakStartedAt,
 			currentPaidUntil: user.premiumStreakPaidUntil,
+			currentLowerBound: user.premiumStreakLowerBound,
 			grantStartsAt: now,
 			paidUntil:
 				newGiftEnd && user.premiumUntil && user.premiumUntil.getTime() > newGiftEnd.getTime()
@@ -280,6 +289,7 @@ export class StripePremiumService {
 				premium_since: user.premiumSince || now,
 				premium_streak_started_at: streak.startedAt,
 				premium_streak_paid_until: streak.paidUntil,
+				premium_streak_lower_bound: streak.lowerBound,
 				premium_gift_extension_ends_at: newGiftEnd,
 				premium_lifetime_sequence: user.premiumLifetimeSequence,
 				premium_will_cancel: false,

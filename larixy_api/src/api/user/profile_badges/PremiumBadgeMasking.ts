@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {User} from '@app/api/models/User';
+import type {BadgeStreak} from '@app/api/user/profile_badges/BadgeTiers';
 import {getBadgePremiumType} from '@app/api/user/UserHelpers';
 import type {ProfileBadgeKey, ProfileBadgeKind} from '@larixy/constants/src/BadgeConstants';
 import {PremiumFlags, type UserPremiumType, UserPremiumTypes} from '@larixy/constants/src/UserConstants';
@@ -9,6 +10,12 @@ export interface VisiblePremiumBadge {
 	premiumType?: UserPremiumType;
 	premiumSince?: Date;
 	premiumLifetimeSequence?: number;
+	/**
+	 * Honest subscription streak for the tier lines. Absent for
+	 * lifetime (Visionary has its own honor, masked or not), when
+	 * the badge date is hidden, and when no streak is recorded.
+	 */
+	premiumStreak?: BadgeStreak;
 }
 
 export function heldPremiumBadgeKind(
@@ -21,7 +28,8 @@ export function heldPremiumBadgeKind(
 }
 
 export function applyPremiumBadgeMasking(
-	user: Pick<User, 'premiumType' | 'premiumFlags' | 'premiumSince' | 'premiumLifetimeSequence'>,
+	user: Pick<User, 'premiumType' | 'premiumFlags' | 'premiumSince' | 'premiumLifetimeSequence'> &
+		Partial<Pick<User, 'premiumStreakStartedAt' | 'premiumStreakLowerBound'>>,
 	options: {premiumFlags: number; hidden: ReadonlySet<ProfileBadgeKey>; selfHosted: boolean; restricted: boolean},
 ): VisiblePremiumBadge {
 	if (options.restricted) return {};
@@ -39,9 +47,13 @@ export function applyPremiumBadgeMasking(
 			premiumLifetimeSequence = undefined;
 		}
 	}
-	const premiumSince =
-		options.premiumFlags & PremiumFlags.BADGE_TIMESTAMP_HIDDEN ? undefined : (user.premiumSince ?? undefined);
-	return {premiumType, premiumSince, premiumLifetimeSequence};
+	const timestampHidden = (options.premiumFlags & PremiumFlags.BADGE_TIMESTAMP_HIDDEN) !== 0;
+	const premiumSince = timestampHidden ? undefined : (user.premiumSince ?? undefined);
+	const premiumStreak =
+		!timestampHidden && user.premiumType === UserPremiumTypes.SUBSCRIPTION && user.premiumStreakStartedAt != null
+			? {startedAt: user.premiumStreakStartedAt, lowerBound: user.premiumStreakLowerBound ?? true}
+			: undefined;
+	return {premiumType, premiumSince, premiumLifetimeSequence, premiumStreak};
 }
 
 const PROFILE_BADGE_SETTING_FLAGS = [

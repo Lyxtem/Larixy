@@ -61,6 +61,13 @@ export interface UserRow {
 	premium_streak_started_at?: Date | null;
 	/** Last paid-through date of the streak; null with a start means lifetime. */
 	premium_streak_paid_until?: Date | null;
+	/**
+	 * True when premium_streak_started_at is a backfill lower bound
+	 * ("desde al menos"), false when it is the exact streak start.
+	 * Null on rows seeded before the mark existed; those read as a
+	 * lower bound until an exact grant confirms them.
+	 */
+	premium_streak_lower_bound?: boolean | null;
 	stripe_subscription_id: string | null;
 	stripe_customer_id: string | null;
 	has_ever_purchased: boolean | null;
@@ -135,6 +142,7 @@ export const USER_COLUMNS = [
 	'premium_grace_ends_at',
 	'premium_streak_started_at',
 	'premium_streak_paid_until',
+	'premium_streak_lower_bound',
 	'stripe_subscription_id',
 	'stripe_customer_id',
 	'has_ever_purchased',
@@ -207,6 +215,7 @@ export const EMPTY_USER_ROW: UserRow = {
 	premium_grace_ends_at: null,
 	premium_streak_started_at: null,
 	premium_streak_paid_until: null,
+	premium_streak_lower_bound: null,
 	stripe_subscription_id: null,
 	stripe_customer_id: null,
 	has_ever_purchased: null,
