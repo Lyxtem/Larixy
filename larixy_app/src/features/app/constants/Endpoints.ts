@@ -197,6 +197,7 @@ export const Endpoints = {
 	BOOST_SLOT_GUILD: (slotId: string) => `/users/@me/boosts/${encodeURIComponent(slotId)}/guild`,
 	BOOST_SLOT_CANCEL: (slotId: string) => `/users/@me/boosts/${encodeURIComponent(slotId)}/cancel`,
 	PRIMARY_GUILD: '/users/@me/primary-guild',
+	ELIGIBLE_GUILD_TAGS: '/users/@me/guild-tags/eligible',
 	GUILD_BOOSTS: (guildId: string) => `/guilds/${guildId}/boosts`,
 	GUILD_BOOST_TAG: (guildId: string) => `/guilds/${guildId}/boosts/tag`,
 	BILLING_DOCUMENT_PDF: (documentId: string) => `/users/@me/billing/documents/${encodeURIComponent(documentId)}/pdf`,

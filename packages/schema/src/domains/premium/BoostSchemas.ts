@@ -186,3 +186,54 @@ export const PrimaryGuildResponse = z.object({
 });
 
 export type PrimaryGuildResponse = z.infer<typeof PrimaryGuildResponse>;
+
+export const EligibleGuildTagResponse = z.object({
+	guild_id: z.string().describe('Guild whose tag can be worn'),
+	guild_name: z.string().describe('Guild name, for the profile selector label'),
+	tag: PrimaryGuildTagResponse.describe('The live configured tag of this guild'),
+	selected: z.boolean().describe('Whether this is the guild whose tag the user currently chose'),
+});
+
+export type EligibleGuildTagResponse = z.infer<typeof EligibleGuildTagResponse>;
+
+export const EligibleGuildTagsResponse = z.object({
+	primary_guild_id: z
+		.string()
+		.nullable()
+		.describe('Guild whose server tag the current user chose to show, or null when none is chosen'),
+	primary_guild_tag: PrimaryGuildTagResponse.nullable().describe('The chosen server tag resolved right now, or null'),
+	guilds: z
+		.array(EligibleGuildTagResponse)
+		.describe('Guilds the user belongs to whose server tag is unlocked and configured, sorted by guild name'),
+});
+
+export type EligibleGuildTagsResponse = z.infer<typeof EligibleGuildTagsResponse>;
+
+export const GuildTagReviewEntryResponse = z.object({
+	guild_id: z.string().describe('Guild whose configured tag matches the moderation filter'),
+	text: z.string().describe('Configured tag text awaiting manual staff review'),
+	icon: z.string().nullable().describe('Configured tag icon emoji, or null'),
+	boost_count: z.number().describe('Boosts currently counting toward the guild level'),
+	tag_updated_at: z.string().nullable().describe('ISO timestamp of the last tag change, or null'),
+});
+
+export type GuildTagReviewEntryResponse = z.infer<typeof GuildTagReviewEntryResponse>;
+
+export const GuildTagReviewResponse = z.object({
+	guilds: z
+		.array(GuildTagReviewEntryResponse)
+		.describe('Existing tags matching the moderation filter, flagged for manual review and never auto-deleted'),
+});
+
+export type GuildTagReviewResponse = z.infer<typeof GuildTagReviewResponse>;
+
+export const RemoveGuildTagResponse = z.object({
+	guild_id: z.string().describe('Guild whose tag staff removed'),
+	removed_text: z.string().nullable().describe('Tag text that was removed, or null when none was configured'),
+	removed_icon: z.string().nullable().describe('Tag icon that was removed, or null'),
+	tag_edit_locked_until: z
+		.string()
+		.describe('ISO timestamp until which the guild cannot edit its server tag after the staff removal'),
+});
+
+export type RemoveGuildTagResponse = z.infer<typeof RemoveGuildTagResponse>;

@@ -33923,6 +33923,36 @@ msgstr "El servidor tiene al menos {required} días de antigüedad"
 msgid "servers"
 msgstr "servidores"
 
+#. Heading of the server tag selector in profile settings.
+#: src/features/boost/components/GuildTagWearSection.tsx
+msgid "Server tag"
+msgstr "Etiqueta de servidor"
+
+#. Scope explanation under the server tag selector in profile settings.
+#: src/features/boost/components/GuildTagWearSection.tsx
+msgid "Everyone who sees your name also sees this tag, in every community. You can wear one tag at a time. If you leave that server or it drops below 3 boosts, the tag stops showing and comes back on its own when it recovers. If the server changes its tag, you show the new one."
+msgstr "Quien ve tu nombre también ve esta etiqueta, en todas las comunidades. Solo puedes llevar una etiqueta a la vez. Si sales de ese servidor o baja de 3 mejoras, la etiqueta deja de mostrarse y vuelve sola cuando se recupere. Si el servidor cambia su etiqueta, mostrarás la nueva."
+
+#. Option in the server tag selector that stops showing any tag.
+#: src/features/boost/components/GuildTagWearSection.tsx
+msgid "No tag"
+msgstr "Sin etiqueta"
+
+#. Empty state of the server tag selector in profile settings.
+#: src/features/boost/components/GuildTagWearSection.tsx
+msgid "None of your servers has a server tag available yet. A server unlocks its tag at 3 boosts."
+msgstr "Ninguno de tus servidores tiene una etiqueta disponible todavía. Un servidor desbloquea su etiqueta con 3 mejoras."
+
+#. Note in the server tag selector when the chosen tag is not currently showing.
+#: src/features/boost/components/GuildTagWearSection.tsx
+msgid "Your chosen tag is paused right now: that server is below 3 boosts or you are no longer a member."
+msgstr "Tu etiqueta elegida está en pausa ahora mismo: ese servidor está por debajo de 3 mejoras o ya no eres miembro."
+
+#. Toast after choosing a server tag in profile settings.
+#: src/features/boost/components/GuildTagWearSection.tsx
+msgid "Server tag updated."
+msgstr "Etiqueta de servidor actualizada."
+
 #. Chart legend in the developer portal.
 #. Stat label in the developer portal.
 #: src/features/developers/components/modules/AnalyticsModule.tsx

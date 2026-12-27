@@ -8,6 +8,7 @@ import {
 import {useAnimatedImageUrl} from '@app/features/app/hooks/useAnimatedImageUrl';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import Authentication from '@app/features/auth/state/Authentication';
+import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
 import {GifIndicator} from '@app/features/channel/components/embeds/media/GifIndicator';
 import Channels from '@app/features/channel/state/Channels';
 import {ExpressionInfoBottomSheet} from '@app/features/expressions/components/bottomsheets/ExpressionInfoBottomSheet';
@@ -596,6 +597,12 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 													>
 														{displayName}
 													</span>
+													{!user.bot && user.primaryGuildTag && (
+														<ServerTagChip
+															tag={user.primaryGuildTag}
+															data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.server-tag-chip"
+														/>
+													)}
 													{isDisplayNameUsername && shouldShowDiscriminator(user) && (
 														<span
 															className={styles.discriminator}

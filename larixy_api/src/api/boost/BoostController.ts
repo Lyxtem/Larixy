@@ -14,6 +14,7 @@ import {
 	BoostSlotParam,
 	BoostSlotResponse,
 	CreateBoostCheckoutRequest,
+	EligibleGuildTagsResponse,
 	GuildBoostParam,
 	GuildBoostsResponse,
 	GuildTagResponse,
@@ -190,7 +191,7 @@ export function BoostController(app: HonoApp) {
 			operationId: 'configure_guild_server_tag',
 			summary: 'Configure the guild server tag',
 			description:
-				'Sets the server tag (text of 1 to 4 letters or numbers, plus an optional single-emoji icon) members can show next to their name. Requires MANAGE_GUILD and the guild reaching 3 boosts. The configuration is kept if the guild later drops below 3; it just stops painting until the level returns.',
+				'Sets the server tag (text of 1 to 4 letters or numbers, plus an optional single-emoji icon) members can show next to their name. Requires MANAGE_GUILD and the guild reaching 3 boosts. Offensive or impersonating text and icons are rejected, the tag can change once per hour, and after a staff removal editing stays locked for 30 days. The configuration is kept if the guild later drops below 3; it just stops painting until the level returns.',
 			responseSchema: GuildTagResponse,
 			statusCode: 200,
 			security: ['bearerToken', 'sessionToken'],
@@ -208,6 +209,27 @@ export function BoostController(app: HonoApp) {
 			const {text, icon} = ctx.req.valid('json');
 			const tag = await ctx.get('boostService').configureGuildTag({guildId, text, icon: icon ?? null});
 			return ctx.json(tag);
+		},
+	);
+
+	app.get(
+		'/users/@me/guild-tags/eligible',
+		RateLimitMiddleware(RateLimitConfigs.BOOST_READ),
+		LoginRequired,
+		DefaultUserOnly,
+		OpenAPI({
+			operationId: 'list_eligible_guild_tags',
+			summary: 'List server tags you can wear',
+			description:
+				'Returns every guild you belong to whose server tag is unlocked (3 boosts) and configured, with the tag preview and whether it is the one you currently chose, plus your current choice resolved right now. Powers the profile server tag selector; choosing still goes through PUT /users/@me/primary-guild.',
+			responseSchema: EligibleGuildTagsResponse,
+			statusCode: 200,
+			security: ['bearerToken', 'sessionToken'],
+			tags: 'Premium',
+		}),
+		async (ctx) => {
+			const result = await ctx.get('boostService').listEligibleGuildTags(ctx.get('user'));
+			return ctx.json(result);
 		},
 	);
 

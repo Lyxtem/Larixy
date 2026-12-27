@@ -9,8 +9,10 @@ import {
 	graceAvailableAt,
 	inferLegacyVanitySource,
 	isExtraSlotPeriodExpired,
+	normalizeServerTagText,
 	removeVanitySource,
 	resolvePrimaryGuildTag,
+	serverTagMatchesModerationFilter,
 	slotCountingEndsAt,
 	slotCountsTowardGuild,
 	validateServerTag,
@@ -328,6 +330,31 @@ describe('server tag validation', () => {
 	it('blocks impersonation words', () => {
 		expect(validateServerTag({text: 'MOD'})).toEqual({ok: false, reason: 'tag_text_blocked'});
 		expect(validateServerTag({text: 'ADM'})).toEqual({ok: true, text: 'ADM', icon: null});
+	});
+
+	it('blocks offensive Spanish text as a whole, normalized', () => {
+		expect(validateServerTag({text: 'PUTA'})).toEqual({ok: false, reason: 'tag_text_blocked'});
+		expect(validateServerTag({text: 'coño'})).toEqual({ok: false, reason: 'tag_text_blocked'});
+		expect(validateServerTag({text: 'P0RN'})).toEqual({ok: false, reason: 'tag_text_blocked'});
+		expect(validateServerTag({text: 'MMG'})).toEqual({ok: false, reason: 'tag_text_blocked'});
+		// Whole text only: innocent tags containing a blocked fragment pass.
+		expect(validateServerTag({text: 'PUT'})).toEqual({ok: true, text: 'PUT', icon: null});
+		expect(validateServerTag({text: 'K'})).toEqual({ok: true, text: 'K', icon: null});
+		expect(normalizeServerTagText('C0Ñ0')).toBe('cono');
+	});
+
+	it('blocks offensive icons, including skin-tone variants', () => {
+		expect(validateServerTag({text: 'ANI', icon: '🖕'})).toEqual({ok: false, reason: 'tag_icon_blocked'});
+		expect(validateServerTag({text: 'ANI', icon: '🖕🏽'})).toEqual({ok: false, reason: 'tag_icon_blocked'});
+		expect(validateServerTag({text: 'ANI', icon: '🍆'})).toEqual({ok: false, reason: 'tag_icon_blocked'});
+		expect(validateServerTag({text: 'ANI', icon: '🔥'}).ok).toBe(true);
+	});
+
+	it('flags existing tags for manual review without matching innocent ones', () => {
+		expect(serverTagMatchesModerationFilter({text: 'PUTA', icon: null})).toBe(true);
+		expect(serverTagMatchesModerationFilter({text: 'ANI', icon: '🍑'})).toBe(true);
+		expect(serverTagMatchesModerationFilter({text: 'ANI', icon: '🔥'})).toBe(false);
+		expect(serverTagMatchesModerationFilter({text: null, icon: null})).toBe(false);
 	});
 
 	it('rejects non-emoji and multi-emoji icons', () => {
