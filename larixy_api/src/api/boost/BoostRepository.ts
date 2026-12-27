@@ -112,6 +112,9 @@ export class BoostRepository {
 				booster_role_id: row.booster_role_id ?? null,
 				grace_last_used_at: row.grace_last_used_at ?? null,
 				vanity_reserved_until: row.vanity_reserved_until ?? null,
+				tag_removed_text: row.tag_removed_text ?? null,
+				tag_removed_icon: row.tag_removed_icon ?? null,
+				tag_edit_locked_until: row.tag_edit_locked_until ?? null,
 			}),
 		);
 		await batch.execute();

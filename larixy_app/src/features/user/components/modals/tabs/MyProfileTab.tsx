@@ -7,6 +7,7 @@ import {SettingsTabContainer} from '@app/features/app/components/dialogs/shared/
 import {useFormSubmit} from '@app/features/app/hooks/useFormSubmit';
 import {LimitResolver} from '@app/features/app/utils/LimitResolverAdapter';
 import {isLimitToggleEnabled} from '@app/features/app/utils/LimitUtils';
+import {GuildTagWearSection} from '@app/features/boost/components/GuildTagWearSection';
 import type {FlatEmoji} from '@app/features/emoji/types/EmojiTypes';
 import {ExpressionPickerSheet} from '@app/features/expressions/components/modals/ExpressionPickerSheet';
 import Guilds from '@app/features/guild/state/Guilds';
@@ -1049,6 +1050,12 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 							</div>
 						)}
 					</SettingsSection>
+					{!isPerGuildProfile && (
+						<GuildTagWearSection
+							disabled={isProfileCustomizationLocked}
+							data-flx="user.my-profile-tab.my-profile-tab-component.guild-tag-wear-section"
+						/>
+					)}
 					{!isPerGuildProfile && (
 						<ProfileBadgeSettings
 							preview={badgePreview}

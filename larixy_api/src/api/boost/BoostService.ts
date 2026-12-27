@@ -9,8 +9,10 @@ import {
 	graceAvailableAt,
 	guildTagIsLive,
 	isExtraSlotPeriodExpired,
+	normalizeServerTagText,
 	resolvePrimaryGuildTag,
 	type ServerTag,
+	serverTagMatchesModerationFilter,
 	slotCountingEndsAt,
 	slotCountsTowardGuild,
 	slotMoveAvailableAt,
@@ -43,6 +45,8 @@ import {
 	BoostEventTypes,
 	BoostSlotSources,
 	BoostSlotStatuses,
+	SERVER_TAG_CHANGE_COOLDOWN_HOURS,
+	SERVER_TAG_REMOVAL_LOCK_DAYS,
 	VanitySources,
 } from '@larixy/constants/src/BoostConstants';
 import {GuildFeatures} from '@larixy/constants/src/GuildConstants';
@@ -805,6 +809,7 @@ export class BoostService {
 			let message = 'The tag text must be 1 to 4 letters or numbers';
 			if (validation.reason === 'tag_text_blocked') message = 'That tag text is not allowed';
 			if (validation.reason === 'tag_icon_invalid') message = 'The tag icon must be a single emoji';
+			if (validation.reason === 'tag_icon_blocked') message = 'That tag icon is not allowed';
 			throw new BadRequestError({
 				code: APIErrorCodes.BAD_REQUEST,
 				message,
@@ -823,6 +828,32 @@ export class BoostService {
 			});
 		}
 		const base = state ?? defaultGuildBoostState(params.guildId, now);
+		// Staff-removal lock: no tag edit at all until it expires, so
+		// changing one letter does not bring an offensive tag back.
+		const lockedUntil = base.tag_edit_locked_until ?? null;
+		if (lockedUntil != null && lockedUntil.getTime() > now.getTime()) {
+			throw new ConflictError({
+				code: APIErrorCodes.CONFLICT,
+				message: 'This server tag was removed by staff and cannot be edited yet',
+				data: {reason: 'tag_edit_locked', retry_at: lockedUntil.toISOString()},
+			});
+		}
+		const isSameTag = base.tag_text === validation.text && (base.tag_icon ?? null) === validation.icon;
+		if (isSameTag) {
+			return {guild_id: params.guildId.toString(), text: validation.text, icon: validation.icon, unlocked: true};
+		}
+		// One tag change per hour per guild (Micup rule), from the last
+		// recorded change. The first configuration never waits.
+		if (base.tag_updated_at != null && base.tag_text != null) {
+			const retryAt = new Date(base.tag_updated_at.getTime() + SERVER_TAG_CHANGE_COOLDOWN_HOURS * 60 * 60 * 1000);
+			if (retryAt.getTime() > now.getTime()) {
+				throw new ConflictError({
+					code: APIErrorCodes.CONFLICT,
+					message: 'The server tag can only change once per hour',
+					data: {reason: 'tag_change_cooldown', retry_at: retryAt.toISOString()},
+				});
+			}
+		}
 		await this.deps.boostRepository.upsertGuildState({
 			...base,
 			tag_text: validation.text,
@@ -842,6 +873,113 @@ export class BoostService {
 			text: validation.text,
 			icon: validation.icon,
 			unlocked: true,
+		};
+	}
+
+	/**
+	 * Staff removal of an offensive tag (fase 4): clears text and icon
+	 * without touching boosts or the level, records the removed
+	 * normalized tag, locks tag editing for 30 days and notifies the
+	 * owner. Members who chose this guild keep their stored choice; it
+	 * simply stops painting, like dropping below the level.
+	 */
+	async removeGuildTagByStaff(params: {
+		guildId: GuildID;
+		now?: Date;
+	}): Promise<{
+		guild_id: string;
+		removed_text: string | null;
+		removed_icon: string | null;
+		tag_edit_locked_until: string;
+	}> {
+		const now = params.now ?? new Date();
+		const guild = await this.deps.guildRepository.findUnique(params.guildId);
+		if (!guild) throw new UnknownGuildError();
+		const state = (await this.recalculateGuild(params.guildId, {now})) ?? defaultGuildBoostState(params.guildId, now);
+		const lockedUntil = new Date(now.getTime() + SERVER_TAG_REMOVAL_LOCK_DAYS * BOOST_DAY_MS);
+		await this.deps.boostRepository.upsertGuildState({
+			...state,
+			tag_text: null,
+			tag_icon: null,
+			tag_updated_at: now,
+			tag_removed_text: state.tag_text != null ? normalizeServerTagText(state.tag_text) : null,
+			tag_removed_icon: state.tag_icon ?? null,
+			tag_edit_locked_until: lockedUntil,
+			updated_at: now,
+		});
+		await this.deps.gatewayService.dispatchGuild({
+			guildId: params.guildId,
+			event: 'GUILD_UPDATE',
+			data: mapGuildToGuildResponse(guild),
+		});
+		await this.notifyOwner(
+			guild,
+			`El equipo de Larixy retiró la etiqueta del servidor «${guild.name}» por incumplir las normas. ` +
+				`Las mejoras del servidor no se tocaron. Podrás configurar una etiqueta nueva a partir del ${lockedUntil.toISOString().slice(0, 10)}.`,
+		);
+		return {
+			guild_id: params.guildId.toString(),
+			removed_text: state.tag_text ?? null,
+			removed_icon: state.tag_icon ?? null,
+			tag_edit_locked_until: lockedUntil.toISOString(),
+		};
+	}
+
+	/**
+	 * Manual-review queue: existing configured tags that match the
+	 * moderation filter. They are flagged for staff here, never
+	 * deleted automatically, because 4-grapheme texts false-positive.
+	 */
+	async listGuildTagsForReview(): Promise<
+		Array<{guild_id: string; text: string; icon: string | null; boost_count: number; tag_updated_at: string | null}>
+	> {
+		const states = await this.deps.boostRepository.listAllGuildStates();
+		return states
+			.filter(
+				(state) =>
+					state.tag_text != null && serverTagMatchesModerationFilter({text: state.tag_text, icon: state.tag_icon}),
+			)
+			.map((state) => ({
+				guild_id: state.guild_id.toString(),
+				text: state.tag_text as string,
+				icon: state.tag_icon ?? null,
+				boost_count: state.boost_count,
+				tag_updated_at: state.tag_updated_at?.toISOString() ?? null,
+			}));
+	}
+
+	/**
+	 * Guilds whose tag the user may wear right now: member (or owner)
+	 * of a guild with a live, configured tag. Powers the Mi perfil
+	 * selector (fase 4, surface adapted from Micup's guild tag wear
+	 * section); choosing still goes through setPrimaryGuild.
+	 */
+	async listEligibleGuildTags(user: User): Promise<{
+		primary_guild_id: string | null;
+		primary_guild_tag: ServerTag | null;
+		guilds: Array<{guild_id: string; guild_name: string; tag: ServerTag; selected: boolean}>;
+	}> {
+		const guilds = await this.deps.guildRepository.listUserGuilds(user.id);
+		const eligible: Array<{guild_id: string; guild_name: string; tag: ServerTag; selected: boolean}> = [];
+		for (const guild of guilds) {
+			const state = await this.deps.boostRepository.findGuildState(guild.id);
+			if (state?.tag_text == null) continue;
+			// Recalculate so a stale cached count cannot offer a tag
+			// whose level already dropped (or hide one that recovered).
+			const live = await this.recalculateGuild(guild.id, {});
+			if (!guildTagIsLive(live) || live?.tag_text == null) continue;
+			eligible.push({
+				guild_id: guild.id.toString(),
+				guild_name: guild.name,
+				tag: {guild_id: guild.id.toString(), text: live.tag_text, icon: live.tag_icon ?? null},
+				selected: user.primaryGuildId === guild.id,
+			});
+		}
+		eligible.sort((a, b) => a.guild_name.localeCompare(b.guild_name));
+		return {
+			primary_guild_id: user.primaryGuildId?.toString() ?? null,
+			primary_guild_tag: await this.resolveUserPrimaryTag(user),
+			guilds: eligible,
 		};
 	}
 

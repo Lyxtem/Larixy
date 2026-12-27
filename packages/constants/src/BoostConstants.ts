@@ -53,6 +53,10 @@ export const BOOSTER_ROLE_COLOR = 0x8b00ff;
 export const SERVER_TAG_TEXT_MAX_LENGTH = 4;
 /** Server tag icon is one emoji; this caps its encoded length in UTF-16 code units. */
 export const SERVER_TAG_ICON_MAX_CODE_UNITS = 16;
+/** Minimum hours between server tag changes for one guild (Micup rule). */
+export const SERVER_TAG_CHANGE_COOLDOWN_HOURS = 1;
+/** Days tag editing stays locked after staff removes an offensive tag. */
+export const SERVER_TAG_REMOVAL_LOCK_DAYS = 30;
 
 export const BoostSlotSources = {
 	PREMIUM_INCLUDED: 'premium_included',

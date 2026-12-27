@@ -288,12 +288,11 @@ export interface ServerTag {
 
 export type ServerTagValidation =
 	| {ok: true; text: string; icon: string | null}
-	| {ok: false; reason: 'tag_text_invalid' | 'tag_text_blocked' | 'tag_icon_invalid'};
+	| {ok: false; reason: 'tag_text_invalid' | 'tag_text_blocked' | 'tag_icon_invalid' | 'tag_icon_blocked'};
 
 /**
  * Words a server tag may not impersonate. Deliberately short: this is
- * the impersonation guard, not a profanity filter; an offensive tag
- * can still be cleared by an admin without touching boosts.
+ * the impersonation guard, separate from the offensive filter below.
  */
 const BLOCKED_TAG_WORDS = [
 	'mod',
@@ -308,6 +307,94 @@ const BLOCKED_TAG_WORDS = [
 	'system',
 ];
 
+/**
+ * Offensive tag texts, curated by hand for Spanish first. Tag text is
+ * 1-4 graphemes, so only whole-text matches count: blocking substrings
+ * would false-positive on innocent short tags. Entries are stored
+ * already normalized (see normalizeServerTagText) and only words that
+ * fit in 4 graphemes can ever match. Existing tags that match are not
+ * deleted automatically; they go to manual staff review (fase 4).
+ */
+const OFFENSIVE_TAG_WORDS = new Set([
+	// Spanish vulgarities and slurs that fit in 4 graphemes.
+	'puta',
+	'puto',
+	'culo',
+	'cono', // con tilde: the vulgar word, accents stripped
+	'pija',
+	'teta',
+	'mmg', // Dominican abbreviation of a common insult
+	'hdp',
+	'ptm',
+	'ctm',
+	'nazi',
+	'kkk',
+	// English equivalents members actually try.
+	'fuck',
+	'shit',
+	'cunt',
+	'dick',
+	'porn',
+	'rape',
+]);
+
+/**
+ * Offensive tag icons, reviewed by hand: middle finger, eggplant and
+ * peach used as genitalia, the adults-only sign and the swearing face.
+ * Compared after stripping variation selectors and skin tones, so a
+ * toned variant cannot slip past.
+ */
+const BLOCKED_TAG_ICONS = new Set(['\u{1F595}', '\u{1F346}', '\u{1F351}', '\u{1F51E}', '\u{1F92C}']);
+
+const LEET_DIGITS: Record<string, string> = {
+	'0': 'o',
+	'1': 'i',
+	'3': 'e',
+	'4': 'a',
+	'5': 's',
+	'7': 't',
+	'8': 'b',
+};
+
+/**
+ * Normalizes tag text for moderation comparison: lowercase, accents
+ * stripped (NFD) and basic leet digits folded to letters, so
+ * "p0rn"-style variants still match the whole-text list. Display
+ * text is never normalized this way.
+ */
+export function normalizeServerTagText(text: string): string {
+	const stripped = text
+		.trim()
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '');
+	return Array.from(stripped, (char) => LEET_DIGITS[char] ?? char).join('');
+}
+
+function normalizeServerTagIcon(icon: string): string {
+	return icon.replace(/[\uFE0F\u{1F3FB}-\u{1F3FF}]/gu, '');
+}
+
+/**
+ * Whether a configured tag matches the moderation filter. Used for
+ * new tags (rejected) and for the manual-review queue of existing
+ * tags (flagged for staff, never auto-deleted).
+ */
+export function serverTagMatchesModerationFilter(params: {text: string | null; icon?: string | null}): boolean {
+	if (params.text != null) {
+		const normalized = normalizeServerTagText(params.text);
+		// Also try repeated letters collapsed ("puuta"), without
+		// letting that turn a single innocent letter into a match.
+		const collapsed = normalized.replace(/(.)\1+/g, '$1');
+		if (BLOCKED_TAG_WORDS.some((word) => normalizeServerTagText(word) === normalized)) return true;
+		if (OFFENSIVE_TAG_WORDS.has(normalized) || OFFENSIVE_TAG_WORDS.has(collapsed)) return true;
+	}
+	if (params.icon != null && params.icon.length > 0) {
+		if (BLOCKED_TAG_ICONS.has(normalizeServerTagIcon(params.icon.trim()))) return true;
+	}
+	return false;
+}
+
 function graphemes(value: string): Array<string> {
 	const segmenter = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
 	return Array.from(segmenter.segment(value), (part) => part.segment);
@@ -317,14 +404,15 @@ function graphemes(value: string): Array<string> {
  * Normalizes and validates a server tag configuration. Text is 1-4
  * graphemes of letters/numbers (stored uppercase, like a clan tag);
  * icon is a single emoji grapheme or null for a text-only tag.
+ * Impersonation and offensive text/icon are rejected here; staff can
+ * still remove a tag that slipped through, without touching boosts.
  */
 export function validateServerTag(params: {text: string; icon?: string | null}): ServerTagValidation {
 	const text = params.text.trim().toUpperCase();
 	if (text.length === 0 || graphemes(text).length > SERVER_TAG_TEXT_MAX_LENGTH || !/^[\p{L}\p{N}]+$/u.test(text)) {
 		return {ok: false, reason: 'tag_text_invalid'};
 	}
-	const lowered = text.toLowerCase();
-	if (BLOCKED_TAG_WORDS.some((word) => lowered === word)) {
+	if (serverTagMatchesModerationFilter({text})) {
 		return {ok: false, reason: 'tag_text_blocked'};
 	}
 	const rawIcon = params.icon?.trim() ?? '';
@@ -337,6 +425,9 @@ export function validateServerTag(params: {text: string; icon?: string | null}):
 		!/(\p{Extended_Pictographic}|\p{Regional_Indicator}|[#*0-9]\uFE0F?\u20E3)/u.test(rawIcon)
 	) {
 		return {ok: false, reason: 'tag_icon_invalid'};
+	}
+	if (serverTagMatchesModerationFilter({text: null, icon: rawIcon})) {
+		return {ok: false, reason: 'tag_icon_blocked'};
 	}
 	return {ok: true, text, icon: rawIcon};
 }

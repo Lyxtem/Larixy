@@ -50,6 +50,7 @@ export const AdminAuditReadActions = {
 	LIST_GUILD_AUDIT_LOGS: 'list_guild_audit_logs',
 	LIST_GUILD_EMOJIS: 'list_guild_emojis',
 	LIST_GUILD_MEMBERS: 'list_guild_members',
+	LIST_GUILD_TAGS_FOR_REVIEW: 'list_guild_tags_for_review',
 	LIST_GUILD_MEMORY_STATS: 'list_guild_memory_stats',
 	LIST_GUILD_STICKERS: 'list_guild_stickers',
 	LIST_GUILD_THREADS: 'list_guild_threads',

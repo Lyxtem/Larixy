@@ -89,6 +89,7 @@ function makeService() {
 		} as never,
 		guildRepository: {
 			findUnique: async () => guild,
+			listUserGuilds: async () => [guild],
 			getMember: async () => member,
 			getRole: async () => null,
 			upsertRole: async (role: unknown) => role,
@@ -186,6 +187,9 @@ function guildStateRow(overrides: Partial<GuildBoostStateRow> = {}): GuildBoostS
 		tag_text: null,
 		tag_icon: null,
 		tag_updated_at: null,
+		tag_removed_text: null,
+		tag_removed_icon: null,
+		tag_edit_locked_until: null,
 		booster_role_id: null,
 		grace_last_used_at: null,
 		vanity_reserved_until: null,
@@ -300,5 +304,79 @@ describe('fase 0 grace budget and vanity reserve', () => {
 		const state = await service.recalculateGuild(GUILD_ID, {now: NOW});
 		expect(state?.vanity_grace_until).toEqual(daysFromNow(10));
 		expect(state?.grace_last_used_at).toEqual(daysFromNow(-4));
+	});
+});
+
+describe('fase 4 server tag moderation and profile selector', () => {
+	function applyBoosts(slots: Map<string, BoostSlotRow>, count: number) {
+		for (let i = 0; i < count; i++) {
+			slots.set(`boost-${i}`, {...freeSlot(`boost-${i}`), guild_id: GUILD_ID, applied_at: NOW});
+		}
+	}
+
+	it('allows one tag change per hour per guild, first change free', async () => {
+		const {service, slots, guildState} = makeService();
+		applyBoosts(slots, 3);
+		await service.configureGuildTag({guildId: GUILD_ID, text: 'ANI', icon: '🔥', now: NOW});
+		expect(guildState()?.tag_text).toBe('ANI');
+		// Same tag again is a no-op, not a change.
+		await service.configureGuildTag({guildId: GUILD_ID, text: 'ANI', icon: '🔥', now: NOW});
+		await expect(
+			service.configureGuildTag({guildId: GUILD_ID, text: 'KAGE', now: new Date(NOW.getTime() + 30 * 60 * 1000)}),
+		).rejects.toMatchObject({data: {reason: 'tag_change_cooldown'}});
+		const later = await service.configureGuildTag({
+			guildId: GUILD_ID,
+			text: 'KAGE',
+			now: new Date(NOW.getTime() + 61 * 60 * 1000),
+		});
+		expect(later.text).toBe('KAGE');
+	});
+
+	it('staff removal clears the tag, keeps boosts and locks editing 30 days', async () => {
+		const {service, slots, guildState, setGuildState} = makeService();
+		applyBoosts(slots, 3);
+		setGuildState(guildStateRow({boost_count: 3, tag_text: 'ANI', tag_icon: '🔥', tag_updated_at: NOW}));
+		const removed = await service.removeGuildTagByStaff({guildId: GUILD_ID, now: NOW});
+		expect(removed.removed_text).toBe('ANI');
+		expect(guildState()?.tag_text).toBeNull();
+		expect(guildState()?.tag_icon).toBeNull();
+		expect(guildState()?.boost_count).toBe(3);
+		expect(guildState()?.tag_removed_text).toBe('ani');
+		expect(guildState()?.tag_edit_locked_until).toEqual(daysFromNow(30));
+		// Any edit is locked, even a different innocent tag.
+		await expect(
+			service.configureGuildTag({guildId: GUILD_ID, text: 'KAGE', now: daysFromNow(1)}),
+		).rejects.toMatchObject({data: {reason: 'tag_edit_locked'}});
+		// After the lock, configuring works again.
+		const restored = await service.configureGuildTag({guildId: GUILD_ID, text: 'KAGE', now: daysFromNow(31)});
+		expect(restored.text).toBe('KAGE');
+	});
+
+	it('existing offensive tags go to the review queue, untouched', async () => {
+		const {service, guildState, setGuildState} = makeService();
+		setGuildState(guildStateRow({boost_count: 3, tag_text: 'PUTA', tag_updated_at: NOW}));
+		const queue = await service.listGuildTagsForReview();
+		expect(queue).toEqual([
+			{guild_id: GUILD_ID.toString(), text: 'PUTA', icon: null, boost_count: 3, tag_updated_at: NOW.toISOString()},
+		]);
+		expect(guildState()?.tag_text).toBe('PUTA');
+	});
+
+	it('lists eligible guild tags with the current choice marked', async () => {
+		const {service, slots, setGuildState} = makeService();
+		applyBoosts(slots, 3);
+		setGuildState(guildStateRow({boost_count: 3, tag_text: 'ANI', tag_icon: '🔥', tag_updated_at: NOW}));
+		const wearer = {id: USER_ID, primaryGuildId: GUILD_ID} as never;
+		const result = await service.listEligibleGuildTags(wearer);
+		expect(result.primary_guild_id).toBe(GUILD_ID.toString());
+		expect(result.primary_guild_tag).toEqual({guild_id: GUILD_ID.toString(), text: 'ANI', icon: '🔥'});
+		expect(result.guilds).toEqual([
+			{
+				guild_id: GUILD_ID.toString(),
+				guild_name: 'MangaVault',
+				tag: {guild_id: GUILD_ID.toString(), text: 'ANI', icon: '🔥'},
+				selected: true,
+			},
+		]);
 	});
 });

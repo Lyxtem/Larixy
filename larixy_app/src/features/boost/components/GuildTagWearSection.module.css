@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.options {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.option {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: 100%;
+	padding: 0.5rem 0.75rem;
+	border: 0.0625rem solid var(--background-modifier-accent);
+	border-radius: 0.5rem;
+	background: transparent;
+	color: var(--text-primary);
+	font-size: 0.9375rem;
+	text-align: start;
+	cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+	background: rgba(139, 92, 246, 0.12);
+}
+
+.option:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+.optionCurrent {
+	border-color: #8b5cf6;
+}
+
+.guildName {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.note {
+	margin: 0.5rem 0 0;
+	color: var(--text-primary-muted);
+	font-size: 0.875rem;
+	line-height: 1.375rem;
+}

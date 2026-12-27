@@ -7,6 +7,7 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import {reserveExternalNavigation} from '@app/features/ui/utils/NativeUtils';
 import type {
 	BoostSlotResponse,
+	EligibleGuildTagsResponse,
 	GuildBoostsResponse,
 	GuildTagResponse,
 	PrimaryGuildResponse,
@@ -79,6 +80,12 @@ export async function configureGuildTag(guildId: string, text: string, icon: str
 		body: {text, icon},
 	});
 	await fetchGuildBoosts(guildId).catch(() => {});
+	return response.body;
+}
+
+/** Guilds whose server tag the user may wear, for the profile selector. */
+export async function fetchEligibleGuildTags(): Promise<EligibleGuildTagsResponse> {
+	const response = await http.get<EligibleGuildTagsResponse>(Endpoints.ELIGIBLE_GUILD_TAGS);
 	return response.body;
 }
 

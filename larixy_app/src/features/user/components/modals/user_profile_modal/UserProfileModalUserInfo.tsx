@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {CustomStatusDisplay} from '@app/features/app/components/shared/custom_status_display/CustomStatusDisplay';
+import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
 import {UserTag} from '@app/features/channel/components/ChannelUserTag';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {openProfileBadgeSettings} from '@app/features/user/commands/UserSettingsModalCommands';
@@ -57,6 +58,9 @@ export const UserInfo: React.FC<UserInfoProps> = observer(({user, profile, guild
 						<span className={userProfileModalStyles.userName} data-flx="user.user-profile-modal.user-info.span">
 							{displayName}
 						</span>
+						{!user.bot && user.primaryGuildTag && (
+							<ServerTagChip tag={user.primaryGuildTag} data-flx="user.user-profile-modal.user-info.server-tag-chip" />
+						)}
 						{user.bot && (
 							<UserTag
 								className={userProfileModalStyles.userTag}

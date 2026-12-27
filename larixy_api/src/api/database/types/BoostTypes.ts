@@ -77,6 +77,11 @@ export interface GuildBoostStateRow {
 	tag_text: string | null;
 	tag_icon: string | null;
 	tag_updated_at: Date | null;
+	/** Normalized text/icon staff last removed, kept for the lock window. */
+	tag_removed_text: string | null;
+	tag_removed_icon: string | null;
+	/** While in the future, the tag cannot be edited at all (staff removal). */
+	tag_edit_locked_until: Date | null;
 	/** Automatic booster role, created on first boost; null until then. */
 	booster_role_id: RoleID | null;
 	/**
@@ -106,6 +111,9 @@ export const GUILD_BOOST_STATE_COLUMNS = [
 	'tag_text',
 	'tag_icon',
 	'tag_updated_at',
+	'tag_removed_text',
+	'tag_removed_icon',
+	'tag_edit_locked_until',
 	'booster_role_id',
 	'grace_last_used_at',
 	'vanity_reserved_until',

@@ -35,6 +35,7 @@ import {
 	SuccessResponse,
 } from '@larixy/schema/src/domains/common/CommonParamSchemas';
 import {GuildAuditLogListQuery} from '@larixy/schema/src/domains/guild/GuildAuditLogSchemas';
+import {GuildTagReviewResponse, RemoveGuildTagResponse} from '@larixy/schema/src/domains/premium/BoostSchemas';
 
 const GUILD_UPDATE_ACLS = [
 	AdminACLs.GUILD_UPDATE_NAME,
@@ -268,6 +269,53 @@ export function GuildAdminController(app: HonoApp) {
 					nsfw_level: guild.nsfw_level,
 				},
 			});
+		},
+	);
+	app.get(
+		'/admin/guild-tags/review',
+		RateLimitMiddleware(AdminRateLimitConfigs.ADMIN_LOOKUP),
+		requireAdminACL(AdminACLs.GUILD_LOOKUP),
+		OpenAPI({
+			operationId: 'list_admin_guild_tags_for_review',
+			summary: 'List server tags awaiting moderation review',
+			description:
+				'Returns existing configured server tags that match the offensive or impersonation filter. They are flagged for manual staff review and are never deleted automatically. Requires GUILD_LOOKUP permission.',
+			responseSchema: GuildTagReviewResponse,
+			statusCode: 200,
+			security: 'adminApiKey',
+			tags: 'Admin',
+		}),
+		async (ctx) => {
+			const guilds = await ctx.get('boostService').listGuildTagsForReview();
+			await recordAdminRead(ctx, {
+				targetType: 'guild',
+				targetId: 0n,
+				action: AdminAuditReadActions.LIST_GUILD_TAGS_FOR_REVIEW,
+				metadata: {result_count: guilds.length},
+			});
+			return ctx.json({guilds});
+		},
+	);
+	app.delete(
+		'/admin/guilds/:guild_id/server-tag',
+		RateLimitMiddleware(AdminRateLimitConfigs.ADMIN_GUILD_MODIFY),
+		requireAdminACL(AdminACLs.GUILD_UPDATE_SETTINGS),
+		Validator('param', GuildIdParam),
+		OpenAPI({
+			operationId: 'remove_admin_guild_server_tag',
+			summary: 'Remove a guild server tag (staff)',
+			description:
+				'Clears the guild server tag text and icon without touching its boosts or level, records the removed tag, locks tag editing for 30 days and notifies the guild owner. Requires GUILD_UPDATE_SETTINGS permission. Creates audit log entry.',
+			responseSchema: RemoveGuildTagResponse,
+			statusCode: 200,
+			security: 'adminApiKey',
+			tags: 'Admin',
+		}),
+		async (ctx) => {
+			const {guild_id} = ctx.req.valid('param');
+			const result = await ctx.get('boostService').removeGuildTagByStaff({guildId: createGuildID(guild_id)});
+			await recordAdminWrite(ctx, {targetType: 'guild', targetId: guild_id, action: 'remove_guild_server_tag'});
+			return ctx.json(result);
 		},
 	);
 	app.delete(

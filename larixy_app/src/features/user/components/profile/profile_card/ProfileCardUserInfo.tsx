@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {ServerTagChip} from '@app/features/boost/components/ServerTagChip';
 import {UserTag} from '@app/features/channel/components/ChannelUserTag';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {useTextOverflow} from '@app/features/ui/hooks/useTextOverflow';
@@ -88,6 +89,12 @@ export const ProfileCardUserInfo: React.FC<ProfileCardUserInfoProps> = observer(
 						className={styles.badgeContainer}
 						data-flx="user.profile.profile-card.profile-card-user-info.badge-container"
 					>
+						{!user.bot && !isWebhook && user.primaryGuildTag && (
+							<ServerTagChip
+								tag={user.primaryGuildTag}
+								data-flx="user.profile.profile-card.profile-card-user-info.server-tag-chip"
+							/>
+						)}
 						{(user.bot || isWebhook) && (
 							<UserTag
 								className={styles.userTagWrapper}
