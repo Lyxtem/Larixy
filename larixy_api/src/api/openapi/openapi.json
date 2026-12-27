@@ -9261,7 +9261,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Sets the server tag (text of 1 to 4 letters or numbers, plus an optional single-emoji icon) members can show next to their name. Requires MANAGE_GUILD and the guild reaching 3 boosts. The configuration is kept if the guild later drops below 3; it just stops painting until the level returns.",
+				"description": "Sets the server tag (text of 1 to 4 letters or numbers, plus an optional single-emoji icon) members can show next to their name. Requires MANAGE_GUILD and the guild reaching 3 boosts. Offensive or impersonating text and icons are rejected, the tag can change once per hour, and after a staff removal editing stays locked for 30 days. The configuration is kept if the guild later drops below 3; it just stops painting until the level returns.",
 				"security": [{"sessionToken": []}],
 				"parameters": [
 					{
@@ -23728,6 +23728,59 @@
 				"security": [{"sessionToken": []}]
 			}
 		},
+		"/users/@me/guild-tags/eligible": {
+			"get": {
+				"operationId": "list_eligible_guild_tags",
+				"summary": "List server tags you can wear",
+				"tags": ["Premium"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/EligibleGuildTagsResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns every guild you belong to whose server tag is unlocked (3 boosts) and configured, with the tag preview and whether it is the one you currently chose, plus your current choice resolved right now. Powers the profile server tag selector; choosing still goes through PUT /users/@me/primary-guild.",
+				"security": [{"sessionToken": []}]
+			}
+		},
 		"/users/@me/guild-visits": {
 			"get": {
 				"operationId": "list_my_guild_visits",
@@ -36021,6 +36074,26 @@
 				"type": "array",
 				"items": {"$ref": "#/components/schemas/GuildVisitResponse"},
 				"description": "Guilds the current user is visiting"
+			},
+			"EligibleGuildTagsResponse": {
+				"type": "object",
+				"properties": {
+					"primary_guild_id": {
+						"description": "Guild whose server tag the current user chose to show, or null when none is chosen",
+						"type": ["string", "null"]
+					},
+					"primary_guild_tag": {
+						"anyOf": [{"$ref": "#/components/schemas/PrimaryGuildTagResponse"}, {"type": "null"}],
+						"description": "The chosen server tag resolved right now, or null"
+					},
+					"guilds": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/EligibleGuildTagResponse"},
+						"description": "Guilds the user belongs to whose server tag is unlocked and configured, sorted by guild name"
+					}
+				},
+				"required": ["primary_guild_id", "primary_guild_tag", "guilds"],
+				"additionalProperties": false
 			},
 			"GiftCodeMetadataListResponse": {
 				"type": "array",
@@ -53177,6 +53250,20 @@
 					}
 				},
 				"required": ["code", "duration_type", "duration_quantity", "created_by", "created_at"],
+				"additionalProperties": false
+			},
+			"EligibleGuildTagResponse": {
+				"type": "object",
+				"properties": {
+					"guild_id": {"type": "string", "description": "Guild whose tag can be worn"},
+					"guild_name": {"type": "string", "description": "Guild name, for the profile selector label"},
+					"tag": {
+						"description": "The live configured tag of this guild",
+						"$ref": "#/components/schemas/PrimaryGuildTagResponse"
+					},
+					"selected": {"type": "boolean", "description": "Whether this is the guild whose tag the user currently chose"}
+				},
+				"required": ["guild_id", "guild_name", "tag", "selected"],
 				"additionalProperties": false
 			},
 			"GuildOperations": {
