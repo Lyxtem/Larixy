@@ -5,7 +5,7 @@ import {LocalDate} from '@app/api/database/LocalDate';
 import type {UserRow} from '@app/api/database/types/UserTypes';
 import {checkIsPremium, getEffectivePremiumUntil} from '@app/api/user/UserHelpers';
 import {type AttestedAgeFloor, isAttestedAgeFloor} from '@larixy/constants/src/AgeRangeConstants';
-import {isProfileBadgeKey, type ProfileBadgeKey} from '@larixy/constants/src/BadgeConstants';
+import {isProfileBadgeKey, normalizeBadgeOrder, type ProfileBadgeKey} from '@larixy/constants/src/BadgeConstants';
 import {
 	extractPremiumFlagsFromLegacyUserFlags,
 	legacyHiddenProfileBadges,
@@ -78,6 +78,7 @@ export class User {
 	private readonly _traits: Set<string>;
 	readonly badgeIds: ReadonlySet<bigint>;
 	readonly hiddenProfileBadges: ReadonlySet<ProfileBadgeKey>;
+	readonly badgeOrder: ReadonlyArray<ProfileBadgeKey>;
 	readonly lastRefundAt: Date | null;
 	readonly giftInventoryServerSeq: number | null;
 	readonly giftInventoryClientSeq: number | null;
@@ -155,6 +156,7 @@ export class User {
 			...[...(row.hidden_profile_badges ?? [])].filter(isProfileBadgeKey),
 			...legacyHiddenProfileBadges(rawFlags, this.premiumFlags),
 		]);
+		this.badgeOrder = normalizeBadgeOrder(row.badge_order ?? []);
 		this.lastRefundAt = row.first_refund_at ?? null;
 		this.giftInventoryServerSeq = row.gift_inventory_server_seq ?? null;
 		this.giftInventoryClientSeq = row.gift_inventory_client_seq ?? null;
@@ -246,6 +248,7 @@ export class User {
 			traits: this._traits.size > 0 ? this._traits : null,
 			badge_ids: this.badgeIds.size > 0 ? new Set(this.badgeIds) : null,
 			hidden_profile_badges: this.hiddenProfileBadges.size > 0 ? new Set(this.hiddenProfileBadges) : null,
+			badge_order: this.badgeOrder.length > 0 ? [...this.badgeOrder] : null,
 			first_refund_at: this.lastRefundAt,
 			gift_inventory_server_seq: this.giftInventoryServerSeq,
 			gift_inventory_client_seq: this.giftInventoryClientSeq,

@@ -154,6 +154,10 @@ function sameBadgeKeys(a: ReadonlyArray<string>, b: ReadonlyArray<string>): bool
 	return a.length === b.length && a.every((key) => b.includes(key));
 }
 
+function sameBadgeOrder(a: ReadonlyArray<string>, b: ReadonlyArray<string>): boolean {
+	return a.length === b.length && a.every((key, index) => key === b[index]);
+}
+
 function hasGuildMemberProfileFlag(member: GuildMemberData, flag: number): boolean {
 	return ((member.profile_flags ?? 0) & flag) !== 0;
 }
@@ -196,6 +200,7 @@ interface FormInputs {
 	timezone_privacy_flags: number;
 	nick?: string | null;
 	hidden_profile_badges?: Array<string>;
+	badge_order?: Array<string>;
 	premium_badge_timestamp_hidden?: boolean;
 	premium_badge_masked?: boolean;
 	operator_pass_badge_timestamp_hidden?: boolean;
@@ -272,6 +277,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 			timezone_privacy_flags: user?.timezonePrivacyFlags ?? ProfileFieldPrivacyFlags.EVERYONE,
 			nick: null,
 			hidden_profile_badges: [...(user?.hiddenProfileBadges ?? [])],
+			badge_order: [...(user?.badgeOrder ?? [])],
 			premium_badge_timestamp_hidden: user?.premiumBadgeTimestampHidden ?? false,
 			premium_badge_masked: user?.premiumBadgeMasked ?? false,
 			operator_pass_badge_timestamp_hidden: user?.operatorPassBadgeTimestampHidden ?? false,
@@ -323,6 +329,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 			timezone: user.timezone ?? null,
 			timezone_privacy_flags: user.timezonePrivacyFlags ?? ProfileFieldPrivacyFlags.EVERYONE,
 			hidden_profile_badges: [...(user.hiddenProfileBadges ?? [])],
+			badge_order: [...(user.badgeOrder ?? [])],
 			premium_badge_timestamp_hidden: user.premiumBadgeTimestampHidden ?? false,
 			premium_badge_masked: user.premiumBadgeMasked ?? false,
 			operator_pass_badge_timestamp_hidden: user.operatorPassBadgeTimestampHidden ?? false,
@@ -530,6 +537,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 						timezone_privacy_flags: user.timezonePrivacyFlags ?? ProfileFieldPrivacyFlags.EVERYONE,
 						nick: data.nick,
 						hidden_profile_badges: [...(user.hiddenProfileBadges ?? [])],
+						badge_order: [...(user.badgeOrder ?? [])],
 						premium_badge_timestamp_hidden: user.premiumBadgeTimestampHidden ?? false,
 						premium_badge_masked: user.premiumBadgeMasked ?? false,
 						operator_pass_badge_timestamp_hidden: user.operatorPassBadgeTimestampHidden ?? false,
@@ -556,6 +564,9 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 					!sameBadgeKeys(data.hidden_profile_badges, user.hiddenProfileBadges)
 				) {
 					updateData.hidden_profile_badges = data.hidden_profile_badges;
+				}
+				if (data.badge_order !== undefined && !sameBadgeOrder(data.badge_order, user?.badgeOrder ?? [])) {
+					updateData.badge_order = data.badge_order;
 				}
 				if (data.premium_badge_timestamp_hidden !== undefined) {
 					updateData.premium_badge_timestamp_hidden = data.premium_badge_timestamp_hidden;
@@ -590,6 +601,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 						timezone_privacy_flags: newUser.timezone_privacy_flags ?? ProfileFieldPrivacyFlags.EVERYONE,
 						nick: null,
 						hidden_profile_badges: [...(newUser.hidden_profile_badges ?? user?.hiddenProfileBadges ?? [])],
+						badge_order: [...(newUser.badge_order ?? user?.badgeOrder ?? [])],
 						premium_badge_timestamp_hidden: newUser.premium_badge_timestamp_hidden ?? false,
 						premium_badge_masked: newUser.premium_badge_masked ?? false,
 						operator_pass_badge_timestamp_hidden:
@@ -642,6 +654,17 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 			const current = form.getValues('hidden_profile_badges') ?? [];
 			const next = hidden ? [...new Set([...current, key])] : current.filter((entry) => entry !== key);
 			form.setValue('hidden_profile_badges', next, {shouldDirty: true});
+		},
+		[form],
+	);
+	const handleBadgeReorder = useCallback(
+		(heldKeys: ReadonlyArray<string>) => {
+			const current = form.getValues('badge_order') ?? [];
+			// Keys of badges not currently held (a lapsed subscription,
+			// a removed boost) keep their place at the end instead of
+			// being dropped by a reorder of the held ones.
+			const notHeld = current.filter((key) => !heldKeys.includes(key));
+			form.setValue('badge_order', [...heldKeys, ...notHeld], {shouldDirty: true});
 		},
 		[form],
 	);
@@ -714,6 +737,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 		};
 	}, []);
 	const watchedHiddenProfileBadges = form.watch('hidden_profile_badges');
+	const watchedBadgeOrder = form.watch('badge_order');
 	const premiumBadgeTimestampHidden = form.watch('premium_badge_timestamp_hidden') ?? false;
 	const premiumBadgeMasked = form.watch('premium_badge_masked') ?? false;
 	const operatorPassBadgeTimestampHidden = form.watch('operator_pass_badge_timestamp_hidden') ?? false;
@@ -729,10 +753,17 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 		}),
 		[premiumBadgeTimestampHidden, premiumBadgeMasked, operatorPassBadgeTimestampHidden, operatorPassBadgeCountHidden],
 	);
+	const badgeOrder = useMemo(() => watchedBadgeOrder ?? [], [watchedBadgeOrder]);
 	const badgePreviewRequest = useMemo(
 		() =>
-			hasUser ? {hidden_profile_badges: hiddenProfileBadges.filter(isProfileBadgeKey).sort(), ...badgeVariants} : null,
-		[hasUser, hiddenProfileBadges, badgeVariants],
+			hasUser
+				? {
+						hidden_profile_badges: hiddenProfileBadges.filter(isProfileBadgeKey).sort(),
+						badge_order: badgeOrder.filter(isProfileBadgeKey),
+						...badgeVariants,
+					}
+				: null,
+		[hasUser, hiddenProfileBadges, badgeOrder, badgeVariants],
 	);
 	const badgePreview = useProfileBadgePreview(badgePreviewRequest);
 	if (!user) return null;
@@ -943,9 +974,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 												form.setValue('accent_color', value, {shouldDirty: true, shouldValidate: true})
 											}
 											bannerColor={!isPerGuildProfile ? (form.watch('banner_color') ?? null) : undefined}
-											hasStoredGradient={
-												typeof user.accentColor === 'number' && typeof user.bannerColor === 'number'
-											}
+											hasStoredGradient={typeof user.accentColor === 'number' && typeof user.bannerColor === 'number'}
 											onBannerColorChange={
 												!isPerGuildProfile
 													? (value: number | null) =>
@@ -1027,6 +1056,7 @@ const MyProfileTabComponent = observer(function MyProfileTabComponent({
 							variants={badgeVariants}
 							disabled={isProfileCustomizationLocked}
 							onToggleHidden={handleBadgeHiddenToggle}
+							onReorder={handleBadgeReorder}
 							onToggleVariant={handleBadgeVariantToggle}
 							data-flx="user.my-profile-tab.my-profile-tab-component.profile-badge-settings"
 						/>

@@ -23,6 +23,7 @@ import {
 	isReplaceableProfileBadgeKind,
 	type ProfileBadgeKey,
 	type ProfileBadgeKind,
+	sortByBadgeOrder,
 } from '@larixy/constants/src/BadgeConstants';
 import {PremiumFlags, stripHiddenProfileBadgeFlags} from '@larixy/constants/src/UserConstants';
 import type {
@@ -42,6 +43,7 @@ export type ProfileBadgeSubject = Pick<
 	| 'premiumStreakLowerBound'
 	| 'badgeIds'
 	| 'hiddenProfileBadges'
+	| 'badgeOrder'
 >;
 
 export interface ProfileBadgeInput {
@@ -124,7 +126,7 @@ function heldViewSource(input: ProfileBadgeInput, premiumFlags: number): ViewSou
 
 type KeyedProfileBadge = ProfileBadgeResponse & {key: ProfileBadgeKey};
 
-function render(source: ViewSource | null): Array<KeyedProfileBadge> {
+function render(source: ViewSource | null, badgeOrder: ReadonlyArray<string>): Array<KeyedProfileBadge> {
 	if (!source) return [];
 	const {selfHosted} = source.environment;
 	const shown = new Set<ProfileBadgeKind>();
@@ -176,22 +178,32 @@ function render(source: ViewSource | null): Array<KeyedProfileBadge> {
 			...(customLines.length > 0 ? {details: {title: badge.name, lines: customLines}} : {}),
 		});
 	}
-	return badges;
+	// The capsule and the fase 1 detail view both list badges in this
+	// order, so sorting here is what makes the owner's order show up
+	// on every profile surface.
+	return sortByBadgeOrder(badges, badgeOrder, (badge) => badge.key);
 }
 
 export function buildProfileBadges(input: ProfileBadgeInput): Array<ProfileBadgeResponse> {
-	return render(publicViewSource(input));
+	return render(publicViewSource(input), input.user.badgeOrder);
 }
 
 export function buildOwnProfileBadges(input: ProfileBadgeInput): Array<OwnProfileBadgeResponse> {
 	const hidden = input.user.hiddenProfileBadges;
-	return render(heldViewSource(input, input.user.premiumFlags & ~PremiumFlags.BADGE_MASKED)).map((badge) => ({
-		...badge,
-		hidden: hidden.has(badge.key),
-	}));
+	return render(heldViewSource(input, input.user.premiumFlags & ~PremiumFlags.BADGE_MASKED), input.user.badgeOrder).map(
+		(badge) => ({
+			...badge,
+			hidden: hidden.has(badge.key),
+		}),
+	);
 }
 
 export function buildOperatorProfileBadges(input: ProfileBadgeInput): Array<AdminProfileBadgeResponse> {
-	const publicKeys = new Set(render(publicViewSource({...input, restricted: false})).map((badge) => badge.key));
-	return render(heldViewSource(input, 0)).map((badge) => ({...badge, suppressed: !publicKeys.has(badge.key)}));
+	const publicKeys = new Set(
+		render(publicViewSource({...input, restricted: false}), input.user.badgeOrder).map((badge) => badge.key),
+	);
+	return render(heldViewSource(input, 0), input.user.badgeOrder).map((badge) => ({
+		...badge,
+		suppressed: !publicKeys.has(badge.key),
+	}));
 }

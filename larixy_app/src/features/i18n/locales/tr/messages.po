@@ -8907,10 +8907,6 @@ msgstr "Yayınlanan iletilerinin nereye gideceğini seçin. İstediğin zaman To
 msgid "Choose whether people who share a community with you can send you direct messages without being friends first."
 msgstr "Seninle aynı topluluğu paylaşan kişilerin arkadaş olmasalar bile sana doğrudan mesaj gönderip gönderemeyeceğini seç."
 
-#. Description under the "Badges" title in profile settings. Each badge in the list has a switch that shows or hides it for other people.
-#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
-msgid "Choose which badges other people see on your profile."
-msgstr "Profilinizde başkalarının hangi rozetleri göreceğini seçin."
 
 #. Description for the Custom export option.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -34703,6 +34699,26 @@ msgstr "Göster"
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Show {appName}"
 msgstr "{appName} uygulamasını göster"
+
+#. Description under the "Badges" title in profile settings. Each badge in the list has a switch that shows or hides it for other people, and the list can be reordered by dragging or with arrow buttons.
+#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
+msgid "Choose which badges other people see on your profile, and the order they appear in."
+msgstr "Diğer kişilerin profilinizde hangi rozetleri göreceğini ve bunların hangi sırayla görüneceğini seçin."
+
+#. Screen reader label for the up arrow button next to one badge in the "Badges" profile settings. It moves the badge one place earlier in the order other people see. {badgeLabel} is the badge name.
+#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
+msgid "Move {badgeLabel} up"
+msgstr "{badgeLabel} öğesini yukarı taşı"
+
+#. Screen reader label for the down arrow button next to one badge in the "Badges" profile settings. It moves the badge one place later in the order other people see. {badgeLabel} is the badge name.
+#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
+msgid "Move {badgeLabel} down"
+msgstr "{badgeLabel} öğesini aşağı taşı"
+
+#. Tooltip and screen reader label for the drag handle next to one badge in the "Badges" profile settings. Dragging it changes the order other people see the badges in. {badgeLabel} is the badge name.
+#: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
+msgid "Drag to reorder {badgeLabel}"
+msgstr "{badgeLabel} öğesini yeniden sıralamak için sürükleyin"
 
 #. Screen reader label for the switch next to one badge in the "Badges" profile settings. {badgeLabel} is the badge name, such as "Larixy Staff" or "Operator Pass since November 14, 2026".
 #: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx

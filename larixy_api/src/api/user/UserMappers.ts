@@ -182,6 +182,7 @@ export function mapUserToPrivateResponse(user: User): UserPrivateResponse {
 		premium_grace_ends_at: user.premiumGraceEndsAt?.toISOString() ?? null,
 		premium_discriminator: !!(user.premiumFlags & PremiumFlags.DISCRIMINATOR),
 		hidden_profile_badges: [...user.hiddenProfileBadges].sort(),
+		badge_order: [...user.badgeOrder],
 		premium_badge_hidden: deprecatedHideFields.premium_badge_hidden,
 		premium_badge_masked: !!(user.premiumFlags & PremiumFlags.BADGE_MASKED),
 		premium_badge_timestamp_hidden: !!(user.premiumFlags & PremiumFlags.BADGE_TIMESTAMP_HIDDEN),

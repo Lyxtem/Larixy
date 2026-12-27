@@ -38,6 +38,7 @@ function subject(overrides: Partial<ProfileBadgeSubject> = {}): ProfileBadgeSubj
 		premiumStreakLowerBound: null,
 		badgeIds: new Set(),
 		hiddenProfileBadges: new Set(),
+		badgeOrder: [],
 		...overrides,
 	};
 }
@@ -257,5 +258,38 @@ describe('badge detail content', () => {
 		const [masked] = build({user: {...visionary(PremiumFlags.BADGE_MASKED), ...streak}, now});
 		expect(masked!.kind).toBe('plutonium');
 		expect(masked!.details!.lines).toHaveLength(1);
+	});
+});
+
+describe('badge order', () => {
+	const flagBadges = subject({flags: UserFlags.STAFF | UserFlags.PARTNER | UserFlags.BUG_HUNTER});
+
+	test('the public list follows the owner order, unlisted badges keep default order after', () => {
+		const user = {...flagBadges, badgeOrder: ['bug_hunter'] as Array<ProfileBadgeKey>};
+		expect(kinds({user})).toEqual(['bug_hunter', 'staff', 'partner']);
+	});
+
+	test('hidden badges stay out and do not shift the visible order', () => {
+		const user = {
+			...flagBadges,
+			badgeOrder: ['partner', 'staff', 'bug_hunter'] as Array<ProfileBadgeKey>,
+			hiddenProfileBadges: new Set<ProfileBadgeKey>(['staff']),
+		};
+		expect(kinds({user})).toEqual(['partner', 'bug_hunter']);
+	});
+
+	test('own badges list in the same order, hidden ones included', () => {
+		const user = {
+			...flagBadges,
+			badgeOrder: ['bug_hunter', 'staff'] as Array<ProfileBadgeKey>,
+			hiddenProfileBadges: new Set<ProfileBadgeKey>(['staff']),
+		};
+		const own = buildOwnProfileBadges({user, operatorPass: null, locale: 'en-US', environment: HOSTED});
+		expect(own.map((badge) => badge.key)).toEqual(['bug_hunter', 'staff', 'partner']);
+		expect(own.find((badge) => badge.key === 'staff')!.hidden).toBe(true);
+	});
+
+	test('an empty order keeps the registry order', () => {
+		expect(kinds({user: flagBadges})).toEqual(['staff', 'partner', 'bug_hunter']);
 	});
 });

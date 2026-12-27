@@ -20785,6 +20785,171 @@
 				}
 			}
 		},
+		"/users/@me/badges": {
+			"get": {
+				"operationId": "list_my_badges",
+				"summary": "List my badges",
+				"tags": ["Users"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/BadgeInventoryResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Returns every badge you hold, including hidden ones, in your badge_order, plus the stored order and hidden list. Labels are localized for the current user.",
+				"security": [{"sessionToken": []}]
+			},
+			"patch": {
+				"operationId": "update_my_badge_visibility",
+				"summary": "Change badge visibility",
+				"tags": ["Users"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/BadgeInventoryResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Shows or hides one badge you hold by writing hidden_profile_badges, and returns the updated inventory. A badge you do not hold answers 404.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/BadgeVisibilityUpdateRequest"}}}
+				}
+			}
+		},
+		"/users/@me/badges/reorder": {
+			"patch": {
+				"operationId": "reorder_my_badges",
+				"summary": "Reorder my badges",
+				"tags": ["Users"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/BadgeInventoryResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Saves the order badges appear in on your profile and returns the updated inventory. Duplicate keys keep their first position and keys of custom badges that no longer exist are dropped.",
+				"security": [{"sessionToken": []}],
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/BadgeOrderUpdateRequest"}}}
+				}
+			}
+		},
 		"/users/@me/billing/documents": {
 			"get": {
 				"operationId": "list_billing_documents",
@@ -32892,6 +33057,11 @@
 						"description": "Profile badges in display order. Empty when there is nothing to show. Older servers omit it",
 						"$ref": "#/components/schemas/ProfileBadgeListResponse"
 					},
+					"badge_order": {
+						"description": "Keys of the visible profile badges, in display order. Hidden badges never appear here, so this list reveals nothing about them. Older servers omit it",
+						"type": "array",
+						"items": {"type": "string"}
+					},
 					"operator_pass_since": {
 						"description": "ISO8601 timestamp of when the user got the Operator Pass, or null when absent or hidden. Older servers omit it",
 						"type": ["string", "null"]
@@ -33186,6 +33356,11 @@
 						"type": "array",
 						"items": {"type": "string"},
 						"description": "Keys of the badges hidden from other people, as in the key field of a profile badge"
+					},
+					"badge_order": {
+						"description": "Your full stored badge order, including hidden keys. Only present on the current user response. Older servers omit it",
+						"type": "array",
+						"items": {"type": "string"}
 					},
 					"premium_badge_hidden": {
 						"type": "boolean",
@@ -34167,6 +34342,10 @@
 				"type": "object",
 				"properties": {
 					"hidden_profile_badges": {"$ref": "#/components/schemas/HiddenProfileBadgesType"},
+					"badge_order": {
+						"description": "Preview with this badge order instead of the saved one",
+						"$ref": "#/components/schemas/BadgeOrderType"
+					},
 					"premium_badge_masked": {"description": "Preview with the premium badge masked", "type": "boolean"},
 					"premium_badge_timestamp_hidden": {
 						"description": "Preview with the premium badge date hidden",
@@ -36803,6 +36982,41 @@
 				"type": "array",
 				"items": {"$ref": "#/components/schemas/BillingDocumentResponse"}
 			},
+			"BadgeOrderUpdateRequest": {
+				"type": "object",
+				"properties": {"badge_order": {"$ref": "#/components/schemas/BadgeOrderType"}},
+				"required": ["badge_order"]
+			},
+			"BadgeInventoryResponse": {
+				"type": "object",
+				"properties": {
+					"badges": {
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/OwnProfileBadgeResponse"},
+						"description": "Every badge you hold, in your badge_order, with whether other people see it"
+					},
+					"badge_order": {
+						"type": "array",
+						"items": {"type": "string"},
+						"description": "Your full stored badge order, including keys of badges you hide or do not currently hold. Only you ever receive this list; other people only see the visible keys in profile order"
+					},
+					"hidden_profile_badges": {
+						"type": "array",
+						"items": {"type": "string"},
+						"description": "Keys of the badges hidden from other people, as in the key field of a profile badge"
+					}
+				},
+				"required": ["badges", "badge_order", "hidden_profile_badges"],
+				"additionalProperties": false
+			},
+			"BadgeVisibilityUpdateRequest": {
+				"type": "object",
+				"properties": {
+					"badge": {"type": "string", "description": "The badge key whose visibility changes"},
+					"visible": {"type": "boolean", "description": "True to show the badge to other people, false to hide it"}
+				},
+				"required": ["badge", "visible"]
+			},
 			"AttachmentAccessTokenRequest": {
 				"type": "object",
 				"properties": {
@@ -36969,6 +37183,7 @@
 					},
 					"timezone_privacy_flags": {"$ref": "#/components/schemas/ProfileFieldPrivacyFlags"},
 					"hidden_profile_badges": {"$ref": "#/components/schemas/HiddenProfileBadgesType"},
+					"badge_order": {"$ref": "#/components/schemas/BadgeOrderType"},
 					"premium_badge_hidden": {
 						"type": "boolean",
 						"description": "Deprecated, use hidden_profile_badges. true adds plutonium, visionary and premium to the list, and false removes them"
@@ -37149,6 +37364,11 @@
 						"type": "array",
 						"items": {"type": "string"},
 						"description": "Keys of the badges hidden from other people, as in the key field of a profile badge"
+					},
+					"badge_order": {
+						"description": "Your full stored badge order, including hidden keys. Only present on the current user response. Older servers omit it",
+						"type": "array",
+						"items": {"type": "string"}
 					},
 					"premium_badge_hidden": {
 						"type": "boolean",
@@ -52689,6 +52909,15 @@
 					}
 				]
 			},
+			"BadgeOrderType": {
+				"maxItems": 1010,
+				"type": "array",
+				"items": {
+					"type": "string",
+					"description": "A badge key: a built-in badge kind, or custom:{id} for a custom badge"
+				},
+				"description": "Badge keys in the order they should appear on the profile. It replaces the stored order, duplicate keys keep their first position, keys of custom badges that no longer exist are dropped, and badges missing from the list keep their default order after the listed ones"
+			},
 			"HiddenProfileBadgesType": {
 				"maxItems": 1010,
 				"type": "array",
@@ -52703,6 +52932,85 @@
 				"const": "adult",
 				"description": "Age floor that was accepted, which is always adult"
 			},
+			"OwnProfileBadgeResponse": {
+				"type": "object",
+				"properties": {
+					"key": {
+						"type": "string",
+						"description": "Stable identity of the badge. It equals kind for built-in badges and is custom:{id} for custom badges, so use it as the list key"
+					},
+					"kind": {
+						"type": "string",
+						"description": "Badge type. Known values: staff, partner, bug_hunter, operator_pass, visionary, visionary_number, plutonium, booster, custom, and premium on self-hosted instances. Clients must render unknown values from the other fields."
+					},
+					"label": {
+						"type": "string",
+						"description": "Full badge description, localized for the viewer. Use it as the tooltip, and as alt text when there is no caption"
+					},
+					"asset": {
+						"anyOf": [{"$ref": "#/components/schemas/HexString16Type"}, {"type": "null"}],
+						"description": "Badge image hash. The image is served at {static_cdn}/badges/{asset}.webp. Null for text badges and for badges with asset_url"
+					},
+					"asset_url": {
+						"description": "Absolute image URL for a badge whose image is not a static badge hash, such as a custom badge. Null otherwise",
+						"type": ["string", "null"]
+					},
+					"small_asset": {
+						"description": "Image hash drawn for 20 pixels and smaller, served like asset. Use it instead of asset at those sizes. Absent when asset reads well small",
+						"$ref": "#/components/schemas/HexString16Type"
+					},
+					"aspect_ratio": {
+						"anyOf": [{"type": "number", "exclusiveMinimum": 0}, {"type": "null"}],
+						"description": "Image width divided by its height. Render the image at the badge height and this many times as wide. Null for square badges"
+					},
+					"caption": {
+						"description": "Short text for the badge, such as #42. A badge with an image uses it as alt text, and a badge without one shows it as text. Null when the label covers it",
+						"type": ["string", "null"]
+					},
+					"href": {
+						"description": "Absolute URL to open when the badge is clicked, or null",
+						"type": ["string", "null"]
+					},
+					"count": {
+						"description": "How many passes the badge stands for, from 2. The badge art already carries the number, so clients never draw it on top. Absent below 2 and when the holder hides the number from other people",
+						"anyOf": [{"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, {"type": "null"}]
+					},
+					"accessible_label": {
+						"description": "Label for screen readers with the full count, used instead of label when present",
+						"type": ["string", "null"]
+					},
+					"details": {
+						"description": "Content for the richer vertical tooltip, null or absent when label is the whole tooltip",
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"title": {"type": "string", "description": "First line of the tooltip under the larger badge art"},
+									"lines": {
+										"type": "array",
+										"items": {"type": "string"},
+										"description": "Further tooltip lines, in order"
+									}
+								},
+								"required": ["title", "lines"],
+								"additionalProperties": false
+							},
+							{"type": "null"}
+						]
+					},
+					"quote": {
+						"description": "The quote from the holder's Operators' wall listing, plain text to show in straight double quotes after the other tooltip lines and never parse as markup. Absent while the wall does not show it",
+						"type": ["string", "null"]
+					},
+					"hidden": {
+						"type": "boolean",
+						"description": "True when the badge key is in your hidden_profile_badges, so other people do not see it"
+					}
+				},
+				"required": ["key", "kind", "label", "asset", "asset_url", "aspect_ratio", "caption", "href", "hidden"],
+				"additionalProperties": false
+			},
+			"HexString16Type": {"type": "string", "pattern": "^[a-f0-9]{16}$"},
 			"PrimaryGuildTagResponse": {
 				"type": "object",
 				"properties": {
@@ -53064,84 +53372,6 @@
 				"additionalProperties": false
 			},
 			"PolarGiftDuration": {"type": "string", "enum": ["1_month", "1_year"]},
-			"OwnProfileBadgeResponse": {
-				"type": "object",
-				"properties": {
-					"key": {
-						"type": "string",
-						"description": "Stable identity of the badge. It equals kind for built-in badges and is custom:{id} for custom badges, so use it as the list key"
-					},
-					"kind": {
-						"type": "string",
-						"description": "Badge type. Known values: staff, partner, bug_hunter, operator_pass, visionary, visionary_number, plutonium, booster, custom, and premium on self-hosted instances. Clients must render unknown values from the other fields."
-					},
-					"label": {
-						"type": "string",
-						"description": "Full badge description, localized for the viewer. Use it as the tooltip, and as alt text when there is no caption"
-					},
-					"asset": {
-						"anyOf": [{"$ref": "#/components/schemas/HexString16Type"}, {"type": "null"}],
-						"description": "Badge image hash. The image is served at {static_cdn}/badges/{asset}.webp. Null for text badges and for badges with asset_url"
-					},
-					"asset_url": {
-						"description": "Absolute image URL for a badge whose image is not a static badge hash, such as a custom badge. Null otherwise",
-						"type": ["string", "null"]
-					},
-					"small_asset": {
-						"description": "Image hash drawn for 20 pixels and smaller, served like asset. Use it instead of asset at those sizes. Absent when asset reads well small",
-						"$ref": "#/components/schemas/HexString16Type"
-					},
-					"aspect_ratio": {
-						"anyOf": [{"type": "number", "exclusiveMinimum": 0}, {"type": "null"}],
-						"description": "Image width divided by its height. Render the image at the badge height and this many times as wide. Null for square badges"
-					},
-					"caption": {
-						"description": "Short text for the badge, such as #42. A badge with an image uses it as alt text, and a badge without one shows it as text. Null when the label covers it",
-						"type": ["string", "null"]
-					},
-					"href": {
-						"description": "Absolute URL to open when the badge is clicked, or null",
-						"type": ["string", "null"]
-					},
-					"count": {
-						"description": "How many passes the badge stands for, from 2. The badge art already carries the number, so clients never draw it on top. Absent below 2 and when the holder hides the number from other people",
-						"anyOf": [{"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}, {"type": "null"}]
-					},
-					"accessible_label": {
-						"description": "Label for screen readers with the full count, used instead of label when present",
-						"type": ["string", "null"]
-					},
-					"details": {
-						"description": "Content for the richer vertical tooltip, null or absent when label is the whole tooltip",
-						"anyOf": [
-							{
-								"type": "object",
-								"properties": {
-									"title": {"type": "string", "description": "First line of the tooltip under the larger badge art"},
-									"lines": {
-										"type": "array",
-										"items": {"type": "string"},
-										"description": "Further tooltip lines, in order"
-									}
-								},
-								"required": ["title", "lines"],
-								"additionalProperties": false
-							},
-							{"type": "null"}
-						]
-					},
-					"quote": {
-						"description": "The quote from the holder's Operators' wall listing, plain text to show in straight double quotes after the other tooltip lines and never parse as markup. Absent while the wall does not show it",
-						"type": ["string", "null"]
-					},
-					"hidden": {
-						"type": "boolean",
-						"description": "True when the badge key is in your hidden_profile_badges, so other people do not see it"
-					}
-				},
-				"required": ["key", "kind", "label", "asset", "asset_url", "aspect_ratio", "caption", "href", "hidden"],
-				"additionalProperties": false
-			},
 			"ProfileBadgeListResponse": {
 				"type": "array",
 				"items": {"$ref": "#/components/schemas/ProfileBadgeResponse"},
@@ -53221,7 +53451,6 @@
 				"required": ["key", "kind", "label", "asset", "asset_url", "aspect_ratio", "caption", "href"],
 				"additionalProperties": false
 			},
-			"HexString16Type": {"type": "string", "pattern": "^[a-f0-9]{16}$"},
 			"RelationshipTypesInput": {
 				"description": "Relationship type",
 				"type": "integer",

@@ -109,3 +109,57 @@
 	white-space: nowrap;
 	border: 0;
 }
+
+.itemDropTarget {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	outline: 0.125rem solid var(--brand-primary-light);
+	outline-offset: 0.25rem;
+	border-radius: 0.5rem;
+}
+
+.dragHandle {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 1.25rem;
+	height: 1.5rem;
+	color: var(--text-secondary);
+	cursor: grab;
+}
+
+.dragHandle:active {
+	cursor: grabbing;
+}
+
+.moveButtons {
+	display: inline-flex;
+	flex-shrink: 0;
+	gap: 0.25rem;
+}
+
+.moveButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	padding: 0;
+	border: none;
+	border-radius: 0.375rem;
+	background: transparent;
+	color: var(--text-secondary);
+	cursor: pointer;
+}
+
+.moveButton:hover:not(:disabled) {
+	background: var(--background-modifier-hover, transparent);
+	color: var(--text-primary);
+}
+
+.moveButton:disabled {
+	opacity: 0.35;
+	cursor: default;
+}

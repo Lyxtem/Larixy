@@ -23,7 +23,7 @@ import {
 } from '@larixy/constants/src/UserConstants';
 import {ValidationErrorCodes} from '@larixy/constants/src/ValidationErrorCodes';
 import {SudoVerificationSchema} from '@larixy/schema/src/domains/auth/AuthSchemas';
-import {HiddenProfileBadgesType} from '@larixy/schema/src/domains/user/ProfileBadgeSchemas';
+import {BadgeOrderType, HiddenProfileBadgesType} from '@larixy/schema/src/domains/user/ProfileBadgeSchemas';
 import {
 	isValidSyncedPreferencesEncoding,
 	SYNCED_PREFERENCES_MAX_ENCODED_LENGTH,
@@ -82,9 +82,7 @@ export const UserUpdateRequest = z
 			.describe('User biography text, up to the instance max_bio_length limit (320 by default)'),
 		pronouns: createStringType(1, 40).nullish().describe('User pronouns (max 40 characters)'),
 		accent_color: ColorType.nullish().describe('Profile accent color as integer'),
-		banner_color: ColorType.nullish().describe(
-			'Profile primary banner color as integer for gradient theme',
-		),
+		banner_color: ColorType.nullish().describe('Profile primary banner color as integer for gradient theme'),
 		timezone: createStringType(1, 128).nullish().describe('IANA timezone identifier saved for profile local time'),
 		timezone_privacy_flags: createBitflagInt32Type(
 			ProfileFieldPrivacyFlags,
@@ -93,6 +91,7 @@ export const UserUpdateRequest = z
 			'ProfileFieldPrivacyFlags',
 		).describe('Bitfield controlling who can see the profile timezone'),
 		hidden_profile_badges: HiddenProfileBadgesType,
+		badge_order: BadgeOrderType,
 		premium_badge_hidden: z
 			.boolean()
 			.describe(
